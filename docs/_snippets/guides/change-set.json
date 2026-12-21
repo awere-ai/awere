@@ -1,0 +1,13 @@
+{
+  "format": "awere.change-set",
+  "version": 1,
+  "changes": [
+    {
+      "kind": "set_config",
+      "instance": "ben",
+      "set": {
+        "memory": 1
+      }
+    }
+  ]
+}

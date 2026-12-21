@@ -1,0 +1,5 @@
+isolation: debug (no sandbox)
+started run meeting-setup
+run meeting-setup: succeeded
+  ended at 7.5 s (no more messages or timers)
+  8 evidence records

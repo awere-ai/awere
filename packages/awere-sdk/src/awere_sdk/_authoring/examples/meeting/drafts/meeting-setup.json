@@ -1,0 +1,83 @@
+{
+  "format": "awere.run-spec",
+  "version": 1,
+  "components": {
+    "meeting.room": "0.1.0",
+    "meeting.attendee": "0.1.0"
+  },
+  "instances": {
+    "room": {
+      "component": "meeting.room",
+      "config": {
+        "messages": 18
+      }
+    },
+    "ana": {
+      "component": "meeting.attendee",
+      "config": {
+        "name": "ana",
+        "busy": [
+          "Tuesday"
+        ],
+        "memory": 10
+      }
+    },
+    "ben": {
+      "component": "meeting.attendee",
+      "config": {
+        "name": "ben",
+        "busy": [
+          "Wednesday",
+          "Thursday"
+        ],
+        "memory": 10
+      }
+    },
+    "chloe": {
+      "component": "meeting.attendee",
+      "config": {
+        "name": "chloe",
+        "busy": [
+          "Monday"
+        ],
+        "memory": 10
+      }
+    }
+  },
+  "connections": [
+    {
+      "from": "room.floor",
+      "to": "ana.listen"
+    },
+    {
+      "from": "ana.speak",
+      "to": "room.hear"
+    },
+    {
+      "from": "room.floor",
+      "to": "ben.listen"
+    },
+    {
+      "from": "ben.speak",
+      "to": "room.hear"
+    },
+    {
+      "from": "room.floor",
+      "to": "chloe.listen"
+    },
+    {
+      "from": "chloe.speak",
+      "to": "room.hear"
+    }
+  ],
+  "options": {
+    "isolation": "debug",
+    "end": {
+      "logical_end": "20"
+    },
+    "checkpoints": [
+      "15/4"
+    ],
+    "seed": 1
+  }
+}

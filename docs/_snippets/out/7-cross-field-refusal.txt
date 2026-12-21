@@ -1,0 +1,5 @@
+isolation: debug (no sandbox)
+started run invalid-start
+run invalid-start: failed
+  0 evidence records
+  failure of user: component_error: config_check_failed at /start: choose a line in the script

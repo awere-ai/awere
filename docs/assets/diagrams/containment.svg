@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 251" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="containment-title" aria-describedby="containment-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S9 §§9.3–9.4 (complete mediation and isolation levels), 9.6.1–9.6.2 (network and routes). -->
+  <title id="containment-title">Files and routes at L2</title>
+  <desc id="containment-desc">Inside its L2 sandbox a component sees a read-only image and code, its own working directory and /tmp, and declared data. Network requests cross the loopback proxy to the mediator outside the sandbox. A granted route leads to a real service, a recording or a network package in its own sandbox.</desc>
+  <rect x="10" y="12" width="221" height="225" fill="var(--diagram-blue)" opacity="0.055"/>
+  <path d="M22 12H10v225h12 M219 12h12v225h-12" stroke="var(--diagram-blue)" stroke-width="2" fill="none"/>
+  <text x="25" y="38" font-size="16" fill="var(--diagram-blue)">L2 sandbox</text>
+  <text x="25" y="75" font-weight="600" font-size="17">Component</text>
+  <path d="M25 96H216" stroke="currentColor" opacity="0.25"/>
+  <g font-size="15">
+    <text x="25" y="122" font-weight="700">Files</text>
+    <text x="25" y="148" font-size="14">Read-only code and image</text>
+    <text x="25" y="172">Own working directory</text>
+    <text x="25" y="196">Private /tmp</text>
+    <text x="25" y="220">Declared data</text>
+  </g>
+  <text x="291" y="30" font-size="14" text-anchor="middle">Loopback</text>
+  <path d="M170 69H308m-7 -4 7 4 -7 4" stroke="var(--diagram-blue)" stroke-width="2" fill="none"/>
+  <path d="M326 47h-12v43h12 M434 47h12v43h-12" stroke="currentColor" stroke-width="2" fill="none"/>
+  <text x="380" y="75" text-anchor="middle" font-weight="600" font-size="17">Mediator</text>
+  <text x="349" y="121" font-size="15" text-anchor="middle" fill="var(--diagram-blue)">Granted routes</text>
+  <path d="M380 90v10H250v109h19m-6 -4 6 4 -6 4 M250 145h19m-6 -4 6 4 -6 4 M250 177h19m-6 -4 6 4 -6 4" stroke="var(--diagram-blue)" stroke-width="1.8" fill="none"/>
+  <g font-size="16">
+    <text x="280" y="150">Real service</text>
+    <text x="280" y="182">Recording</text>
+    <text x="280" y="214">Network package</text>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "format": "awere.change-set",
+  "version": 1,
+  "changes": [
+    {
+      "kind": "set_config",
+      "instance": "courier_b",
+      "set": {
+        "mode": "wait"
+      }
+    }
+  ]
+}

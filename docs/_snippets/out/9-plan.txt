@@ -1,0 +1,7 @@
+key provider → openrouter.ai
+planned: 2 instances, 2 connections
+lock: sha256:<digest>
+seed: 1
+network instance bot: provider (optional), route openrouter.ai to real
+network instance bot: provider need provider: identity provider, position header authorization after 'Bearer ', placeholder in environment AWERE_MODEL_PROVIDER
+not checked: sandbox backend availability; containment probes; credential values (provider); component startup

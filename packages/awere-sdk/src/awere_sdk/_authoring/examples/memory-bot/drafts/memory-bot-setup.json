@@ -1,0 +1,46 @@
+{
+  "format": "awere.run-spec",
+  "version": 1,
+  "components": {
+    "memory-bot.user": "0.1.0",
+    "memory-bot.bot": "0.1.0"
+  },
+  "instances": {
+    "user": {
+      "component": "memory-bot.user",
+      "config": {
+        "start": 1,
+        "lines": [
+          "My name is Ana.",
+          "My city is Lima.",
+          "What is my name?"
+        ]
+      },
+      "run_ending": true
+    },
+    "bot": {
+      "component": "memory-bot.bot"
+    }
+  },
+  "connections": [
+    {
+      "from": "user.says",
+      "to": "bot.hears"
+    },
+    {
+      "from": "bot.says",
+      "to": "user.hears"
+    }
+  ],
+  "options": {
+    "isolation": "debug",
+    "seed": 1,
+    "end": {
+      "logical_end": "30"
+    },
+    "checkpoints": [
+      "1/2"
+    ],
+    "failure_preset": "strict"
+  }
+}

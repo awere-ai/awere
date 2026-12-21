@@ -1,0 +1,2 @@
+busy 39
+memory 39

@@ -1,0 +1,15 @@
+AWERE
+Agent World Experiment & Reproducibility Engine
+
+The AWERE code, specification, schemas, vectors and documentation are
+licensed under the Apache License, Version 2.0. See LICENSE.
+
+The brand files in docs/_theme/brand/ of the source repository are not
+licensed under the Apache License. They may be redistributed unchanged as part
+of that repository; every other use follows TRADEMARKS.md in that directory.
+
+Third-party material retains its own licence. See THIRD_PARTY_NOTICES.md
+in the source repository.
+
+"AWERE" and the AWERE logo are trademarks of Cocytus Chen and are not licensed
+under the Apache License 2.0; see https://github.com/awere-ai/awere/blob/main/docs/_theme/brand/TRADEMARKS.md

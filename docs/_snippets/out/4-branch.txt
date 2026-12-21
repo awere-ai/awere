@@ -1,0 +1,5 @@
+isolation: debug (no sandbox)
+started run ben-copy
+run ben-copy: succeeded
+  ended at 11.5 s (no more messages or timers)
+  9 evidence records

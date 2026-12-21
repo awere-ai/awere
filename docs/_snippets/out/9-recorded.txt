@@ -1,0 +1,9 @@
+isolation: L2
+started run model-recorded
+run model-recorded: succeeded
+  ended at 3.7 s (end)
+  3 evidence records
+  openrouter.ai: 3 of 3 recorded replies from run <run-id>-model-live (2026-12-20)
+1.2 s  attempt 1  user  {"prompt":"My name is Ana.","reply":"Got it, Ana! How can I assist you today?"}
+2.4 s  attempt 1  user  {"prompt":"My city is Lima.","reply":"Thanks, Ana. Noted that your city is Lima."}
+3.6 s  attempt 1  user  {"prompt":"What is my name?","reply":"Your name is Ana."}

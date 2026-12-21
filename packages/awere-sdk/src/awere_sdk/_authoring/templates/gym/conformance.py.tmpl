@@ -1,0 +1,35 @@
+"""Exercise two environment steps and the replay restore."""
+
+import awere_sdk as sdk
+
+from template_project.agent import Agent
+from template_project.schemas import AgentConfig, Choice, Config, Decision, Observation
+from template_project.world import World
+
+scenario = sdk.Scenario(
+    World,
+    config=Config(goal=4, max_steps=3),
+    end=4,
+    injections=[
+        sdk.inject(World.decision, Decision(choice="jump"), at=2),
+        sdk.inject(World.decision, Decision(choice="jump"), at="7/2"),
+    ],
+    deterministic=True,
+    run_ending=True,
+)
+
+agent = sdk.Scenario(
+    Agent,
+    config=AgentConfig(),
+    end=2,
+    injections=[
+        sdk.inject(
+            Agent.observation,
+            Observation(
+                t=0, text="Choose a move.", choices=[Choice(id="walk", text="Move")]
+            ),
+            at=1,
+        ),
+    ],
+    deterministic=True,
+)

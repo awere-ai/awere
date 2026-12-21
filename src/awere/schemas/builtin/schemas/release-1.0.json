@@ -1,0 +1,171 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.release",
+  "version": "1.0",
+  "description": "A release manifest (S2 2.3.1). The ReleaseSource type describes the unindexed source form. S2 specifies index keys, ordering and checked digests.",
+  "root": {
+    "type": "Release"
+  },
+  "types": {
+    "Release": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string",
+          "pattern": "awere\\.release"
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "name": {
+          "type": "string",
+          "pattern": "[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)*"
+        },
+        "release_version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?"
+        },
+        "metadata": {
+          "type": "Metadata",
+          "optional": true
+        },
+        "annotations": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          },
+          "optional": true
+        },
+        "components": {
+          "type": "map",
+          "of": {
+            "type": "ComponentDigest"
+          }
+        },
+        "schemas": {
+          "type": "list",
+          "of": {
+            "type": "SchemaDigest"
+          }
+        }
+      }
+    },
+    "ReleaseSource": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string",
+          "pattern": "awere\\.release"
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "name": {
+          "type": "string",
+          "pattern": "[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)*"
+        },
+        "release_version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?"
+        },
+        "metadata": {
+          "type": "Metadata",
+          "optional": true
+        },
+        "annotations": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          },
+          "optional": true
+        }
+      }
+    },
+    "ComponentDigest": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "SchemaDigest": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string",
+          "pattern": "[A-Za-z0-9][A-Za-z0-9_.:\\-]*\\.[A-Za-z0-9_.:\\-]+"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "vectors": {
+          "type": "Digest",
+          "optional": true
+        }
+      }
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "Metadata": {
+      "type": "struct",
+      "fields": {
+        "citation": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "description": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "license": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "source": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "authors": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "categories": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "keywords": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        }
+      }
+    }
+  }
+}

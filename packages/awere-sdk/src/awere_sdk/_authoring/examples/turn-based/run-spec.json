@@ -1,0 +1,40 @@
+{
+  "components": {
+    "agent": {
+      "path": "build/components/turn-based-agent"
+    },
+    "world": {
+      "path": "build/components/turn-based-world"
+    }
+  },
+  "connections": [
+    {
+      "from": "world.observation",
+      "to": "agent.observation"
+    },
+    {
+      "from": "agent.action",
+      "to": "world.action"
+    }
+  ],
+  "format": "awere.run-spec",
+  "instances": {
+    "agent": {
+      "component": "agent",
+      "config": {
+        "agent_id": "ada"
+      }
+    },
+    "world": {
+      "component": "world"
+    }
+  },
+  "options": {
+    "isolation": "debug",
+    "end": {
+      "logical_end": "2"
+    },
+    "seed": 1
+  },
+  "version": 1
+}

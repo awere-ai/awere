@@ -1,0 +1,7 @@
+loaded the experiment into ../copy
+  content root: sha256:<digest>
+  4 runs, 2 packages, 4 schemas, 0 sources
+experiment /work/copy
+  NAME           DIGEST
+  chloe-free     sha256:<digest>
+  meeting-setup  sha256:<digest>

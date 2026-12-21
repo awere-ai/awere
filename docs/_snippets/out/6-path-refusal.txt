@@ -1,0 +1,5 @@
+refused [validity] spec_path_reference
+  stopped: validating a named document
+  why: a named document contains a path reference
+  fix: install the component or data and use a name or digest
+  pointer: /components/user/path

@@ -1,0 +1,60 @@
+{
+  "components": {
+    "converter": {
+      "path": "build/components/mixed-timing-converter"
+    },
+    "observer": {
+      "path": "build/components/mixed-timing-observer"
+    },
+    "sink": {
+      "path": "build/components/mixed-timing-sink"
+    },
+    "world": {
+      "path": "build/components/mixed-timing-world"
+    }
+  },
+  "connections": [
+    {
+      "from": "world.tick",
+      "to": "converter.raw"
+    },
+    {
+      "from": "converter.message",
+      "to": "sink.message"
+    },
+    {
+      "from": "world.tick",
+      "to": "observer.tick"
+    }
+  ],
+  "format": "awere.run-spec",
+  "instances": {
+    "converter": {
+      "component": "converter"
+    },
+    "observer": {
+      "component": "observer",
+      "input_acceptance": {
+        "kind": "sampled",
+        "period": "4"
+      }
+    },
+    "sink": {
+      "component": "sink"
+    },
+    "world": {
+      "component": "world",
+      "config": {
+        "period": "10"
+      }
+    }
+  },
+  "options": {
+    "isolation": "debug",
+    "end": {
+      "logical_end": "35"
+    },
+    "seed": 1
+  },
+  "version": 1
+}

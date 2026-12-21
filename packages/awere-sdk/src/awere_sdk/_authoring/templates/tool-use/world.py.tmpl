@@ -1,0 +1,67 @@
+"""Give the agent one offline tool and score its final answer."""
+
+from dataclasses import dataclass
+
+import awere_sdk as sdk
+
+from template_project.schemas import Config, Decision, Observation
+
+
+@dataclass
+class State:
+    calls: int = 0
+    lookups: int = 0
+
+
+class World(sdk.Component[Config, State]):
+    lookahead = "1/10"
+    deterministic = True
+
+    observation = sdk.Out(Observation)
+    decision = sdk.In(Decision)
+    start = sdk.Timer()
+
+    def check_config(self, config: Config) -> None:
+        if config.max_calls > 10:
+            raise sdk.Invalid("/max_calls", "allow at most ten lookups for this task")
+
+    def initialize(self, ctx: sdk.Context, config: Config) -> State:
+        ctx.set_timer(self.start, at=1)
+        return State()
+
+    @start.handler
+    def give_task(self, ctx: sdk.Context, event: sdk.TimerEvent) -> None:
+        ctx.emit(
+            self.observation,
+            Observation(text="What is the reference number?", tools=["lookup"]),
+            after="1/10",
+        )
+
+    @decision.handler
+    def execute(self, ctx: sdk.Context, event: sdk.Input[Decision]) -> None:
+        decision = event.value
+        if decision.tool is not None:
+            self.state.calls += 1
+            if self.state.calls > self.config.max_calls:
+                raise sdk.AuthorError("tool call limit exceeded")
+            found = decision.tool == "lookup"
+            self.state.lookups += int(found)
+            ctx.emit(
+                self.observation,
+                Observation(
+                    call_id=decision.call_id,
+                    text="42" if found else "Unknown tool",
+                ),
+                after="1/10",
+            )
+            return
+
+        correct = self.state.lookups > 0 and decision.answer.strip() == "42"
+        ctx.evidence(
+            {
+                "answer": decision.answer,
+                "lookups": self.state.lookups,
+                "score": self.config.score_scale if correct else 0,
+            }
+        )
+        ctx.end("complete", after="1/10")

@@ -1,0 +1,4 @@
+Run export: valid
+Replay: supported
+Re-execution: supported
+Continuation: supported

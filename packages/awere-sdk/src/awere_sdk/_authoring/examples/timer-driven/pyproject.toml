@@ -1,0 +1,14 @@
+[project]
+name = "timer-driven"
+version = "0.1.0"
+description = "The timer-driven example of AWERE: a world on its own timer, a converter and a batching agent."
+requires-python = ">=3.12"
+dependencies = ["awere-sdk==0.9.0"]
+
+[build-system]
+requires = ["uv_build>=0.11.25,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.awere-sdk]
+name = "timer-driven"
+components = ["timer_driven.world:TimerDrivenWorld", "timer_driven.converter:TimerDrivenConverter", "timer_driven.agent:TimerDrivenBatchAgent"]

@@ -1,0 +1,41 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.install-journal",
+  "version": "1.0",
+  "description": "The installation publication marker in .awere/journal.json (S7 7.4.1).",
+  "root": {
+    "type": "struct",
+    "fields": {
+      "format": {"type": "enum", "values": ["awere.install-journal"]},
+      "version": {"type": "int", "min": 1, "max": 1},
+      "state": {"type": "enum", "values": ["committed", "prepared"]},
+      "old_index": {
+        "type": "any",
+        "description": "Null for an absent index, otherwise a Digest. The reader checks the digest syntax and its binding to the index file."
+      },
+      "new_index": {"type": "Digest"},
+      "entries": {"type": "list", "of": {"type": "Entry"}}
+    }
+  },
+  "types": {
+    "Digest": {"type": "string", "pattern": "sha256:[0-9a-f]{64}"},
+    "Entry": {
+      "type": "union",
+      "by": "pool",
+      "variants": {
+        "components": {"fields": {"path": {"type": "PoolDigest"}}},
+        "data": {"fields": {"path": {"type": "PoolDigest"}}},
+        "schemas": {
+          "fields": {
+            "path": {
+              "type": "string",
+              "pattern": "[A-Za-z0-9][A-Za-z0-9_.:\\-]*\\.[A-Za-z0-9_.:\\-]+/(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.json"
+            }
+          }
+        }
+      }
+    },
+    "PoolDigest": {"type": "string", "pattern": "sha256-[0-9a-f]{64}"}
+  }
+}

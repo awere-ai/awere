@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""The host program of this component: change it, or replace it with yours, in any
+language.
+
+The framework starts it with one argument, the path of the bootstrap file (spec S5
+5.2.2), in the instance's working directory, where each data part of the component is
+mounted (`data/example` in the template). The host connects, restates the manifest's
+declarations in `hello`, and serves the component's calls until `close` (spec S5).
+
+This one uses the Python standard library only. It serves the template's component,
+which records every value that arrives on its port `input` as evidence. When you change
+manifest.json, change DECLARATIONS below to match it.
+"""
+
+import json
+import socket
+import struct
+import sys
+from pathlib import Path
+
+DECLARATIONS = {'deterministic': True,
+ 'ports': [{'direction': 'in',
+            'name': 'input',
+            'schema': {'id': 'echo.value', 'version': '1.0'}}],
+ 'retry': 'single_step'}
+IMPLEMENTATION = {"name": "template-host", "version": "1"}
+FRAME = struct.Struct(">I")
+
+
+class Connection:
+    """Frames of one message each: a 4-byte length, the kind byte 0, the JSON."""
+
+    def __init__(self, sock, instance):
+        self.socket, self.instance, self.sent = sock, instance, 0
+        self.stream = sock.makefile("rb")
+
+    def send(self, kind, body, re=None, connection=False):
+        self.sent += 1
+        message = {
+            "kind": kind,
+            "id": self.sent,
+            "instance": "" if connection else self.instance,
+            "body": body,
+        }
+        if re is not None:
+            message["re"] = re
+        data = b"\x00" + json.dumps(message, separators=(",", ":")).encode()
+        self.socket.sendall(FRAME.pack(len(data)) + data)
+        return self.sent
+
+    def receive(self):
+        head = self.stream.read(FRAME.size)
+        if len(head) < FRAME.size:
+            raise EOFError("the framework closed the connection")
+        data = self.stream.read(FRAME.unpack(head)[0])
+        if data[:1] != b"\x00":
+            raise ValueError("expected a message frame")
+        return json.loads(data[1:])
+
+
+def connect(bootstrap):
+    target = bootstrap["connection"]
+    if target["kind"] == "fd":
+        return socket.socket(fileno=target["fd"])
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    sock.connect(target["path"])
+    return sock
+
+
+def serve(connection, bootstrap):
+    connection.send(
+        "hello",
+        {
+            "instance": bootstrap["instance"],
+            "implementation": IMPLEMENTATION,
+            "versions": {"1": {"minor_min": 0, "minor_max": 0}},
+            "features": [],
+            "limits": {
+                "frame_limit": bootstrap["frame_limit"],
+                "chunk_size": 1 << 16,
+                "evidence_window": 1,
+            },
+            "declarations": DECLARATIONS,
+        },
+        connection=True,
+    )
+    welcome = connection.receive()
+    if welcome["kind"] != "welcome":
+        print(f"host: the framework answered {welcome['kind']}", file=sys.stderr)
+        return 3
+    while True:
+        call = connection.receive()
+        kind, body = call["kind"], call["body"]
+        if kind == "credentials":
+            continue
+        if kind == "initialize":
+            connection.send("initialized", {"timers": []}, call["id"])
+        elif kind == "advance":
+            sequence = 0
+            for item in body.get("inputs", []):
+                if item["port"] != "input":
+                    continue
+                sequence += 1
+                record = {"received": item["value"]}
+                evidence = {
+                    "execution": body["execution"],
+                    "sequence": sequence,
+                    "record": record,
+                }
+                sent = connection.send("evidence", evidence)
+                receipt = connection.receive()
+                if receipt["kind"] != "evidence_receipt" or receipt.get("re") != sent:
+                    print(f"host: unexpected {receipt['kind']}", file=sys.stderr)
+                    return 1
+            # The call ends at the batch time: the latest of the instance's time, its
+            # inputs' and its timers' (spec S4 4.5).
+            t_end = max(
+                [body["t"]]
+                + [item["effective"] for item in body.get("inputs", [])]
+                + [timer["at"] for timer in body.get("timers_due", [])]
+            )
+            connection.send("advanced", {"t_end": t_end}, call["id"])
+        elif kind == "close":
+            connection.send("closed", {}, call["id"])
+            return 0
+        else:
+            print(f"host: unexpected {kind}", file=sys.stderr)
+            return 1
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("usage: host BOOTSTRAP", file=sys.stderr)
+        return 2
+    path = sys.argv[1]
+    data = sys.stdin.buffer.read() if path == "-" else Path(path).read_bytes()
+    bootstrap = json.loads(data)
+    sock = connect(bootstrap)
+    try:
+        return serve(Connection(sock, bootstrap["instance"]), bootstrap)
+    except (EOFError, OSError, ValueError) as error:
+        print(f"host: {error}", file=sys.stderr)
+        return 1
+    finally:
+        sock.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

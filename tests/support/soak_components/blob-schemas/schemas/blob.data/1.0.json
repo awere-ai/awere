@@ -1,0 +1,13 @@
+{
+  "format": "awere.schema",
+  "id": "blob.data",
+  "version": "1.0",
+  "root": {
+    "type": "object",
+    "media_types": [
+      "application/octet-stream"
+    ]
+  },
+  "types": {},
+  "format_version": 1
+}

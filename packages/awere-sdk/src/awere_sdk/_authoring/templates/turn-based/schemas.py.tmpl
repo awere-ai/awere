@@ -1,0 +1,36 @@
+"""Configuration of the turn-based World."""
+
+from typing import Annotated
+
+import awere_sdk as sdk
+
+type Ratio = Annotated[float, sdk.Min(0), sdk.Max(1)]
+
+
+@sdk.schema(version="1.0")
+class Config(sdk.Struct):
+    heaps: Annotated[list[Annotated[int, sdk.Min(1)]], sdk.MinLength(1)]
+    max_take: Annotated[int, sdk.Min(1)] = 3
+    score_scale: Ratio = 1.0
+
+
+class Choice(sdk.Struct):
+    id: str
+    text: str
+
+
+@sdk.schema(version="1.0")
+class Observation(sdk.Struct):
+    t: int
+    text: str
+    choices: Annotated[list[Choice], sdk.MinLength(1)]
+
+
+@sdk.schema(version="1.0")
+class Decision(sdk.Struct):
+    choice: str
+
+
+@sdk.schema(version="1.0")
+class AgentConfig(sdk.Struct):
+    last: bool = False

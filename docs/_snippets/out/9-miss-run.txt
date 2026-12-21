@@ -1,0 +1,7 @@
+isolation: L2
+started run model-miss
+run model-miss: failed
+  ended (failure)
+  0 evidence records
+  openrouter.ai: 0 of 3 recorded replies from run <run-id>-model-live (2026-12-20)
+  failure of bot: recording_miss: request 1: POST https://openrouter.ai:443/api/v1/chat/completions: the body differs at JSON pointer '/messages/1/content'

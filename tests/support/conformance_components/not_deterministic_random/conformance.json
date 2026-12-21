@@ -1,0 +1,44 @@
+{
+  "config": {},
+  "deterministic": true,
+  "end": "6",
+  "format": "awere.conformance-scenario",
+  "injections": [
+    {
+      "at": "0",
+      "port": "in",
+      "value": {
+        "n": 1
+      }
+    },
+    {
+      "at": "1",
+      "port": "in",
+      "value": {
+        "n": 2
+      }
+    },
+    {
+      "at": "2",
+      "port": "in",
+      "value": {
+        "n": 3
+      }
+    },
+    {
+      "at": "3",
+      "port": "in",
+      "value": {
+        "n": 4
+      }
+    },
+    {
+      "at": "4",
+      "port": "in",
+      "value": {
+        "n": 5
+      }
+    }
+  ],
+  "version": 1
+}

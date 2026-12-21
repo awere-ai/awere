@@ -1,0 +1,5 @@
+installed: data sha256:<digest> as paris-script
+  in /work/bot-study/.awere/data/sha256-<digest>
+experiment /work/bot-study
+  NAME          STATE    DIGEST
+  paris-script  present  sha256:<digest>

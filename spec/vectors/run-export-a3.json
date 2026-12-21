@@ -1,0 +1,318 @@
+{
+  "description": "Rehashed run export mutations. The sealed case corrupts a member authentication tag and refreshes its ZIP CRC. Historical cases exercise version refusals.",
+  "cases": {
+    "missing-owned-evidence": {
+      "check": "objects",
+      "status": "fail",
+      "detail": "not embedded"
+    },
+    "wrong-object-role": {
+      "check": "objects",
+      "status": "fail",
+      "detail": "roles"
+    },
+    "false-completeness": {
+      "check": "records",
+      "status": "fail",
+      "detail": "completeness"
+    },
+    "false-counts": {
+      "check": "records",
+      "status": "fail",
+      "detail": "counts"
+    },
+    "false-warnings": {
+      "check": "records",
+      "status": "fail",
+      "detail": "warnings"
+    },
+    "lock-unknown-member": {
+      "check": "objects",
+      "status": "fail",
+      "detail": "/unknown_member"
+    },
+    "lock-float-version": {
+      "check": "objects",
+      "status": "fail",
+      "detail": "/version"
+    },
+    "lock-wrong-builtin": {
+      "check": "container",
+      "status": "fail",
+      "detail": "built-in"
+    },
+    "view-noncanonical-order": {
+      "check": "container",
+      "status": "fail",
+      "detail": "noncanonical"
+    },
+    "view-negative-position": {
+      "check": "container",
+      "status": "fail",
+      "detail": "view"
+    },
+    "missing-version": {
+      "refusal": "missing version"
+    },
+    "missing-format": {
+      "refusal": "not an awere.run-export"
+    },
+    "wrong-format": {
+      "refusal": "not an awere.run-export"
+    },
+    "future-version": {
+      "refusal": "version_unsupported"
+    },
+    "unsupported-version": {
+      "refusal": "version_unsupported"
+    },
+    "sealed-damaged-tag": {
+      "check": "container",
+      "status": "fail",
+      "detail": "authentication",
+      "key": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+    },
+    "missing-level": {
+      "check": "records",
+      "status": "fail"
+    },
+    "missing-end": {
+      "check": "records",
+      "status": "fail"
+    },
+    "recording-bypass": {
+      "check": "records",
+      "status": "fail"
+    },
+    "duplicate": {
+      "check": "records",
+      "status": "fail"
+    },
+    "unknown-host": {
+      "check": "records",
+      "status": "fail"
+    },
+    "retry-total": {
+      "check": "retry_order",
+      "status": "fail"
+    },
+    "both-packages": {
+      "check": "records",
+      "status": "fail"
+    },
+    "sealed-deflated": {
+      "refusal": "compressed"
+    },
+    "nul-name": {
+      "refusal": "member"
+    },
+    "legacy-name": {
+      "refusal": "member"
+    },
+    "local-name": {
+      "refusal": "member"
+    },
+    "ungranted-intent": {
+      "check": "intent",
+      "status": "fail"
+    },
+    "ungranted-settlement": {
+      "check": "intent",
+      "status": "fail"
+    },
+    "open-at-commit": {
+      "check": "fence",
+      "status": "fail"
+    },
+    "snapshot-coverage": {
+      "check": "records",
+      "status": "fail"
+    },
+    "priority-default": {
+      "check": "objects",
+      "status": "fail"
+    },
+    "priority-receiver": {
+      "check": "objects",
+      "status": "fail"
+    },
+    "reply-missing": {
+      "check": "fold",
+      "status": "fail"
+    },
+    "reply-reused": {
+      "check": "fold",
+      "status": "fail"
+    },
+    "ungranted-authority": {
+      "check": "intent",
+      "status": "fail"
+    },
+    "ungranted-credential": {
+      "check": "intent",
+      "status": "fail"
+    },
+    "lost-package-stream": {
+      "check": "intent",
+      "status": "pass"
+    },
+    "lost-without-segment": {
+      "check": "intent",
+      "status": "fail"
+    },
+    "catch-up-return": {
+      "check": "records",
+      "status": "fail"
+    },
+    "retry-budget": {
+      "check": "retry_order",
+      "status": "fail"
+    },
+    "retry-authorized": {
+      "check": "retry_order",
+      "status": "pass"
+    },
+    "retry-backoff": {
+      "check": "retry_order",
+      "status": "fail"
+    },
+    "retry-no-orders": {
+      "check": "retry_order",
+      "status": "fail"
+    },
+    "unknown-priority-sender": {
+      "check": "objects",
+      "status": "fail"
+    },
+    "unknown-priority-receiver": {
+      "check": "objects",
+      "status": "fail"
+    },
+    "retry-missing-list": {
+      "check": "records",
+      "status": "fail"
+    },
+    "retry-repeats": {
+      "check": "retry_order",
+      "status": "fail"
+    },
+    "retry-deterministic": {
+      "check": "retry_order",
+      "status": "fail"
+    },
+    "catch-up-network-return": {
+      "check": "fence",
+      "status": "fail"
+    },
+    "catch-up-last-unfinished": {
+      "check": "fence",
+      "status": "pass"
+    },
+    "lost-wrong-offset": {
+      "check": "intent",
+      "status": "fail"
+    },
+    "retry-none": {
+      "check": "retry_order",
+      "status": "fail"
+    },
+    "retry-still-held": {
+      "check": "retry_order",
+      "status": "fail"
+    },
+    "missing-group-retry": {
+      "check": "objects",
+      "status": "fail"
+    },
+    "retry-group-none": {
+      "check": "retry_order",
+      "status": "fail"
+    },
+    "catch-up-divergence-return": {
+      "check": "records",
+      "status": "fail"
+    },
+    "lost-wrong-size": {
+      "check": "intent",
+      "status": "fail",
+      "detail": "differs from segments"
+    },
+    "lost-wrong-status": {
+      "check": "intent",
+      "status": "fail",
+      "detail": "differs from segments"
+    },
+    "lost-wrong-digest": {
+      "check": "intent",
+      "status": "fail",
+      "detail": "differs from segments"
+    },
+    "recorded-stream": {
+      "check": "intent",
+      "status": "pass"
+    },
+    "recorded-stream-wrong-size": {
+      "check": "intent",
+      "status": "fail",
+      "detail": "invalid recorded stream"
+    },
+    "recorded-stream-wrong-offset": {
+      "check": "intent",
+      "status": "fail",
+      "detail": "invalid recorded stream"
+    },
+    "stream-tail": {
+      "check": "intent",
+      "status": "pass"
+    },
+    "stream-wrong-headers": {
+      "check": "intent",
+      "status": "fail",
+      "detail": "differs from segments"
+    },
+    "stream-wrong-digest": {
+      "check": "intent",
+      "status": "fail",
+      "detail": "differs from segments"
+    },
+    "stream-wrong-offset": {
+      "check": "intent",
+      "status": "fail",
+      "detail": "differs from segments"
+    },
+    "stream-wrong-size": {
+      "check": "intent",
+      "status": "fail",
+      "detail": "differs from segments"
+    },
+    "retry-duplicate-order": {
+      "check": "retry_order",
+      "status": "fail",
+      "detail": "invalid operator reissues"
+    },
+    "route-numeric-ending": {
+      "check": "objects",
+      "status": "fail",
+      "detail": "/network/routes/worker.42"
+    },
+    "route-underscore": {
+      "check": "objects",
+      "status": "fail",
+      "detail": "/network/routes/api_v2.test"
+    },
+    "recording-overlap": {
+      "check": "fold",
+      "status": "pass"
+    },
+    "recording-predecessor-skipped": {
+      "check": "fold",
+      "status": "fail",
+      "detail": "skips an entry"
+    },
+    "recording-skipped": {
+      "check": "fold",
+      "status": "fail",
+      "detail": "skips an entry"
+    }
+  }
+}

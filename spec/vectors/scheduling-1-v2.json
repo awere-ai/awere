@@ -1,0 +1,2759 @@
+{
+  "description": "S4-V2: a zero-lookahead World <-> two Agents cycle. Turns happen at one instant through microsteps; the World's batch order follows seeded_shuffle, or priority. Safe times after the first observation, and four runs.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "safe_time": "input {op, nodes: {name: {lookahead?, sampled?, run_ending?, duration?, cap?, items: [{position, floor}], in_flight?: {batch, floor, measured?, elapsed?}, holding?}}, edges: [[sender, receiver]], virtual?: [{name, requester, receivers}], removers?: {instance: [requesters]}, framework?: F}. items are the non-held items. expected {start: O_i, S, paths, X, R, bound: B for every callable node (null for a measured one), callable: [names]} (S4 4.4.1, 4.5.3, 4.6, 4.12.2).",
+    "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+  },
+  "cases": [
+    {
+      "name": "safe-time-agents-after-o0",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "W": {
+            "items": [
+              {
+                "position": [
+                  10,
+                  0
+                ],
+                "floor": 10
+              }
+            ]
+          },
+          "A1": {
+            "items": [
+              {
+                "position": [
+                  0,
+                  1
+                ],
+                "floor": 0
+              }
+            ]
+          },
+          "A2": {
+            "items": [
+              {
+                "position": [
+                  0,
+                  1
+                ],
+                "floor": 0
+              }
+            ]
+          }
+        },
+        "edges": [
+          [
+            "W",
+            "A1"
+          ],
+          [
+            "W",
+            "A2"
+          ],
+          [
+            "A1",
+            "W"
+          ],
+          [
+            "A2",
+            "W"
+          ]
+        ],
+        "framework": [
+          20,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "A1": [
+            0,
+            2
+          ],
+          "A2": [
+            0,
+            2
+          ],
+          "W": [
+            10,
+            1
+          ]
+        },
+        "S": {
+          "A1": [
+            0,
+            3
+          ],
+          "A2": [
+            0,
+            3
+          ],
+          "W": [
+            0,
+            2
+          ]
+        },
+        "paths": {
+          "A1": [
+            0,
+            3
+          ],
+          "A2": [
+            0,
+            3
+          ],
+          "W": [
+            0,
+            2
+          ]
+        },
+        "X": {
+          "A1": null,
+          "A2": null,
+          "W": null
+        },
+        "R": {
+          "A1": null,
+          "A2": null,
+          "W": null
+        },
+        "bound": {
+          "A1": [
+            0,
+            3
+          ],
+          "A2": [
+            0,
+            3
+          ]
+        },
+        "callable": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "name": "seeded-shuffle-7",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "W",
+              "obs",
+              "A1",
+              "obs"
+            ],
+            [
+              "W",
+              "obs",
+              "A2",
+              "obs"
+            ],
+            [
+              "A1",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A2",
+              "act",
+              "W",
+              "act"
+            ]
+          ],
+          "end_time": 20,
+          "instances": {
+            "W": {},
+            "A1": {},
+            "A2": {}
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          }
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o0"
+                    }
+                  ],
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "tick"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "a1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "a2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "b1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-b1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "b2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-b2"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "A1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "b1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "b2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              0,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a1",
+                null
+              ],
+              [
+                "A2",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A1",
+            [
+              0,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a1",
+                null
+              ],
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a1",
+                null
+              ],
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              0
+            ],
+            [
+              "tick"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "b1",
+                null
+              ],
+              [
+                "A2",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "b2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A1",
+            [
+              10,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b1",
+                null
+              ],
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b1",
+                null
+              ],
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b2",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              0,
+              1
+            ],
+            "obs",
+            "o0"
+          ],
+          [
+            "A1",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a1"
+          ],
+          [
+            "A2",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a2"
+          ],
+          [
+            "W",
+            [
+              0,
+              3
+            ],
+            "obs",
+            "ack-a1"
+          ],
+          [
+            "W",
+            [
+              0,
+              3
+            ],
+            "obs",
+            "ack-a2"
+          ],
+          [
+            "W",
+            [
+              10,
+              1
+            ],
+            "obs",
+            "o1"
+          ],
+          [
+            "A1",
+            [
+              10,
+              2
+            ],
+            "act",
+            "b1"
+          ],
+          [
+            "A2",
+            [
+              10,
+              2
+            ],
+            "act",
+            "b2"
+          ],
+          [
+            "W",
+            [
+              10,
+              3
+            ],
+            "obs",
+            "ack-b1"
+          ],
+          [
+            "W",
+            [
+              10,
+              3
+            ],
+            "obs",
+            "ack-b2"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              10,
+              3
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "seeded-shuffle-1",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "W",
+              "obs",
+              "A1",
+              "obs"
+            ],
+            [
+              "W",
+              "obs",
+              "A2",
+              "obs"
+            ],
+            [
+              "A1",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A2",
+              "act",
+              "W",
+              "act"
+            ]
+          ],
+          "end_time": 20,
+          "instances": {
+            "W": {},
+            "A1": {},
+            "A2": {}
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 1
+          }
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o0"
+                    }
+                  ],
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "tick"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "a1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "a2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "b1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-b1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "b2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-b2"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "A1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "b1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "b2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              0,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a1",
+                null
+              ],
+              [
+                "A2",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A1",
+            [
+              0,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a1",
+                null
+              ],
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a1",
+                null
+              ],
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              0
+            ],
+            [
+              "tick"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "b1",
+                null
+              ],
+              [
+                "A2",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "b2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A1",
+            [
+              10,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b1",
+                null
+              ],
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b1",
+                null
+              ],
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b2",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              0,
+              1
+            ],
+            "obs",
+            "o0"
+          ],
+          [
+            "A1",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a1"
+          ],
+          [
+            "A2",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a2"
+          ],
+          [
+            "W",
+            [
+              0,
+              3
+            ],
+            "obs",
+            "ack-a1"
+          ],
+          [
+            "W",
+            [
+              0,
+              3
+            ],
+            "obs",
+            "ack-a2"
+          ],
+          [
+            "W",
+            [
+              10,
+              1
+            ],
+            "obs",
+            "o1"
+          ],
+          [
+            "A1",
+            [
+              10,
+              2
+            ],
+            "act",
+            "b1"
+          ],
+          [
+            "A2",
+            [
+              10,
+              2
+            ],
+            "act",
+            "b2"
+          ],
+          [
+            "W",
+            [
+              10,
+              3
+            ],
+            "obs",
+            "ack-b1"
+          ],
+          [
+            "W",
+            [
+              10,
+              3
+            ],
+            "obs",
+            "ack-b2"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              10,
+              3
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "priority-A1",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "W",
+              "obs",
+              "A1",
+              "obs"
+            ],
+            [
+              "W",
+              "obs",
+              "A2",
+              "obs"
+            ],
+            [
+              "A1",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A2",
+              "act",
+              "W",
+              "act"
+            ]
+          ],
+          "end_time": 20,
+          "instances": {
+            "W": {},
+            "A1": {},
+            "A2": {}
+          },
+          "same_instant_order": {
+            "priority": [
+              "A1"
+            ],
+            "seed": 7
+          }
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o0"
+                    }
+                  ],
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "tick"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "a1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "a2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "b1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-b1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "b2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-b2"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "A1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "b1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "b2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              0,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a1",
+                null
+              ],
+              [
+                "A2",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A1",
+            [
+              0,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a1",
+                null
+              ],
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a1",
+                null
+              ],
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              0
+            ],
+            [
+              "tick"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "b1",
+                null
+              ],
+              [
+                "A2",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "b2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A1",
+            [
+              10,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b1",
+                null
+              ],
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b1",
+                null
+              ],
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b2",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              0,
+              1
+            ],
+            "obs",
+            "o0"
+          ],
+          [
+            "A1",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a1"
+          ],
+          [
+            "A2",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a2"
+          ],
+          [
+            "W",
+            [
+              0,
+              3
+            ],
+            "obs",
+            "ack-a1"
+          ],
+          [
+            "W",
+            [
+              0,
+              3
+            ],
+            "obs",
+            "ack-a2"
+          ],
+          [
+            "W",
+            [
+              10,
+              1
+            ],
+            "obs",
+            "o1"
+          ],
+          [
+            "A1",
+            [
+              10,
+              2
+            ],
+            "act",
+            "b1"
+          ],
+          [
+            "A2",
+            [
+              10,
+              2
+            ],
+            "act",
+            "b2"
+          ],
+          [
+            "W",
+            [
+              10,
+              3
+            ],
+            "obs",
+            "ack-b1"
+          ],
+          [
+            "W",
+            [
+              10,
+              3
+            ],
+            "obs",
+            "ack-b2"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              10,
+              3
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "priority-A2",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "W",
+              "obs",
+              "A1",
+              "obs"
+            ],
+            [
+              "W",
+              "obs",
+              "A2",
+              "obs"
+            ],
+            [
+              "A1",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A2",
+              "act",
+              "W",
+              "act"
+            ]
+          ],
+          "end_time": 20,
+          "instances": {
+            "W": {},
+            "A1": {},
+            "A2": {}
+          },
+          "same_instant_order": {
+            "priority": [
+              "A2"
+            ],
+            "seed": 7
+          }
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o0"
+                    }
+                  ],
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "tick"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "a1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "a2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "b1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-b1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "b2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ack-b2"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "A1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "b1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "b2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              0,
+              2
+            ],
+            [],
+            [
+              [
+                "A2",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a2",
+                null
+              ],
+              [
+                "A1",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A1",
+            [
+              0,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a2",
+                null
+              ],
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a2",
+                null
+              ],
+              [
+                "W",
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  3
+                ],
+                "ack-a1",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              0
+            ],
+            [
+              "tick"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              2
+            ],
+            [],
+            [
+              [
+                "A2",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "b2",
+                null
+              ],
+              [
+                "A1",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "b1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A1",
+            [
+              10,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b2",
+                null
+              ],
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              3
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b2",
+                null
+              ],
+              [
+                "W",
+                [
+                  10,
+                  3
+                ],
+                [
+                  10,
+                  3
+                ],
+                "ack-b1",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              0,
+              1
+            ],
+            "obs",
+            "o0"
+          ],
+          [
+            "A1",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a1"
+          ],
+          [
+            "A2",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a2"
+          ],
+          [
+            "W",
+            [
+              0,
+              3
+            ],
+            "obs",
+            "ack-a2"
+          ],
+          [
+            "W",
+            [
+              0,
+              3
+            ],
+            "obs",
+            "ack-a1"
+          ],
+          [
+            "W",
+            [
+              10,
+              1
+            ],
+            "obs",
+            "o1"
+          ],
+          [
+            "A1",
+            [
+              10,
+              2
+            ],
+            "act",
+            "b1"
+          ],
+          [
+            "A2",
+            [
+              10,
+              2
+            ],
+            "act",
+            "b2"
+          ],
+          [
+            "W",
+            [
+              10,
+              3
+            ],
+            "obs",
+            "ack-b2"
+          ],
+          [
+            "W",
+            [
+              10,
+              3
+            ],
+            "obs",
+            "ack-b1"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              10,
+              3
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    }
+  ]
+}

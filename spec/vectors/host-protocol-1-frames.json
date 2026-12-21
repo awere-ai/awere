@@ -1,0 +1,365 @@
+{
+  "description": "Frames of host protocol 1 (S5 5.3): a 4-byte big-endian length that counts the kind byte, then the kind byte (0x00 message, 0x01 chunk), then the payload.",
+  "layout": "input is {limit, chunks_allowed, bytes_hex, end_of_stream?} or {encode: {kind, payload_hex}}. limit is the frame limit in force (1 MiB before welcome, the negotiated one after); chunks_allowed is false before welcome. expected is {frames: [{kind, payload_hex}], buffered} (buffered counts bytes of an incomplete frame), {error: code} with the code of the first refusal, or {bytes_hex} for encode. Codes: frame_empty, frame_oversized, frame_kind_unknown, chunk_before_welcome, frame_truncated. A frame is refused as soon as its header allows (length, then kind byte), so a refused frame's body is never read.",
+  "cases": [
+    {
+      "name": "message_frame",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "00000003007b7d"
+      },
+      "expected": {
+        "frames": [
+          {
+            "kind": 0,
+            "payload_hex": "7b7d"
+          }
+        ],
+        "buffered": 0
+      }
+    },
+    {
+      "name": "chunk_frame_after_welcome",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "0000000301aabb"
+      },
+      "expected": {
+        "frames": [
+          {
+            "kind": 1,
+            "payload_hex": "aabb"
+          }
+        ],
+        "buffered": 0
+      }
+    },
+    {
+      "name": "two_frames_in_one_read",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "00000003007b7d0000000201aa"
+      },
+      "expected": {
+        "frames": [
+          {
+            "kind": 0,
+            "payload_hex": "7b7d"
+          },
+          {
+            "kind": 1,
+            "payload_hex": "aa"
+          }
+        ],
+        "buffered": 0
+      }
+    },
+    {
+      "name": "frame_with_kind_byte_only",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "0000000100"
+      },
+      "expected": {
+        "frames": [
+          {
+            "kind": 0,
+            "payload_hex": ""
+          }
+        ],
+        "buffered": 0
+      }
+    },
+    {
+      "name": "partial_frame_waits",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "000000"
+      },
+      "expected": {
+        "frames": [],
+        "buffered": 3
+      }
+    },
+    {
+      "name": "partial_header_waits",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "0000"
+      },
+      "expected": {
+        "frames": [],
+        "buffered": 2
+      }
+    },
+    {
+      "name": "length_counts_the_kind_byte",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "000000020078ff"
+      },
+      "expected": {
+        "frames": [
+          {
+            "kind": 0,
+            "payload_hex": "78"
+          }
+        ],
+        "buffered": 1
+      }
+    },
+    {
+      "name": "empty_frame_is_refused",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "00000000"
+      },
+      "expected": {
+        "error": "frame_empty"
+      }
+    },
+    {
+      "name": "empty_frame_after_a_good_frame",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "00000003007b7d00000000"
+      },
+      "expected": {
+        "error": "frame_empty"
+      }
+    },
+    {
+      "name": "unknown_kind_byte_2",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "000000020278"
+      },
+      "expected": {
+        "error": "frame_kind_unknown"
+      }
+    },
+    {
+      "name": "unknown_kind_byte_ff",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "00000002ff78"
+      },
+      "expected": {
+        "error": "frame_kind_unknown"
+      }
+    },
+    {
+      "name": "unknown_kind_is_refused_before_the_body",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "0000ffff05"
+      },
+      "expected": {
+        "error": "frame_kind_unknown"
+      }
+    },
+    {
+      "name": "oversized_frame_is_refused_without_its_body",
+      "input": {
+        "limit": 16,
+        "chunks_allowed": true,
+        "bytes_hex": "00000011"
+      },
+      "expected": {
+        "error": "frame_oversized"
+      }
+    },
+    {
+      "name": "frame_at_the_limit",
+      "input": {
+        "limit": 4,
+        "chunks_allowed": true,
+        "bytes_hex": "0000000400616263"
+      },
+      "expected": {
+        "frames": [
+          {
+            "kind": 0,
+            "payload_hex": "616263"
+          }
+        ],
+        "buffered": 0
+      }
+    },
+    {
+      "name": "frame_one_over_the_limit",
+      "input": {
+        "limit": 4,
+        "chunks_allowed": true,
+        "bytes_hex": "00000005"
+      },
+      "expected": {
+        "error": "frame_oversized"
+      }
+    },
+    {
+      "name": "pre_welcome_limit_is_1_mib_exact",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": false,
+        "bytes_hex": "001000000078"
+      },
+      "expected": {
+        "frames": [],
+        "buffered": 6
+      }
+    },
+    {
+      "name": "pre_welcome_limit_1_mib_plus_one",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": false,
+        "bytes_hex": "00100001"
+      },
+      "expected": {
+        "error": "frame_oversized"
+      }
+    },
+    {
+      "name": "oversize_wins_over_unknown_kind",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "0010000109"
+      },
+      "expected": {
+        "error": "frame_oversized"
+      }
+    },
+    {
+      "name": "chunk_before_welcome",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": false,
+        "bytes_hex": "0000000301aabb"
+      },
+      "expected": {
+        "error": "chunk_before_welcome"
+      }
+    },
+    {
+      "name": "message_before_welcome",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": false,
+        "bytes_hex": "00000003007b7d"
+      },
+      "expected": {
+        "frames": [
+          {
+            "kind": 0,
+            "payload_hex": "7b7d"
+          }
+        ],
+        "buffered": 0
+      }
+    },
+    {
+      "name": "larger_frame_after_welcome",
+      "input": {
+        "limit": 4194304,
+        "chunks_allowed": true,
+        "bytes_hex": "00200000"
+      },
+      "expected": {
+        "frames": [],
+        "buffered": 4
+      }
+    },
+    {
+      "name": "stream_ends_inside_a_frame",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "00000005006162",
+        "end_of_stream": true
+      },
+      "expected": {
+        "error": "frame_truncated"
+      }
+    },
+    {
+      "name": "stream_ends_inside_the_header",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "000000",
+        "end_of_stream": true
+      },
+      "expected": {
+        "error": "frame_truncated"
+      }
+    },
+    {
+      "name": "stream_ends_between_frames",
+      "input": {
+        "limit": 1048576,
+        "chunks_allowed": true,
+        "bytes_hex": "00000003007b7d",
+        "end_of_stream": true
+      },
+      "expected": {
+        "frames": [
+          {
+            "kind": 0,
+            "payload_hex": "7b7d"
+          }
+        ],
+        "buffered": 0
+      }
+    },
+    {
+      "name": "encode_message",
+      "input": {
+        "encode": {
+          "kind": 0,
+          "payload_hex": "7b7d"
+        }
+      },
+      "expected": {
+        "bytes_hex": "00000003007b7d"
+      }
+    },
+    {
+      "name": "encode_chunk",
+      "input": {
+        "encode": {
+          "kind": 1,
+          "payload_hex": "aabb"
+        }
+      },
+      "expected": {
+        "bytes_hex": "0000000301aabb"
+      }
+    },
+    {
+      "name": "encode_length_is_big_endian",
+      "input": {
+        "encode": {
+          "kind": 0,
+          "payload_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expected": {
+        "bytes_hex": "0000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+isolation: debug (no sandbox)
+started run chloe-free
+run chloe-free: succeeded
+  ended at 3.5 s (no more messages or timers)
+  4 evidence records

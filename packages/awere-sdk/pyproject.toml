@@ -1,0 +1,76 @@
+[project]
+name = "awere-sdk"
+version = "0.9.0"
+description = "A Python SDK for writing, testing and packing AWERE components"
+readme = "README.md"
+requires-python = ">=3.12.3"
+dependencies = []
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Cocytus Chen" }]
+keywords = ["agents", "simulation", "reproducibility", "experiments", "sandbox", "multi-agent", "research"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/awere-ai/awere"
+Documentation = "https://awere.dev/"
+Source = "https://github.com/awere-ai/awere"
+Changelog = "https://github.com/awere-ai/awere/blob/main/packages/awere-sdk/CHANGELOG.md"
+Issues = "https://github.com/awere-ai/awere/issues"
+
+[project.scripts]
+awere-sdk = "awere_sdk._authoring.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.25,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.16",
+    # Test-only: a pydantic-ai agent with tools runs as a task (tests/test_tasks_stack.py).
+    "pydantic-ai-slim[openai]>=2.51",
+    # The JSON overloads are checked by mypy and pyright (tests/test_typing_json.py).
+    "mypy>=1.20",
+    "pyright>=1.1.400",
+    "pytest>=9.1.1",
+    "pytest-timeout>=2.4",
+    "pytest-xdist>=3.8",
+    "ruff>=0.16.2",
+    "ty>=0.0.69",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: starts real hosts or processes (the SDK suite run from the repository root uses this file)",
+]
+
+[tool.uv.build-backend]
+source-include = ["tests/**"]
+# The example projects are package data. Omit their local build artifacts.
+source-exclude = ["**/build", "**/.venv", "**/*.egg-info"]
+wheel-exclude = ["**/build", "**/.venv", "**/*.egg-info"]
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+
+[tool.ruff.lint.per-file-ignores]
+# The example projects use the import groups of a standalone SDK project.
+"src/awere_sdk/_authoring/examples/**/*.py" = ["I001"]
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.ty.src]
+include = ["src", "tests"]

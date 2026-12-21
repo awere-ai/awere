@@ -1,0 +1,6 @@
+experiment /work/bot-study
+  NAME           STATUS                STARTED           CHECKPOINTS  FROM
+  study-setup    succeeded             <date and time>   1            -
+  invalid-start  failed                <date and time>   0            -
+  sandbox-setup  succeeded             <date and time>   1            -
+  model-live     succeeded (imported)  <date and time>   1            -

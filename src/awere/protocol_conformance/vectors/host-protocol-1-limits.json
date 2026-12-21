@@ -1,0 +1,17 @@
+{
+  "description": "Per-message limits on successive timer calls (S5 5.6).",
+  "layout": "With max_requests and max_timers both one, input.results gives successive AdvancedBody messages for a component with a declared duration with request output ask. No replies arrive. expected.outcomes gives the outcome per message.",
+  "cases": [
+    {
+      "name": "unanswered_request_does_not_consume_the_next_limit",
+      "input": {
+        "results": [
+          {"t_end":1,"outputs":[{"port":"ask","request_id":"a","value":1}],"timers":{"set":[{"id":"next","at":2}]}},
+          {"t_end":2,"outputs":[{"port":"ask","request_id":"b","value":2}],"wake_on":{"kind":"replies","ids":["a"]},"timers":{"set":[{"id":"again","at":3}],"cancel":["other"]}},
+          {"t_end":3,"outputs":[{"port":"ask","request_id":"c","value":3},{"port":"ask","request_id":"d","value":4}]}
+        ]
+      },
+      "expected": {"outcomes": ["ok","ok","bounds_exceeded"]}
+    }
+  ]
+}

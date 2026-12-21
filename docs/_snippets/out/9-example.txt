@@ -1,0 +1,11 @@
+wrote the model-bot example into model-bot
+next:
+  awere-sdk pack model-bot
+  awere install model-bot/build/
+packed release /work/bot-study/model-bot/build
+  component model-bot.bot@0.1.0 at /work/bot-study/model-bot/build/components/bot
+schemas /work/bot-study/model-bot/build/schemas
+installed: release sha256:<digest>
+  in /work/bot-study/.awere
+  memory-bot.message 1.0 already present
+  model-bot.config 1.0 added

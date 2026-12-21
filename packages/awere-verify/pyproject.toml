@@ -1,0 +1,59 @@
+[project]
+name = "awere-verify"
+version = "0.9.0"
+description = "An independent verifier of AWERE run and experiment exports, written from the AWERE specification alone"
+readme = "README.md"
+requires-python = ">=3.12.3"
+dependencies = []
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Cocytus Chen" }]
+keywords = ["agents", "simulation", "reproducibility", "experiments", "sandbox", "multi-agent", "research"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/awere-ai/awere"
+Documentation = "https://awere.dev/"
+Source = "https://github.com/awere-ai/awere"
+Changelog = "https://github.com/awere-ai/awere/blob/main/packages/awere-verify/CHANGELOG.md"
+Issues = "https://github.com/awere-ai/awere/issues"
+
+[project.optional-dependencies]
+sealed = ["cryptography>=42"]
+
+[project.scripts]
+awere-verify = "awere_verify.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "cryptography>=42"]
+
+[build-system]
+requires = ["uv_build>=0.11.25,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-include = ["tests/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+
+[tool.ruff.format]
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false

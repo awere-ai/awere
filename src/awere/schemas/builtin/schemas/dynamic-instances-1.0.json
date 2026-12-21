@@ -1,0 +1,112 @@
+{
+  "format": "awere.schema",
+  "id": "awere.dynamic-instances",
+  "version": "1.0",
+  "description": "Requests and replies of dynamic instances (S3 3.8). A manager emits add{group, name, config, reference} or remove{instance, reason, reference} on its request port; the framework answers on the manager's reply port, from the reserved sender awere, with added{instance, name, reference}, removed{instance, reference} or refused{request, reason, reference}. Both ports declare this schema. The variant is the kind member. The optional reference is chosen by the requester: a reply repeats the reference of its request, and a request without one gets a reply without one.",
+  "root": {
+    "type": "DynamicInstance"
+  },
+  "types": {
+    "DynamicInstance": {
+      "type": "union",
+      "description": "add and remove are requests; added, removed and refused are the framework's replies.",
+      "by": "kind",
+      "variants": {
+        "add": {
+          "description": "A request to add a dynamic instance of a group.",
+          "fields": {
+            "group": {
+              "type": "string",
+              "description": "The group id: the entry of dynamic_instances in the run spec."
+            },
+            "name": {
+              "type": "string",
+              "optional": true,
+              "description": "A name for the dynamic instance, free text."
+            },
+            "config": {
+              "type": "any",
+              "optional": true,
+              "description": "The dynamic instance's configuration (S3 3.8 item 1)."
+            },
+            "reference": {
+              "type": "string",
+              "optional": true,
+              "description": "A text that the requester chooses to recognize the reply. The framework repeats it in the reply to this request."
+            }
+          }
+        },
+        "added": {
+          "description": "The reply to add: the dynamic instance was added.",
+          "fields": {
+            "instance": {
+              "type": "string",
+              "description": "The dynamic instance id within the run, <group>-N."
+            },
+            "name": {
+              "type": "string",
+              "description": "The name of the add request, or an empty string."
+            },
+            "reference": {
+              "type": "string",
+              "optional": true,
+              "description": "The reference of the request, repeated unchanged; absent when the request had none."
+            }
+          }
+        },
+        "refused": {
+          "description": "The reply to add or remove: the request was refused.",
+          "fields": {
+            "request": {
+              "type": "string",
+              "description": "The refused request, add or remove."
+            },
+            "reason": {
+              "type": "string",
+              "description": "max_instances, unknown_group, not_authorized or unknown_instance."
+            },
+            "reference": {
+              "type": "string",
+              "optional": true,
+              "description": "The reference of the request, repeated unchanged; absent when the request had none."
+            }
+          }
+        },
+        "remove": {
+          "description": "A request to remove a dynamic instance.",
+          "fields": {
+            "instance": {
+              "type": "string",
+              "description": "The dynamic instance id within the run, <group>-N."
+            },
+            "reason": {
+              "type": "string",
+              "optional": true,
+              "description": "Why the dynamic instance is removed, free text."
+            },
+            "reference": {
+              "type": "string",
+              "optional": true,
+              "description": "A text that the requester chooses to recognize the reply. The framework repeats it in the reply to this request."
+            }
+          }
+        },
+        "removed": {
+          "description": "The reply to remove: the dynamic instance was removed.",
+          "fields": {
+            "instance": {
+              "type": "string",
+              "description": "The dynamic instance id within the run."
+            },
+            "reference": {
+              "type": "string",
+              "optional": true,
+              "description": "The reference of the request, repeated unchanged; absent when the request had none."
+            }
+          }
+        }
+      }
+    }
+  },
+  "format_version": 1
+}

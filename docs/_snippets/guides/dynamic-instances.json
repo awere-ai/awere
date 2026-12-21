@@ -1,0 +1,7 @@
+{
+  "format": "awere.conformance-scenario",
+  "version": 1,
+  "config": {},
+  "end": "10",
+  "dynamic_instances": {"group": "agents", "max_instances": 2}
+}

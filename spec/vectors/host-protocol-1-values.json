@@ -1,0 +1,870 @@
+{
+  "description": "The framework's check of an output against its port schema (S5 5.14, 5.7.2): the value conforms to the schema's root type, and its objects list is exactly the object references at the positions where the schema declares an object, in pointer order. The structural checks of objects (sorted pointers that name the listed references) are message checks, in host-protocol-1-messages.json.",
+  "layout": "input is {schema, output, root?}: a port schema document (awere.schema) and an output of an advanced or emit body (with objects, which defaults to []); root defaults to the schema's root. expected is {ok: true} or {error: code}: output_schema (the value does not conform) or output_objects (the list differs from what the schema finds). Each case has a note.",
+  "cases": [
+    {
+      "name": "nested-objects-listed",
+      "note": "The listed objects are exactly the references at the schema's object positions.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.doc",
+          "version": "1.0",
+          "root": {
+            "type": "Doc"
+          },
+          "types": {
+            "Doc": {
+              "type": "struct",
+              "fields": {
+                "caption": {
+                  "type": "string"
+                },
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "notes": {
+                  "type": "any",
+                  "optional": true
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "caption": "c",
+            "images": [
+              {
+                "digest": "sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+                "media_type": "image/png",
+                "size": 5
+              },
+              {
+                "digest": "sha256:1212121212121212121212121212121212121212121212121212121212121212",
+                "media_type": "image/png",
+                "size": 7
+              }
+            ]
+          },
+          "object_pointers": [
+            "/images/0",
+            "/images/1"
+          ]
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "no-objects",
+      "note": "A value without objects lists none.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.doc",
+          "version": "1.0",
+          "root": {
+            "type": "Doc"
+          },
+          "types": {
+            "Doc": {
+              "type": "struct",
+              "fields": {
+                "caption": {
+                  "type": "string"
+                },
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "notes": {
+                  "type": "any",
+                  "optional": true
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "caption": "c"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "whole-object",
+      "note": "A port whose schema root is an object: the value is the reference, listed at ''.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.blob",
+          "version": "1.0",
+          "root": {
+            "type": "object",
+            "media_types": [
+              "application/octet-stream"
+            ]
+          },
+          "types": {},
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "media_type": "application/octet-stream",
+            "size": 3
+          },
+          "object_pointers": [
+            ""
+          ]
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "ref-shaped-portable-member-not-listed",
+      "note": "A reference-shaped map in a portable member is exact data and is not listed.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.doc",
+          "version": "1.0",
+          "root": {
+            "type": "Doc"
+          },
+          "types": {
+            "Doc": {
+              "type": "struct",
+              "fields": {
+                "caption": {
+                  "type": "string"
+                },
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "notes": {
+                  "type": "any",
+                  "optional": true
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "caption": "c",
+            "notes": {
+              "r": {
+                "digest": "sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+                "media_type": "image/png",
+                "size": 5
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "object-missing-from-the-list",
+      "note": "A reference at an object position that the list leaves out.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.doc",
+          "version": "1.0",
+          "root": {
+            "type": "Doc"
+          },
+          "types": {
+            "Doc": {
+              "type": "struct",
+              "fields": {
+                "caption": {
+                  "type": "string"
+                },
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "notes": {
+                  "type": "any",
+                  "optional": true
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "caption": "c",
+            "images": [
+              {
+                "digest": "sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+                "media_type": "image/png",
+                "size": 5
+              },
+              {
+                "digest": "sha256:1212121212121212121212121212121212121212121212121212121212121212",
+                "media_type": "image/png",
+                "size": 7
+              }
+            ]
+          },
+          "object_pointers": [
+            "/images/0"
+          ]
+        }
+      },
+      "expected": {
+        "error": "output_objects_invalid"
+      }
+    },
+    {
+      "name": "whole-object-not-listed",
+      "note": "A whole-object value without its entry at ''.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.blob",
+          "version": "1.0",
+          "root": {
+            "type": "object",
+            "media_types": [
+              "application/octet-stream"
+            ]
+          },
+          "types": {},
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "digest": "sha256:abababababababababababababababababababababababababababababababab",
+            "media_type": "application/octet-stream",
+            "size": 3
+          }
+        }
+      },
+      "expected": {
+        "error": "output_objects_invalid"
+      }
+    },
+    {
+      "name": "listed-object-not-at-an-object-position",
+      "note": "An entry that names a portable member: the schema declares no object there.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.doc",
+          "version": "1.0",
+          "root": {
+            "type": "Doc"
+          },
+          "types": {
+            "Doc": {
+              "type": "struct",
+              "fields": {
+                "caption": {
+                  "type": "string"
+                },
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "notes": {
+                  "type": "any",
+                  "optional": true
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "caption": "c",
+            "notes": {
+              "r": {
+                "digest": "sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+                "media_type": "image/png",
+                "size": 5
+              }
+            }
+          },
+          "object_pointers": [
+            "/notes/r"
+          ]
+        }
+      },
+      "expected": {
+        "error": "output_objects_invalid"
+      }
+    },
+    {
+      "name": "listed-object-on-a-port-without-objects",
+      "note": "An entry on a port whose schema declares no object.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.plain",
+          "version": "1.0",
+          "root": {
+            "type": "Plain"
+          },
+          "types": {
+            "Plain": {
+              "type": "struct",
+              "fields": {
+                "x": {
+                  "type": "any"
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "x": {
+              "digest": "sha256:efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+              "media_type": "image/png",
+              "size": 5
+            }
+          },
+          "object_pointers": [
+            "/x"
+          ]
+        }
+      },
+      "expected": {
+        "error": "output_objects_invalid"
+      }
+    },
+    {
+      "name": "object-of-another-media-type",
+      "note": "A reference whose media type the schema does not allow: the value does not conform.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.doc",
+          "version": "1.0",
+          "root": {
+            "type": "Doc"
+          },
+          "types": {
+            "Doc": {
+              "type": "struct",
+              "fields": {
+                "caption": {
+                  "type": "string"
+                },
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "notes": {
+                  "type": "any",
+                  "optional": true
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "caption": "c",
+            "images": [
+              {
+                "digest": "sha256:abababababababababababababababababababababababababababababababab",
+                "media_type": "application/octet-stream",
+                "size": 3
+              }
+            ]
+          },
+          "object_pointers": [
+            "/images/0"
+          ]
+        }
+      },
+      "expected": {
+        "error": "output_schema_invalid"
+      }
+    },
+    {
+      "name": "inline-value-on-an-object-port",
+      "note": "A value that is not a reference where the root is an object.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.blob",
+          "version": "1.0",
+          "root": {
+            "type": "object",
+            "media_types": [
+              "application/octet-stream"
+            ]
+          },
+          "types": {},
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "x": 1
+          }
+        }
+      },
+      "expected": {
+        "error": "output_schema_invalid"
+      }
+    },
+    {
+      "name": "eleven-objects-in-pointer-order",
+      "note": "Pointers are ordered as strings by code point, so /images/10 comes before /images/2.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.many",
+          "version": "1.0",
+          "root": {
+            "type": "Many"
+          },
+          "types": {
+            "Many": {
+              "type": "struct",
+              "fields": {
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "named": {
+                  "type": "map",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": {}
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "images": [
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              }
+            ]
+          },
+          "object_pointers": [
+            "/images/0",
+            "/images/1",
+            "/images/10",
+            "/images/2",
+            "/images/3",
+            "/images/4",
+            "/images/5",
+            "/images/6",
+            "/images/7",
+            "/images/8",
+            "/images/9"
+          ]
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "eleven-objects-in-numeric-order-are-refused",
+      "note": "A list in numeric order is not in pointer order: output_objects.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.many",
+          "version": "1.0",
+          "root": {
+            "type": "Many"
+          },
+          "types": {
+            "Many": {
+              "type": "struct",
+              "fields": {
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "named": {
+                  "type": "map",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": {}
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "images": [
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              }
+            ]
+          },
+          "object_pointers": [
+            "/images/0",
+            "/images/1",
+            "/images/2",
+            "/images/3",
+            "/images/4",
+            "/images/5",
+            "/images/6",
+            "/images/7",
+            "/images/8",
+            "/images/9",
+            "/images/10"
+          ]
+        }
+      },
+      "expected": {
+        "error": "output_objects_invalid"
+      }
+    },
+    {
+      "name": "keys-ordered-by-code-point-not-utf16",
+      "note": "U+FFFF sorts before U+10000 by code point; UTF-16 puts U+10000 first (its surrogate is below U+FFFF). The pointer order is by code point.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.many",
+          "version": "1.0",
+          "root": {
+            "type": "Many"
+          },
+          "types": {
+            "Many": {
+              "type": "struct",
+              "fields": {
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "named": {
+                  "type": "map",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": {}
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "named": {
+              "\uffff": {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              "\ud800\udc00": {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              }
+            }
+          },
+          "object_pointers": [
+            "/named/\uffff",
+            "/named/\ud800\udc00"
+          ]
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "keys-in-utf16-order-are-refused",
+      "note": "The same keys listed in UTF-16 order are not in pointer order: output_objects.",
+      "input": {
+        "schema": {
+          "format": "awere.schema",
+          "id": "example.many",
+          "version": "1.0",
+          "root": {
+            "type": "Many"
+          },
+          "types": {
+            "Many": {
+              "type": "struct",
+              "fields": {
+                "images": {
+                  "type": "list",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": []
+                },
+                "named": {
+                  "type": "map",
+                  "of": {
+                    "type": "object",
+                    "media_types": [
+                      "image/png"
+                    ]
+                  },
+                  "optional": true,
+                  "default": {}
+                }
+              }
+            }
+          },
+          "format_version": 1
+        },
+        "output": {
+          "port": "out",
+          "value": {
+            "named": {
+              "\uffff": {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              },
+              "\ud800\udc00": {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "image/png",
+                "size": 1
+              }
+            }
+          },
+          "object_pointers": [
+            "/named/\ud800\udc00",
+            "/named/\uffff"
+          ]
+        }
+      },
+      "expected": {
+        "error": "output_objects_invalid"
+      }
+    }
+  ]
+}

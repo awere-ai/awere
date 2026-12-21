@@ -1,0 +1,42 @@
+{
+  "format": "awere.run-spec",
+  "version": 1,
+  "components": {
+    "echo": {
+      "path": "echo"
+    }
+  },
+  "instances": {
+    "echo": {
+      "component": "echo"
+    }
+  },
+  "connections": [],
+  "options": {
+    "isolation": "debug",
+    "seed": 1,
+    "end": {
+      "logical_end": "3"
+    },
+    "injections": [
+      {
+        "at": "0",
+        "instance": "echo",
+        "port": "input",
+        "value": "first"
+      },
+      {
+        "at": "1",
+        "instance": "echo",
+        "port": "input",
+        "value": "second"
+      },
+      {
+        "at": "2",
+        "instance": "echo",
+        "port": "input",
+        "value": "third"
+      }
+    ]
+  }
+}

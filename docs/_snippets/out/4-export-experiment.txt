@@ -1,0 +1,11 @@
+wrote experiment export my-study.awere-exp
+  content root: sha256:<digest>
+  4 runs, 2 packages, 4 schemas, 0 sources, 0 attachments
+  changes/ben-forgets.json
+  changes/ben-free.json
+  specs/chloe-free.json
+    /components/meeting.attendee  portable
+    /components/meeting.room  portable
+  specs/meeting-setup.json
+    /components/meeting.attendee  portable
+    /components/meeting.room  portable

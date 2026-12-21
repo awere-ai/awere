@@ -1,0 +1,15 @@
+{
+  "format": "awere.schema",
+  "id": "conf.config",
+  "version": "1.0",
+  "root": {
+    "type": "Root"
+  },
+  "types": {
+    "Root": {
+      "type": "struct",
+      "fields": {}
+    }
+  },
+  "format_version": 1
+}

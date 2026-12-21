@@ -1,0 +1,4 @@
+refused [validity] config_invalid
+  stopped: config of instance chloe at /memory
+  why: /memory: below the minimum 1
+  fix: change the config to conform to meeting.schedule 1.0

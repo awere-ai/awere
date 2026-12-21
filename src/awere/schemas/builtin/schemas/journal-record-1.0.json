@@ -1,0 +1,1624 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.journal-record",
+  "version": "1.0",
+  "description": "The journal payload registry of S7B 7B.1-7B.4. The root is {record_type, record_version, payload}. This schema does not change record bytes or add a payload header. Nullable and heterogeneous tuple forms use any with the exact form described; version selection, conditional fields and replay checks remain in S7B.",
+  "root": {
+    "type": "Record"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "Position": {
+      "type": "list",
+      "of": {
+        "type": "int"
+      },
+      "min_length": 2,
+      "max_length": 2
+    },
+    "NullablePosition": {
+      "type": "any",
+      "description": "A Position [integer ticks, integer microstep], or null."
+    },
+    "NullableText": {
+      "type": "any",
+      "description": "Text, or null. The schema language has no nullable constructor."
+    },
+    "NullableInteger": {
+      "type": "any",
+      "description": "An integer, or null."
+    },
+    "Pointers": {
+      "type": "set",
+      "of": {
+        "type": "string",
+        "pattern": "(/([^~]|~[01])*)*"
+      },
+      "min_length": 1
+    },
+    "WakeOn": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "timers": {
+          "fields": {}
+        },
+        "replies": {
+          "fields": {
+            "ids": {
+              "type": "set",
+              "of": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NullableWakeOn": {
+      "type": "any",
+      "description": "A WakeOn, or null."
+    },
+    "PendingEnd": {
+      "type": "struct",
+      "fields": {
+        "condition": {
+          "type": "string"
+        },
+        "position": {
+          "type": "NullablePosition"
+        },
+        "component": {
+          "type": "NullableText"
+        },
+        "outcome": {
+          "type": "NullableText"
+        },
+        "reason": {
+          "type": "NullableText"
+        }
+      }
+    },
+    "CitedObject": {
+      "type": "struct",
+      "fields": {
+        "scheme": {
+          "type": "string"
+        },
+        "locator": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "media_type": {
+          "type": "NullableText"
+        },
+        "size": {
+          "type": "int",
+          "min": 0
+        }
+      }
+    },
+    "TimerSet": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "at": {
+          "type": "int"
+        }
+      }
+    },
+    "Output": {
+      "type": "struct",
+      "fields": {
+        "port": {
+          "type": "string"
+        },
+        "value": {
+          "type": "any",
+          "optional": true
+        },
+        "value_digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "object_pointers": {
+          "type": "Pointers",
+          "optional": true
+        },
+        "request_id": {
+          "type": "string",
+          "optional": true
+        },
+        "reply_to": {
+          "type": "string",
+          "optional": true
+        },
+        "receiver": {
+          "type": "NullableText"
+        }
+      }
+    },
+    "Result": {
+      "type": "struct",
+      "fields": {
+        "t_end": {
+          "type": "NullableInteger"
+        },
+        "outputs": {
+          "type": "list",
+          "of": {
+            "type": "Output"
+          }
+        },
+        "timers": {
+          "type": "struct",
+          "fields": {
+            "set": {
+              "type": "list",
+              "of": {
+                "type": "TimerSet"
+              }
+            },
+            "cancel": {
+              "type": "list",
+              "of": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "wake_on": {
+          "type": "NullableWakeOn"
+        },
+        "end": {
+          "type": "any",
+          "description": "Null, or {outcome: text, reason: text}."
+        }
+      }
+    },
+    "End": {
+      "type": "struct",
+      "fields": {
+        "outcome": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "Start": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "fresh": {
+          "fields": {}
+        },
+        "restored": {
+          "fields": {
+            "checkpoint": {
+              "type": "CitedObject"
+            },
+            "name": {
+              "type": "string"
+            },
+            "content_digest": {
+              "type": "Digest"
+            }
+          }
+        },
+        "derived": {
+          "fields": {
+            "checkpoint": {
+              "type": "CitedObject"
+            },
+            "name": {
+              "type": "string"
+            },
+            "content_digest": {
+              "type": "Digest"
+            }
+          }
+        }
+      }
+    },
+    "AfterEndOutput": {
+      "type": "list",
+      "of": {
+        "type": "any"
+      },
+      "min_length": 3,
+      "max_length": 3,
+      "description": "[sender text, Position, nonnegative emission index]."
+    },
+    "ComponentCut": {
+      "type": "struct",
+      "fields": {
+        "status": {
+          "type": "string"
+        },
+        "tau": {
+          "type": "Position"
+        },
+        "busy_until": {
+          "type": "NullableInteger"
+        },
+        "timers": {
+          "type": "list",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "any"
+            },
+            "min_length": 4,
+            "max_length": 4
+          }
+        },
+        "pending": {
+          "type": "list",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "any"
+            },
+            "min_length": 2,
+            "max_length": 2
+          }
+        },
+        "held": {
+          "type": "list",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "any"
+            },
+            "min_length": 2,
+            "max_length": 2
+          }
+        },
+        "wake_on": {
+          "type": "NullableText"
+        }
+      }
+    },
+    "Cut": {
+      "type": "struct",
+      "fields": {
+        "time": {
+          "type": "int"
+        },
+        "components": {
+          "type": "map",
+          "of": {
+            "type": "ComponentCut"
+          }
+        }
+      }
+    },
+    "CheckpointCut": {
+      "type": "map",
+      "of": {
+        "type": "any"
+      },
+      "description": "A checkpoint cut of S7 7.11.4; its fields depend on checkpoint kind."
+    },
+    "GrantedDevice": {
+      "type": "struct",
+      "fields": {
+        "kind": {
+          "type": "string",
+          "min_length": 1
+        },
+        "driver": {
+          "type": "string",
+          "min_length": 1
+        },
+        "model": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "driver_version": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "pci": {
+          "type": "string",
+          "pattern": "[0-9a-f]{4}:[0-9a-f]{4}",
+          "optional": true
+        }
+      }
+    },
+    "InstanceContainment": {
+      "type": "struct",
+      "fields": {
+        "level": {
+          "type": "enum",
+          "values": [
+            "L2",
+            "debug",
+            "peer"
+          ]
+        },
+        "backend": {
+          "type": "string",
+          "optional": true
+        },
+        "profile": {
+          "type": "Digest",
+          "optional": true
+        },
+        "image": {
+          "type": "Digest",
+          "optional": true
+        },
+        "preset": {
+          "type": "string",
+          "optional": true
+        },
+        "tags": {
+          "type": "list",
+          "of": {
+            "type": "any"
+          },
+          "optional": true
+        },
+        "devices": {
+          "type": "list",
+          "of": {
+            "type": "GrantedDevice"
+          },
+          "min_length": 1,
+          "optional": true
+        },
+        "gpu_mounts_digest": {
+          "type": "Digest",
+          "optional": true
+        }
+      }
+    },
+    "Containment": {
+      "type": "struct",
+      "fields": {
+        "instances": {
+          "type": "map",
+          "of": {
+            "type": "InstanceContainment"
+          }
+        },
+        "backends": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          }
+        },
+        "probes": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          }
+        },
+        "resources": {
+          "type": "string"
+        },
+        "network": {
+          "type": "any"
+        }
+      }
+    },
+    "AttemptStarted": {
+      "type": "struct",
+      "fields": {
+        "run_id": {
+          "type": "string"
+        },
+        "attempt": {
+          "type": "string"
+        },
+        "start": {
+          "type": "Start"
+        },
+        "lock_digest": {
+          "type": "Digest"
+        },
+        "framework_version": {
+          "type": "string"
+        },
+        "framework_digest": {
+          "type": "Digest"
+        },
+        "sources": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          }
+        },
+        "engineering": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          }
+        },
+        "recording": {
+          "type": "struct",
+          "fields": {
+            "messages": {
+              "type": "enum",
+              "values": [
+                "digest",
+                "full"
+              ]
+            },
+            "fidelity": {
+              "type": "map",
+              "of": {
+                "type": "map",
+                "of": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "durability": {
+          "type": "enum",
+          "values": [
+            "consistent_prefix",
+            "strict"
+          ]
+        },
+        "failure_preset": {
+          "type": "string"
+        },
+        "component_versions": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          }
+        },
+        "containment": {
+          "type": "Containment"
+        },
+        "acknowledged_effects": {
+          "type": "list",
+          "of": {
+            "type": "AcknowledgedEffect"
+          }
+        },
+        "substitution_checks": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          }
+        },
+        "views": {
+          "type": "any"
+        },
+        "state_digest": {
+          "type": "Digest",
+          "optional": true
+        }
+      }
+    },
+    "Initialized": {
+      "type": "struct",
+      "fields": {
+        "timers": {
+          "type": "map",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "TimerSet"
+            }
+          }
+        },
+        "state_digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "Called": {
+      "type": "struct",
+      "fields": {
+        "execution": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "string"
+        },
+        "eager": {
+          "type": "bool"
+        },
+        "bound": {
+          "type": "NullablePosition"
+        },
+        "elapsed": {
+          "type": "map",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        },
+        "t": {
+          "type": "int"
+        },
+        "batch": {
+          "type": "NullablePosition"
+        },
+        "timers": {
+          "type": "set",
+          "of": {
+            "type": "string"
+          }
+        },
+        "inputs": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Committed": {
+      "type": "struct",
+      "fields": {
+        "execution": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "string"
+        },
+        "result": {
+          "type": "Result"
+        },
+        "measured_duration": {
+          "type": "NullableInteger"
+        },
+        "elapsed": {
+          "type": "map",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        },
+        "position": {
+          "type": "Position"
+        },
+        "tau": {
+          "type": "Position"
+        },
+        "deliveries": {
+          "type": "list",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "string"
+            }
+          }
+        },
+        "added": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "result_digest": {
+          "type": "Digest"
+        },
+        "charge": {
+          "type": "any",
+          "description": "Positive integer, or null when no charge applies."
+        },
+        "round_trip": {
+          "type": "any",
+          "description": "Nonnegative integer nanoseconds, or null."
+        },
+        "task_steps": {
+          "type": "any",
+          "description": "List of task ids, or null when unavailable."
+        }
+      }
+    },
+    "Rejected": {
+      "type": "struct",
+      "fields": {
+        "execution": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "string"
+        },
+        "result": {
+          "type": "Result"
+        },
+        "measured_duration": {
+          "type": "NullableInteger"
+        },
+        "violation": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "Violation": {
+      "type": "struct",
+      "fields": {
+        "instance": {
+          "type": "string"
+        },
+        "execution": {
+          "type": "NullableText"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "InstanceInitialized": {
+      "type": "struct",
+      "fields": {
+        "instance": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "config": {
+          "type": "any"
+        },
+        "add_time": {
+          "type": "int"
+        },
+        "timers": {
+          "type": "list",
+          "of": {
+            "type": "TimerSet"
+          }
+        }
+      }
+    },
+    "FrameworkEvent": {
+      "type": "struct",
+      "fields": {
+        "kind": {
+          "type": "string"
+        },
+        "position": {
+          "type": "NullablePosition"
+        },
+        "elapsed": {
+          "type": "map",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        },
+        "removed": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "released": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "cut": {
+          "type": "any",
+          "description": "Cut for a checkpoint, null otherwise."
+        }
+      }
+    },
+    "Stopped": {
+      "type": "union",
+      "by": "kind",
+      "common": {
+        "excluded": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      },
+      "variants": {
+        "user_stop": {
+          "fields": {}
+        },
+        "failure": {
+          "fields": {
+            "component": {
+              "type": "string"
+            },
+            "outcome": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "Dropped": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "receiver": {
+          "type": "string"
+        },
+        "effective": {
+          "type": "Position"
+        },
+        "reason": {
+          "type": "enum",
+          "values": [
+            "before_activation",
+            "receiver_ended",
+            "receiver_removed",
+            "sender_removed"
+          ]
+        }
+      }
+    },
+    "DynamicInstance": {
+      "type": "struct",
+      "fields": {
+        "requester": {
+          "type": "string"
+        },
+        "position": {
+          "type": "Position"
+        },
+        "emission": {
+          "type": "int",
+          "min": 0
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "add",
+            "remove"
+          ]
+        },
+        "group": {
+          "type": "NullableText"
+        },
+        "instance": {
+          "type": "NullableText"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "NullableText"
+        }
+      }
+    },
+    "Ended": {
+      "type": "struct",
+      "fields": {
+        "ends": {
+          "type": "list",
+          "of": {
+            "type": "PendingEnd"
+          },
+          "min_length": 1
+        },
+        "held": {
+          "type": "map",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "string"
+            }
+          }
+        },
+        "unanswered": {
+          "type": "map",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "string"
+            }
+          }
+        },
+        "pending": {
+          "type": "map",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "string"
+            }
+          }
+        },
+        "violations": {
+          "type": "map",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        },
+        "final_tau": {
+          "type": "map",
+          "of": {
+            "type": "Position"
+          }
+        },
+        "ran_past": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "after_end": {
+          "type": "list",
+          "of": {
+            "type": "AfterEndOutput"
+          }
+        }
+      }
+    },
+    "CheckpointPublished": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "checkpoint": {
+          "type": "CitedObject"
+        },
+        "content_digest": {
+          "type": "Digest"
+        },
+        "state_digest": {
+          "type": "Digest"
+        },
+        "cut": {
+          "type": "CheckpointCut"
+        },
+        "excluded": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "type": "struct",
+      "fields": {
+        "failure": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
+        },
+        "finder": {
+          "type": "string"
+        },
+        "phase": {
+          "type": "string"
+        },
+        "validity": {
+          "type": "bool"
+        },
+        "uncertain": {
+          "type": "bool"
+        },
+        "repeats": {
+          "type": "bool"
+        },
+        "code": {
+          "type": "NullableText"
+        },
+        "message": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "any"
+        },
+        "diagnosis": {
+          "type": "any"
+        },
+        "inputs": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "position": {
+          "type": "struct",
+          "fields": {
+            "failed_execution": {
+              "type": "NullableText"
+            },
+            "batch": {
+              "type": "NullablePosition",
+              "optional": true
+            },
+            "last_commit": {
+              "type": "NullablePosition",
+              "optional": true
+            }
+          }
+        },
+        "log": {
+          "type": "CitedObject",
+          "optional": true
+        }
+      }
+    },
+    "Retried": {
+      "type": "struct",
+      "fields": {
+        "execution": {
+          "type": "string"
+        },
+        "failed": {
+          "type": "string"
+        },
+        "retry": {
+          "type": "int",
+          "min": 1
+        },
+        "failure": {
+          "type": "string"
+        },
+        "backoff": {
+          "type": "number",
+          "min": 0
+        }
+      }
+    },
+    "Held": {
+      "type": "struct",
+      "description": "The hold observed by retry verification. while_held records whether an earlier hold stays in force.",
+      "fields": {
+        "kind": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "NullableText"
+        },
+        "failure": {
+          "type": "NullableText"
+        },
+        "reason": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          }
+        },
+        "resumable": {
+          "type": "bool"
+        },
+        "log": {
+          "type": "any"
+        },
+        "while_held": {
+          "type": "bool"
+        }
+      }
+    },
+    "HoldExpired": {
+      "type": "struct",
+      "fields": {
+        "hold": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "type": "struct",
+      "fields": {}
+    },
+    "Resumed": {
+      "type": "union",
+      "by": "from",
+      "variants": {
+        "pause": {
+          "fields": {}
+        },
+        "hold": {
+          "fields": {
+            "hold": {
+              "type": "struct",
+              "fields": {
+                "kind": {
+                  "type": "string"
+                },
+                "instance": {
+                  "type": "NullableText"
+                },
+                "failure": {
+                  "type": "NullableText"
+                },
+                "reason": {
+                  "type": "map",
+                  "of": {
+                    "type": "any"
+                  }
+                },
+                "resumable": {
+                  "type": "bool"
+                },
+                "log": {
+                  "type": "any"
+                },
+                "operator_reissues": {
+                  "type": "list",
+                  "of": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "The resume authority used by retry verification. A hold resume repeats the active hold and gives the executions it authorizes the operator to reissue."
+    },
+    "CaughtUp": {
+      "type": "struct",
+      "fields": {
+        "phase": {
+          "type": "enum",
+          "values": [
+            "diverged",
+            "failed",
+            "finished",
+            "started"
+          ]
+        },
+        "instance": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "executions": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "execution": {
+          "type": "NullableText",
+          "optional": true,
+          "description": "Phase diverged only: the execution whose repetition differed, or null when initialization differed."
+        },
+        "differs": {
+          "type": "string",
+          "optional": true
+        },
+        "snapshot": {
+          "type": "NullableText",
+          "optional": true
+        },
+        "attempts": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "calls": {
+          "type": "int",
+          "min": 0,
+          "optional": true
+        }
+      }
+    },
+    "AttemptEnded": {
+      "type": "struct",
+      "description": "The terminal observation. checkpoint is the failure-boundary checkpoint name or null.",
+      "fields": {
+        "state": {
+          "type": "string"
+        },
+        "condition": {
+          "type": "NullableText"
+        },
+        "violations": {
+          "type": "map",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        },
+        "retried": {
+          "type": "int",
+          "min": 0
+        },
+        "not_deterministic": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "checkpoint": {
+          "type": "NullableText"
+        },
+        "tags": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "HostStarted": {
+      "type": "struct",
+      "fields": {
+        "instance": {
+          "type": "string"
+        },
+        "implementation": {
+          "type": "any",
+          "description": "Null, or {name: text, version: text}, the implementation claimed by the host."
+        }
+      }
+    },
+    "OutputsCaptured": {
+      "type": "struct",
+      "fields": {
+        "instance": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "directories": {
+          "type": "map",
+          "of": {
+            "type": "CitedObject"
+          }
+        },
+        "refused": {
+          "type": "map",
+          "of": {
+            "type": "struct",
+            "fields": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Evidence": {
+      "type": "struct",
+      "fields": {
+        "instance": {
+          "type": "string"
+        },
+        "execution": {
+          "type": "NullableText"
+        },
+        "sequence": {
+          "type": "int",
+          "min": 1
+        },
+        "tag": {
+          "type": "NullableText"
+        },
+        "record": {
+          "type": "CitedObject"
+        },
+        "object_pointers": {
+          "type": "set",
+          "of": {
+            "type": "string",
+            "pattern": "(/([^~]|~[01])*)*"
+          }
+        }
+      }
+    },
+    "Network": {
+      "type": "union",
+      "by": "phase",
+      "common": {
+        "network": {
+          "type": "int",
+          "min": 1
+        },
+        "source": {
+          "type": "string"
+        },
+        "execution": {
+          "type": "NullableText"
+        },
+        "t": {
+          "type": "NullableInteger"
+        },
+        "route": {
+          "type": "NullableText"
+        }
+      },
+      "variants": {
+        "intent": {
+          "fields": {
+            "source_execution": {
+              "type": "NullableText"
+            },
+            "authority": {
+              "type": "NullableText"
+            },
+            "source_mode": {
+              "type": "enum",
+              "values": [
+                "live"
+              ]
+            },
+            "credential": {
+              "type": "NullableText"
+            },
+            "visibility": {
+              "type": "string"
+            },
+            "request": {
+              "type": "any"
+            },
+            "response": {
+              "type": "any"
+            },
+            "outcome": {
+              "type": "NullableText"
+            },
+            "code": {
+              "type": "NullableText"
+            },
+            "resolved": {
+              "type": "any"
+            },
+            "address": {
+              "type": "NullableText"
+            },
+            "wall": {
+              "type": "list",
+              "of": {
+                "type": "any"
+              },
+              "min_length": 2,
+              "max_length": 2
+            },
+            "bytes": {
+              "type": "struct",
+              "fields": {
+                "request": {
+                  "type": "int",
+                  "min": 0
+                },
+                "response": {
+                  "type": "int",
+                  "min": 0
+                }
+              }
+            },
+            "interval": {
+              "type": "any",
+              "optional": true
+            },
+            "charge": {
+              "type": "any",
+              "optional": true
+            },
+            "task": {
+              "type": "struct",
+              "fields": {
+                "id": {
+                  "type": "string"
+                },
+                "sent": {
+                  "type": "int",
+                  "min": 0
+                },
+                "taken": {
+                  "type": "NullableInteger"
+                }
+              },
+              "optional": true
+            },
+            "detail": {
+              "type": "string",
+              "optional": true
+            },
+            "duration": {
+              "type": "any",
+              "optional": true
+            }
+          }
+        },
+        "settled": {
+          "fields": {
+            "source_execution": {
+              "type": "NullableText"
+            },
+            "authority": {
+              "type": "NullableText"
+            },
+            "source_mode": {
+              "type": "enum",
+              "values": [
+                "cached",
+                "live",
+                "recorded"
+              ]
+            },
+            "credential": {
+              "type": "NullableText"
+            },
+            "visibility": {
+              "type": "string"
+            },
+            "request": {
+              "type": "any"
+            },
+            "response": {
+              "type": "any"
+            },
+            "outcome": {
+              "type": "NullableText"
+            },
+            "code": {
+              "type": "NullableText"
+            },
+            "resolved": {
+              "type": "any"
+            },
+            "condition_resolved": {
+              "type": "bool",
+              "optional": true,
+              "description": "Resolution in the original condition of a played-back exchange. When absent, use resolved."
+            },
+            "address": {
+              "type": "NullableText"
+            },
+            "wall": {
+              "type": "list",
+              "of": {
+                "type": "any"
+              },
+              "min_length": 2,
+              "max_length": 2
+            },
+            "bytes": {
+              "type": "struct",
+              "fields": {
+                "request": {
+                  "type": "int",
+                  "min": 0
+                },
+                "response": {
+                  "type": "int",
+                  "min": 0
+                }
+              }
+            },
+            "interval": {
+              "type": "any",
+              "optional": true
+            },
+            "order_interval": {
+              "type": "list",
+              "of": {
+                "type": "int",
+                "min": 0
+              },
+              "min_length": 2,
+              "max_length": 2,
+              "optional": true,
+              "description": "Arrival and reply release in the source exchange, in monotonic nanoseconds."
+            },
+            "charge": {
+              "type": "any",
+              "description": "Null, {duration}, {duration, by}, or {interval}, as described in S7B 7B.4."
+            },
+            "task": {
+              "type": "struct",
+              "fields": {
+                "id": {
+                  "type": "string"
+                },
+                "sent": {
+                  "type": "int",
+                  "min": 0
+                },
+                "taken": {
+                  "type": "NullableInteger"
+                }
+              },
+              "optional": true
+            },
+            "detail": {
+              "type": "string",
+              "optional": true
+            },
+            "duration": {
+              "type": "any",
+              "optional": true
+            },
+            "recording_entry": {
+              "type": "any",
+              "description": "Zero-based index when a recording entry was served, or null. A non-null index requires a route and execution."
+            }
+          }
+        },
+        "segment": {
+          "fields": {
+            "offset": {
+              "type": "int",
+              "min": 0
+            },
+            "size": {
+              "type": "int",
+              "min": 0
+            },
+            "digest": {
+              "type": "Digest"
+            },
+            "response": {
+              "type": "struct",
+              "fields": {
+                "status": {
+                  "type": "int"
+                },
+                "headers": {
+                  "type": "list",
+                  "of": {
+                    "type": "list",
+                    "of": {
+                      "type": "string"
+                    },
+                    "min_length": 2,
+                    "max_length": 2
+                  }
+                }
+              },
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "Record": {
+      "type": "struct",
+      "description": "The payload header. Each record type has one version. Select the named payload type by record_type (snake_case to CamelCase, without run.). The schema language cannot dispatch by an external header.",
+      "fields": {
+        "record_type": {
+          "type": "enum",
+          "values": [
+            "run.attempt_ended",
+            "run.attempt_started",
+            "run.called",
+            "run.caught_up",
+            "run.checkpoint_published",
+            "run.committed",
+            "run.dropped",
+            "run.dynamic_instance",
+            "run.ended",
+            "run.evidence",
+            "run.failed",
+            "run.framework_event",
+            "run.held",
+            "run.hold_expired",
+            "run.host_started",
+            "run.initialized",
+            "run.instance_initialized",
+            "run.network",
+            "run.outputs_captured",
+            "run.paused",
+            "run.pending_end",
+            "run.recording_selected",
+            "run.rejected",
+            "run.resumed",
+            "run.retried",
+            "run.stopped",
+            "run.violation"
+          ]
+        },
+        "record_version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "payload": {
+          "type": "any",
+          "description": "Validate separately against the named payload type selected by the header (S7B 7B.3 and 7B.4)."
+        }
+      }
+    },
+    "AcknowledgedEffect": {
+      "type": "struct",
+      "description": "An external effect acknowledged before restore or derive (S7 7.13.5, S9 9.10.7).",
+      "fields": {
+        "attempt": {
+          "type": "string"
+        },
+        "network": {
+          "type": "int",
+          "min": 1
+        },
+        "route": {
+          "type": "string"
+        },
+        "execution": {
+          "type": "NullableText"
+        },
+        "outcome": {
+          "type": "NullableText"
+        },
+        "uncertain": {
+          "type": "bool"
+        },
+        "package": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    },
+    "RecordingSelected": {
+      "type": "struct",
+      "fields": {
+        "network": {
+          "type": "int",
+          "min": 1
+        },
+        "route": {
+          "type": "string"
+        },
+        "execution": {
+          "type": "NullableText"
+        },
+        "entry": {
+          "type": "int",
+          "min": 0,
+          "description": "The zero-based index in the locked reply list."
+        },
+        "cursor": {
+          "type": "string",
+          "optional": true,
+          "description": "Present together with position, or both omitted."
+        },
+        "position": {
+          "type": "int",
+          "min": 0,
+          "optional": true,
+          "description": "Present together with cursor, or both omitted."
+        }
+      }
+    }
+  }
+}

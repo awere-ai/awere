@@ -1,0 +1,9 @@
+4 s  attempt 1  room  {"speaker":"ana","text":"I can't do Tuesday. How about Wednesday?"}
+5 s  attempt 1  room  {"speaker":"ben","text":"I can't do Wednesday. How about Monday?"}
+6 s  attempt 1  room  {"speaker":"chloe","text":"I can't do Monday. How about Thursday?"}
+7 s  attempt 1  room  {"speaker":"ana","text":"Thursday works for me."}
+8 s  attempt 1  room  {"speaker":"ben","text":"I can't do Thursday. How about Monday?"}
+9 s  attempt 1  room  {"speaker":"chloe","text":"I can't do Monday. How about Friday?"}
+10 s  attempt 1  room  {"speaker":"ana","text":"Friday works for me."}
+11 s  attempt 1  room  {"speaker":"ben","text":"Friday works for me."}
+11 s  attempt 1  room  {"day":"Friday","messages":11}

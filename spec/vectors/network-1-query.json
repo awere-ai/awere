@@ -1,0 +1,11 @@
+{
+  "description": "Query allow-list admission under S9 9.6.8 step 5",
+  "layout": "Each input gives the route query list (null for absent), optional credential query position and request substitution query positions, and the request's query items. The expected result gives the admitted items, or a denial code and its journal detail.",
+  "cases": [
+    {"name": "listed", "input": {"list": ["beta"], "items": ["beta=true", "beta=false"]}, "expected": {"items": ["beta=true", "beta=false"]}},
+    {"name": "unlisted", "input": {"list": [], "items": ["beta=true"]}, "expected": {"code": "query_not_allowed", "detail": "beta"}},
+    {"name": "credential-position", "input": {"list": [], "credential": "key", "items": ["key=placeholder"]}, "expected": {"items": ["key=placeholder"]}},
+    {"name": "request-substitution", "input": {"list": [], "substitutions": ["account"], "items": ["account=placeholder"]}, "expected": {"items": ["account=placeholder"]}},
+    {"name": "absent-list", "input": {"list": null, "items": ["beta=true"]}, "expected": {"items": ["beta=true"]}}
+  ]
+}

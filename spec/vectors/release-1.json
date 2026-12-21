@@ -1,0 +1,652 @@
+{
+  "description": "Release directory verification (S2 2.3.1). Materialize the manifest as awere-release.json unless null, the component manifests at components/<name>/manifest.json and the files at their relative paths. Write each JSON value with sorted keys, no whitespace or trailing newline. Each component has a bundle containing only an executable host of the given text. Digests use the package framing and canonical JSON independently of the reader. A case with a base starts from the named case's input. Its ordered changes set or remove values at the given JSON Pointers.",
+  "host": "#!/bin/sh\nexec true\n",
+  "cases": [
+    {
+      "name": "two-components-with-foreign-schema",
+      "input": {
+        "manifest": {
+          "format": "awere.release",
+          "version": 1,
+          "name": "alice.echo",
+          "release_version": "1.0.0-rc.1",
+          "components": {
+            "first": {
+              "digest": "sha256:39ad41a9de55283027e9073921472731bef93bacf34ac576416db1a31b8ae982"
+            },
+            "second": {
+              "digest": "sha256:1e8e6a06feee01b87a96b70a2b82bd841db4806b4ef31dfdc1f49c9fee31c908"
+            }
+          },
+          "schemas": [
+            {
+              "id": "alice.echo.config",
+              "version": "1.0",
+              "digest": "sha256:97ec35906659df5306d5d7a622b200dbda8cc8ce6eef3ee2382a38ac706e1ec7",
+              "vectors": "sha256:7c2144d7b23dc1c0b4953e32fbc65c4643fec256934a2989b70d8bcc2b3e5929"
+            },
+            {
+              "id": "shared.echo.config",
+              "version": "1.0",
+              "digest": "sha256:fab28059fbb2c85a4ef0a9b0cfae083db962df88270d9ad4323fa851a3a0581b"
+            }
+          ]
+        },
+        "components": {
+          "first": {
+            "format": "awere.manifest",
+            "version": 1,
+            "entry": "echo",
+            "host": {
+              "command": [
+                "host"
+              ]
+            },
+            "ports": [],
+            "config_schema": {
+              "id": "alice.echo.config",
+              "version": "1.0"
+            },
+            "protocol": {
+              "versions": {
+                "1": {
+                  "minor_min": 0,
+                  "minor_max": 0
+                }
+              }
+            }
+          },
+          "second": {
+            "format": "awere.manifest",
+            "version": 1,
+            "entry": "echo",
+            "host": {
+              "command": [
+                "host"
+              ]
+            },
+            "ports": [],
+            "config_schema": {
+              "id": "shared.echo.config",
+              "version": "1.0"
+            },
+            "protocol": {
+              "versions": {
+                "1": {
+                  "minor_min": 0,
+                  "minor_max": 0
+                }
+              }
+            }
+          }
+        },
+        "files": {
+          "schemas/alice.echo.config/1.0.json": {
+            "format": "awere.schema",
+            "format_version": 1,
+            "id": "alice.echo.config",
+            "version": "1.0",
+            "root": {
+              "type": "string"
+            },
+            "types": {}
+          },
+          "vectors/alice.echo.config/1.0.json": {
+            "format": "awere.schema-vectors",
+            "version": 1,
+            "cases": [
+              {
+                "name": "text",
+                "value": "hi",
+                "ok": "hi"
+              }
+            ]
+          },
+          "schemas/shared.echo.config/1.0.json": {
+            "format": "awere.schema",
+            "format_version": 1,
+            "id": "shared.echo.config",
+            "version": "1.0",
+            "root": {
+              "type": "string"
+            },
+            "types": {}
+          }
+        }
+      },
+      "expected": {
+        "digest": "sha256:a9e64799fbdb64754dab572e6c7822897d67db79388848fe06adf67c1fab55a7"
+      }
+    },
+    {
+      "name": "schemas-only",
+      "input": {
+        "manifest": {
+          "format": "awere.release",
+          "version": 1,
+          "name": "alice.echo",
+          "release_version": "1.0.0-rc.1",
+          "components": {},
+          "schemas": [
+            {
+              "id": "alice.echo.config",
+              "version": "1.0",
+              "digest": "sha256:97ec35906659df5306d5d7a622b200dbda8cc8ce6eef3ee2382a38ac706e1ec7"
+            },
+            {
+              "id": "alice.echo.config",
+              "version": "1.2",
+              "digest": "sha256:21abcb37fda0fac112d2ff410c041cc8ba0745556c31f4a2f9748ec4cb370a46"
+            },
+            {
+              "id": "alice.echo.config",
+              "version": "1.10",
+              "digest": "sha256:a672a64037a111bbf18af406e89093e75fc7ffc924b850d27fd03af1a3b44bd0"
+            }
+          ]
+        },
+        "components": {},
+        "files": {
+          "schemas/alice.echo.config/1.0.json": {
+            "format": "awere.schema",
+            "format_version": 1,
+            "id": "alice.echo.config",
+            "version": "1.0",
+            "root": {
+              "type": "string"
+            },
+            "types": {}
+          },
+          "schemas/alice.echo.config/1.2.json": {
+            "format": "awere.schema",
+            "format_version": 1,
+            "id": "alice.echo.config",
+            "version": "1.2",
+            "root": {
+              "type": "string"
+            },
+            "types": {}
+          },
+          "schemas/alice.echo.config/1.10.json": {
+            "format": "awere.schema",
+            "format_version": 1,
+            "id": "alice.echo.config",
+            "version": "1.10",
+            "root": {
+              "type": "string"
+            },
+            "types": {}
+          }
+        }
+      },
+      "expected": {
+        "digest": "sha256:6195f61c561a3767c1e80de8d1808fc6aa1e98c87366428f8d90d635e033899f"
+      }
+    },
+    {
+      "name": "components-only",
+      "input": {
+        "manifest": {
+          "format": "awere.release",
+          "version": 1,
+          "name": "alice.echo",
+          "release_version": "1.0.0-rc.1",
+          "components": {
+            "first": {
+              "digest": "sha256:1e8e6a06feee01b87a96b70a2b82bd841db4806b4ef31dfdc1f49c9fee31c908"
+            }
+          },
+          "schemas": []
+        },
+        "components": {
+          "first": {
+            "format": "awere.manifest",
+            "version": 1,
+            "entry": "echo",
+            "host": {
+              "command": [
+                "host"
+              ]
+            },
+            "ports": [],
+            "config_schema": {
+              "id": "shared.echo.config",
+              "version": "1.0"
+            },
+            "protocol": {
+              "versions": {
+                "1": {
+                  "minor_min": 0,
+                  "minor_max": 0
+                }
+              }
+            }
+          }
+        },
+        "files": {}
+      },
+      "expected": {
+        "digest": "sha256:7c6ebadc150d9180f8592b432d1249e8b6706b09b2a488e48beed165b38cd716"
+      }
+    },
+    {
+      "name": "network-package",
+      "input": {
+        "manifest": {
+          "format": "awere.release",
+          "version": 1,
+          "name": "alice.echo",
+          "release_version": "1.0.0-rc.1",
+          "components": {
+            "echo-server": {
+              "digest": "sha256:93f72e5cf3e00d4dd78870a59569fc998ea65bd8e5cd552091ebe24f7ff39307"
+            }
+          },
+          "schemas": []
+        },
+        "components": {
+          "echo-server": {
+            "format": "awere.network-package",
+            "version": 1,
+            "package": "echo",
+            "image": {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            "names": [
+              "echo.test"
+            ],
+            "ports": [
+              {
+                "port": 8080,
+                "protocol": "http"
+              }
+            ],
+            "start": [
+              "host"
+            ],
+            "readiness": {
+              "port": 8080,
+              "path": "/",
+              "timeout": "1"
+            },
+            "concurrency": 1
+          }
+        },
+        "files": {}
+      },
+      "expected": {
+        "digest": "sha256:e62699193706231329c5911c2324484c12dcb861c321b219b93c0f3cd3f3eb8f"
+      }
+    },
+    {
+      "name": "wrong-format",
+      "expected": {
+        "error": "release_invalid"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/format",
+          "value": "different"
+        }
+      ]
+    },
+    {
+      "name": "missing-version",
+      "expected": {
+        "error": "release_invalid"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "remove": "/manifest/version"
+        }
+      ]
+    },
+    {
+      "name": "unsupported-version",
+      "expected": {
+        "error": "version_unsupported"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/version",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "release-version",
+      "expected": {
+        "error": "release_version_invalid"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/release_version",
+          "value": "1.0.0+build"
+        }
+      ]
+    },
+    {
+      "name": "invalid-name",
+      "expected": {
+        "error": "release_invalid"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/name",
+          "value": "Alice..echo"
+        }
+      ]
+    },
+    {
+      "name": "reserved-name",
+      "expected": {
+        "error": "release_name_reserved"
+      },
+      "base": "components-only",
+      "changes": [
+        {
+          "set": "/manifest/name",
+          "value": "awere.echo"
+        }
+      ]
+    },
+    {
+      "name": "partial-index",
+      "expected": {
+        "error": "release_invalid"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "remove": "/manifest/schemas"
+        }
+      ]
+    },
+    {
+      "name": "source",
+      "expected": {
+        "error": "release_not_packed"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "remove": "/manifest/components"
+        },
+        {
+          "remove": "/manifest/schemas"
+        }
+      ]
+    },
+    {
+      "name": "unknown-entry",
+      "expected": {
+        "error": "release_entry_unknown"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/files/README.json",
+          "value": {}
+        }
+      ]
+    },
+    {
+      "name": "vectors-without-a-schema",
+      "expected": {
+        "error": "release_entry_unknown"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/files/vectors~1alice.echo.missing~11.0.json",
+          "value": {
+            "format": "awere.schema-vectors",
+            "version": 1,
+            "cases": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "nul-in-id",
+      "expected": {
+        "error": "release_invalid"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/schemas/0/id",
+          "value": "alice.echo.\u0000bad"
+        }
+      ]
+    },
+    {
+      "name": "invalid-digest",
+      "expected": {
+        "error": "release_invalid"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/components/first/digest",
+          "value": "sha256:123"
+        }
+      ]
+    },
+    {
+      "name": "component-missing",
+      "expected": {
+        "error": "release_index_mismatch"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "remove": "/components/first"
+        }
+      ]
+    },
+    {
+      "name": "wrong-component-digest",
+      "expected": {
+        "error": "release_index_mismatch"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/components/first/digest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "wrong-schema-digest",
+      "expected": {
+        "error": "release_index_mismatch"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/schemas/0/digest",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "wrong-vectors-digest",
+      "expected": {
+        "error": "release_index_mismatch"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/schemas/0/vectors",
+          "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "wrong-schema-order",
+      "expected": {
+        "error": "release_index_mismatch"
+      },
+      "base": "schemas-only",
+      "changes": [
+        {
+          "set": "/manifest/schemas/0/digest",
+          "value": "sha256:a672a64037a111bbf18af406e89093e75fc7ffc924b850d27fd03af1a3b44bd0"
+        },
+        {
+          "set": "/manifest/schemas/0/version",
+          "value": "1.10"
+        },
+        {
+          "set": "/manifest/schemas/2/digest",
+          "value": "sha256:97ec35906659df5306d5d7a622b200dbda8cc8ce6eef3ee2382a38ac706e1ec7"
+        },
+        {
+          "set": "/manifest/schemas/2/version",
+          "value": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "duplicate-schema-row",
+      "expected": {
+        "error": "schema_duplicate"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/manifest/schemas",
+          "value": [
+            {
+              "id": "alice.echo.config",
+              "version": "1.0",
+              "digest": "sha256:97ec35906659df5306d5d7a622b200dbda8cc8ce6eef3ee2382a38ac706e1ec7",
+              "vectors": "sha256:7c2144d7b23dc1c0b4953e32fbc65c4643fec256934a2989b70d8bcc2b3e5929"
+            },
+            {
+              "id": "shared.echo.config",
+              "version": "1.0",
+              "digest": "sha256:fab28059fbb2c85a4ef0a9b0cfae083db962df88270d9ad4323fa851a3a0581b"
+            },
+            {
+              "id": "alice.echo.config",
+              "version": "1.0",
+              "digest": "sha256:97ec35906659df5306d5d7a622b200dbda8cc8ce6eef3ee2382a38ac706e1ec7",
+              "vectors": "sha256:7c2144d7b23dc1c0b4953e32fbc65c4643fec256934a2989b70d8bcc2b3e5929"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "foreign-unreferenced",
+      "expected": {
+        "error": "schema_id_outside_release"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/components/second/config_schema/version",
+          "value": "1.1"
+        }
+      ]
+    },
+    {
+      "name": "built-in",
+      "expected": {
+        "error": "schema_id_builtin"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/files/schemas~1awere.release~11.0.json",
+          "value": {
+            "format": "awere.schema",
+            "format_version": 1,
+            "id": "awere.release",
+            "version": "1.0",
+            "root": {
+              "type": "string"
+            },
+            "types": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "wrong-schema-path",
+      "expected": {
+        "error": "schema_file_name_invalid"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "remove": "/files/schemas~1alice.echo.config~11.0.json"
+        },
+        {
+          "set": "/files/schemas~1alice.echo.config~11.4.json",
+          "value": {
+            "format": "awere.schema",
+            "format_version": 1,
+            "id": "alice.echo.config",
+            "version": "1.0",
+            "root": {
+              "type": "string"
+            },
+            "types": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "bad-minor",
+      "expected": {
+        "error": "schema_minor_invalid"
+      },
+      "base": "schemas-only",
+      "changes": [
+        {
+          "set": "/files/schemas~1alice.echo.config~11.2.json/root/type",
+          "value": "int"
+        }
+      ]
+    },
+    {
+      "name": "vector-failed",
+      "expected": {
+        "error": "schema_vector_failed"
+      },
+      "base": "two-components-with-foreign-schema",
+      "changes": [
+        {
+          "set": "/files/vectors~1alice.echo.config~11.0.json/cases/0/ok",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "name": "unknown-file-without-manifest",
+      "expected": {
+        "error": "release_invalid"
+      },
+      "input": {
+        "manifest": null,
+        "components": {},
+        "files": {
+          "awere-schema-package.json": {
+            "format": "awere.schema-package",
+            "version": 1,
+            "name": "alice.echo"
+          }
+        }
+      }
+    }
+  ]
+}

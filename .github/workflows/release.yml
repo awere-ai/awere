@@ -1,0 +1,176 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      prerelease: ${{ steps.notes.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the tag and extract the changelog section
+        id: notes
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          match = re.fullmatch(r"v(\d+\.\d+\.\d+)((?:a|b|rc)\d+)?", tag)
+          if not match:
+              raise SystemExit(f"Invalid AWERE release tag: {tag}")
+          version = tag[1:]
+          for path in (
+              Path("pyproject.toml"),
+              Path("packages/awere-sdk/pyproject.toml"),
+              Path("packages/awere-verify/pyproject.toml"),
+          ):
+              with path.open("rb") as stream:
+                  declared = tomllib.load(stream)["project"]["version"]
+              if declared != version:
+                  raise SystemExit(f"{path} declares {declared}, expected {version}")
+
+          escaped = re.escape(version)
+          notes = re.search(
+              rf"^## (?:{escaped}|\[{escaped}\])(?=[ \t]|$)[^\n]*\n(.*?)(?=^## |\Z)",
+              Path("CHANGELOG.md").read_text(),
+              re.MULTILINE | re.DOTALL,
+          )
+          if not notes or not notes[1].strip():
+              raise SystemExit(f"Missing CHANGELOG.md section for {version}")
+          (Path(os.environ["RUNNER_TEMP"]) / "release-notes.md").write_text(
+              notes[1].strip() + "\n"
+          )
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+              print(f"prerelease={str(bool(match[2])).lower()}", file=output)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes.md
+          if-no-files-found: error
+
+  build:
+    needs: prepare
+    uses: ./.github/workflows/build.yml
+
+  docs-checks:
+    needs: prepare
+    uses: ./.github/workflows/docs.yml
+
+  attest:
+    needs: [build, docs-checks]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions
+          path: dist
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+
+  publish:
+    needs: attest
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        distribution: [awere, awere_sdk, awere_verify]
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions
+          path: artifacts
+      - name: Stage the package's wheel and source distribution
+        env:
+          DISTRIBUTION: ${{ matrix.distribution }}
+        run: |
+          mkdir dist
+          cp "artifacts/$DISTRIBUTION-"*.whl "artifacts/$DISTRIBUTION-"*.tar.gz dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          attestations: true
+
+  github-release:
+    needs: [prepare, publish]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+        run: |
+          options=()
+          if [[ $PRERELEASE == true ]]; then
+            options+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-file release-notes.md "${options[@]}"
+
+  documentation:
+    needs: [prepare, github-release]
+    if: needs.prepare.outputs.prerelease == 'false'
+    runs-on: ubuntu-24.04
+    concurrency: awere-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'uv==0.11.25'
+      - name: Assemble the Pages artifact
+        run: |
+          release=${GITHUB_REF_NAME#v}
+          export DOCS_VERSION=${release%.*}
+          bash docs/_snippets/build_docs.sh --site-dir "$RUNNER_TEMP/site" --site-url "https://awere.dev/$DOCS_VERSION/"
+          previous=()
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            mkdir "$RUNNER_TEMP/previous"
+            git archive refs/remotes/origin/gh-pages | tar -x -C "$RUNNER_TEMP/previous"
+            previous=(--previous "$RUNNER_TEMP/previous")
+          fi
+          python docs/_tools/stage_pages.py "${previous[@]}" \
+            --site "$RUNNER_TEMP/site" --output "$RUNNER_TEMP/pages" --version "$release"
+      - name: Persist patch provenance before deployment
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          uv run --no-project --python 3.12 --with-requirements docs/_tools/zensical-requirements.txt \
+            ghp-import --branch gh-pages --push "$RUNNER_TEMP/pages"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/pages
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: pages

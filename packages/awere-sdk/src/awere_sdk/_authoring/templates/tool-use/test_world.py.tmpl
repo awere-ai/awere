@@ -1,0 +1,19 @@
+"""Exercise a tool exchange and grade the answer."""
+
+from awere_sdk.testing import Driver
+
+from conformance import scenario
+from template_project.schemas import Decision
+from template_project.world import World
+
+
+def test_game() -> None:
+    with Driver(World, config=scenario.config, check_restore=True) as driver:
+        for event in scenario.injections:
+            assert isinstance(event.value, Decision)
+            driver.inject(World.decision, event.value, at=event.at)
+        driver.run_until(scenario.end)
+        record = driver.evidence[-1]
+        assert isinstance(record, dict)
+        assert record["score"] == 1
+        assert driver.ended is not None

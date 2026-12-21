@@ -1,0 +1,448 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.manifest",
+  "version": "1.0",
+  "description": "The manifest, awere.manifest version 1: bound data entries and data bindings (S2, S6A, S6B).",
+  "root": {
+    "type": "Manifest"
+  },
+  "types": {
+    "Name": {
+      "type": "string",
+      "pattern": "[A-Za-z][A-Za-z0-9_-]*",
+      "description": "An instance, port, component alias, group or sender name: ASCII letters, digits, '_' and '-', starting with a letter; no dot."
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "Duration": {
+      "type": "string",
+      "pattern": "[0-9]+(/[0-9]*[1-9][0-9]*)?",
+      "description": "A logical duration in seconds, written as text 'n' or 'n/d' (d > 0); never a number (S4 4.2)."
+    },
+    "CredentialId": {
+      "type": "string",
+      "pattern": "[a-z][a-z0-9-]*"
+    },
+    "Position": {
+      "type": "any",
+      "description": "One of {header, prefix}, {query} or {body}: where a credential or substituted value sits in a request."
+    },
+    "Metadata": {
+      "type": "struct",
+      "fields": {
+        "citation": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "description": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "license": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "source": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "authors": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "categories": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "keywords": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        }
+      }
+    },
+    "SchemaRef": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
+        }
+      }
+    },
+    "Port": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "Name"
+        },
+        "direction": {
+          "type": "enum",
+          "values": [
+            "in",
+            "out"
+          ]
+        },
+        "schema": {
+          "type": "SchemaRef"
+        },
+        "role": {
+          "type": "enum",
+          "optional": true,
+          "values": [
+            "control",
+            "data",
+            "reply",
+            "request"
+          ],
+          "description": "The control role is input-only (direction is in, S2 2.9)."
+        }
+      }
+    },
+    "ProtocolRange": {
+      "type": "struct",
+      "fields": {
+        "minor_min": {
+          "type": "int",
+          "min": 0
+        },
+        "minor_max": {
+          "type": "int",
+          "min": 0
+        }
+      }
+    },
+    "Protocol": {
+      "type": "struct",
+      "fields": {
+        "versions": {
+          "type": "map",
+          "of": {
+            "type": "ProtocolRange"
+          }
+        },
+        "features": {
+          "type": "list",
+          "optional": true,
+          "of": {
+            "type": "Name"
+          }
+        }
+      }
+    },
+    "Host": {
+      "type": "struct",
+      "fields": {
+        "command": {
+          "type": "list",
+          "min_length": 1,
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Image": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "reference": {
+          "type": "string",
+          "optional": true,
+          "min_length": 1
+        }
+      }
+    },
+    "View": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string",
+          "min_length": 1
+        },
+        "version": {
+          "type": "int",
+          "min": 1
+        }
+      }
+    },
+    "CredentialNeed": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "Name"
+        },
+        "use": {
+          "type": "enum",
+          "values": [
+            "data_decryption",
+            "database",
+            "insecure_plaintext",
+            "oauth2",
+            "request_signature",
+            "ssh"
+          ]
+        },
+        "scope": {
+          "type": "any",
+          "optional": true
+        },
+        "destination": {
+          "type": "any",
+          "optional": true
+        }
+      },
+      "description": "Exactly one of scope and destination: a nonempty string or object. The reader checks this."
+    },
+    "Placeholder": {
+      "type": "struct",
+      "fields": {
+        "environment": {
+          "type": "string",
+          "optional": true,
+          "min_length": 1
+        },
+        "file": {
+          "type": "string",
+          "optional": true,
+          "min_length": 1
+        }
+      },
+      "description": "Exactly one of environment and file; the reader enforces this."
+    },
+    "NetworkCredential": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "Name"
+        },
+        "position": {
+          "type": "Position"
+        },
+        "placeholder": {
+          "type": "Placeholder"
+        }
+      }
+    },
+    "NetworkNeed": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string",
+          "min_length": 1
+        },
+        "bound": {
+          "type": "bool",
+          "optional": true
+        },
+        "optional": {
+          "type": "bool",
+          "optional": true
+        },
+        "credentials": {
+          "type": "list",
+          "optional": true,
+          "of": {
+            "type": "NetworkCredential"
+          }
+        }
+      },
+      "description": "With bound true, name is a Name; otherwise a host, private address or *. Names and credential need names are unique. The reader enforces these dependent rules."
+    },
+    "Data": {
+      "type": "struct",
+      "fields": {
+        "mount": {
+          "type": "string",
+          "min_length": 1
+        },
+        "mode": {
+          "type": "enum",
+          "optional": true,
+          "values": [
+            "ro",
+            "rw"
+          ]
+        },
+        "bound": {
+          "type": "bool",
+          "optional": true
+        },
+        "optional": {
+          "type": "bool",
+          "optional": true
+        }
+      },
+      "description": "Bound entries require mode ro; optional requires bound. A required bound entry has no package part, and an optional one has a default part. The reader enforces these dependent rules."
+    },
+    "Manifest": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.manifest"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "entry": {
+          "type": "string",
+          "min_length": 1
+        },
+        "host": {
+          "type": "Host"
+        },
+        "ports": {
+          "type": "list",
+          "of": {
+            "type": "Port"
+          }
+        },
+        "config_schema": {
+          "type": "SchemaRef"
+        },
+        "protocol": {
+          "type": "Protocol"
+        },
+        "category": {
+          "type": "enum",
+          "optional": true,
+          "values": [
+            "causal",
+            "evaluator"
+          ]
+        },
+        "driving": {
+          "type": "enum",
+          "optional": true,
+          "values": [
+            "advance",
+            "real"
+          ]
+        },
+        "duration_source": {
+          "type": "enum",
+          "optional": true,
+          "values": [
+            "declared",
+            "measured"
+          ]
+        },
+        "lookahead": {
+          "type": "Duration",
+          "optional": true
+        },
+        "snapshot": {
+          "type": "bool",
+          "optional": true
+        },
+        "deterministic": {
+          "type": "bool",
+          "optional": true
+        },
+        "retry": {
+          "type": "enum",
+          "optional": true,
+          "values": [
+            "none",
+            "single_step"
+          ]
+        },
+        "credentials": {
+          "type": "list",
+          "optional": true,
+          "of": {
+            "type": "CredentialNeed"
+          }
+        },
+        "data": {
+          "type": "map",
+          "of": {
+            "type": "Data"
+          },
+          "optional": true,
+          "description": "Data entry names are [a-z][a-z0-9-]*; mounts are disjoint. The reader enforces these rules."
+        },
+        "image": {
+          "type": "Image",
+          "optional": true
+        },
+        "min_isolation": {
+          "type": "enum",
+          "optional": true,
+          "values": [
+            "L3",
+            "L4"
+          ]
+        },
+        "network": {
+          "type": "list",
+          "optional": true,
+          "of": {
+            "type": "NetworkNeed"
+          }
+        },
+        "views": {
+          "type": "list",
+          "optional": true,
+          "of": {
+            "type": "View"
+          }
+        },
+        "snapshot_directories": {
+          "type": "list",
+          "optional": true,
+          "of": {
+            "type": "string"
+          }
+        },
+        "output_directories": {
+          "type": "list",
+          "optional": true,
+          "of": {
+            "type": "string"
+          }
+        },
+        "metadata": {
+          "type": "Metadata",
+          "optional": true
+        },
+        "annotations": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          },
+          "optional": true
+        }
+      }
+    }
+  }
+}

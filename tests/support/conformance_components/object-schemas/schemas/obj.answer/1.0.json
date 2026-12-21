@@ -1,0 +1,22 @@
+{
+  "format": "awere.schema",
+  "id": "obj.answer",
+  "version": "1.0",
+  "root": {
+    "type": "Root"
+  },
+  "types": {
+    "Root": {
+      "type": "struct",
+      "fields": {
+        "caption": {
+          "type": "string"
+        },
+        "size": {
+          "type": "int"
+        }
+      }
+    }
+  },
+  "format_version": 1
+}

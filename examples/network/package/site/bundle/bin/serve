@@ -1,0 +1,3 @@
+#!/bin/sh
+# The example site: the image's python3 runs site.py from the bundle.
+exec python3 "$(dirname "$0")/../site.py" "$@"

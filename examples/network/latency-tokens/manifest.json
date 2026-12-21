@@ -1,0 +1,16 @@
+{
+  "format": "awere.network-package",
+  "version": 1,
+  "package": "awere-toolkits/latency-tokens",
+  "image": {"digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"},
+  "names": [],
+  "ports": [{"port": 8090, "protocol": "http"}],
+  "start": ["bin/serve", "--port", "8090"],
+  "readiness": {"port": 8090, "path": "/healthz", "timeout": "30"},
+  "duration": {
+    "port": 8090,
+    "path": "/duration",
+    "parameters": {"base": "1/2", "per_input_token": "0", "per_output_token": "1/50"}
+  },
+  "concurrency": 4
+}

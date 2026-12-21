@@ -1,0 +1,3 @@
+#!/bin/sh
+# The token latency model: the image's python3 runs tokens.py from the bundle.
+exec python3 "$(dirname "$0")/../tokens.py" "$@"

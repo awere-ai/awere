@@ -1,0 +1,5 @@
+saved chloe-free
+experiment /work/my-study
+  NAME           DIGEST
+  chloe-free     sha256:<digest>
+  meeting-setup  sha256:<digest>

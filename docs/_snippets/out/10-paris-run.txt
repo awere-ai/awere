@@ -1,0 +1,8 @@
+isolation: L2
+started run paris-setup
+run paris-setup: succeeded
+  ended at 3.4 s (end)
+  3 evidence records
+1.1 s  attempt 1  user  {"prompt":"My name is Jo.","reply":"OK."}
+2.2 s  attempt 1  user  {"prompt":"My city is Paris.","reply":"OK."}
+3.3 s  attempt 1  user  {"prompt":"What is my city?","reply":"Paris"}

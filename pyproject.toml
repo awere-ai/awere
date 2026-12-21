@@ -1,0 +1,190 @@
+[project]
+name = "awere"
+version = "0.9.0"
+description = "A framework for reproducible experiments with AI agents: checkpoints, a sandbox and verifiable exports"
+readme = "README.md"
+requires-python = ">=3.12.3"
+dependencies = ["cryptography>=44"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Cocytus Chen" }]
+keywords = ["agents", "simulation", "reproducibility", "experiments", "sandbox", "multi-agent", "research"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/awere-ai/awere"
+Documentation = "https://awere.dev/"
+Source = "https://github.com/awere-ai/awere"
+Changelog = "https://github.com/awere-ai/awere/blob/main/CHANGELOG.md"
+Issues = "https://github.com/awere-ai/awere/issues"
+
+[project.scripts]
+awere = "awere.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.25,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+# mike's version parser: keep the long-standing release. verspec 0.2.1 (October 2026) is a
+# 2 KB shim over a new package, `inversion`, that has not been reviewed.
+constraint-dependencies = ["verspec<0.2"]
+
+[tool.uv.build-backend]
+source-exclude = ["**/build", "**/.venv", "**/*.egg-info"]
+source-include = ["CHANGELOG.md"]
+
+[tool.uv.workspace]
+members = [
+    "packages/awere-sdk",
+    "packages/awere-verify",
+]
+
+[dependency-groups]
+dev = [
+    "awere-sdk",
+    "awere-verify",
+    "httpx2>=2.16",
+    # Test-only, as in the SDK's own dev group: a pydantic-ai agent runs as a task.
+    "pydantic-ai-slim[openai]>=2.51",
+    # The JSON overloads are checked by mypy and pyright (packages/awere-sdk/tests/test_typing_json.py).
+    "mypy>=1.20",
+    "pyright>=1.1.400",
+    "hypothesis>=6.0",
+    "pytest>=9.1.1",
+    "pytest-timeout>=2.4",
+    "pytest-xdist>=3.8",
+    "python-chess>=1.999,<2",
+    "ruff>=0.16.2",
+    "ty>=0.0.69",
+]
+docs = [
+    "mkdocs-material>=9.6,<10",
+    "mike>=2.1,<3",
+    "mkdocstrings[python]>=1.0.8,<2",
+    "mkdocstrings-python>=2.0.11",
+    "griffe>=2.4,<3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "packages/awere-sdk/tests"]
+pythonpath = ["."]
+markers = [
+    "integration: crosses component, process, storage, or runtime boundaries",
+    "conformance: exercises the external-author conformance contract",
+    "release: builds, installs, packages, or verifies release and clean-copy workflows",
+    "slow: unusually expensive work outside the release and conformance tiers",
+    "serial: cannot run beside other tests; tools/check.sh runs these after the parallel part",
+    "soak: minutes-long runs of real hosts (memory, throughput, lifecycle); not collected unless selected with -m",
+]
+
+[tool.uv.sources]
+awere = { workspace = true }
+awere-sdk = { workspace = true }
+awere-verify = { workspace = true }
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.ty.environment]
+python-version = "3.12"
+# The examples are SDK projects; their code is in src/ of each.
+extra-paths = [
+    "tests/support/property_component",
+    "packages/awere-sdk/src/awere_sdk/_authoring/examples/chess/src",
+    "packages/awere-sdk/src/awere_sdk/_authoring/examples/mixed-timing/src",
+    "packages/awere-sdk/src/awere_sdk/_authoring/examples/simultaneous/src",
+    "packages/awere-sdk/src/awere_sdk/_authoring/examples/timer-driven/src",
+    "packages/awere-sdk/src/awere_sdk/_authoring/examples/turn-based/src",
+    "packages/awere-sdk/src/awere_sdk/_authoring/examples/warehouse/src",
+    "packages/awere-sdk/tests/projects/adoption/src",
+    "packages/awere-sdk/tests/projects/directed/src",
+    "packages/awere-sdk/src/awere_sdk/_authoring/examples/meeting/src",
+    "packages/awere-sdk/src/awere_sdk/_authoring/examples/memory-bot/src",
+    "packages/awere-sdk/src/awere_sdk/_authoring/examples/model-bot/src",
+    "packages/awere-sdk/tests/projects/features/src",
+]
+
+[tool.ty.src]
+include = [
+    "src",
+    "tests",
+    "examples",
+    "packages/awere-sdk",
+    "packages/awere-verify",
+    "tools",
+    "benchmarks",
+]
+exclude = [
+    # Mypy and Pyright check these fixtures, including files that must fail type checking.
+    "packages/awere-sdk/tests/typing",
+    # Negative cases intentionally use runtime-invalid inputs, overrides or protocol doubles.
+    "packages/awere-sdk/tests/test_driver_snapshot.py",
+    "packages/awere-sdk/tests/test_engine.py",
+    "packages/awere-sdk/tests/test_environment.py",
+    "packages/awere-sdk/tests/test_host_fd.py",
+    "packages/awere-sdk/tests/test_network_binding_view.py",
+    "packages/awere-sdk/tests/test_objects.py",
+    "packages/awere-sdk/tests/test_schemas.py",
+    "packages/awere-sdk/tests/test_tasks.py",
+    "packages/awere-sdk/tests/test_testing_helpers.py",
+    "packages/awere-sdk/tests/test_views.py",
+    # These fixtures cross the dynamic component/JSON or subprocess boundary. Their
+    # helpers currently expose broader types than the runtime values they construct.
+    "packages/awere-sdk/tests/engine_support.py",
+    "packages/awere-sdk/tests/projects/features/conformance.py",
+    "packages/awere-sdk/tests/projects/features/src/features/jsonform.py",
+    "packages/awere-sdk/tests/sdk_vectors.py",
+    "packages/awere-sdk/tests/test_bound_data.py",
+    "packages/awere-sdk/tests/test_config_order.py",
+    "packages/awere-sdk/tests/test_directed.py",
+    "packages/awere-sdk/tests/test_driver.py",
+    "packages/awere-sdk/tests/test_json_form.py",
+    "packages/awere-sdk/tests/test_measured.py",
+    "packages/awere-sdk/tests/test_roundtrip.py",
+    "packages/awere-sdk/tests/test_runs_command.py",
+    "packages/awere-sdk/tests/test_runs_real.py",
+    "packages/awere-sdk/tests/test_state.py",
+    "packages/awere-sdk/tools/generate_modules.py",
+    # Exercises the optional httpx adapter and a dynamic transport stub.
+    "packages/awere-sdk/tests/test_network.py",
+    # These verifier modules rely on validated JSON shapes and shared fold state
+    # without typed representations for those shapes. The verifier suite and corpus
+    # still exercise them. Introducing those representations is a separate refactor.
+    "packages/awere-verify/src/awere_verify/charges.py",
+    "packages/awere-verify/src/awere_verify/container.py",
+    "packages/awere-verify/src/awere_verify/delivery.py",
+    "packages/awere-verify/src/awere_verify/derive.py",
+    "packages/awere-verify/src/awere_verify/dynamic.py",
+    "packages/awere-verify/src/awere_verify/ends.py",
+    "packages/awere-verify/src/awere_verify/fold.py",
+    "packages/awere-verify/src/awere_verify/foldbase.py",
+    "packages/awere-verify/src/awere_verify/records.py",
+    "packages/awere-verify/src/awere_verify/replay.py",
+    "packages/awere-verify/src/awere_verify/report.py",
+    "packages/awere-verify/src/awere_verify/returns.py",
+    "packages/awere-verify/src/awere_verify/sealed.py",
+    "packages/awere-verify/src/awere_verify/vectors.py",
+    # These verifier fixtures index untyped result documents and mutate wire shapes.
+    "packages/awere-verify/tests/test_checkpoint_output.py",
+    "packages/awere-verify/tests/test_derive.py",
+    "packages/awere-verify/tests/test_exports.py",
+    "packages/awere-verify/tests/test_lineage.py",
+    "packages/awere-verify/tests/test_mutations.py",
+    "packages/awere-verify/tests/test_sealed_exports.py",
+    # This benchmark instruments private controller methods that have moved.
+    "benchmarks/catch_up_benchmark.py",
+]

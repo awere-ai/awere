@@ -1,0 +1,49 @@
+{
+  "components": {
+    "agent": {
+      "path": "build/components/timer-driven-batch-agent"
+    },
+    "converter": {
+      "path": "build/components/timer-driven-converter"
+    },
+    "world": {
+      "path": "build/components/timer-driven-world"
+    }
+  },
+  "connections": [
+    {
+      "from": "world.tick",
+      "to": "converter.raw"
+    },
+    {
+      "from": "converter.message",
+      "to": "agent.message"
+    }
+  ],
+  "format": "awere.run-spec",
+  "instances": {
+    "agent": {
+      "component": "agent",
+      "config": {
+        "batch": 2
+      }
+    },
+    "converter": {
+      "component": "converter"
+    },
+    "world": {
+      "component": "world",
+      "config": {
+        "period": "1"
+      }
+    }
+  },
+  "options": {
+    "isolation": "debug",
+    "end": {
+      "logical_end": "5"
+    },
+    "seed": 1
+  },
+  "version": 1
+}

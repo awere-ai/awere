@@ -1,0 +1,3452 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.cli",
+  "version": "1.0",
+  "description": "The documents of the awere command line (S11 11.4).",
+  "root": {
+    "type": "any"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "Version": {
+      "type": "int",
+      "min": 1,
+      "max": 1,
+      "description": "A document's version: the one the table of S11 11.4 gives it."
+    },
+    "Notice": {
+      "type": "struct",
+      "fields": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "subjects": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "RefusalItem": {
+      "type": "struct",
+      "fields": {
+        "code": {
+          "type": "string"
+        },
+        "class": {
+          "type": "enum",
+          "values": [
+            "engineering",
+            "validity"
+          ]
+        },
+        "stopped": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        },
+        "pointer": {
+          "type": "string",
+          "optional": true
+        },
+        "dependants": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "optional": true
+        }
+      }
+    },
+    "Hold": {
+      "type": "struct",
+      "fields": {
+        "kind": {
+          "type": "string"
+        },
+        "resumable": {
+          "type": "bool"
+        },
+        "instance": {
+          "type": "string",
+          "optional": true
+        },
+        "failure": {
+          "type": "string",
+          "optional": true
+        },
+        "reason": {
+          "type": "RefusalItem"
+        },
+        "log": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "timeout": {
+          "type": "number",
+          "optional": true
+        }
+      }
+    },
+    "CheckpointInfo": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "content_digest": {
+          "type": "Digest"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "derived_start",
+            "failure_boundary",
+            "on_demand",
+            "scheduled"
+          ]
+        },
+        "attempt": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "int",
+          "min": 0
+        },
+        "cut": {
+          "type": "Cut"
+        }
+      }
+    },
+    "Attempt": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "number": {
+          "type": "int",
+          "min": 1
+        },
+        "state": {
+          "type": "string"
+        },
+        "start": {
+          "type": "any"
+        },
+        "end": {
+          "type": "any",
+          "optional": true
+        },
+        "hold": {
+          "type": "Hold",
+          "optional": true
+        },
+        "tags": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "engineering": {
+          "type": "Engineering"
+        },
+        "framework_version": {
+          "type": "string",
+          "optional": true
+        },
+        "framework_digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "hosts": {
+          "type": "list",
+          "of": {
+            "type": "any"
+          }
+        },
+        "outputs": {
+          "type": "list",
+          "of": {
+            "type": "OutputDirectories"
+          },
+          "optional": true,
+          "default": []
+        }
+      }
+    },
+    "OutputTree": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "nodes": {
+          "type": "map",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        }
+      }
+    },
+    "OutputRefusal": {
+      "type": "struct",
+      "fields": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "OutputDirectories": {
+      "type": "struct",
+      "fields": {
+        "sequence": {
+          "type": "int",
+          "min": 1
+        },
+        "instance": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "directories": {
+          "type": "map",
+          "of": {
+            "type": "OutputTree"
+          }
+        },
+        "refused": {
+          "type": "map",
+          "of": {
+            "type": "OutputRefusal"
+          }
+        }
+      }
+    },
+    "RunCounts": {
+      "type": "struct",
+      "fields": {
+        "batches": {
+          "type": "int",
+          "min": 0
+        },
+        "outputs": {
+          "type": "int",
+          "min": 0
+        },
+        "evidence": {
+          "type": "int",
+          "min": 0,
+          "description": "Number of evidence records across all attempts."
+        }
+      }
+    },
+    "HostLogTail": {
+      "type": "struct",
+      "description": "The end of a failed instance's last host log: its exit status, if it exited, and the last lines of its standard error.",
+      "fields": {
+        "exit_status": {
+          "type": "int",
+          "optional": true
+        },
+        "stderr_tail": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Listing": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "experiment": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "list",
+          "of": {
+            "type": "ListingRun"
+          }
+        },
+        "renamed": {
+          "type": "list",
+          "of": {
+            "type": "RenamedDirectory"
+          }
+        }
+      }
+    },
+    "RenamedDirectory": {
+      "type": "struct",
+      "description": "A run directory found under another name than its run id.",
+      "fields": {
+        "directory": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        }
+      }
+    },
+    "ListingRun": {
+      "type": "struct",
+      "description": "One run, checkpoint file or run export found in the experiment directory.",
+      "fields": {
+        "run_id": {
+          "type": "string"
+        },
+        "place": {
+          "type": "enum",
+          "values": [
+            "runs",
+            "sources"
+          ]
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "checkpoint_file",
+            "run_directory",
+            "run_export"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "checkpoint": {
+          "type": "Digest",
+          "optional": true
+        },
+        "readable": {
+          "type": "bool"
+        },
+        "problem": {
+          "type": "string",
+          "optional": true
+        },
+        "state": {
+          "type": "string",
+          "optional": true
+        },
+        "end": {
+          "type": "string",
+          "optional": true
+        },
+        "checkpoints": {
+          "type": "int",
+          "min": 0,
+          "optional": true
+        },
+        "origin": {
+          "type": "ListingOrigin",
+          "optional": true
+        }
+      }
+    },
+    "ListingOrigin": {
+      "type": "struct",
+      "description": "The source run and checkpoint a derived run started from.",
+      "fields": {
+        "source_run_id": {
+          "type": "string"
+        },
+        "source_checkpoint": {
+          "type": "Digest"
+        }
+      }
+    },
+    "SchemaDocument": {
+      "type": "struct",
+      "description": "One installed schema selected by show schema.",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.cli.schema-document"
+          ]
+        },
+        "version": {
+          "type": "Version"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "document": {
+          "type": "any",
+          "description": "The original installed schema as a JSON value."
+        }
+      }
+    },
+    "Schemas": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "experiment": {
+          "type": "string"
+        },
+        "schemas": {
+          "type": "list",
+          "of": {
+            "type": "SchemaEntry"
+          },
+          "description": "The documents of the schema pool, by id and version; the built-in schemas are not listed."
+        }
+      }
+    },
+    "RunResult": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "failed",
+            "stopped",
+            "succeeded"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "optional": true
+        },
+        "lock_digest": {
+          "type": "Digest"
+        },
+        "end": {
+          "type": "any",
+          "optional": true,
+          "description": "The end record (S4 4.12)."
+        },
+        "hold": {
+          "type": "Hold",
+          "optional": true
+        },
+        "failures": {
+          "type": "map",
+          "of": {
+            "type": "Failure"
+          }
+        },
+        "logs": {
+          "type": "map",
+          "of": {
+            "type": "HostLogTail"
+          },
+          "description": "By instance, for the failed instances only."
+        },
+        "counts": {
+          "type": "RunCounts"
+        },
+        "notices": {
+          "type": "list",
+          "of": {
+            "type": "Notice"
+          }
+        }
+      }
+    },
+    "Event": {
+      "type": "union",
+      "by": "kind",
+      "common": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        }
+      },
+      "variants": {
+        "started": {
+          "fields": {
+            "run_id": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "lock_digest": {
+              "type": "Digest"
+            },
+            "notices": {
+              "type": "list",
+              "of": {
+                "type": "Notice"
+              }
+            }
+          }
+        },
+        "resumed": {
+          "fields": {
+            "command": {
+              "type": "string"
+            }
+          }
+        },
+        "console_closed": {
+          "fields": {
+            "state": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string"
+            }
+          }
+        },
+        "ended": {
+          "fields": {
+            "run_id": {
+              "type": "string"
+            },
+            "state": {
+              "type": "enum",
+              "values": [
+                "failed",
+                "stopped",
+                "succeeded"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "optional": true
+            },
+            "lock_digest": {
+              "type": "Digest"
+            },
+            "end": {
+              "type": "any",
+              "optional": true
+            },
+            "hold": {
+              "type": "Hold",
+              "optional": true
+            },
+            "failures": {
+              "type": "map",
+              "of": {
+                "type": "Failure"
+              }
+            },
+            "logs": {
+              "type": "map",
+              "of": {
+                "type": "HostLogTail"
+              },
+              "description": "By instance, for the failed instances only."
+            },
+            "counts": {
+              "type": "RunCounts"
+            },
+            "notices": {
+              "type": "list",
+              "of": {
+                "type": "Notice"
+              }
+            }
+          }
+        },
+        "command_applied": {
+          "fields": {
+            "command": {
+              "type": "string"
+            },
+            "ok": {
+              "type": "bool"
+            },
+            "refusal": {
+              "type": "RefusalItem",
+              "optional": true
+            },
+            "error": {
+              "type": "string",
+              "optional": true
+            }
+          }
+        },
+        "checkpoint_published": {
+          "fields": {
+            "command": {
+              "type": "string"
+            },
+            "checkpoint": {
+              "type": "CheckpointInfo"
+            }
+          }
+        },
+        "held": {
+          "fields": {
+            "hold": {
+              "type": "Hold"
+            },
+            "console": {
+              "type": "bool"
+            }
+          }
+        }
+      }
+    },
+    "Imported": {
+      "type": "union",
+      "by": "kind",
+      "description": "What `import` placed into sources/, by its kind.",
+      "common": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "path": {
+          "type": "string",
+          "description": "Where it is in the experiment directory."
+        },
+        "added": {
+          "type": "bool",
+          "description": "False: the experiment held it already."
+        }
+      },
+      "variants": {
+        "checkpoint_file": {
+          "description": "A checkpoint file, into sources/.",
+          "fields": {
+            "run_id": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "Digest",
+              "description": "The checkpoint's content digest."
+            },
+            "note": {
+              "type": "string",
+              "optional": true,
+              "description": "Why nothing was added: the run's full export is imported already."
+            }
+          }
+        },
+        "run_export": {
+          "description": "A run export, into sources/.",
+          "fields": {
+            "run_id": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "Digest",
+              "description": "The run export's content root."
+            }
+          }
+        }
+      }
+    },
+    "SchemaEntry": {
+      "type": "struct",
+      "description": "A schema of a pool: its id, version and digest; `added` only in `awere.cli.install`. Every CLI document gives a schema in this shape.",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "added": {
+          "type": "bool",
+          "optional": true
+        }
+      }
+    },
+    "OutputOmitted": {
+      "type": "struct",
+      "fields": {
+        "path": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    },
+    "NamedDocumentPortability": {
+      "type": "struct",
+      "fields": {
+        "path": {
+          "type": "string"
+        },
+        "references": {
+          "type": "list",
+          "of": {
+            "type": "PortableReference"
+          }
+        }
+      }
+    },
+    "PortableReference": {
+      "type": "struct",
+      "fields": {
+        "pointer": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "any"
+        },
+        "portable": {
+          "type": "bool"
+        }
+      }
+    },
+    "Exported": {
+      "type": "union",
+      "by": "kind",
+      "description": "What `export` wrote, by its kind.",
+      "common": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "path": {
+          "type": "string"
+        },
+        "content_root": {
+          "type": "Digest"
+        }
+      },
+      "variants": {
+        "checkpoint_file": {
+          "description": "`export checkpoint`.",
+          "fields": {
+            "run_id": {
+              "type": "string"
+            },
+            "checkpoint": {
+              "type": "string",
+              "description": "The checkpoint's name."
+            }
+          }
+        },
+        "experiment_export": {
+          "description": "`export experiment`.",
+          "fields": {
+            "runs": {
+              "type": "list",
+              "of": {
+                "type": "string"
+              },
+              "description": "The runs of the experiment export."
+            },
+            "packages": {
+              "type": "list",
+              "of": {
+                "type": "Digest"
+              },
+              "description": "The package digests of the component packages it carries."
+            },
+            "schemas": {
+              "type": "list",
+              "of": {
+                "type": "SchemaEntry"
+              },
+              "description": "The schemas of the schema pool that it carries."
+            },
+            "sources": {
+              "type": "list",
+              "of": {
+                "type": "string"
+              },
+              "description": "The names of the files of sources/ that it carries."
+            },
+            "attachments": {
+              "type": "list",
+              "of": {
+                "type": "string"
+              },
+              "description": "The paths inside its attachments area."
+            },
+            "inventory": {
+              "type": "map",
+              "of": {
+                "type": "any"
+              },
+              "description": "The dependency inventory of S7A 7A.4."
+            },
+            "portability": {
+              "type": "list",
+              "of": {
+                "type": "NamedDocumentPortability"
+              }
+            }
+          }
+        },
+        "run_export": {
+          "description": "`export run`.",
+          "fields": {
+            "run_id": {
+              "type": "string"
+            },
+            "sources": {
+              "type": "list",
+              "of": {
+                "type": "ExportedSource"
+              },
+              "optional": true,
+              "description": "With --with-source: the export of each run of the lineage that was written beside it, level by level."
+            }
+          }
+        },
+        "output_directory": {
+          "description": "`export directory`: `content_root` is the digest of the directory's tree.",
+          "fields": {
+            "run_id": {
+              "type": "string"
+            },
+            "instance": {
+              "type": "string"
+            },
+            "directory": {
+              "type": "string",
+              "description": "The declared path of the output directory."
+            },
+            "files": {
+              "type": "int",
+              "min": 0
+            },
+            "directories": {
+              "type": "int",
+              "min": 0
+            },
+            "bytes": {
+              "type": "int",
+              "min": 0,
+              "description": "The size of the files' content."
+            },
+            "tar": {
+              "type": "Digest",
+              "description": "The digest of the tar file."
+            },
+            "omitted": {
+              "type": "list",
+              "of": {
+                "type": "OutputOmitted"
+              },
+              "description": "The links, FIFOs and sockets that the tar file leaves out."
+            }
+          }
+        }
+      }
+    },
+    "Garbage": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "deleted": {
+          "type": "bool"
+        },
+        "objects": {
+          "type": "int",
+          "min": 0
+        },
+        "bytes": {
+          "type": "int",
+          "min": 0
+        },
+        "runs": {
+          "type": "list",
+          "of": {
+            "type": "GarbageRun"
+          }
+        },
+        "packages": {
+          "type": "list",
+          "of": {
+            "type": "Digest"
+          }
+        },
+        "data": {
+          "type": "list",
+          "of": {
+            "type": "Digest"
+          }
+        },
+        "reconciled": {
+          "type": "bool",
+          "optional": true
+        },
+        "recovery": {
+          "type": "struct",
+          "optional": true,
+          "description": "Actions taken by journal reconciliation.",
+          "fields": {
+            "journal": {
+              "type": "enum",
+              "values": ["absent", "committed", "prepared"]
+            },
+            "rolled_back_entries": {
+              "type": "int",
+              "min": 0
+            },
+            "next_index": {
+              "type": "enum",
+              "values": ["promoted", "removed", "unchanged"]
+            },
+            "abandoned_entries": {
+              "type": "int",
+              "min": 0
+            }
+          }
+        },
+        "kept": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "view_files": {
+          "type": "int",
+          "min": 0,
+          "description": "The number of view files; objects counts content-addressed objects only."
+        }
+      }
+    },
+    "GarbageRun": {
+      "type": "struct",
+      "description": "The objects and bytes of one run that `gc` found unreferenced.",
+      "fields": {
+        "run_id": {
+          "type": "string"
+        },
+        "objects": {
+          "type": "int",
+          "min": 0
+        },
+        "bytes": {
+          "type": "int",
+          "min": 0
+        },
+        "view_files": {
+          "type": "int",
+          "min": 0,
+          "description": "The number of view files; objects counts content-addressed objects only."
+        }
+      }
+    },
+    "Summary": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "checkpoint_file",
+            "run_directory",
+            "run_export"
+          ]
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "lock_digest": {
+          "type": "Digest"
+        },
+        "state": {
+          "type": "string"
+        },
+        "end": {
+          "type": "any",
+          "optional": true
+        },
+        "holds": {
+          "type": "list",
+          "of": {
+            "type": "Hold"
+          }
+        },
+        "attempts": {
+          "type": "list",
+          "of": {
+            "type": "Attempt"
+          }
+        },
+        "checkpoints": {
+          "type": "list",
+          "of": {
+            "type": "CheckpointInfo"
+          }
+        },
+        "tags": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "origin": {
+          "type": "any",
+          "optional": true,
+          "description": "The origin record, awere.origin (S7 7.3.5)."
+        },
+        "content_root": {
+          "type": "Digest",
+          "optional": true
+        },
+        "source_export_root": {
+          "type": "Digest",
+          "optional": true
+        },
+        "framework_version": {
+          "type": "string",
+          "optional": true
+        },
+        "framework_digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "rerun_of": {
+          "type": "any",
+          "optional": true,
+          "description": "For a rerun: {run_id, lock_digest} of the lock it planned again (S7 7.3.2)."
+        },
+        "completeness": {
+          "type": "Completeness",
+          "optional": true,
+          "description": "A run export's verified completeness (S7 7.4.4); absent for a run directory and a checkpoint file."
+        },
+        "warnings": {
+          "type": "list",
+          "of": {
+            "type": "ExportWarning"
+          },
+          "optional": true,
+          "description": "A run export's verified structural availability warnings (S7 7.4.4); absent for a run directory and a checkpoint file."
+        },
+        "counts": {
+          "type": "ExportCounts",
+          "optional": true,
+          "description": "A run export's verified counts (S7 7.4.4); absent for a run directory and a checkpoint file."
+        },
+        "notices": {
+          "type": "list",
+          "of": {
+            "type": "RunNotice"
+          },
+          "description": "The run record's notices about the run, as recorded; a run export keeps them as exported, and a checkpoint file has none (empty)."
+        },
+        "record_tags": {
+          "type": "list",
+          "of": {
+            "type": "map",
+            "of": {
+              "type": "any"
+            }
+          },
+          "optional": true,
+          "description": "The tags that the run's records give (S9 9.16.3), computed when the run is read: each {tag, ...} with its members, such as `network_outside_execution` with `instance` and `count`, `non_restorable_external_state`, `live_external_calls_in_rerun` and `uncertain_calls_unacknowledged` with `count`; absent for a checkpoint file."
+        },
+        "failed_calls": {
+          "type": "list",
+          "of": {
+            "type": "FailedCall"
+          },
+          "optional": true,
+          "description": "Every failed call, whatever its host, with the AWERE conditions read from the records."
+        },
+        "protect_data": {
+          "type": "bool"
+        }
+      }
+    },
+    "Completeness": {
+      "type": "struct",
+      "description": "The completeness of a run export (S7 7.4.4), derived again from its records by the verifier.",
+      "fields": {
+        "classification": {
+          "type": "enum",
+          "values": [
+            "checkpoint_boundary",
+            "partial_capture",
+            "terminal_evidence"
+          ],
+          "description": "terminal_evidence: every attempt ended in a terminal state; checkpoint_boundary: otherwise a checkpoint is at every stream's cut; partial_capture: neither."
+        },
+        "causal_payloads_complete_through_exported_cut": {
+          "type": "bool",
+          "description": "Whether `payload_coverage` is `full`."
+        },
+        "payload_coverage": {
+          "type": "enum",
+          "values": [
+            "full",
+            "none",
+            "partial",
+            "unknown"
+          ],
+          "description": "Over every stream: full (every message payload kept, the lock known), unknown (no gap, a lock unknown), partial (gaps and some payloads), none (no payload)."
+        },
+        "payload_coverage_streams": {
+          "type": "list",
+          "of": {
+            "type": "PayloadCoverage"
+          }
+        },
+        "terminal_outcome_present": {
+          "type": "bool"
+        },
+        "checkpoint_at_current_cut": {
+          "type": "bool",
+          "description": "Whether a checkpoint is at every stream's current cut."
+        },
+        "reproducible_at_current_cut": {
+          "type": "bool",
+          "description": "Whether one of them is restorable at every stream's cut."
+        },
+        "current_cut_coverage": {
+          "type": "list",
+          "of": {
+            "type": "CutCoverage"
+          }
+        },
+        "missing_or_nonreproducible_streams": {
+          "type": "list",
+          "of": {
+            "type": "UnrestorableStream"
+          },
+          "description": "The streams without a restorable checkpoint at their cut."
+        },
+        "absent_or_external": {
+          "type": "list",
+          "of": {
+            "type": "enum",
+            "values": [
+              "checkpoint-at-current-cut",
+              "complete-causal-payloads",
+              "embedded-external-objects",
+              "restorable-checkpoint",
+              "terminal-outcome"
+            ]
+          },
+          "description": "What the export lacks, sorted."
+        }
+      }
+    },
+    "UnrestorableStream": {
+      "type": "struct",
+      "description": "A stream of a run export without a restorable checkpoint at its cut.",
+      "fields": {
+        "run_id": {
+          "type": "string"
+        },
+        "stream_id": {
+          "type": "string"
+        }
+      }
+    },
+    "PayloadCoverage": {
+      "type": "struct",
+      "description": "The message payload coverage of one journal stream.",
+      "fields": {
+        "run_id": {
+          "type": "string"
+        },
+        "stream_id": {
+          "type": "string"
+        },
+        "message_level": {
+          "type": "any",
+          "description": "The recording level of the stream's lock, `full` or `digest`, or null when its lock is unknown."
+        },
+        "approximate_streams": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The output streams that the lock records approximately."
+        },
+        "saved_causal_records": {
+          "type": "int"
+        },
+        "saved_messages": {
+          "type": "int"
+        },
+        "message_gaps": {
+          "type": "int"
+        },
+        "coverage": {
+          "type": "enum",
+          "values": [
+            "full",
+            "none",
+            "partial",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "CutCoverage": {
+      "type": "struct",
+      "description": "Whether a checkpoint is at a stream's current cut.",
+      "fields": {
+        "run_id": {
+          "type": "string"
+        },
+        "stream_id": {
+          "type": "string"
+        },
+        "journal_cut": {
+          "type": "int"
+        },
+        "checkpoint_ids": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The checkpoints at the cut, sorted."
+        },
+        "checkpoint_at_current_cut": {
+          "type": "bool"
+        },
+        "reproducible_at_current_cut": {
+          "type": "bool"
+        }
+      }
+    },
+    "ExportedSource": {
+      "type": "struct",
+      "description": "The run export of a source run that `export run --with-source` wrote.",
+      "fields": {
+        "run_id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "content_root": {
+          "type": "Digest"
+        }
+      }
+    },
+    "ExportCounts": {
+      "type": "struct",
+      "description": "The counts of a run export (S7 7.4.4).",
+      "fields": {
+        "metadata": {
+          "type": "int",
+          "description": "Metadata records: the run record and its attempt records."
+        },
+        "journal_streams": {
+          "type": "int"
+        },
+        "journal_records": {
+          "type": "int"
+        },
+        "embedded_objects": {
+          "type": "int"
+        },
+        "external_objects": {
+          "type": "int"
+        }
+      }
+    },
+    "ExportWarning": {
+      "type": "struct",
+      "description": "A structural availability warning of a run export.",
+      "fields": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "external_object_reference"
+          ],
+          "description": "A role field cites an object outside the export."
+        },
+        "object": {
+          "type": "CitedObject"
+        },
+        "availability": {
+          "type": "enum",
+          "values": [
+            "not_embedded"
+          ]
+        }
+      }
+    },
+    "CitedObject": {
+      "type": "struct",
+      "description": "A cited object (S7 7.2): scheme, locator, digest, media type (or null) and size.",
+      "fields": {
+        "scheme": {
+          "type": "string"
+        },
+        "locator": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "media_type": {
+          "type": "any",
+          "description": "A media type, or null."
+        },
+        "size": {
+          "type": "int"
+        }
+      }
+    },
+    "Checkpoints": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "checkpoints": {
+          "type": "list",
+          "of": {
+            "type": "CheckpointInfo"
+          }
+        }
+      }
+    },
+    "CheckpointView": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "checkpoint": {
+          "type": "CheckpointInfo"
+        },
+        "lock_digest": {
+          "type": "Digest"
+        },
+        "state": {
+          "type": "any",
+          "description": "The framework state document (S4 4.11)."
+        },
+        "components": {
+          "type": "map",
+          "of": {
+            "type": "CheckpointComponent"
+          }
+        },
+        "recording": {
+          "type": "any"
+        },
+        "excluded": {
+          "type": "list",
+          "of": {
+            "type": "any"
+          }
+        }
+      }
+    },
+    "CheckpointComponent": {
+      "type": "struct",
+      "description": "One component of a checkpoint view: its kind, snapshot digest, snapshot entries and snapshot directories by path.",
+      "fields": {
+        "kind": {
+          "type": "string"
+        },
+        "snapshot_digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "entries": {
+          "type": "map",
+          "of": {
+            "type": "CheckpointEntry"
+          }
+        },
+        "directories": {
+          "type": "map",
+          "of": {
+            "type": "CheckpointDirectory"
+          },
+          "optional": true,
+          "default": {}
+        }
+      }
+    },
+    "CheckpointDirectory": {
+      "type": "struct",
+      "description": "A snapshot directory in a checkpoint view: the digest of its awere.directory-tree and its nodes, every level of it, depth first with the entries of a directory in name order. No nodes: the directory did not exist at the cut. A byte of a name that is not UTF-8 is shown as `\\xE9`.",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "nodes": {
+          "type": "list",
+          "of": {
+            "type": "CheckpointDirectoryNode"
+          }
+        }
+      }
+    },
+    "CheckpointDirectoryNode": {
+      "type": "union",
+      "description": "One node of an awere.directory-tree. Paths are relative to the directory, which is `.`.",
+      "by": "kind",
+      "variants": {
+        "file": {
+          "fields": {
+            "path": {
+              "type": "string",
+              "min_length": 1
+            },
+            "object": {
+              "type": "CheckpointDirectoryObject"
+            },
+            "mode": {
+              "type": "int",
+              "min": 0
+            }
+          }
+        },
+        "link": {
+          "fields": {
+            "path": {
+              "type": "string",
+              "min_length": 1
+            },
+            "target": {
+              "type": "string",
+              "min_length": 1
+            }
+          }
+        },
+        "fifo": {
+          "fields": {
+            "path": {
+              "type": "string",
+              "min_length": 1
+            },
+            "mode": {
+              "type": "int",
+              "min": 0
+            }
+          }
+        },
+        "socket": {
+          "fields": {
+            "path": {
+              "type": "string",
+              "min_length": 1
+            }
+          }
+        },
+        "directory": {
+          "fields": {
+            "path": {
+              "type": "string",
+              "min_length": 1
+            },
+            "mode": {
+              "type": "int",
+              "min": 0
+            }
+          }
+        }
+      }
+    },
+    "CheckpointDirectoryObject": {
+      "type": "struct",
+      "description": "The object of a file in a snapshot directory.",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "int",
+          "min": 0
+        },
+        "media_type": {
+          "type": "string",
+          "min_length": 1
+        }
+      }
+    },
+    "CheckpointEntry": {
+      "type": "struct",
+      "description": "One snapshot entry of a component in a checkpoint view.",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "binary",
+            "json"
+          ],
+          "optional": true
+        },
+        "media_type": {
+          "type": "string",
+          "optional": true
+        },
+        "size": {
+          "type": "int",
+          "min": 0,
+          "optional": true
+        },
+        "digest": {
+          "type": "Digest",
+          "optional": true
+        }
+      }
+    },
+    "TrajectoryLine": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "part": {
+          "type": "enum",
+          "values": [
+            "batches",
+            "component_ends",
+            "cuts",
+            "drops",
+            "dynamic_instances",
+            "outputs",
+            "run_end"
+          ]
+        },
+        "record": {
+          "type": "any",
+          "optional": true,
+          "description": "A trajectory record; for part end, the end record, absent while the run has not ended."
+        }
+      }
+    },
+    "RecordLine": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "attempt": {
+          "type": "string",
+          "description": "The attempt whose journal holds the record."
+        },
+        "sequence": {
+          "type": "int",
+          "min": 1,
+          "description": "The record's position in its attempt's journal stream, from 1. A journal record is cited by run id, content root, `attempt` and this `sequence`."
+        },
+        "record_type": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "any"
+        }
+      }
+    },
+    "EvidenceLine": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "attempt": {
+          "type": "string",
+          "description": "The attempt whose journal holds the evidence record."
+        },
+        "instance": {
+          "type": "string",
+          "description": "The instance that sent the record."
+        },
+        "execution": {
+          "type": "string",
+          "description": "The execution of the instance that sent it (S5 5.7.3)."
+        },
+        "sequence": {
+          "type": "int",
+          "min": 0,
+          "description": "The host's sequence of the record within its execution, from 1 (S5 5.7.3); it is not a journal position, so an evidence record is cited by run id, content root, `attempt`, `instance`, `execution` and this `sequence`."
+        },
+        "record": {
+          "type": "any"
+        },
+        "tag": {
+          "type": "string",
+          "optional": true
+        },
+        "t": {
+          "type": "int",
+          "optional": true,
+          "default": 0,
+          "description": "The producing execution's batch time in ticks, or its starting time for an eager call. Retries and catch-up calls use the original execution's time."
+        }
+      }
+    },
+    "ObjectWritten": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "int",
+          "min": 0
+        },
+        "out": {
+          "type": "string"
+        }
+      }
+    },
+    "Lineage": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "partial": {
+          "type": "bool"
+        },
+        "levels": {
+          "type": "list",
+          "of": {
+            "type": "LineageLevel"
+          }
+        }
+      }
+    },
+    "LineageLevel": {
+      "type": "struct",
+      "description": "One level of a run lineage: the origin of a run and where its source is.",
+      "fields": {
+        "level": {
+          "type": "int",
+          "min": 1
+        },
+        "origin": {
+          "type": "any",
+          "description": "The origin record of the level's run (awere.origin)."
+        },
+        "source": {
+          "type": "string",
+          "optional": true,
+          "description": "Where the source run is in the directory; absent when it is not there."
+        },
+        "problem": {
+          "type": "string",
+          "optional": true,
+          "description": "Why a copy of the source that is in the directory cannot be used: it needs a key (pass --key) or is damaged (verify or re-import it)."
+        },
+        "changes": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "One short line for each change the derive applied, in order. A configuration names only the members that differ from the source lock (`ben: memory 10 -> 1`), or says `new configuration` when the source is not found."
+        }
+      }
+    },
+    "SchemaCheck": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "ok": {
+          "type": "bool"
+        },
+        "documents": {
+          "type": "list",
+          "of": {
+            "type": "SchemaCheckDocument"
+          }
+        },
+        "problems": {
+          "type": "list",
+          "optional": true,
+          "description": "Problems in the checked releases beyond each schema document's own.",
+          "of": {
+            "type": "SchemaCheckProblem"
+          }
+        }
+      }
+    },
+    "SchemaCheckProblem": {
+      "type": "struct",
+      "description": "A problem of a release beyond its schema documents.",
+      "fields": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "SchemaCheckDocument": {
+      "type": "struct",
+      "description": "The result of checking one schema document.",
+      "fields": {
+        "path": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "bool"
+        },
+        "id": {
+          "type": "string",
+          "optional": true
+        },
+        "version": {
+          "type": "string",
+          "optional": true
+        },
+        "digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "types": {
+          "type": "int",
+          "min": 0,
+          "optional": true
+        },
+        "pointer": {
+          "type": "string",
+          "optional": true
+        },
+        "code": {
+          "type": "string",
+          "optional": true
+        },
+        "error": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    },
+    "SchemaValidate": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "ok": {
+          "type": "bool"
+        },
+        "pointer": {
+          "type": "string",
+          "optional": true
+        },
+        "error": {
+          "type": "string",
+          "optional": true
+        },
+        "value": {
+          "type": "string",
+          "optional": true,
+          "description": "The VALUE file that is invalid; validation stops there."
+        }
+      }
+    },
+    "Conformance": {
+      "type": "union",
+      "by": "suite",
+      "description": "The result of a conformance suite; the variant is the suite.",
+      "common": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "ok": {
+          "type": "bool"
+        },
+        "package_digest": {
+          "type": "Digest",
+          "optional": true,
+          "description": "The package digest of a package that `component check` checked."
+        }
+      },
+      "variants": {
+        "component": {
+          "description": "`component check`.",
+          "fields": {
+            "schema_sources": {
+              "type": "list",
+              "of": {
+                "type": "SchemaSource"
+              },
+              "optional": true,
+              "description": "`component check` only: the schema sources used besides the built-in schemas, in the order they were read (empty: the built-ins alone)."
+            },
+            "report": {
+              "type": "ComponentReport",
+              "description": "The suite's report, a document of its own (S2 2.13 item 5)."
+            }
+          }
+        },
+        "protocol": {
+          "description": "`protocol check`.",
+          "fields": {
+            "report": {
+              "type": "ProtocolReport",
+              "description": "The suite's report, a document of its own (S5 5.16 item 2)."
+            }
+          }
+        }
+      }
+    },
+    "SchemaSource": {
+      "type": "struct",
+      "description": "A schema source that `component check` used besides the built-in schemas.",
+      "fields": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "experiment",
+            "package"
+          ],
+          "description": "experiment: an experiment schema pool; package: a release passed through --schemas."
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "ComponentReport": {
+      "type": "struct",
+      "description": "The report of the component conformance suite (S2 2.13).",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.component-conformance-report"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "ok": {
+          "type": "bool",
+          "description": "No check failed."
+        },
+        "deterministic": {
+          "type": "bool",
+          "description": "Whether the run was checked as deterministic (the scenario's `deterministic`)."
+        },
+        "subjects": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The instances checked."
+        },
+        "runs": {
+          "type": "map",
+          "of": {
+            "type": "string"
+          },
+          "description": "How each run of the suite ended, by role (`succeeded`, `failed`, `stopped`)."
+        },
+        "results": {
+          "type": "list",
+          "of": {
+            "type": "ComponentCheckResult"
+          }
+        },
+        "grades": {
+          "type": "map",
+          "of": {
+            "type": "ComponentGrade"
+          },
+          "description": "The grade of each subject, by instance name (S2 2.13)."
+        }
+      }
+    },
+    "ComponentGrade": {
+      "type": "struct",
+      "description": "The result of grading one subject of a component conformance scenario.",
+      "fields": {
+        "number": {
+          "type": "int",
+          "min": 1,
+          "max": 3,
+          "optional": true,
+          "description": "Absent when conformance failed."
+        },
+        "name": {
+          "type": "enum",
+          "values": [
+            "Continuable",
+            "Deterministic",
+            "Recorded",
+            "none"
+          ]
+        },
+        "untested": {
+          "type": "list",
+          "of": {
+            "type": "UntestedComponentChecks"
+          }
+        },
+        "summary": {
+          "type": "string",
+          "description": "The grade and any qualifications, for display."
+        },
+        "next_step": {
+          "type": "string",
+          "description": "What to do next, for display."
+        },
+        "next_step_code": {
+          "type": "string",
+          "optional": true,
+          "description": "The code for the advice in next_step (S2 2.13). Absent when there is no advice."
+        }
+      }
+    },
+    "UntestedComponentChecks": {
+      "type": "struct",
+      "description": "Grade-relevant checks that share a skip reason or were omitted.",
+      "fields": {
+        "checks": {
+          "type": "list",
+          "of": {
+            "type": "ComponentCheckName"
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "ComponentCheckName": {
+      "type": "enum",
+      "values": [
+        "bound_invariance",
+        "capture_every_boundary",
+        "declarations",
+        "determinism",
+        "lookahead",
+        "non_causal_handles",
+        "obligations",
+        "policy_invariance",
+        "run",
+        "snapshot_round_trip"
+      ]
+    },
+    "ComponentCheckResult": {
+      "type": "struct",
+      "description": "One result of a component check.",
+      "fields": {
+        "check": {
+          "type": "ComponentCheckName"
+        },
+        "subject": {
+          "type": "any",
+          "description": "The instance the result is about, or null for the run as a whole."
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "fail",
+            "pass",
+            "skip"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "Why, for a failure or a skip; empty otherwise."
+        }
+      }
+    },
+    "ProtocolReport": {
+      "type": "struct",
+      "description": "The report of the host protocol conformance suite (S5 5.16).",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.protocol-conformance-report"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "protocol": {
+          "type": "string",
+          "description": "The protocol version tested, `MAJOR.MINOR`."
+        },
+        "command": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The host program and its arguments."
+        },
+        "ok": {
+          "type": "bool",
+          "description": "No MUST case failed; SHOULD failures are warnings."
+        },
+        "counts": {
+          "type": "struct",
+          "fields": {
+            "fail": {
+              "type": "int"
+            },
+            "pass": {
+              "type": "int"
+            },
+            "skip": {
+              "type": "int"
+            },
+            "warn": {
+              "type": "int"
+            }
+          },
+          "description": "The number of cases of each status."
+        },
+        "message_kinds_exchanged": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The message kinds the run exchanged with the host, sorted."
+        },
+        "cases": {
+          "type": "list",
+          "of": {
+            "type": "ProtocolCaseResult"
+          }
+        }
+      }
+    },
+    "ProtocolCaseResult": {
+      "type": "struct",
+      "description": "One case of the host protocol suite.",
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "string",
+          "description": "The section of S5 it checks."
+        },
+        "level": {
+          "type": "enum",
+          "values": [
+            "must",
+            "should"
+          ]
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "fail",
+            "pass",
+            "skip",
+            "warn"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "description": "Why, for a failure, a warning or a skip; empty otherwise."
+        },
+        "seconds": {
+          "type": "number",
+          "description": "How long the case took, rounded to hundredths."
+        }
+      }
+    },
+    "Refusal": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "refusals": {
+          "type": "list",
+          "of": {
+            "type": "RefusalItem"
+          },
+          "min_length": 1
+        }
+      }
+    },
+    "Notices": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "notices": {
+          "type": "list",
+          "of": {
+            "type": "Notice"
+          },
+          "min_length": 1
+        }
+      }
+    },
+    "ComponentInit": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "path": {
+          "type": "string",
+          "description": "The development directory."
+        },
+        "schemas": {
+          "type": "string",
+          "description": "The release source that holds the component's message and config schemas."
+        }
+      },
+      "description": "The development directory that `component init` wrote."
+    },
+    "ComponentPack": {
+      "type": "struct",
+      "description": "The package that `component pack` wrote from a development directory.",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "path": {
+          "type": "string"
+        },
+        "bundle": {
+          "type": "string",
+          "description": "The bundle's file name in the package: `bundle.tar`, or `bundle.tar.gz` with `--gzip`."
+        },
+        "data": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The data parts in the package, `data/<name>.tar` (or `.tar.gz`), sorted by name."
+        }
+      }
+    },
+    "Initialized": {
+      "type": "union",
+      "by": "kind",
+      "description": "What `init` did: create a project, repair its missing descriptor, or load an experiment export (`--from`).",
+      "common": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "description": {
+          "type": "string",
+          "optional": true
+        }
+      },
+      "variants": {
+        "created": {
+          "description": "`init DIR`.",
+          "fields": {}
+        },
+        "repaired": {
+          "description": "`init DIR` repaired a missing descriptor.",
+          "fields": {}
+        },
+        "loaded": {
+          "description": "`init DIR --from FILE`.",
+          "fields": {
+            "content_root": {
+              "type": "Digest",
+              "description": "The content root of the experiment export that was loaded."
+            },
+            "runs": {
+              "type": "list",
+              "of": {
+                "type": "string"
+              }
+            },
+            "packages": {
+              "type": "list",
+              "of": {
+                "type": "Digest"
+              }
+            },
+            "schemas": {
+              "type": "list",
+              "of": {
+                "type": "SchemaEntry"
+              },
+              "description": "The schemas placed in the schema pool."
+            },
+            "sources": {
+              "type": "list",
+              "of": {
+                "type": "string"
+              }
+            },
+            "attachments": {
+              "type": "list",
+              "of": {
+                "type": "string"
+              },
+              "description": "The attachments, which stay in the export file: AWERE never unpacks them."
+            }
+          }
+        }
+      }
+    },
+    "ComponentChecks": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "checks": {
+          "type": "list",
+          "of": {
+            "type": "ComponentCheck"
+          }
+        }
+      }
+    },
+    "ComponentCheck": {
+      "type": "struct",
+      "description": "A check of the component conformance suite, by name.",
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "ProtocolCases": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "cases": {
+          "type": "list",
+          "of": {
+            "type": "ProtocolCase"
+          }
+        }
+      }
+    },
+    "ProtocolCase": {
+      "type": "struct",
+      "description": "A case of the host protocol conformance suite.",
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string"
+        }
+      }
+    },
+    "Plan": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "operation": {
+          "type": "enum",
+          "values": [
+            "derive",
+            "rerun",
+            "restore",
+            "run"
+          ]
+        },
+        "source": {
+          "type": "PlanSource"
+        },
+        "changes": {
+          "type": "list",
+          "of": {
+            "type": "any"
+          }
+        },
+        "not_checked": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "lock": {
+          "type": "any",
+          "description": "The complete awere.lock document."
+        },
+        "lock_digest": {
+          "type": "Digest"
+        },
+        "seed": {
+          "type": "int",
+          "min": 0
+        },
+        "instances": {
+          "type": "map",
+          "of": {
+            "type": "PlanInstance"
+          }
+        },
+        "connections": {
+          "type": "int",
+          "min": 0
+        },
+        "engineering": {
+          "type": "struct",
+          "fields": {
+            "workers": {
+              "type": "int",
+              "min": 1
+            },
+            "eager_advance": {
+              "type": "string"
+            },
+            "delta_min": {
+              "type": "string",
+              "optional": true
+            }
+          }
+        },
+        "notices": {
+          "type": "list",
+          "of": {
+            "type": "Notice"
+          }
+        },
+        "references": {
+          "type": "list",
+          "of": {
+            "type": "PlanReference"
+          }
+        },
+        "network": {
+          "type": "list",
+          "of": {
+            "type": "PlanNetworkName"
+          },
+          "description": "What each instance and group declares on the network (S9 9.6.2): empty when none does."
+        }
+      }
+    },
+    "PlanSource": {
+      "type": "struct",
+      "description": "A source run, and its checkpoint for a restore or derive. Empty for a fresh run.",
+      "fields": {
+        "run_id": {
+          "type": "string",
+          "optional": true
+        },
+        "checkpoint": {
+          "type": "string",
+          "optional": true
+        },
+        "checkpoint_digest": {
+          "type": "Digest",
+          "optional": true
+        }
+      }
+    },
+    "PlanReference": {
+      "type": "struct",
+      "fields": {
+        "pointer": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "any",
+          "description": "The value at the authored pointer, such as an exact version string or a selector object."
+        },
+        "resolved": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "PlanInstance": {
+      "type": "struct",
+      "description": "One instance of a planned run: its component and category.",
+      "fields": {
+        "component": {
+          "type": "Digest"
+        },
+        "category": {
+          "type": "string"
+        }
+      }
+    },
+    "PlanNetworkName": {
+      "type": "struct",
+      "description": "One network name that an instance or group declares: its route and target, and the needs on it.",
+      "fields": {
+        "use": {
+          "type": "string",
+          "description": "`instance NAME` or `group ID`."
+        },
+        "name": {
+          "type": "string"
+        },
+        "optional": {
+          "type": "bool"
+        },
+        "route": {
+          "type": "string",
+          "optional": true,
+          "description": "The route that reaches the name: the name itself or `*`; absent for no route."
+        },
+        "target": {
+          "type": "any",
+          "optional": true,
+          "description": "The route's target; absent for no route."
+        },
+        "needs": {
+          "type": "list",
+          "of": {
+            "type": "PlanNetworkNeed"
+          }
+        }
+      }
+    },
+    "PlanNetworkNeed": {
+      "type": "struct",
+      "description": "A credential need on a network name, with the identity granted to it.",
+      "fields": {
+        "need": {
+          "type": "string"
+        },
+        "identity": {
+          "type": "string",
+          "optional": true,
+          "description": "The identity granted; absent for no grant."
+        },
+        "position": {
+          "type": "any",
+          "description": "Where the placeholder is compared: {header, prefix?}, {query} or {body}."
+        },
+        "placeholder": {
+          "type": "any",
+          "description": "Where the host reads its placeholder: {environment} or {file}."
+        }
+      }
+    },
+    "PoolListing": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "experiment": {
+          "type": "string"
+        },
+        "entries": {
+          "type": "list",
+          "of": {
+            "type": "PoolListingEntry"
+          }
+        }
+      }
+    },
+    "PoolListingEntry": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "names": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "absent",
+            "present"
+          ]
+        }
+      }
+    },
+    "Installed": {
+      "type": "union",
+      "by": "kind",
+      "description": "What `install` placed, by its kind.",
+      "common": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "path": {
+          "type": "string",
+          "description": "Where it is in the experiment directory."
+        },
+        "added": {
+          "type": "bool",
+          "description": "False when the experiment held the requested content already."
+        }
+      },
+      "variants": {
+        "release": {
+          "fields": {
+            "digest": {
+              "type": "Digest"
+            },
+            "state": {
+              "type": "enum",
+              "values": [
+                "completed",
+                "installed",
+                "unchanged"
+              ]
+            },
+            "components": {
+              "type": "list",
+              "of": {
+                "type": "InstalledReleaseComponent"
+              }
+            },
+            "schemas": {
+              "type": "list",
+              "of": {
+                "type": "SchemaEntry"
+              }
+            }
+          }
+        },
+        "component": {
+          "description": "A component package, into the component pool.",
+          "fields": {
+            "digest": {
+              "type": "Digest",
+              "description": "The package digest."
+            }
+          }
+        },
+        "data": {
+          "description": "A directory of data, into the data pool (`install --data`).",
+          "fields": {
+            "name": {
+              "type": "string",
+              "optional": true
+            },
+            "digest": {
+              "type": "Digest",
+              "description": "The package digest."
+            }
+          }
+        }
+      }
+    },
+    "InstalledReleaseComponent": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "added": {
+          "type": "bool"
+        }
+      }
+    },
+    "RunNotice": {
+      "type": "struct",
+      "description": "A notice of the run record about the run itself, as recorded (S7 7.3.2). `bundle_modified`: the code of a package changed while an attempt ran it; the run is not failed (S5 5.2.1 item 3).",
+      "fields": {
+        "code": {
+          "type": "string"
+        },
+        "attempt": {
+          "type": "string",
+          "optional": true
+        },
+        "package_digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "paths": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "optional": true,
+          "description": "The changed paths below the bundle root, sorted."
+        }
+      }
+    },
+    "Failure": {
+      "type": "struct",
+      "description": "A host failure as the run recorded it (S5 5.12).",
+      "fields": {
+        "class": {
+          "type": "enum",
+          "values": [
+            "component_error",
+            "host_lost",
+            "launch_failure",
+            "protocol_violation",
+            "watchdog_timeout"
+          ]
+        },
+        "finder": {
+          "type": "enum",
+          "values": [
+            "framework",
+            "host",
+            "launcher"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "optional": true
+        },
+        "call": {
+          "type": "struct",
+          "optional": true,
+          "description": "The call that failed, if one did.",
+          "fields": {
+            "kind": {
+              "type": "enum",
+              "values": [
+                "advance",
+                "capture",
+                "close",
+                "initialize",
+                "restore"
+              ]
+            },
+            "execution": {
+              "type": "string",
+              "optional": true,
+              "description": "The execution id of an advance."
+            }
+          }
+        },
+        "component_diagnosis": {
+          "type": "any",
+          "optional": true,
+          "description": "The component's own diagnosis (a portable value). Absent when the component gave none."
+        },
+        "detail": {
+          "type": "string",
+          "optional": true,
+          "description": "Private data (S5 5.12 rule 4)."
+        },
+        "conditions": {
+          "type": "list",
+          "of": {
+            "type": "NetworkCondition"
+          },
+          "optional": true,
+          "description": "AWERE conditions met by the failed call's execution, derived from its settlements."
+        }
+      }
+    },
+    "Engineering": {
+      "type": "struct",
+      "description": "The engineering settings an attempt journaled (S6 6.5, S4 4.14).",
+      "fields": {
+        "workers": {
+          "type": "int",
+          "min": 1,
+          "description": "Calls in flight at most."
+        },
+        "eager_advance": {
+          "type": "enum",
+          "values": [
+            "never",
+            "threshold"
+          ]
+        },
+        "delta_min": {
+          "type": "string",
+          "optional": true,
+          "description": "For `threshold`: a duration in seconds, written `n` or `n/d`."
+        }
+      }
+    },
+    "Cut": {
+      "type": "struct",
+      "description": "The cut of a checkpoint (S4 4.11).",
+      "fields": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "mixed",
+            "single"
+          ],
+          "description": "single: every component at one time; mixed: each at its own position."
+        },
+        "time": {
+          "type": "any",
+          "description": "The time of a single-time cut, `null` for a mixed-time cut."
+        },
+        "components": {
+          "type": "map",
+          "of": {
+            "type": "CutComponent"
+          },
+          "description": "By instance."
+        }
+      }
+    },
+    "CutComponent": {
+      "type": "struct",
+      "description": "One component's place in a cut.",
+      "fields": {
+        "tau": {
+          "type": "list",
+          "of": {
+            "type": "int"
+          },
+          "description": "The component's τ as `[ticks, microstep]`."
+        },
+        "busy_until": {
+          "type": "any",
+          "description": "For a single-time cut: the end time in ticks of a busy call that spans the cut (τ.t when τ lies after the cut), else `null`; always `null` for a mixed-time cut (S7B 7B.3)."
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "ImageEntry": {
+      "type": "struct",
+      "description": "One image of the image store (S9 9.4.9).",
+      "fields": {
+        "digest": {
+          "type": "Digest",
+          "description": "The digest of the image's one-platform manifest: its identity."
+        },
+        "reference": {
+          "type": "string",
+          "optional": true,
+          "description": "Where a pull fetched it from; absent for an import."
+        },
+        "os": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "layers": {
+          "type": "int",
+          "min": 1
+        },
+        "bytes": {
+          "type": "int",
+          "min": 0,
+          "description": "The unpacked size of the layers' regular files and headers."
+        },
+        "entries": {
+          "type": "int",
+          "min": 0,
+          "description": "The tar entries applied."
+        },
+        "created": {
+          "type": "string",
+          "optional": true,
+          "description": "The `created` member of the image configuration."
+        },
+        "source": {
+          "type": "enum",
+          "values": [
+            "docker-save",
+            "oci-layout",
+            "registry",
+            "sif"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "description": "The image's directory in the store."
+        }
+      }
+    },
+    "Images": {
+      "type": "struct",
+      "description": "What an `image` command did: the images pulled, imported, listed or removed.",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "action": {
+          "type": "enum",
+          "values": [
+            "imported",
+            "listed",
+            "pulled"
+          ]
+        },
+        "added": {
+          "type": "bool",
+          "optional": true,
+          "description": "`pulled` and `imported` only. False: the store held the image already."
+        },
+        "store": {
+          "type": "string",
+          "description": "The store directory."
+        },
+        "images": {
+          "type": "list",
+          "of": {
+            "type": "ImageEntry"
+          }
+        }
+      }
+    },
+    "NetworkLine": {
+      "type": "struct",
+      "description": "awere.cli.network: one run.network record of `read network`.",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "attempt": {
+          "type": "string",
+          "min_length": 1
+        },
+        "t": {
+          "type": "int"
+        },
+        "record": {
+          "type": "any"
+        }
+      }
+    },
+    "ProgressLine": {
+      "type": "struct",
+      "description": "awere.cli.progress: the state of a run, computed from journal commits and retained view files in the selected history.",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "run_id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "attempt": {
+          "type": "string",
+          "min_length": 1,
+          "description": "The attempt that the state is of: the run's latest."
+        },
+        "state": {
+          "type": "string",
+          "min_length": 1,
+          "description": "`running`, `held`, or the attempt's end state `succeeded`, `failed` or `stopped`."
+        },
+        "t": {
+          "type": "int",
+          "description": "Maximum tick of included commits, initially zero."
+        },
+        "commits": {
+          "type": "int",
+          "min": 0
+        },
+        "messages": {
+          "type": "int",
+          "min": 0
+        },
+        "routes": {
+          "type": "map",
+          "description": "Calls and bytes per route; empty until the run has routes (S9).",
+          "of": {
+            "type": "ProgressRoute"
+          }
+        },
+        "instances": {
+          "type": "map",
+          "of": {
+            "type": "ProgressInstance"
+          },
+          "description": "By instance: `commits`, `t` (the maximum tick of its included commits, initially zero) and `controlled_bits`."
+        },
+        "views_dropped": {
+          "type": "int",
+          "min": 0,
+          "description": "The sum of gap counts on retained view lines in the selected history (S8 8.3.2)."
+        }
+      }
+    },
+    "ViewLine": {
+      "type": "struct",
+      "description": "awere.cli.views: one view.",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "instance": {
+          "type": "string",
+          "min_length": 1
+        },
+        "format_name": {
+          "type": "string",
+          "min_length": 1
+        },
+        "format_version": {
+          "type": "int",
+          "min": 1
+        },
+        "position": {
+          "type": "ViewPosition",
+          "description": "Where the view was committed: `{attempt, commit (the journal sequence of the run.committed record), t (ticks), microstep, sequence (of the view within its execution)}`."
+        },
+        "sync": {
+          "type": "bool"
+        },
+        "gap": {
+          "type": "int",
+          "min": 0,
+          "description": "On a `sync` view, the number of views lost before it; on a line with `sync` false and a `gap` above 0, the number lost at the end of a stream, and `data` is null."
+        },
+        "data": {
+          "type": "any"
+        }
+      }
+    },
+    "EndedLine": {
+      "type": "struct",
+      "description": "awere.cli.ended: the last line of a followed read, the end of the attempt that was followed (S11 11.3, S8 8.1).",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "Version"
+        },
+        "run_id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "attempt": {
+          "type": "string",
+          "min_length": 1
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "failed",
+            "stopped",
+            "succeeded"
+          ]
+        },
+        "end": {
+          "type": "any",
+          "optional": true,
+          "description": "The end record (S4 4.12)."
+        }
+      }
+    },
+    "NetworkCondition": {
+      "type": "struct",
+      "description": "An AWERE condition derived from a call's run.network settlements (S9 9.10.6).",
+      "fields": {
+        "code": {
+          "type": "string"
+        },
+        "network": {
+          "type": "int"
+        },
+        "route": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    },
+    "FailedCall": {
+      "type": "struct",
+      "fields": {
+        "attempt": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "string"
+        },
+        "execution": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "optional": true
+        },
+        "message": {
+          "type": "string"
+        },
+        "conditions": {
+          "type": "list",
+          "of": {
+            "type": "NetworkCondition"
+          }
+        }
+      }
+    },
+    "ViewPosition": {
+      "type": "struct",
+      "fields": {
+        "attempt": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "int"
+        },
+        "t": {
+          "type": "int"
+        },
+        "microstep": {
+          "type": "int"
+        },
+        "sequence": {
+          "type": "int"
+        }
+      }
+    },
+    "ProgressRoute": {
+      "type": "struct",
+      "fields": {
+        "calls": {
+          "type": "int"
+        },
+        "bytes": {
+          "type": "int"
+        }
+      }
+    },
+    "ProgressInstance": {
+      "type": "struct",
+      "fields": {
+        "commits": {
+          "type": "int"
+        },
+        "t": {
+          "type": "int"
+        },
+        "controlled_bits": {
+          "type": "int"
+        }
+      }
+    },
+    "TrajectoryDigest": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.cli.trajectory-digest"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "lineage": {
+          "type": "bool"
+        },
+        "ended": {
+          "type": "bool"
+        },
+        "digest": {
+          "type": "Digest"
+        }
+      },
+      "description": "The replay-computed trajectory digest (S4 4.19, S11 11.4)."
+    },
+    "ReleaseCheck": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.cli.release-check"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "path": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "ReleasePack": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.cli.release-pack"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "path": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "NamedDocument": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string",
+          "pattern": "[a-z0-9][a-z0-9_-]{0,63}"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "text": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    },
+    "Specs": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.cli.specs"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "change_set",
+            "run_spec"
+          ]
+        },
+        "documents": {
+          "type": "list",
+          "of": {
+            "type": "NamedDocument"
+          }
+        }
+      }
+    },
+    "Input": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.cli.input"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "change_set",
+            "run_spec"
+          ]
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "source": {
+          "type": "string",
+          "optional": true
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "ComponentListing": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.cli.components"
+          ]
+        },
+        "version": {
+          "type": "Version"
+        },
+        "experiment": {
+          "type": "string"
+        },
+        "entries": {
+          "type": "list",
+          "of": {
+            "type": "ComponentListingEntry"
+          }
+        }
+      }
+    },
+    "ComponentListingEntry": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "version": {
+          "type": "string",
+          "optional": true
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "absent",
+            "present"
+          ]
+        }
+      },
+      "description": "One row per installed name and version. Entries for unnamed packages omit both fields."
+    },
+    "RemovalEntry": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "files": {
+          "type": "int",
+          "min": 0
+        },
+        "bytes": {
+          "type": "int",
+          "min": 0
+        },
+        "used_by": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Removed": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.cli.remove"
+          ]
+        },
+        "version": {
+          "type": "Version"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "change",
+            "component",
+            "data",
+            "image",
+            "run",
+            "schema",
+            "source",
+            "spec",
+            "views"
+          ]
+        },
+        "deleted": {
+          "type": "bool"
+        },
+        "items": {
+          "type": "list",
+          "of": {
+            "type": "RemovalEntry"
+          }
+        }
+      }
+    }
+  }
+}

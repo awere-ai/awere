@@ -1,0 +1,14 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.probe.binary",
+  "version": "1.0",
+  "description": "One object.",
+  "root": {
+    "type": "object",
+    "media_types": [
+      "application/octet-stream"
+    ]
+  },
+  "types": {}
+}

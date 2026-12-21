@@ -1,0 +1,6 @@
+isolation: debug (no sandbox)
+started run lunch-setup
+run lunch-setup: succeeded
+  ended at 1.793 s (no more messages or timers)
+  1 evidence record
+1.283 s  attempt 1  chat  {"name":"Ana","place":"Deli"}

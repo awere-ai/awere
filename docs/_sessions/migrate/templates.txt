@@ -1,0 +1,61 @@
+--8<-- [start:kinds]
+$ awere-sdk init --list-templates
+blank
+turn-based
+dialogue
+tool-use
+gym
+$ awere-sdk init game --template unknown
+usage: awere-sdk init PROJECT [--template NAME] [--publisher P] [--component NAME]
+                      [--source-only] [--awere CMD]
+       awere-sdk init --list-templates
+awere-sdk init: error: argument --template: invalid choice: 'unknown' (choose from blank, turn-based, dialogue, tool-use, gym)
+--8<-- [end:kinds]
+
+--8<-- [start:scaffold]
+$ awere init game-study
+created the experiment directory game-study
+$ cd game-study
+$ awere-sdk init game --template turn-based
+created the project game
+  check the component: cd game && awere-sdk check game.world:World
+  run its unit test:   cd game && pytest
+  With a separate uv project, use uv run inside it.
+wrote its run spec to drafts/study-setup.json and saved it as study-setup
+$ cd game
+--8<-- [end:scaffold]
+
+--8<-- [start:pack]
+$ awere-sdk pack
+packed release /work/game-study/game/build
+  component game.world@0.1.0 at /work/game-study/game/build/components/world
+  component game.agent@0.1.0 at /work/game-study/game/build/components/agent
+schemas /work/game-study/game/build/schemas
+$ cd ..
+$ awere install game/build
+installed: release sha256:<digest>
+…
+--8<-- [end:pack]
+
+--8<-- [start:plan]
+$ awere run study-setup --plan
+planned: 2 instances, 2 connections
+lock: sha256:<digest>
+seed: 1
+not checked: component startup
+--8<-- [end:plan]
+
+--8<-- [start:outside]
+$ cd ..
+$ awere-sdk init source_game --template turn-based
+created the project source_game
+  check the component: cd source_game && awere-sdk check source_game.world:World
+  run its unit test:   cd source_game && pytest
+  With a separate uv project, use uv run inside it.
+The template's run spec needs an experiment. Create one with awere init.
+$ awere-sdk init blank_game
+created the project blank_game
+  check the component: cd blank_game && awere-sdk check blank_game.blank_game:BlankGame
+  run its unit test:   cd blank_game && pytest
+  With a separate uv project, use uv run inside it.
+--8<-- [end:outside]

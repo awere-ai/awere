@@ -1,0 +1,113 @@
+{
+  "category": "causal",
+  "config_schema": {
+    "id": "awere.probe.config",
+    "version": "1.0"
+  },
+  "credentials": [
+    {
+      "name": "token",
+      "scope": "external-resource",
+      "use": "insecure_plaintext"
+    }
+  ],
+  "deterministic": true,
+  "driving": "advance",
+  "duration_source": "declared",
+  "entry": "awere_probe:Probe",
+  "format": "awere.manifest",
+  "host": {
+    "command": [
+      "awere-host"
+    ]
+  },
+  "lookahead": "1/10",
+  "ports": [
+    {
+      "direction": "in",
+      "name": "answer",
+      "role": "reply",
+      "schema": {
+        "id": "awere.probe.answer",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "in",
+      "name": "binary_in",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.binary",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "in",
+      "name": "command",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.command",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "in",
+      "name": "document_in",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.document",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "out",
+      "name": "ask",
+      "role": "request",
+      "schema": {
+        "id": "awere.probe.ask",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "out",
+      "name": "binary",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.binary",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "out",
+      "name": "document",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.document",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "out",
+      "name": "out",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.out",
+        "version": "1.0"
+      }
+    }
+  ],
+  "protocol": {
+    "features": [
+      "directed_delivery",
+      "wake_on"
+    ],
+    "versions": {
+      "1": {
+        "minor_max": 0,
+        "minor_min": 0
+      }
+    }
+  },
+  "snapshot": true,
+  "version": 1
+}

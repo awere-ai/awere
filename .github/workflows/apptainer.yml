@@ -1,0 +1,57 @@
+name: Apptainer
+
+on:
+  schedule:
+    - cron: '32 3 * * 1'
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: &paths
+      - '.github/workflows/apptainer.yml'
+      - 'src/awere/image/**'
+      - 'src/awere/launch/**'
+      - 'src/awere/network/**'
+      - 'src/awere/sandbox/**'
+      - 'tests/integration/test_apptainer.py'
+      - 'tests/integration/test_network_*.py'
+      - 'tests/integration/test_sif_l2.py'
+      - 'uv.lock'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apptainer:
+    runs-on: ubuntu-24.04
+    env:
+      APPTAINER_VERSION: '1.5.5'
+      AWERE_TEST_BACKEND: apptainer
+      CHECK_PATHS: >-
+        tests/integration/test_apptainer.py
+        tests/integration/test_network_tls.py
+        tests/integration/test_network_run.py
+        tests/integration/test_network_packages.py
+        tests/integration/test_sif_l2.py
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install non-setuid Apptainer
+        run: |
+          package="apptainer_${APPTAINER_VERSION}_amd64.deb"
+          curl --fail --silent --show-error --location \
+            --output "$RUNNER_TEMP/$package" \
+            "https://github.com/apptainer/apptainer/releases/download/v${APPTAINER_VERSION}/$package"
+          sudo apt-get update
+          sudo apt-get install -y "$RUNNER_TEMP/$package"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          apptainer --version
+      - run: python -m pip install 'uv==0.11.25'
+      - run: uv sync --locked
+      - run: tools/check.sh step integration

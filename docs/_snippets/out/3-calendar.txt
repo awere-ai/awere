@@ -1,0 +1,9 @@
+isolation: debug (no sandbox)
+started run ben-free
+run ben-free: succeeded
+  ended at 6.5 s (no more messages or timers)
+  4 evidence records
+4 s  attempt 1  room  {"speaker":"ana","text":"I can't do Tuesday. How about Wednesday?"}
+5 s  attempt 1  room  {"speaker":"ben","text":"Wednesday works for me."}
+6 s  attempt 1  room  {"speaker":"chloe","text":"Wednesday works for me."}
+6 s  attempt 1  room  {"day":"Wednesday","messages":6}

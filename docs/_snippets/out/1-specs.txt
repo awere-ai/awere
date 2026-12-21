@@ -1,0 +1,3 @@
+experiment /work/my-study
+  NAME           DIGEST
+  meeting-setup  sha256:<digest>

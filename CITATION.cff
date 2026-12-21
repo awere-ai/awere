@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use it in your research."
+title: "AWERE: Agent World Experiment & Reproducibility Engine"
+type: software
+authors:
+  - given-names: "Cocytus"
+    family-names: "Chen"
+version: "0.9.0"
+# date-released is set at the release (RELEASING.md).
+license: Apache-2.0
+repository-code: https://github.com/awere-ai/awere
+url: https://awere.dev/
+keywords:
+  - agents
+  - simulation
+  - reproducibility
+  - experiments
+  - sandbox
+  - multi-agent
+  - research
+abstract: >-
+  AWERE is a framework for reproducible experiments with AI agents. An
+  experiment is built from independently implemented components, such as an
+  environment and the agents in it.
+  It owns the clock and the order of messages, separate component processes,
+  checkpoints, restore and derive, evidence, and the record of what ran.

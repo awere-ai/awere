@@ -1,0 +1,41 @@
+{
+  "format": "awere.manifest",
+  "version": 1,
+  "entry": "echo",
+  "host": {
+    "command": [
+      "host"
+    ]
+  },
+  "ports": [
+    {
+      "name": "input",
+      "direction": "in",
+      "schema": {
+        "id": "echo.value",
+        "version": "1.0"
+      }
+    }
+  ],
+  "config_schema": {
+    "id": "echo.config",
+    "version": "1.0"
+  },
+  "lookahead": "0",
+  "snapshot": false,
+  "deterministic": true,
+  "data": {
+    "example": {
+      "mount": "data/example"
+    }
+  },
+  "protocol": {
+    "versions": {
+      "1": {
+        "minor_min": 0,
+        "minor_max": 0
+      }
+    },
+    "features": []
+  }
+}

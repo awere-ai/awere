@@ -1,0 +1,14 @@
+[project]
+name = "warehouse"
+version = "0.1.0"
+description = "The warehouse example of AWERE: three robots on a grid, held actions, radio and packages."
+requires-python = ">=3.12"
+dependencies = ["awere-sdk==0.9.0"]
+
+[build-system]
+requires = ["uv_build>=0.11.25,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.awere-sdk]
+name = "warehouse"
+components = ["warehouse.world:WarehouseWorld", "warehouse.courier:WarehouseCourier"]

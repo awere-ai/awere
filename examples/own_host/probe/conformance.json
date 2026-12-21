@@ -1,0 +1,49 @@
+{
+  "config": {},
+  "end": "6",
+  "format": "awere.conformance-scenario",
+  "injections": [
+    {
+      "at": "0",
+      "port": "command",
+      "value": {
+        "key": "colour",
+        "kind": "set",
+        "value": "green"
+      }
+    },
+    {
+      "at": "1/2",
+      "port": "command",
+      "value": {
+        "key": "colour",
+        "kind": "get"
+      }
+    },
+    {
+      "at": "1",
+      "port": "command",
+      "value": {
+        "after": "1/2",
+        "name": "alarm",
+        "kind": "timer"
+      }
+    },
+    {
+      "at": "2",
+      "port": "command",
+      "value": {
+        "n": 2,
+        "kind": "evidence"
+      }
+    },
+    {
+      "at": "5/2",
+      "port": "command",
+      "value": {
+        "kind": "count"
+      }
+    }
+  ],
+  "version": 1
+}

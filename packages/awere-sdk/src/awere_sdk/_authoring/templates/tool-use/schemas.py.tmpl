@@ -1,0 +1,32 @@
+"""Configuration of the offline tool World."""
+
+from typing import Annotated
+
+import awere_sdk as sdk
+
+type Ratio = Annotated[float, sdk.Min(0), sdk.Max(1)]
+
+
+@sdk.schema(version="1.0")
+class Config(sdk.Struct):
+    max_calls: Annotated[int, sdk.Min(1)] = 2
+    score_scale: Ratio = 1.0
+
+
+@sdk.schema(version="1.0")
+class Observation(sdk.Struct):
+    text: str
+    tools: list[str] = []
+    call_id: str | None = None
+
+
+@sdk.schema(version="1.0")
+class Decision(sdk.Struct):
+    answer: str = ""
+    tool: str | None = None
+    call_id: str = ""
+
+
+@sdk.schema(version="1.0")
+class AgentConfig(sdk.Struct):
+    answer: str = ""

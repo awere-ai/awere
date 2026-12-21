@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible problem in AWERE.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report vulnerabilities privately as described in the [security policy](https://github.com/awere-ai/awere/blob/main/SECURITY.md).
+        Remove credentials and private experiment data from your report.
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions and platform
+      description: Include the AWERE, awere-sdk and Python versions, and the kernel version from `uname -r`.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Provide the command and a minimal run spec or other inputs needed to reproduce the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: outcomes
+    attributes:
+      label: Expected and actual behaviour
+      description: Include the refusal code, if AWERE issued one.
+    validations:
+      required: true
+  - type: textarea
+    id: containment
+    attributes:
+      label: Containment details
+      description: |
+        If isolation is involved, include the backend and its version (`bwrap --version`
+        or `apptainer --version`), the Landlock ABI and the output of `awere containment check --json`.

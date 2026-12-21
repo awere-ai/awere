@@ -1,0 +1,9 @@
+packed release /work/lunch-study/lunch/build
+  component lunch.suggest@0.1.0 at /work/lunch-study/lunch/build/components/suggest
+  component lunch.choose@0.1.0 at /work/lunch-study/lunch/build/components/choose
+  component lunch.chat@0.1.0 at /work/lunch-study/lunch/build/components/chat
+schemas /work/lunch-study/lunch/build/schemas
+installed: release sha256:<digest>
+  in /work/lunch-study/.awere
+  lunch.idea 1.0 added
+  lunch.settings 1.0 added

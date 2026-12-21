@@ -1,0 +1,27 @@
+--8<-- [start:recorded]
+$ awere-sdk check adoption.counter:Recorded --timeout 15
+grade: 1 Recorded
+for 2 Continuable: put everything the future depends on in the snapshot, set restorable = True and pass the snapshot checks
+…
+--8<-- [end:recorded]
+
+--8<-- [start:continuable]
+$ awere-sdk check adoption.counter:Continuable --timeout 15
+grade: 2 Continuable
+for 3 Deterministic: declare deterministic = True and pass the determinism check (Guide › Time in components: Randomness)
+…
+--8<-- [end:continuable]
+
+--8<-- [start:deterministic]
+$ awere-sdk check adoption.counter:Deterministic --timeout 15
+grade: 3 Deterministic
+to keep 3 Deterministic: rerun check after component changes
+…
+--8<-- [end:deterministic]
+
+--8<-- [start:snapshotless]
+$ awere-sdk check adoption.counter:Snapshotless --timeout 15
+grade: 1 Recorded (deterministic, no snapshots: re-execution is possible in a sandbox (L2) with recorded inputs; restore and derive are refused)
+for 2 Continuable: put everything the future depends on in the snapshot, set restorable = True and pass the snapshot checks
+…
+--8<-- [end:snapshotless]

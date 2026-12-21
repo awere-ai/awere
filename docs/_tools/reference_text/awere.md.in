@@ -1,0 +1,570 @@
+## Exit status
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | The command succeeded. A run, rerun, restore or derive exits 0 when its attempt ends `succeeded`. |
+| 1 | The attempt failed, was held and not resumed, or stopped; or a check failed. |
+| 2 | The command was refused. The refusal gives its code, the stopped operation, the reason and a fix. |
+| 64 | Invalid command usage. |
+| 70 | Internal error. |
+| 130 | Interrupted. |
+
+## Reading command output
+
+Plans show the chosen components, seed and lock fingerprint. Runs, restores,
+summaries and derivations use run names and attempt numbers. Checkpoint rows
+show the name, logical time, reason and attempt. Lineage follows each branch
+back to its source. Times use exact decimals where possible.
+
+Text list views start with a title, followed by a table with a header or
+`none` for an empty list. `list runs` shows a unique run name where available
+and a full run id for unnamed runs or duplicate names. Text checkpoint cuts
+omit zero microsteps.
+
+For a live key, `--plan` shows `key ID → HOST` before you supply anything.
+Pass `--credential ID=ENV` on each live start. AWERE reads the named
+variable only for that explicit binding.
+
+Digest prefixes show the first 12 hexadecimal digits. For full identifiers,
+times and digests, use `--json`. In particular, `read trajectory --digest`
+prints one line of text. Add `--json` or `--jsonl` to get the complete digest
+document. To stream individual events, use `read trajectory --jsonl`.
+
+## Run readers
+
+From inside the experiment, use `awere read summary RUN`. AWERE discovers the nearest experiment and reads the most complete copy it has for the run id: the run directory, its run export, or its checkpoint file, in that order. Use `-e DIR` to name another experiment. Use `--path P` instead of a run id to open a specific run directory, run export or checkpoint file. `--key ENV` opens an encrypted file.
+
+With `--json`, `summary`, `checkpoints`, `object`, `lineage` and `progress` write
+one JSON document. Use `--jsonl` to read `trajectory` (including `--lineage` or `--digest`),
+`records`, `evidence`, `network`, `views` or `progress` as JSON lines. Without either the output is for people and is not stable. A run directory
+is opened read-only, so a run in progress can be read. A checkpoint file has no history: `read trajectory` refuses it (`history_unavailable`), and it is
+verified completely when read.
+
+In text, `read summary` prints one line for each recorded run notice. Each
+`read evidence` line gives logical time, attempt number, instance and the
+evidence record, in that order.
+
+`read trajectory` streams the trajectory part by part (outputs, drops, ends, dynamic_instances, cuts;
+with `--batches` every call's batch first) and then its end. Each listing is read in memory that
+does not grow with the run: the journal is read in pages. The trajectory is sorted in chunks that
+are kept in temporary files (about 250 bytes per batch: 76 MiB for 300,000 batches); they go to
+`TMPDIR`, so point it at a disk directory when `/tmp` is memory.
+
+`read trajectory --digest` prints a prefix of the trajectory digest computed on replay. Add `--json` or `--jsonl` for the full `awere.cli.trajectory-digest` document. Compare the full digests to check equality (S4 4.19).
+With `--lineage` it covers a derived run joined with its sources. To check a run export with a
+second implementation that shares no code with `awere`, use
+[the independent verifier](awere-verify.md).
+
+The summary names the AWERE version that started the run (`framework_version`) and the digest of the
+`awere` package files that ran it (`framework_digest`), and, for each attempt, the version and digest
+it ran under and every host it launched with the name and version that the host claimed, so the
+runs of a version that later proves bad can be found from the record. The digest covers the
+`awere` package files only. A rerun
+(`rerun`) also shows `rerun_of`: the run whose lock it planned again. It has no origin, and
+`read lineage` does not follow it.
+
+## Console commands and events
+
+`awere run`, `restore` and `derive` run in the foreground. Standard input, or the
+file given with `--commands`, supplies one command per line. Empty lines and lines that
+start with `#` are ignored:
+
+| Line | Effect |
+|---|---|
+| `pause` | stop new scheduler dispatches. See [S10 10.2](../../spec/S10-run-control.md#102-commands) for work that can continue during pause. |
+| `resume` | continue a paused attempt or a resumable hold |
+| `checkpoint` | take an on-demand checkpoint now |
+| `stop` | wait for the calls in flight, then end the attempt as stopped |
+| `stop --now` | terminate the hosts and record a failure-boundary cut |
+
+Neither form of `stop` takes a checkpoint. A console that has ended (the file is
+read to its end, or there is no input) leaves a hold without anyone to resume it, so
+the attempt ends as failed (`hold_abandoned`, after a failure-boundary checkpoint) and the
+hold's fix is printed. A console that ends while the
+attempt is paused stops it (an event `console_closed` reports it), because no
+one is left to resume it. A separate process can [follow the run](#following-a-run) with
+`awere read ... --follow` but cannot send control commands.
+
+With `--jsonl` the attempt writes its events to standard output as JSON lines, one
+`awere.cli.event` document per line. A program drives a run through the child process: it
+writes console commands to its standard input and reads the events from its standard output.
+
+Each line carries `format` and `version`, and its `kind` names the event:
+
+| `kind` | When | Members besides `kind` |
+|---|---|---|
+| `started` | the attempt started | `run_id`, `path`, `lock_digest`, `notices` |
+| `command_applied` | a console command was applied (`ok: true`), or refused or unknown (`ok: false`) | `command`, `ok`, `refusal` or `error` |
+| `checkpoint_published` | an on-demand checkpoint was taken | `command`, `checkpoint` |
+| `resumed` | `resume` continued the attempt | `command` |
+| `held` | the attempt came to rest in a hold | `hold`, `console` (whether a console is left to resolve it) |
+| `console_closed` | the console ended while the attempt was paused; the attempt stops | `state`, `action` |
+| `ended` | last: the attempt ended | the members of the `--json` result |
+
+A reader validates each document and event against its versioned schema and refuses unknown members and event kinds. With `--json` only the result is
+written, as one `awere.cli.run` document. The exit status is 0 when the attempt succeeded and
+1 when it failed, stopped or held.
+
+## Failure presets
+
+The `failure_preset` of the run spec decides what a failure does:
+
+| Preset | Engineering failure | Validity failure |
+|---|---|---|
+| `hold` (default) | retry as declared; if that fails or is not allowed, **hold** | hold; the result is not committed; never retried |
+| `unattended` | retry as declared, then hold for 15 minutes, then end as failed | end the attempt as failed |
+| `strict` | end the attempt as failed, no retries | end the attempt as failed |
+
+A `recording_miss` ends the attempt as failed under every preset. It creates no
+retry, hold or failure-boundary checkpoint.
+
+Under `unattended` the hold runs its 15 minutes whether or not a console is attached
+(a console can still resume it); then the attempt ends as failed, after a
+failure-boundary checkpoint. A foreground run (`awere run`, `restore`, `derive`) that holds
+under `hold` with no console left to resume it also ends as failed after a
+failure-boundary checkpoint; the end is recorded as `hold_abandoned`, not as a user
+stop. `hold_expired` and `hold_abandoned` are end outcomes: the failure that caused the
+hold keeps its own class. A resume that has begun is finished before the hold can expire.
+
+## Planning and run results
+
+Append `--plan` to `run`, `derive`, `restore` or `rerun` to check the invocation and see what would run. Planning reads the experiment, resolves the lock and checks the invocation's options, packages, images and any source checkpoint. It starts no programs, makes no connections, and leaves AWERE's persistent data intact. The `not checked` line lists images the start will download, sandbox and startup checks that need execution, and any unavailable credential values. `--json` returns one `awere.cli.plan` version 1 document containing the operation, source, changes, unchecked items and complete lock. `--plan` accepts the start command's options except `--jsonl`. A refusal has the same code, class and exit status as on start for a check both perform.
+
+Text plans list the network names of instances and dynamic groups, marking
+optional names and showing their route and target or the absence of a route.
+For each credential need they show the identity or absence of a grant, its
+position and the placeholder location.
+
+The run spec reader accepts version 1. Set `options.isolation` even for a local `debug` run. Select installed components and experimenter data by name. Declare instance or dynamic-group `data_bindings` for required entries. Optional entries fall back to their packaged data. A spec can also supply digests or paths as described in Experimenter data. Installed data files are read-only and their directories are writable by the owner on the host. Before starting an attempt, AWERE checks each installed tree it will use against its digest and refuses a mismatch with `data_modified`. At L2 the tree is mounted read-only. Install a release to provide its schemas. Planning resolves built-in schemas first and refuses an unresolved reference as `schema_unresolved`.
+
+Pass `--seed` to choose the seed, or let AWERE draw and record it. The seed participates in ordering events at the same logical instant. Package paths are copied into the pool once per digest. The command then mints an id of the form `YYYYMMDDTHHMMSS-<8 base32 characters>`. Use `--name` for a suffix matching `[a-z0-9][a-z0-9._-]{0,63}`, such as `second-try`. `Second-Try` gives `run_name_invalid`. Keep the run directory’s name equal to the id. The default suffix is the saved copy's name (including `--save`) or the draft's file stem, lowercased when it fits the run name rule. Read the stored input with `awere read spec RUN`.
+Get the full `lock_digest` from `awere read summary RUN --json` and retrieve the
+resolved lock with `awere read object RUN DIGEST -o lock.json`.
+
+The result gives the state, end record, evidence count, failures and host logs. The
+evidence count covers every attempt in the run. The text adds `across all attempts`
+when the run has multiple attempts. Use `--json` for a single `awere.cli.run`
+document. `--jsonl` gives events ending with that result. A `bundle_modified`
+notice on standard error names the attempt, package digest and changed paths.
+To repeat a lock from its initial state, use rerun.
+
+## Checkpoints and source selection
+
+Restore and derive start from a **checkpoint** of a run. List the run's checkpoints with
+`awere read checkpoints RUN -e DIR`, which prints each one's name (`cp-1-1`), time, kind and
+attempt. Use `--json` for the full digest, which also identifies the checkpoint. `awere read checkpoints RUN CKPT -e DIR --json`
+shows the framework state and the snapshot entries of one checkpoint.
+In snapshot-directory listings, invalid UTF-8 bytes in paths and link targets
+appear as `\xHH` escapes, for example `\xE9`.
+Entry object digests are at `components.<instance>.entries.<entry>.digest`. The checkpoints a run
+takes are the times in `options.checkpoints`, the on-demand ones, and failure-boundary cuts; a
+derived run also has the one it starts from, named `start`.
+
+A run is named by its full id, exact name suffix or unique id prefix. Use `-e DIR`
+or run inside the experiment directory.
+Restore, derive and rerun open the packages of the run's lock by digest from the
+directory's component pool, and nothing else. Before they start anything, they verify every
+pool package of the lock against its digest, and so does `awere run SPEC` for a package that
+is in the pool already. A modified package (a pool entry with a file that no package has, or a
+bundle that changed, a cache of any runtime included) is refused (`package_modified`) with the
+fix "delete it and install it again". Each new attempt, a restore included, unpacks the bundles
+and the data parts afresh and verifies them again while it unpacks; every instance gets fresh
+data mounts, so a restore starts from their initial content.
+
+All three run exactly the lock they record. The change set is applied to a lock (for a
+restore, the latest attempt's; for a derive, the one the checkpoint was taken
+under), and the result is planned again with every planning check: a configuration
+is validated against its schema with its defaults filled in, a rebind brings the new
+version's declarations, and anything that would not plan is refused before the run
+is written.
+
+A restore continues a run in `.awere/runs/` from the checkpoint. The earlier records stay as
+evidence; the new attempt supersedes any earlier continuation after the checkpoint's
+cut. It is refused while an earlier attempt still runs, and a run in `.awere/sources/` is never
+continued (`run_imported`): derive from it instead. A restore may change only
+non-causal settings and rebind a component to a new version of the *same* component
+(unchanged ports, schemas and scheduling declarations); the run is then tagged
+`patched`. A `rebind` names the new package by its directory (relative to the change set file; it is
+copied into the pool), by an installed component name and version, or by a digest in the pool. See [change set operations](#change-set-operations).
+
+A derive creates a new run with a minted id that records its
+origin: the source checkpoint, the source run and the change set. The new run starts from a
+checkpoint of its own, `start`: the source checkpoint's state under the new run's lock, with
+the change set's `inject` and `replace_pending` changes already applied, so a restore from
+`start` keeps them. Both runs stay valid, so derive is how you resample, run parallel arms,
+or continue someone else's run. The source is a run in `.awere/runs/` or `.awere/sources/`
+(an imported run export or checkpoint file);
+`CHECKPOINT` may be left out only when the source is a checkpoint file, which holds exactly
+one. The run takes the name of its change set, by the rule for [`awere run`](#planning-and-run-results);
+without a change set it has no name unless `--name` gives one. `--key ENV` opens an encrypted source.
+
+`rerun` plans the lock of another run once more, with the directory's pool and every
+planning check, and starts a fresh run from the beginning. It has no origin and no checkpoint
+to start from. The timebase and the seed are the lock's, so `--seed` is refused. It
+works for runs in `.awere/runs/` and `.awere/sources/`. Use it to repeat an experiment; use derive to
+change it. The new run's record names the run it repeated in `rerun_of` (the run id and the lock
+digest, shown by `read summary`); that is not an origin, so lineage does not follow it. The
+digest of the `awere` package files that ran it is recorded too (`framework_digest`), so two runs of one
+lock can be told apart by the framework package that ran them.
+
+By default `rerun` and `derive` use live access for real routes, even if the source
+used a cache or reply list. `restore` keeps the lock's sources by default.
+Select each real route at most once with `--source ROUTE=MODE`. A `cached` route
+goes live on a miss. A `recorded` route stops the run on a miss. Recording targets
+remain recorded.
+
+`read lineage` gives one level per derivation, nearest first: the run's origin record (source
+run, source checkpoint by content digest, the change set), where the source is in the
+directory, and one short line per change (`changes`). A configuration change names only the
+members that differ from the source lock, as in `ben: memory 10 -> 1`. A source that is not in the directory ends the chain, and the document says
+`"partial": true`. A source that is in the directory but needs a key (`--key`) or is damaged is
+named in the level's `problem`, not reported as missing. `read trajectory --lineage` joins each source run's trajectory up to the
+checkpoint derived from with the run's own, which is the run as if it had not been derived. It
+needs every source: a missing one refuses it (`source_not_found`, with the fix to import the
+source's run export), an unusable one too (`source_unreadable`), and a source that is only a checkpoint file has no history to join
+(`history_unavailable`).
+
+## Change set operations
+
+| Type | Restore | Derive |
+|---|---|---|
+| `rebind` (a named component, a pool digest, or for a file input a relative package directory) | only to a new version of the same component | any compatible component |
+| `set_config` (`config`, the whole configuration, or `set`, the members that change) | no | yes |
+| `inject` (a message at a time `at`, in seconds) | no | yes, checked against the checkpoint state |
+| `replace_pending` (change a pending input; `at` in seconds) | no | yes |
+| `settings` (failure preset, recording, durability, retry, watchdog, ...) | yes | yes |
+
+Times are seconds, written as in the run spec (`"3"`, `"5/2"`); the lock's timebase
+converts them, and a refusal names times in seconds too. For `inject`, omit `at` to use the earliest acceptable time. For `replace_pending`, omit `at` or `value` to keep that member of the pending input. A `null` value replaces the input with null if its schema allows it. Find pending input IDs under `state.components.<instance>.pending` in `awere read checkpoints RUN CHECKPOINT --json`. A change at or after the
+run's logical end is refused, because it would never take effect. `set` merges into the
+instance's configuration in the source lock: objects member by member, every other value
+replaces; to remove a member, give the whole configuration with `config`. The run records the
+merged configuration. A component applies a `set_config` only if its `restore()` takes the
+new configuration;
+the SDK's default `restore()` refuses the snapshot instead, rather than run the old
+configuration under the new tags. A derive whose snapshot is refused ends `failed`: the run
+reports a hold with `hold.kind: start` (it could not start from the checkpoint),
+`snapshot_refused` and the component's reason, which cannot be resumed (`resumable: false`).
+
+## Following a run
+
+`--follow` opens the working store read-only. Use `read records --follow`
+for journal records as they commit. `read trajectory --follow` prints the
+trajectory when the attempt ends. Use `--lineage` separately after the attempt
+ends. Use `--jsonl` for followed JSON output.
+
+A followed read ends with one `awere.cli.ended` line (`run_id`, `attempt`, `state`, and the run's `end`)
+after the latest attempt has ended; everything written before the end is printed first. A run whose
+process died without an end is followed until you interrupt the reader. `--follow` needs a run
+directory: an export or a checkpoint file is refused (`follow_unavailable`), since it is finished.
+It is for the machine the run is on, not across a network file system.
+
+Without `--follow`, `read progress` returns one document from journal commits and retained view files in the
+selected history. It gives the run,
+its latest attempt, its `state` (`running`, `held`, `succeeded`, `failed` or `stopped`), time `t`
+in ticks, `commits`, `messages` (outputs committed), commits and time per instance, and
+`views_dropped`. The network members count network use: `routes` gives the calls and bytes (request and response) settled on
+each route, and each instance's `controlled_bits` estimates its controlled
+traffic from recorded live intents. An intent precedes transmission (S9 9.11).
+See [S8 8.3.2](../../spec/S8-observation.md#832-read-progress) for tick and gap counting.
+
+A component may emit **views**: projections of its state for display, such as a map or a board
+(see [views](../evidence-records.md#view-retention)). They are not evidence and not
+messages, and no component ever receives one. The framework stores them beside the working store, in
+`.awere/runs/<run id>/views/attempt-N/<instance>.jsonl`, outside the journal and every digest, and
+`read views` prints one `awere.cli.views` line per view: `instance`, `format_name`, `format_version`,
+`position` (`attempt`, `commit`, `t`, `microstep`, `sequence`), `sync`, `gap` and `data`.
+`--instance I` and `--format F` select. On a run with several attempts, the views are those of the run's history: the
+latest attempt whole, an earlier attempt up to the checkpoint its successor restored from.
+
+`run`, `rerun`, `restore` and `derive` take `--views all|off|sync=K`, by default `all` and not
+inherited by a restore or a derive. `off` keeps none, and `sync=K` keeps, per instance and format, only
+`sync` views at least K logical seconds apart (`n` or `n/d`). The setting is recorded in the run. With only
+`declared` time it changes nothing in the results; with `measured` time it is an experimental
+condition. A value of another form is refused (`views_invalid`).
+
+Views are bounded: one budget of 256 MiB per attempt holds a view from its reception until it is written and
+flushed, and a view that does not fit is dropped; a write, flush or close that fails is a loss too. After any loss, a reader is given no patch until the next
+`sync` view, and that view says how many were lost (`gap`). Read `views_dropped` in `read progress`
+to see if a run lost any. `awere remove views RUN [RUN ...]` deletes the view files
+of the selected local runs without confirmation. The runs keep their records, objects
+and checkpoints. A viewer is a program you run and trust that reads
+`read views --follow`; the [sample viewer](https://github.com/awere-ai/awere/tree/main/examples/viewer) draws each stream separately.
+
+## Saved copies {#named-inputs}
+
+Keep editable files in `drafts/` or a directory of your choice. `awere run` and the `-c` option of `restore` and `derive` treat an argument containing `/` or ending in `.json` as a path. A bare word such as `my-setup` or `ben-forgets` selects a saved copy by name.
+
+Use `awere add spec NAME FILE` or `awere add change NAME FILE`. Use `awere list specs` or `awere list changes` to see the names. Read one with `awere show spec NAME` or `awere show change NAME`. Remove one with `awere remove spec NAME` or `awere remove change NAME`. AWERE validates the file and copies its exact bytes into `.awere/specs/` or `.awere/changes/`. Adding an existing name replaces that file and reports the old and new digests. Use distinct names to keep multiple configurations visible.
+
+Use `awere list schemas` to see installed schema IDs, versions and digests.
+`awere show schema ID@VERSION` prints one document. Omit the version when
+only one is installed. With `--json`, the result includes the document and its digest.
+
+A saved copy must use installed names or digests. Component paths, data paths (even with a digest), and directory rebinds are refused with `spec_path_reference`. Include a version on each named component reference if you intend to export the experiment. `awere run FILE --save NAME` validates, plans, and saves the exact bytes used for the run. A start refused in preparation saves nothing. A failed download also leaves the existing saved copy intact. If a later launch fails, the new copy stays saved.
+
+`read spec RUN` shows the original text of the first attempt with a recorded input. Choose a specific attempt with `--attempt N`. `add spec NAME --from-run RUN` recovers the fresh-run spec. Use `add change NAME --from-run RUN` for the latest attempt's change set, or pass `--attempt N` to choose an earlier one. The recovered document must meet the same path rules as a file you add. Recovery requires the attempt to have a recorded input.
+
+## Install and journal recovery
+
+Point `awere install` at a packed release directory such as `build/`. AWERE installs its components and schemas together. Repeat `--component NAME` to select specific components and their required schemas. A standalone package directory can also be installed, with its schemas supplied by a release. `awere list components` shows the installed identities and digests.
+
+AWERE serializes writes under an experiment lock. An install stages its additions and records them in `.awere/journal.json`. Readers see the old state until publication. A subsequent write recovers a journal whose state agrees with the index. For `experiment_journal_invalid`, follow the remedy in the refusal. Keep the journal while diagnosing the problem.
+Ordinary `gc` previews unless given `--confirm`. The separate `gc --reconcile-journal` mode can roll back a prepared install, finish a committed install and remove abandoned staging entries even when no journal exists. Its `recovery` result describes these changes separately from collection counts.
+
+## GPU selection
+
+`launch.resources` names resource kinds. The backend determines which devices
+it can grant. A GPU grant currently gives an NVIDIA GPU through Apptainer.
+For example, request one GPU in the instance's launch.
+
+```json
+"launch": {
+  "launcher": "local",
+  "resources": {"gpu": 1},
+  "environment": {"CUDA_VISIBLE_DEVICES": "GPU-5f1c"}
+}
+```
+
+AWERE grants the first `gpu` devices of `CUDA_VISIBLE_DEVICES`: the one in the launch
+environment, else the one of the `awere` process, else every GPU of the machine in PCI bus order.
+An entry is a GPU's UUID, a unique prefix of it, or its index in PCI bus order.
+On mixed-model hosts, numeric entries require `CUDA_DEVICE_ORDER=PCI_BUS_ID`. In the sandbox
+the variable names the granted GPUs by UUID. AWERE hides every other GPU from the sandbox. To
+keep two instances off the same GPU, give each its own `CUDA_VISIBLE_DEVICES`. GPU memory is not
+part of a checkpoint, so the component's own snapshot must hold what it needs.
+
+The first check of a GPU profile starts one extra sandbox without `--nv`.
+That start omits the binds that cover `/dev/dri`, the persistence daemon's
+socket and ungranted GPUs. It keeps every other bind and every stage argument.
+AWERE checks the covers in the GPU sandbox and compares the reachable mounts.
+It reuses a passing check on the same boot for the same profile, backend
+version, probe suite and probe root. Driver files
+must be regular files mounted `ro,nosuid,nodev`, owned by root on the host,
+readable by all and writable by neither group nor others. A refusal names the
+path and the failed check. A GPU grant needs a site with `always use nv = no`
+and `use nvidia-container-cli = no`.
+
+The general containment check requests no device. To check a grant of one GPU
+and a 2048 MiB memory limit, run
+
+```bash
+awere containment check --backend apptainer --resource gpu=1 --resource memory_mib=2048 --json
+```
+
+Give each name once. Use integers of at least 1 for `cpu` and `memory_mib`
+and at least 0 for `gpu`. The sandbox does not enforce a CPU quota.
+Without `--resource` the reference profile tests a 1024 MiB memory limit.
+With any request, omitted resources take their launch defaults of one CPU,
+no GPU and no memory limit. The network package check has its own profile
+and does not take `--resource`.
+
+The report lists the sorted paths in `gpu_mounts`, excluding the frame's
+covers and mounts shared by the two starts. The run's containment record
+includes their canonical digest as `gpu_mounts_digest`. Use
+`awere read summary RUN` to see the model and driver version of each
+granted GPU when available.
+
+## Image requirements
+
+* The digest is the identity: `awere-sdk pack` writes it into the manifest, so a different image
+  is a different package. Use the digest of the image manifest for one platform (`linux/amd64`),
+  not of an index; the framework refuses an index. `reference` only says where `awere` fetches the image
+  from when the machine does not have it (`awere install REFERENCE@sha256:...`). Without a
+  `reference`, or for a registry that needs a login, `awere install PATH` accepts an
+  OCI layout directory or tar file, a `docker save` tar file, or a SIF file.
+* An image sets the component's floor to L2: `awere run` refuses it at `debug`
+  (`image_without_sandbox`) unless you ask for the environment you have with
+  `--allow-environment-mismatch`, which tags the run "environment not as declared".
+* For an SDK-packed component, include `/bin/sh` for the generated launcher, Python 3.12.3 or
+  later as `python3` on the image's `PATH` and the component's third-party dependencies. The bundle
+  supplies `awere_sdk` and the component's code. The package digest pins those files.
+* The digest may also come from the project instead of the class: `image = "sha256:..."` (and
+  optionally `image-reference = "..."`) in `[tool.awere-sdk]`, or `awere-sdk pack --image DIGEST
+  [--image-reference REF]`. It is still written into the manifest, and a class that declares an
+  image stays valid; a class and a project that name different digests are refused. This keeps a
+  rebuilt image from changing every class that uses it.
+* The machine's images are in the image store, `$XDG_CACHE_HOME/awere/images` by default. Set
+  `AWERE_IMAGE_STORE` to put it elsewhere (a local disk, not a network home); the sandbox frame and
+  the probe root are beside it.
+* A sandbox is read-only but for the working directory, `/awere/work` (also `HOME`, with `TMPDIR`
+  below it) and the staging directory. A component that writes elsewhere declares a writable
+  data mount; one that keeps files it needs after a restore declares
+  snapshot directories.
+* Check the component the way it will run: `awere-sdk check chess.agent:Agent --isolation L2`, or
+  `awere component check PACKAGE --isolation L2`. The requester and the other stand-ins of the
+  check stay outside the sandbox, so the same scenario runs at every level.
+
+A component without an image cannot run at L2 or above: it is refused (`image_unavailable`). It
+runs at `debug`, which is its only level.
+
+## SIF conversion
+
+Declare the resulting OCI manifest digest as the component's image. Import requires one
+unencrypted primary Squashfs system partition and `unsquashfs` from squashfs-tools 4.5.1
+or later on PATH. After reading its environment scripts, conversion drops
+`/.singularity.d` and the root entries `/.exec`, `/.run`, `/.shell`, `/.test`,
+`/environment` and `/singularity` when they are symlinks into that directory. An entry
+of those six names that is anything else is kept. The empty mount points stay. This
+lets the imported root pass Apptainer's existing startup-directory guard.
+
+The image's environment scripts, `/.singularity.d/env/10-docker2singularity.sh` (Docker
+`ENV`) and `90-environment.sh` (`%environment`), are read in that order; Apptainer's own
+runtime scripts beside them (`01-base.sh`, `94-appsbase.sh`, `95-apps.sh`, `99-base.sh`,
+`99-runtimevars.sh`) are skipped, and any other script there is refused by name. Plain
+`export KEY="value"`, unquoted literal exports and the forms
+`export KEY="${KEY:-"value"}"` and `export KEY="${KEY:-value}"` are supported. Later files
+win. Other shell code is refused with the file and line: use plain exports in
+`%environment` and rebuild, or supply the environment explicitly:
+
+```sh
+awere install environment.sif --no-image-environment --env PATH=/usr/bin:/bin --env MODEL=/opt/model
+```
+
+`--env KEY=VALUE` is repeatable and overrides parsed values. Together with
+`--no-image-environment`, it skips scripts completely and uses only the flags. Import
+never invents a PATH. These flags apply only to SIF; `--digest` does not apply to SIF.
+`--max-size BYTES` limits the converted layer. Imports of the same content and
+flags give the same manifest digest; an image already present reports `added: false`.
+
+## Package and export size limits
+
+| Command | Default limit | Bytes counted |
+| --- | --- | --- |
+| `awere install` | 8 GiB | Decoded package parts, including tar headers and padding, and loose package documents. A release shares this allowance across its packages. |
+| `awere run`, `rerun`, `restore`, `derive` | 8 GiB per package | Decoded package content during planning and unpacking. |
+| `awere import` | 8 GiB per import | Total decoded ZIP member bytes of a run export or checkpoint file. |
+| `awere init --from`, `awere-verify` on experiment exports | 8 GiB per load | Outer ZIP member bytes and, under a separate allowance, the combined decoded packages, decoded nested evidence and materialized tree files. Each occurrence of a repeated blob counts. |
+| `awere-verify` on run exports | 8 GiB per file | Total decoded ZIP member bytes. |
+
+Set `--max-size BYTES` to raise the byte limit for trusted inputs. The runtime
+places package spools beside the destination. The verifier can use `--tmp DIR`
+for experiment exports. See [the export format](../../spec/S7A-export-formats.md).
+
+### Installed data verification
+
+Before a debug or L2 attempt uses an installed data tree, AWERE lists its paths
+and checks their metadata against a local record of a full digest verification.
+A missing, unreadable or malformed record or a change to the metadata requires
+a full check. So do trees with at most 64 MiB of regular-file data and trees
+with a modification or change timestamp within two seconds of the verification
+record's timestamp or later. AWERE reuses records on ext2, ext3, ext4, XFS,
+Btrfs, ZFS, F2FS and tmpfs. Trees with nested mounts or an unknown filesystem
+get a full check.
+
+Set `AWERE_DATA_CHECK=full` to always read and hash the tree before an attempt.
+This setting stays local to the command. Experiment exports with `--data`
+always read and hash the exported trees.
+
+## Export protection
+
+Every start records protection from the experiment and any source run or
+checkpoint. Restoring, deriving or rerunning preserves source protection.
+Changing the descriptor later affects future starts and exports. A run that
+already recorded protection keeps it.
+
+A run export or checkpoint file requires sealing when the run or the exporting
+experiment is protected. A run export also requires sealing if it includes a
+stored host log. Use `--key ENV` to seal the file. An explicit
+`--allow-unencrypted` warns and tags the export with the cause. Protected
+exports refuse public-hub upload by default. Views carried by `export run
+--views` share the run export's protection. Local stores, evidence reads and
+live views remain local plaintext.
+
+Live requests follow the run's ordinary routes. At L2, information
+leaving components is confined to the recorded channels and routes. AWERE
+does not track information inside a component.
+
+If the experiment, a contributing run or a source is protected, or AWERE cannot
+read a contributing store or source, `export experiment` withholds every
+data tree. An available tree is listed by digest as `referenced` with reason
+`protected`. An absent tree is `missing`. The inventory omits data names,
+file counts and sizes. Loading the export enables protection in the new
+experiment.
+
+Copies of the data can still appear in component packages, saved copies of run specs and
+change sets, attachments or plaintext source exports. Review those carriers
+before passing `--accept-carriers`. That flag permits their inclusion.
+Protected trees stay withheld with `--data` and cause `--complete` to refuse.
+The `export_carriers_unreviewed` refusal gives the file count and total bytes
+for each carrier kind. When run protection also needs acceptance, the command
+reports both refusals with a combined fix.
+
+## Export and load rules
+
+An export never overwrites an existing file. A checkpoint exported from a sealed source can use `--source-key ENV` to open the source. Protected data and stored standard error from a failed host require sealed run exports. Supply `--key ENV` to encrypt it or `--allow-unencrypted` to accept the recorded, weaker protection. The key variable holds 64 hexadecimal digits, and its value is neither printed nor recorded.
+
+`export directory` lists omitted entries in text. Invalid UTF-8 bytes in
+omitted symlink targets appear as `\xNN` escapes.
+
+To include the run's view files use `export run --views`. The export verifies their digests and applies the run's protection rules to them. Open them with `awere read views --path run.awere-run`. Experiment exports omit view files.
+
+An experiment export carries experiment metadata, runs, sources, pooled packages and schemas, name rows, and saved copies of run specs and change sets under `.awere/`. Drafts and other experiment files stay outside the export. Repeat `--attach PATH` to include individual files or directories of regular files. To extract the attachments yourself use `unzip study.awere-exp 'attachments/*'`. Attachments stay in the export for inspection and AWERE does not unpack or execute them.
+
+- `--data` includes eligible trees. Read Data protection before exporting any experiment with private inputs or evidence.
+- `--complete` requires all inventoried data and the run dependencies, except the image bytes. Every image must have a pull reference. A pull reference gives the recipient a location to try.
+- `--key ENV` seals run exports. `--source-key ENV` opens sealed sources for the dependency walk and defaults to the run key.
+- `--json` reports both the dependency inventory and the portability of saved copies. A copy can be valid in the source experiment and refer to absent bytes after loading.
+
+`awere init TARGET --from FILE` loads the export into the target experiment's `.awere/`. Use `--expect-root DIGEST` if the sender gave you the expected content root. Choose a new or empty target directory. AWERE verifies the members, stages them in `.awere-load-*` beside the destination, then renames the staged `.awere/` into place. The destination's parent must be writable and on the same filesystem as the destination. It executes no component code. Carried runs keep their full journals, including wall-clock timestamps. Exporting an unchanged run without sealing retains its content root with the same options even if the creation time differs. Re-sealing a run produces a new content root even with the same key. Compare the trajectory digest across sealed exports. Entries whose bytes were omitted keep their identities. Reinstall missing data and any required image without a registry reference before planning or continuing. A second export reports those absent data bytes as `missing`.
+
+An imported setup is any start in an experiment loaded with `init --from`, or
+a `rerun` or `derive` directly from a source added with `awere import`.
+Use `init --from FILE --trusted` for your own experiment export or one you
+trust. A subsequent start from a locally created run uses the experiment's
+own status.
+
+The four start commands and their `--plan` forms require
+`--allow-no-sandbox` for debug execution in an imported setup, and
+`--allow-path PATH` for each outside data directory the setup requests.
+Paths are resolved before comparison. These permissions apply to one command.
+Restore, derive and rerun keep the source's isolation levels. For a required
+image missing from the store, an imported setup with a registry reference
+refuses with `image_install_required` and gives the `awere install REFERENCE`
+command.
+
+Use `awere import FILE` inside your experiment for a run export or checkpoint. An imported file is a source for reading and deriving. Install the packages and schemas named by the source's lock for a new execution. Importing identical content again is idempotent. A local run id collision gives `run_exists`. Different source content for one id gives `source_conflict`, including a sealed copy beside an unsealed one or a full export beside checkpoint files. Remove the existing source entry before replacing it. Separate checkpoint files of the same run can coexist when they cover different cuts. Import leaves the experiment's schema pool untouched. For a whole study use `init --from` (`experiment_export_needs_init`).
+
+## Host protocol checks
+
+`protocol check --case` selects cases by substring. An empty selection is a
+usage error and directs the caller to `protocol check --list`. The suite prints
+a failed required case as a failure and a failed recommended case as a warning.
+See [S5 §5.16](../../spec/S5-host-protocol.md#516-conformance-and-vectors) for the
+probe contract, vector files and timing.
+
+## Containment check output
+
+The network package check names the package and digest, gives the readiness
+outcome and elapsed time on success, and shows the available standard error
+tail on readiness failure.
+
+The text report from `component check` lists the test pins and CA path when supplied.
+
+## Shell completion
+
+Completion offers command and option choices and, where applicable, runs,
+checkpoints, saved inputs, selectors for the removal kind, release components,
+instances, routes, credential ids and schemas. It offers full run ids for
+duplicate names and orders checkpoints newest first. Zsh describes command
+purpose, run start time and available status, and checkpoint logical time when
+the cut provides it.
+
+`import` and applicable readers' `--path` offer `.awere-run` and `.awere-ckpt`
+files. Progress offers `.awere-run` files. `init --from` offers `.awere-exp` files.
+Directory navigation is available for all of these paths.
+
+## Citing exported records
+
+`--key ENV` opens an encrypted export. `--expect-root DIGEST` pins the export a command
+reads: every `read` command, `import FILE` and `init --from FILE` refuse a file whose content
+root differs (`export_root_mismatch`). The summary of a run export also gives its verified
+`completeness`, `warnings` and `counts`. `read evidence` and `read records` write records in
+journal order, and their `sequence` members count different things:
+
+- a journal record of `read records` is cited by the run id, the content root of the export it
+  came from, its `attempt` and its `sequence`, its position in that attempt's journal;
+- an evidence record of `read evidence` is cited by the run id, the content root, its `attempt`,
+  `instance` and `execution`, and its `sequence`, which the host counts from 1 in each execution
+  (so two records of one attempt can have the same `sequence`);
+- an object is cited by its digest (the reference in the record that owns it).

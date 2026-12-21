@@ -1,0 +1,3 @@
+missing 20
+outside 28
+start 12

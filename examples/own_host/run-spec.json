@@ -1,0 +1,70 @@
+{
+  "components": {
+    "probe": {
+      "path": "probe"
+    }
+  },
+  "connections": [],
+  "format": "awere.run-spec",
+  "instances": {
+    "probe": {
+      "component": "probe"
+    }
+  },
+  "options": {
+    "isolation": "debug",
+    "end": {
+      "logical_end": "5"
+    },
+    "injections": [
+      {
+        "at": "0",
+        "instance": "probe",
+        "port": "command",
+        "value": {
+          "key": "colour",
+          "kind": "set",
+          "value": "green"
+        }
+      },
+      {
+        "at": "1/2",
+        "instance": "probe",
+        "port": "command",
+        "value": {
+          "key": "colour",
+          "kind": "get"
+        }
+      },
+      {
+        "at": "1",
+        "instance": "probe",
+        "port": "command",
+        "value": {
+          "after": "1/2",
+          "name": "alarm",
+          "kind": "timer"
+        }
+      },
+      {
+        "at": "2",
+        "instance": "probe",
+        "port": "command",
+        "value": {
+          "n": 2,
+          "kind": "evidence"
+        }
+      },
+      {
+        "at": "5/2",
+        "instance": "probe",
+        "port": "command",
+        "value": {
+          "kind": "count"
+        }
+      }
+    ],
+    "seed": 1
+  },
+  "version": 1
+}

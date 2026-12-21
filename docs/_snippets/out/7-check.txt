@@ -1,0 +1,8 @@
+SKIP lookahead [subject]: declares lookahead 0
+10 checks of subject (checked as deterministic): 9 passed, 0 failed, 1 skipped
+package digest sha256:<digest>
+schemas from experiment /work/bot-study
+schemas from package /tmp/awere-sdk-check/packed
+grade: 3 Deterministic
+to keep 3 Deterministic: rerun check after component changes
+ok

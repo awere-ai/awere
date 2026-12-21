@@ -1,0 +1,7 @@
+wrote run_export export model-recorded.awere-run
+  content root: sha256:<digest>
+  run: <run-id>-model-recorded
+Run export: valid
+Replay: supported
+Re-execution: supported
+Continuation: supported

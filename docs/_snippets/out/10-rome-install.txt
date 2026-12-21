@@ -1,0 +1,2 @@
+installed: data sha256:<digest> as rome-script
+  in /work/bot-study/.awere/data/sha256-<digest>

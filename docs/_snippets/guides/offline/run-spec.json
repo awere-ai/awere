@@ -1,0 +1,23 @@
+{
+  "format": "awere.run-spec", "version": 1,
+  "components": {"fetcher": {"path": "build/components/fetcher"}},
+  "instances": {
+    "a": {"component": "fetcher",
+          "network": ["secure.test"],
+          "credentials": {"api": "key"}}
+  },
+  "credential_identities": {
+    "key": {"use": "mediated", "scope": "secure.test/", "placeholder": "sk-offline"}
+  },
+  "network": {"routes": {
+    "secure.test": {
+      "target": "real", "scheme": "https", "credentials": ["key"],
+      "methods": ["GET"], "paths": ["/credential-value"], "query": [],
+      "request_headers": [], "response_headers": ["content-type"],
+      "duration_source": {"kind": "declared", "duration": "1/2"},
+      "timeout": "30", "limits": {"requests": "none", "bytes": "none"},
+      "side_effects": false
+    }
+  }},
+  "options": {"isolation": "debug", "end": {"logical_end": "3"}}
+}

@@ -1,0 +1,33 @@
+"""Exercise the tool, its call id, and offline grading."""
+
+import awere_sdk as sdk
+
+from template_project.agent import Agent
+from template_project.schemas import AgentConfig, Config, Decision, Observation
+from template_project.world import World
+
+scenario = sdk.Scenario(
+    World,
+    config=Config(),
+    end=4,
+    injections=[
+        sdk.inject(World.decision, Decision(tool="lookup", call_id="lookup-1"), at=2),
+        sdk.inject(World.decision, Decision(answer="42"), at=3),
+    ],
+    deterministic=True,
+    run_ending=True,
+)
+agent = sdk.Scenario(
+    Agent,
+    config=AgentConfig(),
+    end=4,
+    injections=[
+        sdk.inject(
+            Agent.observation,
+            Observation(text="Look up the answer.", tools=["lookup"]),
+            at=1,
+        ),
+        sdk.inject(Agent.observation, Observation(text="42", call_id="lookup-1"), at=2),
+    ],
+    deterministic=True,
+)

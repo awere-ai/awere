@@ -1,0 +1,5 @@
+isolation: debug (no sandbox)
+started run study-setup
+run study-setup: succeeded
+  ended at 3.4 s (end)
+  3 evidence records

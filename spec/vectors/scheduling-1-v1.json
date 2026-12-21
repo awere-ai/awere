@@ -1,0 +1,1103 @@
+{
+  "description": "S4-V1: the three-component example of spec/S4 4.6.5 (A -> B -> C -> A, L_A = 1 s, L_B = 2 s, L_C = 0, C measured, checkpoint at 15 s), at R = 10. Safe times at the example's states, including C in flight for w = 0, 1.5 and 1.6 s, and a run with recorded durations 4.0 s and 1.0 s for C.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "safe_time": "input {op, nodes: {name: {lookahead?, sampled?, run_ending?, duration?, cap?, items: [{position, floor}], in_flight?: {batch, floor, measured?, elapsed?}, holding?}}, edges: [[sender, receiver]], virtual?: [{name, requester, receivers}], removers?: {instance: [requesters]}, framework?: F}. items are the non-held items. expected {start: O_i, S, paths, X, R, bound: B for every callable node (null for a measured one), callable: [names]} (S4 4.4.1, 4.5.3, 4.6, 4.12.2).",
+    "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+  },
+  "cases": [
+    {
+      "name": "step-1-initial",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "A": {
+            "lookahead": 10,
+            "items": [
+              {
+                "position": [
+                  0,
+                  0
+                ],
+                "floor": 0
+              }
+            ]
+          },
+          "B": {
+            "lookahead": 20,
+            "items": []
+          },
+          "C": {
+            "lookahead": 0,
+            "duration": "measured",
+            "items": []
+          }
+        },
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "A"
+          ]
+        ],
+        "framework": [
+          150,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "A": [
+            0,
+            1
+          ],
+          "B": null,
+          "C": null
+        },
+        "S": {
+          "A": [
+            150,
+            0
+          ],
+          "B": [
+            0,
+            1
+          ],
+          "C": [
+            20,
+            0
+          ]
+        },
+        "paths": {
+          "A": null,
+          "B": [
+            0,
+            1
+          ],
+          "C": [
+            20,
+            0
+          ]
+        },
+        "X": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "R": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "bound": {
+          "A": [
+            150,
+            0
+          ]
+        },
+        "callable": [
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "step-2-a1-pending",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "A": {
+            "lookahead": 10,
+            "items": [
+              {
+                "position": [
+                  70,
+                  0
+                ],
+                "floor": 70
+              }
+            ]
+          },
+          "B": {
+            "lookahead": 20,
+            "items": [
+              {
+                "position": [
+                  30,
+                  1
+                ],
+                "floor": 50
+              }
+            ]
+          },
+          "C": {
+            "lookahead": 0,
+            "duration": "measured",
+            "items": []
+          }
+        },
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "A"
+          ]
+        ],
+        "framework": [
+          150,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "A": [
+            70,
+            1
+          ],
+          "B": [
+            50,
+            0
+          ],
+          "C": null
+        },
+        "S": {
+          "A": [
+            50,
+            1
+          ],
+          "B": [
+            70,
+            1
+          ],
+          "C": [
+            50,
+            0
+          ]
+        },
+        "paths": {
+          "A": [
+            50,
+            1
+          ],
+          "B": [
+            70,
+            1
+          ],
+          "C": [
+            50,
+            0
+          ]
+        },
+        "X": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "R": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "bound": {
+          "B": [
+            70,
+            1
+          ]
+        },
+        "callable": [
+          "B"
+        ]
+      }
+    },
+    {
+      "name": "step-3-b1-pending",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "A": {
+            "lookahead": 10,
+            "items": [
+              {
+                "position": [
+                  70,
+                  0
+                ],
+                "floor": 70
+              }
+            ]
+          },
+          "B": {
+            "lookahead": 20,
+            "items": []
+          },
+          "C": {
+            "lookahead": 0,
+            "duration": "measured",
+            "items": [
+              {
+                "position": [
+                  55,
+                  1
+                ],
+                "floor": 55
+              }
+            ]
+          }
+        },
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "A"
+          ]
+        ],
+        "framework": [
+          150,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "A": [
+            70,
+            1
+          ],
+          "B": null,
+          "C": [
+            55,
+            2
+          ]
+        },
+        "S": {
+          "A": [
+            55,
+            2
+          ],
+          "B": [
+            65,
+            0
+          ],
+          "C": [
+            90,
+            0
+          ]
+        },
+        "paths": {
+          "A": [
+            55,
+            2
+          ],
+          "B": [
+            65,
+            0
+          ],
+          "C": [
+            90,
+            0
+          ]
+        },
+        "X": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "R": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "bound": {
+          "C": null
+        },
+        "callable": [
+          "C"
+        ]
+      }
+    },
+    {
+      "name": "step-4-c-in-flight-w0",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "A": {
+            "lookahead": 10,
+            "items": [
+              {
+                "position": [
+                  70,
+                  0
+                ],
+                "floor": 70
+              }
+            ]
+          },
+          "B": {
+            "lookahead": 20,
+            "items": []
+          },
+          "C": {
+            "lookahead": 0,
+            "duration": "measured",
+            "items": [],
+            "in_flight": {
+              "batch": [
+                55,
+                1
+              ],
+              "floor": 55,
+              "measured": true,
+              "elapsed": 0
+            }
+          }
+        },
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "A"
+          ]
+        ],
+        "framework": [
+          150,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "A": [
+            70,
+            1
+          ],
+          "B": null,
+          "C": [
+            55,
+            2
+          ]
+        },
+        "S": {
+          "A": [
+            55,
+            2
+          ],
+          "B": [
+            65,
+            0
+          ],
+          "C": [
+            90,
+            0
+          ]
+        },
+        "paths": {
+          "A": [
+            55,
+            2
+          ],
+          "B": [
+            65,
+            0
+          ],
+          "C": [
+            90,
+            0
+          ]
+        },
+        "X": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "R": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "bound": {},
+        "callable": []
+      }
+    },
+    {
+      "name": "step-4-c-in-flight-w15",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "A": {
+            "lookahead": 10,
+            "items": [
+              {
+                "position": [
+                  70,
+                  0
+                ],
+                "floor": 70
+              }
+            ]
+          },
+          "B": {
+            "lookahead": 20,
+            "items": []
+          },
+          "C": {
+            "lookahead": 0,
+            "duration": "measured",
+            "items": [],
+            "in_flight": {
+              "batch": [
+                55,
+                1
+              ],
+              "floor": 55,
+              "measured": true,
+              "elapsed": 15
+            }
+          }
+        },
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "A"
+          ]
+        ],
+        "framework": [
+          150,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "A": [
+            70,
+            1
+          ],
+          "B": null,
+          "C": [
+            70,
+            0
+          ]
+        },
+        "S": {
+          "A": [
+            70,
+            0
+          ],
+          "B": [
+            70,
+            1
+          ],
+          "C": [
+            90,
+            0
+          ]
+        },
+        "paths": {
+          "A": [
+            70,
+            0
+          ],
+          "B": [
+            70,
+            1
+          ],
+          "C": [
+            90,
+            0
+          ]
+        },
+        "X": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "R": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "bound": {},
+        "callable": []
+      }
+    },
+    {
+      "name": "step-4-c-in-flight-w16",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "A": {
+            "lookahead": 10,
+            "items": [
+              {
+                "position": [
+                  70,
+                  0
+                ],
+                "floor": 70
+              }
+            ]
+          },
+          "B": {
+            "lookahead": 20,
+            "items": []
+          },
+          "C": {
+            "lookahead": 0,
+            "duration": "measured",
+            "items": [],
+            "in_flight": {
+              "batch": [
+                55,
+                1
+              ],
+              "floor": 55,
+              "measured": true,
+              "elapsed": 16
+            }
+          }
+        },
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "A"
+          ]
+        ],
+        "framework": [
+          150,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "A": [
+            70,
+            1
+          ],
+          "B": null,
+          "C": [
+            71,
+            0
+          ]
+        },
+        "S": {
+          "A": [
+            71,
+            0
+          ],
+          "B": [
+            70,
+            1
+          ],
+          "C": [
+            90,
+            0
+          ]
+        },
+        "paths": {
+          "A": [
+            71,
+            0
+          ],
+          "B": [
+            70,
+            1
+          ],
+          "C": [
+            90,
+            0
+          ]
+        },
+        "X": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "R": {
+          "A": null,
+          "B": null,
+          "C": null
+        },
+        "bound": {
+          "A": [
+            71,
+            0
+          ]
+        },
+        "callable": [
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "run",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "A",
+              "out",
+              "B",
+              "in"
+            ],
+            [
+              "B",
+              "out",
+              "C",
+              "in"
+            ],
+            [
+              "C",
+              "out",
+              "A",
+              "in"
+            ]
+          ],
+          "checkpoints": [
+            150
+          ],
+          "end_time": 300,
+          "instances": {
+            "A": {
+              "lookahead": 10
+            },
+            "B": {
+              "lookahead": 20
+            },
+            "C": {
+              "duration": "measured"
+            }
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "step": {
+                    "after": 30,
+                    "emit": [
+                      {
+                        "port": "out",
+                        "value": "a1"
+                      }
+                    ]
+                  },
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": 70
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "tick"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "B": {
+            "rules": [
+              {
+                "on": {
+                  "input": "a1"
+                },
+                "do": {
+                  "step": {
+                    "after": 25,
+                    "emit": [
+                      {
+                        "port": "out",
+                        "value": "b1"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "on": {
+                  "input": "a2"
+                },
+                "do": {
+                  "step": {
+                    "after": 20,
+                    "emit": [
+                      {
+                        "port": "out",
+                        "value": "b2"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "C": {
+            "rules": [
+              {
+                "on": {
+                  "input": "b1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "c1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "b2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "c2"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "durations": {
+          "C": [
+            40,
+            10
+          ]
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "B",
+            [
+              30,
+              1
+            ],
+            [],
+            [
+              [
+                "A",
+                [
+                  30,
+                  1
+                ],
+                [
+                  30,
+                  1
+                ],
+                "a1",
+                null
+              ]
+            ]
+          ],
+          [
+            "C",
+            [
+              55,
+              1
+            ],
+            [],
+            [
+              [
+                "B",
+                [
+                  55,
+                  1
+                ],
+                [
+                  55,
+                  1
+                ],
+                "b1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A",
+            [
+              70,
+              0
+            ],
+            [
+              "tick"
+            ],
+            []
+          ],
+          [
+            "B",
+            [
+              70,
+              1
+            ],
+            [],
+            [
+              [
+                "A",
+                [
+                  70,
+                  1
+                ],
+                [
+                  70,
+                  1
+                ],
+                "a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A",
+            [
+              95,
+              1
+            ],
+            [],
+            [
+              [
+                "C",
+                [
+                  95,
+                  1
+                ],
+                [
+                  95,
+                  1
+                ],
+                "c1",
+                null
+              ]
+            ]
+          ],
+          [
+            "C",
+            [
+              95,
+              1
+            ],
+            [],
+            [
+              [
+                "B",
+                [
+                  90,
+                  1
+                ],
+                [
+                  95,
+                  1
+                ],
+                "b2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A",
+            [
+              105,
+              1
+            ],
+            [],
+            [
+              [
+                "C",
+                [
+                  105,
+                  1
+                ],
+                [
+                  105,
+                  1
+                ],
+                "c2",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "A",
+            [
+              30,
+              1
+            ],
+            "out",
+            "a1"
+          ],
+          [
+            "B",
+            [
+              55,
+              1
+            ],
+            "out",
+            "b1"
+          ],
+          [
+            "A",
+            [
+              70,
+              1
+            ],
+            "out",
+            "a2"
+          ],
+          [
+            "B",
+            [
+              90,
+              1
+            ],
+            "out",
+            "b2"
+          ],
+          [
+            "C",
+            [
+              95,
+              1
+            ],
+            "out",
+            "c1"
+          ],
+          [
+            "C",
+            [
+              105,
+              1
+            ],
+            "out",
+            "c2"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [
+          [
+            150,
+            {
+              "A": {
+                "timers": [],
+                "steps": [],
+                "status": "live",
+                "pending": [],
+                "held": []
+              },
+              "B": {
+                "timers": [],
+                "steps": [],
+                "status": "live",
+                "pending": [],
+                "held": []
+              },
+              "C": {
+                "timers": [],
+                "steps": [],
+                "status": "live",
+                "pending": [],
+                "held": []
+              }
+            }
+          ]
+        ],
+        "end": [
+          [
+            "quiescence",
+            [
+              105,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    }
+  ]
+}

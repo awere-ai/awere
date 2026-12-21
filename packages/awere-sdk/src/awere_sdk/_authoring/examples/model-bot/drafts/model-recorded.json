@@ -1,0 +1,85 @@
+{
+  "format": "awere.run-spec",
+  "version": 1,
+  "components": {
+    "memory-bot.user": "0.2.0",
+    "model-bot.bot": "0.1.0"
+  },
+  "instances": {
+    "user": {
+      "component": "memory-bot.user",
+      "config": {
+        "start": 1,
+        "lines": [
+          "My name is Ana.",
+          "My city is Lima.",
+          "What is my name?"
+        ]
+      },
+      "run_ending": true
+    },
+    "bot": {
+      "component": "model-bot.bot",
+      "config": {
+        "model": "openai/gpt-4.1-mini",
+        "path": "/api/v1/chat/completions",
+        "system": "Remember facts. Reply briefly."
+      },
+      "network": [
+        "openrouter.ai"
+      ],
+      "network_bindings": {
+        "provider": "openrouter.ai"
+      },
+      "credentials": {
+        "provider": "provider"
+      }
+    }
+  },
+  "connections": [
+    {
+      "from": "user.says",
+      "to": "bot.hears"
+    },
+    {
+      "from": "bot.says",
+      "to": "user.hears"
+    }
+  ],
+  "options": {
+    "isolation": "L2",
+    "seed": 1,
+    "end": {
+      "logical_end": "30"
+    },
+    "checkpoints": [
+      "1/2"
+    ],
+    "failure_preset": "strict"
+  },
+  "credential_identities": {
+    "provider": {
+      "use": "mediated",
+      "scope": "openrouter.ai/api/v1/chat/completions",
+      "placeholder": "awere-provider-placeholder"
+    }
+  },
+  "network": {
+    "routes": {
+      "openrouter.ai": {
+        "target": {
+          "recording": {
+            "run": "20261220T102737-pfaw6vx2-model-live"
+          }
+        },
+        "duration_source": {
+          "kind": "declared",
+          "duration": "1/10"
+        },
+        "credentials": [
+          "provider"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+-{"format":"awere.experiment","version":1}
++{
++  "format": "awere.experiment",
++  "version": 1,
++  "protect_data": true
++}

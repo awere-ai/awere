@@ -1,0 +1,6 @@
+{
+  "components": {
+    "meeting.room": "0.1.0",
+    "meeting.attendee": "0.1.0"
+  }
+}

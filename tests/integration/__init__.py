@@ -1,0 +1,1 @@
+"""AWERE integration-test package."""

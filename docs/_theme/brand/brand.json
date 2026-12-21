@@ -1,0 +1,14 @@
+{
+  "ink": "#12151C",
+  "paper": "#F6F4EF",
+  "blue": "#1E9FE3",
+  "blue-dark": "#5BC2E7",
+  "link-blue": "#0B6DA6",
+  "cyan": "#5BC2E7",
+  "amber": "#E7A35B",
+  "band-blue": "#0B5A88",
+  "agent-tilt": "15deg",
+  "font-display": "\"Jost\", Trebuchet MS, sans-serif",
+  "font-text": "\"IBM Plex Sans\", system-ui, sans-serif",
+  "font-code": "\"IBM Plex Mono\", ui-monospace, monospace"
+}

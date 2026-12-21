@@ -1,0 +1,13 @@
+{
+  "format": "awere.network-package",
+  "version": 1,
+  "package": "example/site",
+  "image": {"digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"},
+  "names": ["site.test"],
+  "network": [{"name": "*"}],
+  "ports": [{"port": 8080, "protocol": "http"}],
+  "start": ["bin/serve", "--port", "8080"],
+  "readiness": {"port": 8080, "path": "/healthz", "timeout": "30"},
+  "keep": ["data"],
+  "concurrency": 4
+}

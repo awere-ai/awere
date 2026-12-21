@@ -1,0 +1,4 @@
+Run export: valid
+Replay: supported
+Re-execution: unsupported because the programs ran without a sandbox.
+Continuation: unsupported because the programs ran without a sandbox.

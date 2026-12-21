@@ -1,0 +1,370 @@
+{
+ "description": "S4-V17: the in-call clock of SDK components (S4 4.5.7 item 2): requests that the SDK tagged with their task and sequence numbers are charged by per-task clocks, each starting at the batch time; a request is sent at its task's clock and arrives its duration later, and taking its reply moves the task's clock to that arrival. The tagged requests cost the latest task clock, the critical path, so requests awaited one after another add and requests sent alongside overlap. Untagged requests of the same call add their charge of 4.5.6 above it. In ticks, rounded up once.",
+ "layout": {
+  "input": "timebase: ticks per second; component: declared; exchanges: the settled requests of one call that cost time, each {duration: exact decimal or fraction text of a declared route} or {wall: [start, end] in nanoseconds of the upstream socket}, and for a tagged request task: {id, sent, taken}, the sequence numbers of its send and of the take of its reply within the task (taken null when the reply was not taken)",
+  "expected": "{charge: ticks} or {refused: code}"
+ },
+ "cases": [
+  {
+   "name": "sequential-requests-add",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "2",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 2
+      }
+     },
+     {
+      "duration": "3",
+      "task": {
+       "id": "1",
+       "sent": 3,
+       "taken": 4
+      }
+     }
+    ]
+   },
+   "expected": {
+    "charge": 50
+   }
+  },
+  {
+   "name": "parallel-requests-overlap",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "2",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 3
+      }
+     },
+     {
+      "duration": "3",
+      "task": {
+       "id": "1",
+       "sent": 2,
+       "taken": 4
+      }
+     }
+    ]
+   },
+   "expected": {
+    "charge": 30
+   }
+  },
+  {
+   "name": "parallel-requests-taken-in-the-other-order",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "2",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 4
+      }
+     },
+     {
+      "duration": "3",
+      "task": {
+       "id": "1",
+       "sent": 2,
+       "taken": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "charge": 30
+   }
+  },
+  {
+   "name": "a-send-after-a-take-starts-at-its-arrival",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "5",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 3
+      }
+     },
+     {
+      "duration": "1",
+      "task": {
+       "id": "1",
+       "sent": 2,
+       "taken": 4
+      }
+     },
+     {
+      "duration": "2",
+      "task": {
+       "id": "1",
+       "sent": 5,
+       "taken": 6
+      }
+     }
+    ]
+   },
+   "expected": {
+    "charge": 70
+   }
+  },
+  {
+   "name": "a-send-between-two-takes",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "1",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 2
+      }
+     },
+     {
+      "duration": "1",
+      "task": {
+       "id": "1",
+       "sent": 3,
+       "taken": 5
+      }
+     },
+     {
+      "duration": "4",
+      "task": {
+       "id": "1",
+       "sent": 4,
+       "taken": 6
+      }
+     }
+    ]
+   },
+   "expected": {
+    "charge": 50
+   }
+  },
+  {
+   "name": "tasks-run-on-clocks-of-their-own",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "2",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 2
+      }
+     },
+     {
+      "duration": "2",
+      "task": {
+       "id": "1",
+       "sent": 3,
+       "taken": 4
+      }
+     },
+     {
+      "duration": "3",
+      "task": {
+       "id": "2",
+       "sent": 1,
+       "taken": 2
+      }
+     }
+    ]
+   },
+   "expected": {
+    "charge": 40
+   }
+  },
+  {
+   "name": "a-reply-not-taken-moves-no-clock-but-still-arrives",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "9",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": null
+      }
+     },
+     {
+      "duration": "1",
+      "task": {
+       "id": "1",
+       "sent": 2,
+       "taken": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "charge": 90
+   }
+  },
+  {
+   "name": "measured-requests-take-their-intervals",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "wall": [
+       0,
+       2000000000
+      ],
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 3
+      }
+     },
+     {
+      "wall": [
+       500000000,
+       1000000000
+      ],
+      "task": {
+       "id": "1",
+       "sent": 2,
+       "taken": 4
+      }
+     },
+     {
+      "duration": "1/2",
+      "task": {
+       "id": "1",
+       "sent": 5,
+       "taken": 6
+      }
+     }
+    ]
+   },
+   "expected": {
+    "charge": 25
+   }
+  },
+  {
+   "name": "untagged-requests-add-their-sum",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "2",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 3
+      }
+     },
+     {
+      "duration": "3",
+      "task": {
+       "id": "1",
+       "sent": 2,
+       "taken": 4
+      }
+     },
+     {
+      "duration": "1"
+     },
+     {
+      "duration": "1"
+     },
+     {
+      "wall": [
+       0,
+       1000000000
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "charge": 60
+   }
+  },
+  {
+   "name": "the-path-is-rounded-up-once",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "1/30",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 2
+      }
+     },
+     {
+      "duration": "1/30",
+      "task": {
+       "id": "1",
+       "sent": 3,
+       "taken": 4
+      }
+     },
+     {
+      "duration": "1/30"
+     }
+    ]
+   },
+   "expected": {
+    "charge": 1
+   }
+  },
+  {
+   "name": "a-sequence-number-used-twice-is-refused",
+   "input": {
+    "timebase": 10,
+    "component": "declared",
+    "exchanges": [
+     {
+      "duration": "1",
+      "task": {
+       "id": "1",
+       "sent": 1,
+       "taken": 2
+      }
+     },
+     {
+      "duration": "1",
+      "task": {
+       "id": "1",
+       "sent": 2,
+       "taken": 3
+      }
+     }
+    ]
+   },
+   "expected": {
+    "refused": "task_tag_repeated"
+   }
+  }
+ ]
+}

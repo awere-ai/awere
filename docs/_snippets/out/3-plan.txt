@@ -1,0 +1,5 @@
+source run: <run-id>-meeting-setup
+checkpoint: cp-1-1 (sha256:<digest>)
+ben: memory 10 -> 1
+lock: sha256:<digest>
+not checked: component startup

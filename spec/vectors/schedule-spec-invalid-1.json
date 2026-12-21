@@ -1,0 +1,1018 @@
+{
+  "default": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "priority",
+      "seed": 0,
+      "senders": [
+        "X",
+        "X"
+      ]
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "receiver": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": {
+          "kind": "priority",
+          "seed": 0,
+          "senders": [
+            "X",
+            "X"
+          ]
+        }
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "capacity": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 2,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "duplicate-edge": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "answer": "reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [
+      [
+        "W",
+        "ask",
+        "X",
+        "in"
+      ],
+      [
+        "X",
+        "answer",
+        "W",
+        "out"
+      ]
+    ],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "unknown-endpoint": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "Y",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "unknown-injection": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [
+      {
+        "position": [
+          1,
+          0
+        ],
+        "instance": "Y",
+        "port": "in",
+        "value": 1
+      }
+    ],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "no-template": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ],
+          [
+            "W",
+            "x",
+            "X",
+            "in"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "both-templates": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ],
+          [
+            "$instance",
+            "x",
+            "$instance",
+            "in"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "wrong-template": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "extra",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "self": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [
+      [
+        "X",
+        "out",
+        "X",
+        "in"
+      ]
+    ],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "repeated-edge": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [
+      [
+        "X",
+        "out",
+        "W",
+        "in"
+      ],
+      [
+        "X",
+        "out",
+        "W",
+        "in"
+      ]
+    ],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "reserved": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "awere",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  }
+}

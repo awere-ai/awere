@@ -1,0 +1,28 @@
+"""Ask for a lookup and answer with its result."""
+
+import awere_sdk as sdk
+
+from template_project.schemas import AgentConfig, Decision, Observation
+
+
+class Agent(sdk.Component[AgentConfig, None]):
+    deterministic = True
+    observation = sdk.In(Observation)
+    decision = sdk.Out(Decision)
+
+    def initialize(self, ctx: sdk.Context, config: AgentConfig) -> None:
+        return None
+
+    def restore(
+        self, ctx: sdk.Context, config: AgentConfig, state: None, *, previous: AgentConfig
+    ) -> None:
+        return None
+
+    @observation.handler
+    def respond(self, ctx: sdk.Context, event: sdk.Input[Observation]) -> None:
+        observation = event.value
+        if "lookup" in observation.tools:
+            decision = Decision(tool="lookup", call_id="lookup-1")
+        else:
+            decision = Decision(answer=self.config.answer or observation.text)
+        ctx.emit(self.decision, decision)

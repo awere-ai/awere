@@ -1,0 +1,14 @@
+[project]
+name = "adoption"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.awere-sdk]
+name = "adoption"
+components = [
+    "adoption.counter:Recorded",
+    "adoption.counter:Continuable",
+    "adoption.counter:Deterministic",
+    "adoption.counter:Snapshotless",
+    "adoption.counter:Network",
+]

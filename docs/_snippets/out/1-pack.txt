@@ -1,0 +1,10 @@
+packed release /work/my-study/meeting/build
+  component meeting.attendee@0.1.0 at /work/my-study/meeting/build/components/attendee
+  component meeting.room@0.1.0 at /work/my-study/meeting/build/components/room
+schemas /work/my-study/meeting/build/schemas
+installed: release sha256:<digest>
+  in /work/my-study/.awere
+  meeting.limits 1.0 added
+  meeting.remark 1.0 added
+  meeting.schedule 1.0 added
+  meeting.turn 1.0 added

@@ -1,0 +1,23 @@
+{
+  "config": {},
+  "end": "3",
+  "format": "awere.conformance-scenario",
+  "requests": [
+    {
+      "at": "0",
+      "port": "ask",
+      "value": {
+        "caption": "one",
+        "image": {
+          "digest": "sha256:abf00bd22e517cd3046a7c998a2f76284ffa0a95fa5478d902224f8e6a40a314",
+          "media_type": "image/png",
+          "size": 13
+        }
+      },
+      "object_pointers": [
+        "/image"
+      ]
+    }
+  ],
+  "version": 1
+}

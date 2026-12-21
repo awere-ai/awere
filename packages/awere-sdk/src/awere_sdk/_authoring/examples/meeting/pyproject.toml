@@ -1,0 +1,20 @@
+[project]
+name = "meeting"
+version = "0.1.0"
+description = "The finished project of the AWERE tutorial: three agents agree on a day."
+requires-python = ">=3.12"
+dependencies = ["awere-sdk==0.9.0"]
+
+[dependency-groups]
+dev = ["awere==0.9.0", "awere-verify==0.9.0", "pytest"]
+
+[build-system]
+requires = ["uv_build>=0.11.25,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+
+[tool.awere-sdk]
+name = "meeting"
+components = ["meeting.attendee:Attendee", "meeting.room:Room"]

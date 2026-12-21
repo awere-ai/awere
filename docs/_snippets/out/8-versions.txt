@@ -1,0 +1,6 @@
+experiment /work/bot-study
+  COMPONENT        VERSION  STATE    DIGEST
+  memory-bot.bot   0.1.0    present  sha256:<digest>
+  memory-bot.bot   0.2.0    present  sha256:<digest>
+  memory-bot.user  0.1.0    present  sha256:<digest>
+  memory-bot.user  0.2.0    present  sha256:<digest>

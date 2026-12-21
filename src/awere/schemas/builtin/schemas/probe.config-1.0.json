@@ -1,0 +1,43 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.probe.config",
+  "version": "1.0",
+  "description": "The probe's configuration: all members optional.",
+  "root": {
+    "type": "Config"
+  },
+  "types": {
+    "Config": {
+      "type": "struct",
+      "fields": {
+        "fail_initialize": {
+          "type": "string",
+          "optional": true
+        },
+        "refuse_restore": {
+          "type": "bool",
+          "optional": true
+        },
+        "timers": {
+          "type": "list",
+          "of": {
+            "type": "Timer"
+          },
+          "optional": true
+        }
+      }
+    },
+    "Timer": {
+      "type": "struct",
+      "fields": {
+        "after": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

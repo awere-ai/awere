@@ -1,0 +1,74 @@
+"""A turn-based World using a discrete choice protocol."""
+
+from dataclasses import dataclass
+
+import awere_sdk as sdk
+
+from template_project.schemas import Choice, Config, Decision, Observation
+
+
+@dataclass
+class State:
+    # TODO Keep the game state here so it can be captured at a checkpoint.
+    heaps: list[int]
+    turn: int = 0
+
+
+class World(sdk.Component[Config, State]):
+    lookahead = "1/10"
+    deterministic = True
+
+    observation = sdk.Out(Observation)
+    decision = sdk.In(Decision)
+    turn = sdk.Timer()
+
+    def check_config(self, config: Config) -> None:
+        if config.max_take > max(config.heaps):
+            raise sdk.Invalid("/max_take", "must be at most the largest starting heap")
+
+    def initialize(self, ctx: sdk.Context, config: Config) -> State:
+        ctx.set_timer(self.turn, at=1)
+        return State(heaps=list(config.heaps))
+
+    def choices(self) -> list[Choice]:
+        # TODO Offer exactly the actions available in the current state.
+        return [
+            Choice(id=f"{heap}:{count}", text=f"Take {count} from heap {heap + 1}")
+            for heap, size in enumerate(self.state.heaps)
+            for count in range(1, min(size, self.config.max_take) + 1)
+        ]
+
+    @turn.handler
+    def offer(self, ctx: sdk.Context, event: sdk.TimerEvent) -> None:
+        ctx.emit(
+            self.observation,
+            Observation(
+                t=self.state.turn,
+                text=f"Heaps: {self.state.heaps}",
+                choices=self.choices(),
+            ),
+            after="1/10",
+        )
+
+    @decision.handler
+    def play(self, ctx: sdk.Context, event: sdk.Input[Decision]) -> None:
+        # TODO Apply the selected action and decide when the game ends.
+        choice = event.value.choice
+        if choice not in {option.id for option in self.choices()}:
+            raise sdk.AuthorError(f"invalid move {choice!r}")
+        heap, count = map(int, choice.split(":"))
+        self.state.heaps[heap] -= count
+        self.state.turn += 1
+        # TODO Record evidence useful to the reader of your study.
+        ctx.evidence(
+            {
+                "turn": self.state.turn,
+                "heaps": self.state.heaps,
+                "taken": count,
+                "score": count * self.config.score_scale,
+            }
+        )
+        if not any(self.state.heaps):
+            ctx.end("complete", "all heaps are empty", after="1/10")
+        else:
+            ctx.set_timer(self.turn, after=1)

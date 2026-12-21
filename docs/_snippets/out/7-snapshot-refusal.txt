@@ -1,0 +1,9 @@
+SKIP lookahead [subject]: declares lookahead 0
+FAIL snapshot_round_trip [subject]: restored after call 0: component_error: AttributeError: 'Bot' object has no attribute 'facts'
+10 checks of subject (checked as deterministic): 8 passed, 1 failed, 1 skipped
+package digest sha256:<digest>
+schemas from experiment /work/bot-study
+schemas from package /tmp/awere-sdk-check/packed
+grade: none (conformance failed)
+for 1 Recorded: fix the failed checks
+failed

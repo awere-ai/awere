@@ -1,0 +1,6 @@
+experiment /work/my-study
+  NAME           STATUS     STARTED           CHECKPOINTS  FROM
+  meeting-setup  succeeded  <date and time>   1            -
+  chloe-free     succeeded  <date and time>   1            -
+  ben-forgets    succeeded  <date and time>   1            meeting-setup cp-1-1
+  ben-free       succeeded  <date and time>   1            meeting-setup cp-1-1

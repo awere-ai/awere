@@ -1,0 +1,4 @@
+planned: 4 instances, 6 connections
+lock: sha256:<digest>
+seed: 1
+not checked: component startup

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% if page.meta and page.meta.glossary_term %}
+  {# The generated term pages share the Glossary item's place in Guide navigation. #}
+  {% set navigation = namespace(items=[]) %}
+  {% for item in nav.items %}
+    {% if item.title == "Guide" %}
+      {% set guide = namespace(children=[]) %}
+      {% for child in item.children %}
+        {% if child.title == "Glossary" %}
+          {% set child = dict(child, active=true) %}
+        {% endif %}
+        {% set guide.children = guide.children + [child] %}
+      {% endfor %}
+      {% set item = dict(item, children=guide.children, active=true) %}
+    {% endif %}
+    {% set navigation.items = navigation.items + [item] %}
+  {% endfor %}
+  {% set nav = dict(nav, items=navigation.items) %}
+  {% if page.edit_url %}
+    {% set page = dict(page, edit_url=config.repo_url ~ "/" ~ config.edit_uri ~ "/guide/glossary.md") %}
+  {% endif %}
+{% endif %}
+
+{% block site_meta %}
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <link rel="icon" href="{{ '_theme/brand/favicon.ico' | url }}" sizes="32x32">
+  {{ super() }}
+{% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% if page.meta and page.meta.glossary_index %}
+    <script type="module" src="{{ '_theme/glossary.js' | url }}"></script>
+  {% endif %}
+  {% for font in ["jost-latin-500", "ibm-plex-sans-latin-400", "ibm-plex-sans-latin-600", "ibm-plex-mono-latin-400"] %}
+  <link rel="preload" href="{{ ('_theme/fonts/' ~ font ~ '-normal.woff2') | url }}" as="font" type="font/woff2" crossorigin>
+  {% endfor %}
+  <link rel="apple-touch-icon" href="{{ '_theme/brand/apple-touch-icon-180.png' | url }}">
+  <meta property="og:title" content="{{ config.site_name }}">
+  <meta property="og:description" content="{{ config.site_description | e }}">
+  {% set social_image = config.site_url ~ '_theme/brand/og-image-dark.png' %}
+  <meta property="og:image" content="{{ social_image | e }}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ config.site_description | e }}">
+  <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+
+{% block footer %}
+  <div class="awere-footer">
+    <div class="md-grid">
+      <nav aria-label="Community">
+        <a href="{{ config.repo_url }}">GitHub</a>
+        <a href="{{ config.repo_url }}/blob/main/CONTRIBUTING.md">Contribute</a>
+        <a href="{{ config.repo_url }}/blob/main/CITATION.cff">Cite AWERE</a>
+        <a href="{{ config.repo_url }}/blob/main/LICENSE">Licence</a>
+      </nav>
+      <a class="awere-spec-link" href="{{ 'spec/' | url }}">Implementing the spec? Read the Specification</a>
+    </div>
+  </div>
+  {{ super() }}
+  {% include "partials/awere-search.html" %}
+{% endblock %}

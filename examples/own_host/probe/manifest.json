@@ -1,0 +1,106 @@
+{
+  "category": "causal",
+  "config_schema": {
+    "id": "awere.probe.config",
+    "version": "1.0"
+  },
+  "driving": "advance",
+  "duration_source": "declared",
+  "entry": "probe",
+  "format": "awere.manifest",
+  "host": {
+    "command": [
+      "bin/host"
+    ]
+  },
+  "lookahead": "1/10",
+  "ports": [
+    {
+      "direction": "in",
+      "name": "answer",
+      "role": "reply",
+      "schema": {
+        "id": "awere.probe.answer",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "in",
+      "name": "binary_in",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.binary",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "in",
+      "name": "command",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.command",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "in",
+      "name": "document_in",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.document",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "out",
+      "name": "ask",
+      "role": "request",
+      "schema": {
+        "id": "awere.probe.ask",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "out",
+      "name": "binary",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.binary",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "out",
+      "name": "document",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.document",
+        "version": "1.0"
+      }
+    },
+    {
+      "direction": "out",
+      "name": "out",
+      "role": "data",
+      "schema": {
+        "id": "awere.probe.out",
+        "version": "1.0"
+      }
+    }
+  ],
+  "protocol": {
+    "features": [
+      "wake_on"
+    ],
+    "versions": {
+      "1": {
+        "minor_max": 0,
+        "minor_min": 0
+      }
+    }
+  },
+  "deterministic": true,
+  "credentials": [],
+  "snapshot": true,
+  "version": 1
+}

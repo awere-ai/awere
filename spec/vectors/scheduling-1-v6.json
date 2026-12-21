@@ -1,0 +1,510 @@
+{
+  "description": "S4-V6: a scheduled checkpoint at T = 10 ticks enters every safe time through F, and is captured as a single-time cut: no event before (T, 0) is pending, Q's completion step at 13 is a timer in the cut.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "safe_time": "input {op, nodes: {name: {lookahead?, sampled?, run_ending?, duration?, cap?, items: [{position, floor}], in_flight?: {batch, floor, measured?, elapsed?}, holding?}}, edges: [[sender, receiver]], virtual?: [{name, requester, receivers}], removers?: {instance: [requesters]}, framework?: F}. items are the non-held items. expected {start: O_i, S, paths, X, R, bound: B for every callable node (null for a measured one), callable: [names]} (S4 4.4.1, 4.5.3, 4.6, 4.12.2).",
+    "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+  },
+  "cases": [
+    {
+      "name": "checkpoint-bounds-every-component",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "P": {
+            "items": [
+              {
+                "position": [
+                  8,
+                  0
+                ],
+                "floor": 8
+              }
+            ]
+          },
+          "Q": {
+            "lookahead": 5,
+            "items": [
+              {
+                "position": [
+                  6,
+                  1
+                ],
+                "floor": 11
+              }
+            ]
+          }
+        },
+        "edges": [
+          [
+            "P",
+            "Q"
+          ],
+          [
+            "Q",
+            "P"
+          ]
+        ],
+        "framework": [
+          10,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "P": [
+            8,
+            1
+          ],
+          "Q": [
+            11,
+            0
+          ]
+        },
+        "S": {
+          "P": [
+            10,
+            0
+          ],
+          "Q": [
+            8,
+            1
+          ]
+        },
+        "paths": {
+          "P": [
+            11,
+            0
+          ],
+          "Q": [
+            8,
+            1
+          ]
+        },
+        "X": {
+          "P": null,
+          "Q": null
+        },
+        "R": {
+          "P": null,
+          "Q": null
+        },
+        "bound": {
+          "P": [
+            10,
+            0
+          ],
+          "Q": [
+            8,
+            1
+          ]
+        },
+        "callable": [
+          "P",
+          "Q"
+        ]
+      }
+    },
+    {
+      "name": "single-time-cut",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "P",
+              "out",
+              "Q",
+              "in"
+            ],
+            [
+              "Q",
+              "out",
+              "P",
+              "in"
+            ]
+          ],
+          "checkpoints": [
+            10
+          ],
+          "end_time": 30,
+          "instances": {
+            "P": {},
+            "Q": {
+              "lookahead": 5
+            }
+          }
+        },
+        "behaviours": {
+          "P": {
+            "initial": [
+              {
+                "id": "t4",
+                "at": 4
+              },
+              {
+                "id": "t8",
+                "at": 8
+              },
+              {
+                "id": "t12",
+                "at": 12
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "t4"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x4"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "t8"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x8"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "t12"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x12"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "Q": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {
+                  "step": {
+                    "after": 5,
+                    "emit": [
+                      {
+                        "port": "out",
+                        "value": "q"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "P",
+            [
+              4,
+              0
+            ],
+            [
+              "t4"
+            ],
+            []
+          ],
+          [
+            "Q",
+            [
+              4,
+              1
+            ],
+            [],
+            [
+              [
+                "P",
+                [
+                  4,
+                  1
+                ],
+                [
+                  4,
+                  1
+                ],
+                "x4",
+                null
+              ]
+            ]
+          ],
+          [
+            "P",
+            [
+              8,
+              0
+            ],
+            [
+              "t8"
+            ],
+            []
+          ],
+          [
+            "Q",
+            [
+              8,
+              1
+            ],
+            [],
+            [
+              [
+                "P",
+                [
+                  8,
+                  1
+                ],
+                [
+                  8,
+                  1
+                ],
+                "x8",
+                null
+              ]
+            ]
+          ],
+          [
+            "P",
+            [
+              9,
+              1
+            ],
+            [],
+            [
+              [
+                "Q",
+                [
+                  9,
+                  1
+                ],
+                [
+                  9,
+                  1
+                ],
+                "q",
+                null
+              ]
+            ]
+          ],
+          [
+            "P",
+            [
+              12,
+              0
+            ],
+            [
+              "t12"
+            ],
+            []
+          ],
+          [
+            "Q",
+            [
+              12,
+              1
+            ],
+            [],
+            [
+              [
+                "P",
+                [
+                  12,
+                  1
+                ],
+                [
+                  12,
+                  1
+                ],
+                "x12",
+                null
+              ]
+            ]
+          ],
+          [
+            "P",
+            [
+              13,
+              1
+            ],
+            [],
+            [
+              [
+                "Q",
+                [
+                  13,
+                  1
+                ],
+                [
+                  13,
+                  1
+                ],
+                "q",
+                null
+              ]
+            ]
+          ],
+          [
+            "P",
+            [
+              17,
+              1
+            ],
+            [],
+            [
+              [
+                "Q",
+                [
+                  17,
+                  1
+                ],
+                [
+                  17,
+                  1
+                ],
+                "q",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "P",
+            [
+              4,
+              1
+            ],
+            "out",
+            "x4"
+          ],
+          [
+            "P",
+            [
+              8,
+              1
+            ],
+            "out",
+            "x8"
+          ],
+          [
+            "Q",
+            [
+              9,
+              1
+            ],
+            "out",
+            "q"
+          ],
+          [
+            "P",
+            [
+              12,
+              1
+            ],
+            "out",
+            "x12"
+          ],
+          [
+            "Q",
+            [
+              13,
+              1
+            ],
+            "out",
+            "q"
+          ],
+          [
+            "Q",
+            [
+              17,
+              1
+            ],
+            "out",
+            "q"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [
+          [
+            10,
+            {
+              "P": {
+                "timers": [
+                  [
+                    "t12",
+                    [
+                      12,
+                      0
+                    ]
+                  ]
+                ],
+                "steps": [],
+                "status": "live",
+                "pending": [],
+                "held": []
+              },
+              "Q": {
+                "timers": [],
+                "steps": [
+                  [
+                    13,
+                    0
+                  ]
+                ],
+                "status": "live",
+                "pending": [],
+                "held": []
+              }
+            }
+          ]
+        ],
+        "end": [
+          [
+            "quiescence",
+            [
+              17,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    }
+  ]
+}

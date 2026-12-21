@@ -1,0 +1,9 @@
+packed release /work/bot-study/memory-bot/build
+  component memory-bot.user@0.1.0 at /work/bot-study/memory-bot/build/components/user
+  component memory-bot.bot@0.1.0 at /work/bot-study/memory-bot/build/components/bot
+schemas /work/bot-study/memory-bot/build/schemas
+installed: release sha256:<digest>
+  in /work/bot-study/.awere
+  memory-bot.bot-config 1.0 added
+  memory-bot.config 1.0 added
+  memory-bot.message 1.0 added

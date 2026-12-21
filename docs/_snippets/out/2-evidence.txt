@@ -1,0 +1,4 @@
+1 s  attempt 1  room  {"speaker":"ana","text":"How about Monday?"}
+2 s  attempt 1  room  {"speaker":"ben","text":"Monday works for me."}
+3 s  attempt 1  room  {"speaker":"chloe","text":"Monday works for me."}
+3 s  attempt 1  room  {"day":"Monday","messages":3}

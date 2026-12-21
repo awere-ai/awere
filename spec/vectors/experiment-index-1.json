@@ -1,0 +1,521 @@
+{
+  "cases": [
+    {
+      "document": {
+        "data": [],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "missing-components"
+    },
+    {
+      "document": {
+        "components": [],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "missing-data"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [],
+        "extra": true,
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "unknown-extra"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "empty"
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project.worker",
+            "version": "1.2.0"
+          }
+        ],
+        "data": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": [
+              "corpus"
+            ]
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "tracked-component-and-tree"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": []
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "export-row-without-names-or-classes"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [],
+        "format": "other",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "wrong-format"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [],
+        "format": "awere.experiment-index"
+      },
+      "expected": "experiment_index_invalid",
+      "name": "missing-version"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [],
+        "format": "awere.experiment-index",
+        "version": 2
+      },
+      "expected": "version_unsupported",
+      "name": "unsupported-version"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [
+          {
+            "digest": "sha256:bad",
+            "names": [
+              "corpus"
+            ]
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "bad-digest"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": [
+              "corpus"
+            ]
+          },
+          {
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "names": [
+              "corpus"
+            ]
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "duplicate-data-name"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": [
+              "corpus"
+            ]
+          },
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": []
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "duplicate-tree"
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project.worker",
+            "version": "1.2.0"
+          },
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project.worker",
+            "version": "1.2.0"
+          }
+        ],
+        "data": [],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "duplicate-component"
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project.worker",
+            "version": "2.0.0"
+          },
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project.worker",
+            "version": "1.2.0"
+          }
+        ],
+        "data": [],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "unsorted-components"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [
+          {
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "names": []
+          },
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": [
+              "corpus"
+            ]
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "unsorted-trees"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": [
+              "z",
+              "a"
+            ]
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "unsorted-names"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": [
+              "a",
+              "a"
+            ]
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "duplicate-names"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": [
+              "Corpus"
+            ]
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "bad-name"
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project.Worker",
+            "version": "1.2.0"
+          }
+        ],
+        "data": [],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "bad-component-name"
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project.worker",
+            "version": "latest"
+          }
+        ],
+        "data": [],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "bad-component-version"
+    },
+    {
+      "document": {
+        "components": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project.worker",
+            "version": "1.10.0"
+          },
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project.worker",
+            "version": "1.2.0"
+          }
+        ],
+        "data": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": [
+              "corpus"
+            ]
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "component-versions-use-code-point-order"
+    },
+    {
+      "document": {
+        "components": [],
+        "data": [
+          {
+            "classes": [],
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "names": [
+              "corpus"
+            ]
+          }
+        ],
+        "format": "awere.experiment-index",
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "removed-data-classes"
+    },
+    {
+      "document": {
+        "data": [],
+        "format": "awere.experiment-index",
+        "releases": [],
+        "version": 1
+      },
+      "expected": "experiment_index_invalid",
+      "name": "old-index"
+    }
+  ],
+  "description": "S7 index reader cases, C.3 name lookups and C.4 refused updates. The data conflicts use two different trees and the release conflict changes metadata of the same version.",
+  "lookup_index": {
+    "components": [
+      {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "publisher.project.worker",
+        "version": "1.2.0"
+      }
+    ],
+    "data": [
+      {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "names": [
+          "corpus"
+        ]
+      }
+    ],
+    "format": "awere.experiment-index",
+    "version": 1
+  },
+  "lookups": [
+    {
+      "expected": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": "1.2.0"
+      },
+      "name": "explicit-component",
+      "reference": {
+        "component": "publisher.project.worker",
+        "version": "1.2.0"
+      }
+    },
+    {
+      "also_tracks": {
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "name": "publisher.project.another",
+        "version": "2.0.0"
+      },
+      "expected": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": "1.2.0"
+      },
+      "name": "one-installed-among-versions",
+      "reference": {
+        "component": "publisher.project.worker"
+      }
+    },
+    {
+      "expected": "component_unknown",
+      "name": "missing-component-name",
+      "reference": {
+        "component": "unknown.worker",
+        "version": "1.2.0"
+      }
+    },
+    {
+      "expected": "component_unknown",
+      "name": "missing-version",
+      "reference": {
+        "component": "publisher.project.worker",
+        "version": "9.0.0"
+      }
+    },
+    {
+      "expected": "component_unknown",
+      "name": "missing-component-at-version",
+      "reference": {
+        "component": "publisher.project.another",
+        "version": "1.2.0"
+      }
+    },
+    {
+      "expected": "component_unknown",
+      "name": "no-version-holds-component",
+      "reference": {
+        "component": "publisher.project.another"
+      }
+    },
+    {
+      "also_tracks": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "publisher.project.worker",
+        "version": "2.0.0"
+      },
+      "expected": "component_version_ambiguous",
+      "name": "two-installed-versions",
+      "reference": {
+        "component": "publisher.project.worker"
+      }
+    },
+    {
+      "expected": {
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "name": "known-data",
+      "reference": {
+        "name": "corpus"
+      }
+    },
+    {
+      "expected": "data_name_unknown",
+      "name": "unknown-data",
+      "reference": {
+        "name": "missing"
+      }
+    }
+  ],
+  "update_refusals": {
+    "install_data": [
+      {
+        "expected": "data_name_conflict",
+        "name": "sample"
+      },
+      {
+        "expected": "data_name_invalid",
+        "name": "Sample"
+      }
+    ],
+    "install_release": [
+      {
+        "expected": "component_version_conflict",
+        "name": "alice.echo.second",
+        "version": "2.0.0"
+      }
+    ],
+    "remove_component": [
+      {
+        "expected": "component_version_ambiguous",
+        "selector": "alice.echo.first"
+      },
+      {
+        "expected": "component_reference_invalid",
+        "selector": "alice.echo.first@latest"
+      },
+      {
+        "expected": "component_unknown",
+        "selector": "alice.echo.first@0.0.1"
+      }
+    ],
+    "remove_data": [
+      {
+        "expected": "data_name_unknown",
+        "selector": "sample"
+      }
+    ]
+  }
+}

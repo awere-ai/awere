@@ -1,0 +1,29 @@
+"""A text reply on each turn."""
+
+from dataclasses import dataclass, field
+
+import awere_sdk as sdk
+
+from template_project.schemas import BotConfig, Message
+
+
+@dataclass
+class State:
+    facts: dict[str, str] = field(default_factory=dict)
+
+
+class Bot(sdk.Component[BotConfig, State]):
+    deterministic = True
+    hears = sdk.In(Message)
+    says = sdk.Out(Message)
+
+    def initialize(self, ctx: sdk.Context, config: BotConfig) -> State:
+        return State()
+
+    @hears.handler
+    def respond(self, ctx: sdk.Context, event: sdk.Input[Message]) -> None:
+        ctx.emit(self.says, Message(text=self.reply(event.value.text)))
+
+    def reply(self, text: str) -> str:
+        # TODO Replace this echo with a reply from memory.
+        return text

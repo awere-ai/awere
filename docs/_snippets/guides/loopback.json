@@ -1,0 +1,22 @@
+{
+  "vllm.local": {
+    "target": "real",
+    "scheme": "http",
+    "pin": {
+      "address": "127.0.0.1",
+      "port": 8000
+    },
+    "base": {
+      "port": 18100
+    },
+    "timeout": "600",
+    "limits": {
+      "requests": "none",
+      "bytes": "none"
+    },
+    "side_effects": false,
+    "duration_source": {
+      "kind": "measured"
+    }
+  }
+}

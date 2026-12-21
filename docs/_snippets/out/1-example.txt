@@ -1,0 +1,5 @@
+wrote the meeting example into my-study/meeting
+next:
+  cd my-study
+  awere-sdk pack meeting
+  awere install meeting/build/

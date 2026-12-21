@@ -1,0 +1,466 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.experiment-export",
+  "version": "1.0",
+  "description": "The experiment export container, awere.experiment-export version 1 (S7A): the member experiment-export.json.",
+  "root": {
+    "type": "ExperimentExport"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}",
+      "description": "'sha256:' and 64 lowercase hexadecimal digits (S1 1.5)."
+    },
+    "Count": {
+      "type": "int",
+      "min": 0,
+      "description": "A count or a size in bytes."
+    },
+    "Creation": {
+      "type": "struct",
+      "description": "When and by what the container was written. It is part of the root member only, not of the content root.",
+      "fields": {
+        "created_at_unix_ns": {
+          "type": "int",
+          "min": 0,
+          "description": "Wall-clock nanoseconds since the Unix epoch."
+        },
+        "producer": {
+          "type": "enum",
+          "values": [
+            "awere"
+          ]
+        },
+        "producer_version": {
+          "type": "string",
+          "min_length": 1
+        }
+      }
+    },
+    "File": {
+      "type": "struct",
+      "fields": {
+        "path": {
+          "type": "string",
+          "min_length": 1
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        }
+      },
+      "description": "A member of the container, described by its full path in the container."
+    },
+    "Descriptor": {
+      "type": "struct",
+      "description": "The project settings recorded in experiment.json.",
+      "fields": {
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "description": {
+          "type": "string",
+          "optional": true
+        },
+        "protect_data": {
+          "type": "bool",
+          "optional": true
+        }
+      }
+    },
+    "RunMember": {
+      "type": "struct",
+      "fields": {
+        "run_id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "path": {
+          "type": "string",
+          "pattern": "runs/.+\\.awere-run",
+          "description": "`runs/<run_id>.awere-run`."
+        },
+        "digest": {
+          "type": "Digest",
+          "description": "Of the member's bytes."
+        },
+        "size": {
+          "type": "Count"
+        },
+        "content_root": {
+          "type": "Digest",
+          "description": "The content root of the run export (the root of the sealed one is read with the key)."
+        }
+      }
+    },
+    "PackageFile": {
+      "type": "struct",
+      "fields": {
+        "path": {
+          "type": "string",
+          "min_length": 1,
+          "description": "Relative to the package, so that `components/sha256-<hex>/` + path is the member."
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        }
+      }
+    },
+    "Package": {
+      "type": "struct",
+      "fields": {
+        "package_digest": {
+          "type": "Digest",
+          "description": "Recomputed from the files by the reader."
+        },
+        "files": {
+          "type": "list",
+          "of": {
+            "type": "PackageFile"
+          },
+          "description": "In path order, without repeats."
+        }
+      }
+    },
+    "Content": {
+      "type": "struct",
+      "fields": {
+        "experiment": {
+          "type": "Descriptor"
+        },
+        "runs": {
+          "type": "list",
+          "of": {
+            "type": "RunMember"
+          },
+          "description": "In run id order."
+        },
+        "components": {
+          "type": "list",
+          "of": {
+            "type": "Package"
+          },
+          "description": "In package digest order."
+        },
+        "schemas": {
+          "type": "list",
+          "of": {
+            "type": "File"
+          },
+          "description": "In path order; paths under schemas/."
+        },
+        "sources": {
+          "type": "list",
+          "of": {
+            "type": "SourceFile"
+          },
+          "description": "In path order; paths under sources/."
+        },
+        "attachments": {
+          "type": "list",
+          "of": {
+            "type": "File"
+          },
+          "description": "In path order; paths under attachments/."
+        },
+        "unread_sources": {
+          "type": "list",
+          "of": {
+            "type": "UnreadSource"
+          },
+          "description": "In source member path order, unique by path."
+        },
+        "packages_missing": {
+          "type": "list",
+          "of": {
+            "type": "MissingPackage"
+          }
+        },
+        "schemas_missing": {
+          "type": "list",
+          "of": {
+            "type": "MissingSchema"
+          }
+        },
+        "component_names": {
+          "type": "list",
+          "of": {
+            "type": "ComponentName"
+          }
+        },
+        "data": {
+          "type": "list",
+          "of": {
+            "type": "Data"
+          }
+        },
+        "blobs": {
+          "type": "list",
+          "of": {
+            "type": "File"
+          }
+        },
+        "images": {
+          "type": "list",
+          "of": {
+            "type": "Image"
+          }
+        },
+        "externals": {
+          "type": "list",
+          "of": {
+            "type": "External"
+          }
+        },
+        "specs": {
+          "type": "list",
+          "of": {
+            "type": "File"
+          }
+        },
+        "changes": {
+          "type": "list",
+          "of": {
+            "type": "File"
+          }
+        },
+        "protect_data": {
+          "type": "bool"
+        }
+      }
+    },
+    "ExperimentExport": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.experiment-export"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "creation": {
+          "type": "Creation"
+        },
+        "content": {
+          "type": "Content"
+        },
+        "content_root": {
+          "type": "Digest",
+          "description": "SHA-256 of the canonical encoding of `content`."
+        }
+      }
+    },
+    "MissingPackage": {
+      "type": "struct",
+      "fields": {
+        "package_digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "MissingSchema": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string",
+          "pattern": "[A-Za-z0-9][A-Za-z0-9_.:-]*"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
+        },
+        "digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "ComponentName": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string",
+          "pattern": "[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)*\\.[a-z][a-z0-9-]*"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?"
+        },
+        "digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "DataName": {
+      "type": "string",
+      "pattern": "[a-z][a-z0-9-]*"
+    },
+    "Nonempty": {
+      "type": "string",
+      "min_length": 1
+    },
+    "Reason": {
+      "type": "enum",
+      "values": [
+        "has_links",
+        "not_requested",
+        "protected"
+      ]
+    },
+    "Data": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "carried",
+            "missing",
+            "referenced"
+          ]
+        },
+        "reason": {
+          "type": "Reason",
+          "optional": true
+        },
+        "names": {
+          "type": "list",
+          "of": {
+            "type": "DataName"
+          },
+          "optional": true
+        },
+        "size": {
+          "type": "Count",
+          "optional": true
+        },
+        "files": {
+          "type": "Count",
+          "optional": true
+        },
+        "member": {
+          "type": "File",
+          "optional": true
+        }
+      }
+    },
+    "Image": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "references": {
+          "type": "list",
+          "of": {
+            "type": "Nonempty"
+          }
+        },
+        "packages": {
+          "type": "list",
+          "of": {
+            "type": "Digest"
+          }
+        }
+      }
+    },
+    "External": {
+      "type": "struct",
+      "fields": {
+        "origin": {
+          "type": "Nonempty"
+        },
+        "subject": {
+          "type": "Nonempty"
+        },
+        "entry": {
+          "type": "DataName"
+        }
+      }
+    },
+    "NodeDocument": {
+      "type": "list",
+      "of": {
+        "type": "TreeNode"
+      },
+      "description": "The canonical node list in each data/trees member. S7A 7A.4 defines path order, parent closure and blob checks."
+    },
+    "TreeNode": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "file": {
+          "fields": {
+            "path": {
+              "type": "TreePath"
+            },
+            "digest": {
+              "type": "Digest"
+            },
+            "size": {
+              "type": "Count"
+            },
+            "executable": {
+              "type": "bool"
+            }
+          }
+        },
+        "directory": {
+          "fields": {
+            "path": {
+              "type": "TreePath"
+            }
+          }
+        }
+      }
+    },
+    "TreePath": {
+      "type": "string",
+      "pattern": "[^/]+(/[^/]+)*",
+      "description": "A relative UTF-8 path. The reader also refuses NUL, dot and dot-dot segments."
+    },
+    "SourcePath": {
+      "type": "string",
+      "pattern": "sources/[^/]+\\.awere-(run|ckpt)",
+      "description": "An imported run export or checkpoint file in sources/."
+    },
+    "SourceFile": {
+      "type": "struct",
+      "fields": {
+        "path": {"type": "SourcePath"},
+        "digest": {"type": "Digest"},
+        "size": {"type": "Count"}
+      }
+    },
+    "UnreadSource": {
+      "type": "struct",
+      "fields": {
+        "path": {
+          "type": "SourcePath"
+        },
+        "reason": {
+          "type": "enum",
+          "values": [
+            "key_missing",
+            "unreadable",
+            "wrong_key"
+          ]
+        }
+      }
+    }
+  }
+}

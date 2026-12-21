@@ -1,0 +1,1228 @@
+#!/usr/bin/env python3
+"""A host for protocol 1 written with the Python standard library only.
+
+It serves one component, the conformance probe (`spec/conformance/probe.md`), and
+speaks the protocol of `spec/S5-host-protocol.md` directly: no `awere` import, no
+SDK. A component can ship a program like this in any language; its manifest names it
+in `host` and only the wire protocol has to match.
+
+The program is started with one argument, the bootstrap file (or `-` for standard
+input), connects to the framework over the inherited socket (or a Unix socket),
+sends `hello`, serves the lifecycle calls and exits after `close`.
+Exit status: 0 after a clean close, 1 after a connection loss or a protocol
+violation, 2 when it cannot start, 3 when the framework refuses its `hello`.
+
+Contents: JSON and frames (S1 1.4, S5 5.3-5.5); the validation of what a host
+receives (S5 5.4, 5.14); the connection, objects and evidence (S5 5.6-5.10); the
+probe component (S2 2.5, S4 4.5); the host program (S5 5.2).
+"""
+
+import asyncio
+import hashlib
+import json
+import math
+import os
+import re
+import socket
+import struct
+import sys
+from fractions import Fraction
+
+IMPLEMENTATION = {"name": "awere-example-stdlib-host", "version": "1"}
+MAJOR = 1
+MINOR_MIN, MINOR_MAX = 0, 0
+"""The minor versions of protocol 1 that this host speaks (S5 5.6)."""
+FEATURES = ["wake_on"]
+CHUNK_SIZE = 1 << 20
+EVIDENCE_WINDOW = 8
+PRE_WELCOME_LIMIT = 1 << 20
+STEP_PREFIX = "~step-"
+INT_MIN, INT_MAX = -(1 << 63), (1 << 64) - 1
+
+# JSON and frames ----------------------------------------------------------------------
+
+
+class Violation(Exception):
+    """The framework broke a rule of the protocol (S5 5.12 item 6)."""
+
+    def __init__(self, code, message, call=None):
+        super().__init__(f"{code}: {message}")
+        self.code, self.message, self.call = code, message, call
+        """The offending call (kind, id, execution), if the message was a call."""
+
+
+def canonical(value):
+    """The canonical encoding of S1 1.4: sorted keys, no whitespace, UTF-8."""
+    return json.dumps(
+        value, allow_nan=False, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+    ).encode("utf-8")
+
+
+def digest_of(data):
+    return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+def _pairs(pairs):
+    result = {}
+    for key, item in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = item
+    return result
+
+
+def _integer(text):
+    number = int(text)
+    if not INT_MIN <= number <= INT_MAX:
+        raise ValueError("integer out of range")
+    return number
+
+
+def _float(text):
+    number = float(text)
+    if math.isinf(number):
+        raise ValueError("float out of range")
+    return number
+
+
+def _refuse_constant(name):
+    raise ValueError(f"{name} is not JSON")
+
+
+def _has_surrogate(value):
+    if isinstance(value, str):
+        return any("\ud800" <= char <= "\udfff" for char in value)
+    if isinstance(value, list):
+        return any(_has_surrogate(item) for item in value)
+    if isinstance(value, dict):
+        return any(_has_surrogate(k) or _has_surrogate(v) for k, v in value.items())
+    return False
+
+
+def decode(data):
+    """Strict decoding (S1 1.6): UTF-8, no duplicate keys, NaN or surrogates, and
+    integers in range."""
+    try:
+        value = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_constant=_refuse_constant,
+            parse_int=_integer,
+            parse_float=_float,
+        )
+    except (UnicodeDecodeError, ValueError, RecursionError) as error:
+        raise Violation("json_invalid", f"not strict JSON: {error}") from None
+    if _has_surrogate(value):
+        raise Violation("json_invalid", "a string holds a surrogate code point")
+    return value
+
+
+async def read_frame(reader, limit, chunks_allowed):
+    """One frame: `(kind, payload)`, or None at the end of the stream (S5 5.3)."""
+    try:
+        (length,) = struct.unpack(">I", await reader.readexactly(4))
+    except asyncio.IncompleteReadError:
+        return None
+    if length == 0:
+        raise Violation('frame_invalid', "an empty frame")
+    if length > limit:
+        raise Violation('frame_invalid', f"a frame of {length} bytes above the limit {limit}")
+    kind = (await reader.readexactly(1))[0]  # refused before the body is read
+    if kind != 0 and not (kind == 1 and chunks_allowed):
+        raise Violation('frame_invalid', f"frame kind {kind} is not allowed here")
+    return kind, await reader.readexactly(length - 1)
+
+
+# What a host receives (S5 5.4, 5.7, 5.14) ----------------------------------------------
+
+REQ, OPT = True, False
+
+
+def _f(spec, required=True):
+    return (spec, required)
+
+
+REF = ("struct", {"digest": _f("digest"), "media_type": _f("string"), "size": _f("int")})
+INPUT = (
+    "struct",
+    {
+        "effective": _f("ticks"),
+        "sender": _f("string"),
+        "id": _f("string"),
+        "object_pointers": _f(("list", "string"), OPT),
+        "port": _f("string"),
+        "reply_to": _f("string", OPT),
+        "stamp": _f("ticks"),
+        "value": _f("any"),
+    },
+)
+ENVIRONMENT = (
+    "struct",
+    {
+        "scratch": _f("string", OPT),
+        "workspace": _f(("map", "string"), OPT),
+    },
+)
+ENTRY = (
+    "union",
+    {
+        "binary": {"object": _f(REF)},
+        "json": {"value": _f("any")},
+        "unchanged": {"entry_id": _f("digest")},
+    },
+)
+DIGESTS = ("struct", {"digests": _f(("set", "digest"))})
+BODIES = {
+    "welcome": (
+        "struct",
+        {
+            "features": _f(("set", "string")),
+            "heartbeat": _f(
+                ("struct", {"interval_ms": _f("int"), "tolerance_ms": _f("int")}), OPT
+            ),
+            "limits": _f(
+                (
+                    "struct",
+                    {
+                        name: _f("int")
+                        for name in (
+                            "chunk_size",
+                            "evidence_window",
+                            "frame_limit",
+                            "max_digests",
+                            "max_requests",
+                            "max_timers",
+                        )
+                    },
+                )
+            ),
+            "staging": _f("string", OPT),
+            "version": _f(("struct", {"major": _f("int"), "minor": _f("int")})),
+        },
+    ),
+    "protocol_error": (
+        "struct",
+        {"fix": _f("string"), "stopped": _f("string"), "why": _f("string")},
+    ),
+    "credentials": ("struct", {"needs": _f(("map", "string"))}),
+    "initialize": (
+        "struct",
+        {
+            "config": _f("any"),
+            "environment": _f(ENVIRONMENT),
+            "t0": _f("ticks"),
+            "timebase": _f("int"),
+        },
+    ),
+    "restore": (
+        "struct",
+        {
+            "config": _f("any"),
+            "environment": _f(ENVIRONMENT),
+            "snapshot": _f(("struct", {"entries": _f(("map", ENTRY))})),
+            "t": _f("ticks"),
+            "timebase": _f("int"),
+        },
+    ),
+    "advance": (
+        "struct",
+        {
+            "bound": _f(("union", {"none": {}, "time": {"at": _f("ticks")}})),
+            "execution": _f("string"),
+            "inputs": _f(("list", INPUT), OPT),
+            "t": _f("ticks"),
+            "timers_due": _f(
+                ("list", ("struct", {"at": _f("ticks"), "id": _f("string")})), OPT
+            ),
+        },
+    ),
+    "capture": ("struct", {}),
+    "captured_ok": ("struct", {}),
+    "close": ("struct", {"reason": _f("string")}),
+    "evidence_receipt": ("struct", {"sequence": _f("int")}),
+    "offer": ("struct", {"objects": _f(("list", REF))}),
+    "want": DIGESTS,
+    "unavailable": DIGESTS,
+}
+CONNECTION_KINDS = {"welcome", "protocol_error", "offer", "want", "unavailable"}
+REPLY_REQUIRED = {"welcome", "captured_ok", "evidence_receipt", "unavailable"}
+REPLY_OPTIONAL = {"want", "protocol_error"}
+CALLS = {"initialize", "restore", "advance", "capture", "close"}
+HOST_KINDS = {  # kinds that a host sends: the framework may not
+    "hello", "evidence", "initialized", "advanced", "captured", "closed", "restored",
+    "refused", "bye", "failure", "emit", "heartbeat",
+}  # fmt: skip
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
+
+def check(value, spec, path):
+    """Validate `value` against a type of BODIES; unknown members are refused."""
+    if isinstance(spec, str):
+        if spec == "any":
+            return
+        ok = {
+            "int": lambda v: type(v) is int,
+            "ticks": lambda v: type(v) is int and 0 <= v <= INT_MAX,
+            "string": lambda v: isinstance(v, str),
+            "digest": lambda v: isinstance(v, str) and DIGEST.fullmatch(v) is not None,
+        }[spec]
+        if not ok(value):
+            raise Violation('schema_invalid', f"{path or '/'}: expected {spec}")
+        return
+    kind = spec[0]
+    if kind in ("list", "set"):
+        if not isinstance(value, list):
+            raise Violation('schema_invalid', f"{path}: expected an array")
+        for index, item in enumerate(value):
+            check(item, spec[1], f"{path}/{index}")
+        if kind == "set" and any(a >= b for a, b in zip(value, value[1:])):
+            raise Violation('schema_invalid', f"{path}: a set is strictly ascending")
+    elif kind == "map":
+        if not isinstance(value, dict):
+            raise Violation('schema_invalid', f"{path}: expected an object")
+        for key, item in value.items():
+            check(item, spec[1], f"{path}/{key}")
+    elif kind == "struct":
+        _members(value, spec[1], path)
+    else:  # union
+        if not isinstance(value, dict) or value.get("kind") not in spec[1]:
+            raise Violation('schema_invalid', f"{path}: unknown variant")
+        _members({k: v for k, v in value.items() if k != "kind"}, spec[1][value["kind"]], path)
+
+
+def _members(value, fields, path):
+    if not isinstance(value, dict):
+        raise Violation('schema_invalid', f"{path or '/'}: expected an object")
+    for name in value:
+        if name not in fields:
+            raise Violation('schema_invalid', f"{path}/{name}: unknown member")
+    for name, (spec, required) in fields.items():
+        if name in value:
+            check(value[name], spec, f"{path}/{name}")
+        elif required:
+            raise Violation('schema_invalid', f"{path}/{name}: missing")
+
+
+def pointer_target(value, pointer):
+    """The member of `value` at an RFC 6901 pointer; Violation when there is none."""
+    if pointer == "":
+        return value
+    if not pointer.startswith("/"):
+        raise Violation('object_pointers_invalid', f"{pointer!r} is not a JSON pointer")
+    for token in pointer[1:].split("/"):
+        token = token.replace("~1", "/").replace("~0", "~")
+        if isinstance(value, dict) and token in value:
+            value = value[token]
+        elif (
+            isinstance(value, list)
+            and token.isascii()
+            and token.isdecimal()
+            and (token == "0" or token[0] != "0")
+            and int(token) < len(value)
+        ):
+            value = value[int(token)]
+        else:
+            raise Violation('object_pointers_invalid', f"{pointer!r} names nothing in the value")
+    return value
+
+
+def check_objects(value, objects):
+    """The `object_pointers` of a value: sorted pointers without repeats, each naming a
+    reference (5.7.2). Returns the references."""
+    if objects != sorted(set(objects)):
+        raise Violation('object_pointers_invalid', "the list is not sorted without repeats")
+    found = []
+    for pointer in objects:
+        member = pointer_target(value, pointer)
+        if (
+            not isinstance(member, dict)
+            or set(member) != {"digest", "media_type", "size"}
+            or type(member["size"]) is not int
+        ):
+            raise Violation('object_pointers_invalid', f"{pointer!r} does not hold an object reference")
+        found.append(member)
+    return found
+
+
+def parse_message(payload, last_id, instance, features):
+    """Decode and validate one message that a host receives (S5 5.4, 5.14)."""
+    message = decode(payload)
+    if not isinstance(message, dict) or not {"id", "instance", "kind", "body"} <= set(
+        message
+    ):
+        raise Violation('envelope_invalid', "a message has id, instance, kind and body")
+    if set(message) - {"id", "instance", "kind", "body", "re"}:
+        raise Violation('envelope_invalid', "a message has no other member")
+    identifier, kind, re_ = message["id"], message["kind"], message.get("re")
+    if type(identifier) is not int or identifier <= last_id:
+        raise Violation('id_order_invalid', "message ids increase from 1")
+    if re_ is not None and (type(re_) is not int or isinstance(re_, bool)):
+        raise Violation('envelope_invalid', "re is an integer")
+    if not isinstance(kind, str) or kind in HOST_KINDS:
+        raise Violation('message_direction_invalid', f"the framework does not send {kind!r}")
+    if kind == "deliver" and "real_component" not in features:
+        raise Violation('feature_unsupported', "deliver needs the feature real_component")
+    if kind not in BODIES:
+        raise Violation('message_kind_unknown', f"unknown message kind {kind!r}")
+    scope = "" if kind in CONNECTION_KINDS else instance
+    if message["instance"] != scope or not isinstance(message["instance"], str):
+        raise Violation('message_scope_invalid', f"{kind} belongs to instance {scope!r}")
+    if (kind in REPLY_REQUIRED) != (re_ is not None) and kind not in REPLY_OPTIONAL:
+        raise Violation('correlation_invalid', f"{kind} {'needs' if kind in REPLY_REQUIRED else 'has no'} re")
+    check(message["body"], BODIES[kind], "")
+    if kind == "advance":
+        for item in message["body"].get("inputs", []):
+            check_objects(item["value"], item.get("object_pointers", []))
+    return message
+
+
+# The connection (S5 5.6-5.10, 5.12) -----------------------------------------------------
+
+
+class Host:
+    def __init__(self, reader, writer, bootstrap):
+        self.reader, self.writer = reader, writer
+        self.instance = bootstrap["instance"]
+        self.rate = bootstrap["timebase"]
+        self.frame_limit = bootstrap["frame_limit"]
+        self.sent_ids = 0
+        self.seen_id = 0
+        self.write_lock = asyncio.Lock()
+        self.serve_lock = asyncio.Lock()
+        self.limits = None
+        self.features = set()
+        self.state = "new"  # new, welcomed, credentials, running, closed
+        self.call = None  # the call in flight: (kind, id, execution)
+        self.fatal = asyncio.get_running_loop().create_future()
+        self.tasks = set()
+        self.credentials = {}
+        # Objects: bytes held (referenced ones are served), transfers in progress.
+        self.held, self.referenced = {}, set()
+        self.incoming = {}  # digest -> [ref, bytearray, future]
+        self.offers = {}  # offer id -> digests
+        self.peer_holds = set()
+        # Evidence and snapshots.
+        self.window = None
+        self.receipts = {}  # evidence message id -> sequence
+        self.pending_capture = None  # (captured id, entry ids)
+        self.baseline = {}
+        self.component = Probe(self)
+
+    # Sending ------------------------------------------------------------------------
+
+    async def send_frame(self, kind, payload):
+        if len(payload) + 1 > self.frame_limit:
+            raise Violation('frame_invalid', "a frame above the frame limit")
+        self.writer.write(struct.pack(">I", len(payload) + 1) + bytes([kind]) + payload)
+        await self.writer.drain()
+
+    async def send(self, kind, body, re_=None, instance=None, assigned=None):
+        """Send a message; return its id. Ids and writes keep one order."""
+        async with self.write_lock:
+            self.sent_ids += 1
+            if assigned is not None:
+                assigned(self.sent_ids)
+            message = {
+                "id": self.sent_ids,
+                "instance": self.instance if instance is None else instance,
+                "kind": kind,
+                "body": body,
+            }
+            if re_ is not None:
+                message["re"] = re_
+            await self.send_frame(0, canonical(message))
+            return self.sent_ids
+
+    def redact(self, text):
+        for credential in sorted(self.credentials.values(), key=len, reverse=True):
+            if credential:
+                text = text.replace(credential, "<redacted>")
+                text = text.replace(json.dumps(credential, ensure_ascii=False)[1:-1], "<redacted>")
+        return text
+
+    # Handshake (S5 5.6) ------------------------------------------------------------------
+
+    async def handshake(self):
+        hello = {
+            "declarations": self.component.declarations(self.rate),
+            "features": FEATURES,
+            "implementation": IMPLEMENTATION,
+            "instance": self.instance,
+            "limits": {
+                "chunk_size": CHUNK_SIZE,
+                "evidence_window": EVIDENCE_WINDOW,
+                "frame_limit": self.frame_limit,
+            },
+            "versions": {str(MAJOR): {"minor_max": MINOR_MAX, "minor_min": MINOR_MIN}},
+        }
+        hello_id = await self.send("hello", hello, instance="")
+        frame = await read_frame(self.reader, PRE_WELCOME_LIMIT, False)
+        if frame is None:
+            raise ConnectionError("the framework closed the connection before welcome")
+        message = parse_message(frame[1], 0, self.instance, set())
+        self.seen_id = message["id"]
+        if message["kind"] == "protocol_error":
+            body = message["body"]
+            print(f"refused: {body['stopped']}: {body['why']} ({body['fix']})", file=sys.stderr)
+            raise SystemExit(3)
+        if message["kind"] != "welcome" or message["re"] != hello_id:
+            raise Violation('welcome_invalid', "expected welcome answering hello")
+        welcome = message["body"]
+        version = welcome["version"]
+        if version["major"] != MAJOR or not MINOR_MIN <= version["minor"] <= MINOR_MAX:
+            await self.send(
+                "protocol_error",
+                {
+                    "stopped": "welcome",
+                    "why": f"version {version['major']}.{version['minor']} is outside the host range {MAJOR}.{MINOR_MIN}–{MAJOR}.{MINOR_MAX}.",
+                    "fix": f"use a shared protocol version: framework {version['major']}.{version['minor']}; host {MAJOR}.{MINOR_MIN}–{MAJOR}.{MINOR_MAX}",
+                },
+                instance="",
+            )
+            raise SystemExit(3)
+        offered = set(FEATURES)
+        if not set(welcome["features"]) <= offered or "heartbeat" in welcome or "staging" in welcome:
+            raise Violation('feature_unsupported', "welcome uses a feature that was not offered")
+        self.limits = welcome["limits"]
+        self.frame_limit = self.limits["frame_limit"]
+        self.features = set(welcome["features"])
+        self.window = asyncio.Semaphore(self.limits["evidence_window"])
+        self.state = "welcomed"
+
+    # Serving ----------------------------------------------------------------------------
+
+    async def serve(self):
+        while True:
+            frame = await read_frame(self.reader, self.frame_limit, True)
+            if frame is None:
+                raise ConnectionError("the framework closed the connection")
+            kind, payload = frame
+            if kind == 1:
+                self.on_chunk(payload)
+                continue
+            message = parse_message(payload, self.seen_id, self.instance, self.features)
+            self.seen_id = message["id"]
+            self.handle(message, payload)
+            if self.state == "closed":
+                return
+
+    def spawn(self, coroutine):
+        task = asyncio.get_running_loop().create_task(self.guard(coroutine))
+        self.tasks.add(task)
+        task.add_done_callback(self.tasks.discard)
+
+    async def guard(self, coroutine):
+        try:
+            await coroutine
+        except asyncio.CancelledError:
+            raise
+        except BaseException as error:  # noqa: BLE001
+            if not self.fatal.done():
+                self.fatal.set_exception(error)
+
+    def handle(self, message, payload):
+        kind, body, identifier = message["kind"], message["body"], message["id"]
+        if kind == "want":
+            self.spawn(self.on_want(identifier, message.get("re"), body["digests"]))
+        elif kind == "offer":
+            self.spawn(self.on_offer(identifier, body["objects"]))
+        elif kind == "unavailable":
+            self.on_unavailable(body["digests"])
+        elif kind == "evidence_receipt":
+            if self.receipts.pop(message["re"], None) != body["sequence"]:
+                raise Violation('correlation_invalid', "a receipt names no outstanding evidence")
+            self.window.release()
+        elif kind == "captured_ok":
+            if self.pending_capture is None or self.pending_capture[0] != message["re"]:
+                raise Violation('correlation_invalid', "captured_ok names no outstanding captured")
+            self.baseline = self.pending_capture[1]
+            self.pending_capture = None
+        elif kind == "credentials":
+            if self.state != "welcomed":
+                raise Violation('message_order_invalid', "credentials once, right after welcome")
+            self.state = "credentials"
+            self.credentials = dict(body["needs"])
+        elif kind == "protocol_error":
+            print(f"protocol_error: {body}", file=sys.stderr)
+            raise SystemExit(3)
+        elif kind == "welcome":
+            raise Violation('message_order_invalid', "a second welcome")
+        else:
+            try:
+                self.start_call(kind, identifier, body)
+            except Violation as violation:
+                violation.call = (kind, identifier, body.get("execution"))
+                raise
+
+    def start_call(self, kind, identifier, body):
+        if self.call is not None:
+            raise Violation("call_in_flight", "a call arrived while another is in flight")
+        allowed = {
+            "initialize": ("credentials",),
+            "restore": ("credentials",),
+            "advance": ("running",),
+            "capture": ("running",),
+            "close": ("welcomed", "credentials", "running"),
+        }[kind]
+        if self.state not in allowed:
+            raise Violation('message_order_invalid', f"{kind} is not valid in state {self.state}")
+        execution = body["execution"] if kind == "advance" else None
+        self.call = (kind, identifier, execution)
+        for digest in self.referenced:  # served until the next call (5.10.2)
+            self.held.pop(digest, None)
+        self.referenced.clear()
+        self.spawn(self.run_call(kind, identifier, body, execution))
+
+    async def run_call(self, kind, identifier, body, execution):
+        try:
+            answer_kind, answer = await self.component.call(kind, body, execution)
+        except Violation as violation:
+            violation.call = (kind, identifier, execution)
+            raise
+        except Exception as error:  # noqa: BLE001 - the component's failure
+            call = {"kind": kind}
+            if execution is not None:
+                call["execution"] = execution
+            answer_kind = "failure"
+            answer = {
+                "call": call,
+                "class": "component_error",
+                "finder": "host",
+                "message": self.redact(f"{type(error).__name__}: {error}"),
+            }
+        references = [
+            reference
+            for output in answer.get("outputs", [])
+            for reference in check_objects(output["value"], output.get("object_pointers", []))
+        ]
+        if references:
+            await self.offer(references)
+        # The state moves on before the answer is written: the next call can come the
+        # moment the framework has read it.
+        self.call = None
+        if answer_kind in ("initialized", "restored"):
+            self.state = "running"
+        if answer_kind == "closed":
+            self.state = "closed"
+
+        def assigned(sent):
+            if answer_kind == "captured":
+                self.pending_capture = (sent, self.component.pending_ids)
+
+        await self.send(answer_kind, answer, re_=identifier, assigned=assigned)
+        if answer_kind == "closed" and not self.fatal.done():
+            self.fatal.set_result(None)
+
+    # Evidence (S5 5.7.3) ---------------------------------------------------------------
+
+    async def evidence(self, execution, sequence, record, object_pointers=()):
+        await self.window.acquire()
+        identifier = await self.send(
+            "evidence", {"execution": execution, "sequence": sequence, "record": record, "object_pointers": list(object_pointers)}
+        )
+        self.receipts[identifier] = sequence
+
+    # Objects (S5 5.10) ------------------------------------------------------------------
+
+    def hold(self, data, media_type):
+        """Keep bytes to be served; return their reference."""
+        reference = {"digest": digest_of(data), "media_type": media_type, "size": len(data)}
+        self.held[reference["digest"]] = data
+        self.referenced.add(reference["digest"])
+        return reference
+
+    async def offer(self, references):
+        fresh = {}
+        for reference in references:
+            if reference["size"] and reference["digest"] not in self.peer_holds:
+                fresh[reference["digest"]] = reference
+        batch = list(fresh.values())
+        step = self.limits["max_digests"]
+        for start in range(0, len(batch), step):
+            part = batch[start : start + step]
+            identifier = await self.send("offer", {"objects": part}, instance="")
+            self.offers[identifier] = {r["digest"] for r in part}
+
+    async def on_want(self, identifier, re_, digests):
+        if len(digests) > self.limits["max_digests"]:
+            raise Violation('bounds_exceeded', "a want above max_digests")
+        if re_ is not None:
+            offered = self.offers.pop(re_, None)
+            if offered is None or not set(digests) <= offered:
+                raise Violation('want_scope_invalid', "a want answers no outstanding offer")
+            self.peer_holds |= offered - set(digests)
+        outside = [d for d in digests if d not in self.referenced or d not in self.held]
+        if outside:
+            await self.send(
+                "unavailable", {"digests": sorted(outside)}, re_=identifier, instance=""
+            )
+        for digest in digests:
+            if digest in outside:
+                continue
+            data = self.held[digest]
+            if not data:
+                raise Violation('want_scope_invalid', "a want for an empty object")
+            async with self.serve_lock:  # chunks of two objects do not interleave
+                size = min(self.limits["chunk_size"], self.frame_limit - 64)
+                for offset in range(0, len(data), size):
+                    await self.send_frame(
+                        1,
+                        bytes.fromhex(digest[7:]) + struct.pack(">Q", offset)
+                        + data[offset : offset + size],
+                    )
+
+    async def on_offer(self, identifier, references):
+        lacking = self.expect(references)
+        await self.send("want", {"digests": sorted(lacking)}, re_=identifier, instance="")
+
+    def expect(self, references):
+        """Register the transfers of the objects that are not held; return their digests."""
+        lacking = set()
+        for reference in references:
+            digest = reference["digest"]
+            if reference["size"] == 0 or digest in self.held or digest in self.incoming:
+                continue
+            self.incoming[digest] = [reference, bytearray(), asyncio.get_running_loop().create_future()]
+            lacking.add(digest)
+        return lacking
+
+    async def fetch(self, references):
+        """Hold every object of `references`, asking the framework for the missing ones."""
+        lacking = self.expect(references)
+        step = self.limits["max_digests"]
+        wanted = sorted(lacking)
+        for start in range(0, len(wanted), step):
+            await self.send("want", {"digests": wanted[start : start + step]}, instance="")
+        for reference in references:
+            if reference["size"] == 0:
+                self.held.setdefault(reference["digest"], b"")
+            elif reference["digest"] in self.incoming:
+                await self.incoming[reference["digest"]][2]
+        return {r["digest"]: self.held[r["digest"]] for r in references}
+
+    def on_chunk(self, payload):
+        digest = "sha256:" + payload[:32].hex()
+        (offset,) = struct.unpack(">Q", payload[32:40])
+        data = payload[40:]
+        entry = self.incoming.get(digest)
+        if entry is None:
+            raise Violation('chunk_invalid', "a chunk answers no want")
+        reference, buffer, done = entry
+        if offset != len(buffer) or not data or len(buffer) + len(data) > reference["size"]:
+            raise Violation('chunk_invalid', "chunks are contiguous and cover the object exactly")
+        if len(data) > self.limits["chunk_size"]:
+            raise Violation('chunk_invalid', "a chunk above the chunk limit")
+        buffer += data
+        if len(buffer) == reference["size"]:
+            if digest_of(bytes(buffer)) != digest:
+                raise Violation('chunk_invalid', "the bytes do not have the digest of the object")
+            self.held[digest] = bytes(buffer)
+            del self.incoming[digest]
+            done.set_result(None)
+
+    def on_unavailable(self, digests):
+        for digest in digests:
+            entry = self.incoming.pop(digest, None)
+            if entry is not None:
+                entry[2].set_exception(
+                    RuntimeError(f"the framework does not hold object {digest}")
+                )
+
+
+# The probe component (spec/conformance/probe.md; S2 2.5, S4 4.5) ---------------------------
+
+
+def seconds(value):
+    """An author's duration as exact seconds: a number, or text such as "1/10"."""
+    if isinstance(value, bool):
+        raise ValueError(f"bad duration {value!r}")
+    result = Fraction(repr(value)) if isinstance(value, float) else Fraction(value)
+    if result < 0:
+        raise ValueError(f"a duration is not negative: {value!r}")
+    return result
+
+
+class Probe:
+    PORTS = (
+        ("answer", "in", "reply", "awere.probe.answer"),
+        ("ask", "out", "request", "awere.probe.ask"),
+        ("binary", "out", "data", "awere.probe.binary"),
+        ("binary_in", "in", "data", "awere.probe.binary"),
+        ("command", "in", "data", "awere.probe.command"),
+        ("document", "out", "data", "awere.probe.document"),
+        ("document_in", "in", "data", "awere.probe.document"),
+        ("out", "out", "data", "awere.probe.out"),
+    )
+
+    def __init__(self, host):
+        self.host = host
+        self.rate = 1
+        self.pending_ids = {}
+        self.reset(None)
+
+    def reset(self, config):
+        self.config = config
+        self.keys, self.count = {}, 0
+        self.next_request = self.next_step = 1
+        self.requests, self.steps, self.waiting = {}, {}, None
+
+    def declarations(self, rate):
+        """What `hello` restates of the manifest (S5 5.6), the lookahead in ticks."""
+        return {
+            "category": "causal",
+            "driving": "advance",
+            "duration_source": "model",
+            "lookahead": math.ceil(Fraction(1, 10) * rate),
+            "ports": [
+                {"direction": d, "name": n, "role": r, "schema": {"id": s, "version": "1.0"}}
+                for n, d, r, s in self.PORTS
+            ],
+            "deterministic": True,
+            "retry": "single_step",
+            "snapshot": True,
+        }
+
+    def ticks(self, duration):
+        return math.ceil(seconds(duration) * self.rate)
+
+    async def call(self, kind, body, execution):
+        """Run one lifecycle call; return the answer kind and body."""
+        host = self.host
+        if kind == "close":
+            return "closed", {}
+        if kind == "capture":
+            return "captured", {"snapshot": {"entries": self.capture()}}
+        if kind == "advance":
+            references = [
+                reference
+                for i in body.get("inputs", [])
+                for reference in check_objects(i["value"], i.get("object_pointers", []))
+            ]
+            if references:
+                await host.fetch(references)
+            try:
+                return "advanced", await self.advance(body, execution)
+            finally:
+                for reference in references:  # an input's objects are held for its call
+                    if reference["digest"] not in host.referenced:
+                        host.held.pop(reference["digest"], None)
+        self.rate = body["timebase"]
+        if kind == "initialize":
+            return "initialized", self.initialize(body)
+        reason = self.restore(body)
+        return ("restored", {}) if reason is None else ("refused", {"reason": reason})
+
+    # Lifecycle ----------------------------------------------------------------------------
+
+    def initialize(self, body):
+        config = body["config"] or {}
+        self.reset(body["config"])
+        if config.get("fail_initialize"):
+            raise RuntimeError(str(config["fail_initialize"]))
+        timers = {}
+        for item in config.get("timers", []):
+            timers[item["name"]] = body["t0"] + self.ticks(item["after"])
+        return {"timers": [{"at": max(at, body["t0"]), "id": n} for n, at in sorted(timers.items())]}
+
+    def restore(self, body):
+        if (body["config"] or {}).get("refuse_restore"):
+            return "the probe is configured to refuse a restore"
+        entries = body["snapshot"]["entries"]
+        check_snapshot(entries)
+        try:
+            values = {key: entries[key]["value"] for key in ("keys", "count", "sdk")}
+        except (KeyError, TypeError):
+            return "the snapshot was not made by this host (json entries keys, count and sdk)"
+        self.reset(body["config"])
+        self.keys, self.count = values["keys"], values["count"]
+        sdk = values["sdk"]
+        self.next_request, self.next_step = sdk["next_request"], sdk["next_step"]
+        self.requests, self.steps, self.waiting = sdk["requests"], sdk["steps"], sdk["waiting"]
+        self.host.baseline = {k: entry_id(e) for k, e in entries.items()}
+        return None
+
+    def capture(self):
+        """The snapshot: json entries, `unchanged` for those the baseline holds (5.7.4)."""
+        entries = {
+            "keys": {"kind": "json", "value": self.keys},
+            "count": {"kind": "json", "value": self.count},
+            "sdk": {
+                "kind": "json",
+                "value": {
+                    "next_request": self.next_request,
+                    "next_step": self.next_step,
+                    "requests": self.requests,
+                    "steps": self.steps,
+                    "waiting": self.waiting,
+                },
+            },
+        }
+        # The copy is made now: the component goes on changing its data (5.7.4 item 1).
+        ids = {key: entry_id(entry) for key, entry in entries.items()}
+        self.pending_ids = ids
+        return {
+            key: {"kind": "unchanged", "entry_id": ids[key]}
+            if self.host.baseline.get(key) == ids[key]
+            else entry
+            for key, entry in entries.items()
+        }
+
+    # advance (S4 4.5.3, 4.5.5) ------------------------------------------------------------
+
+    async def advance(self, body, execution):
+        rate = self.rate
+        bound = body["bound"].get("at") if body["bound"]["kind"] == "time" else None
+        inputs, due = body.get("inputs", []), body.get("timers_due", [])
+        if inputs:
+            t_b = inputs[0]["effective"]
+        elif due:
+            t_b = max(body["t"], due[0]["at"])
+        else:
+            t_b = body["t"]
+        fired, due_steps = [], []
+        for timer in due:
+            if timer["id"].startswith(STEP_PREFIX):
+                due_steps.append(self.steps.pop(timer["id"]))
+            else:
+                fired.append(timer)
+        if self.waiting is not None:
+            if "timers" in self.waiting:
+                if fired:
+                    self.waiting = None
+            elif any(i.get("reply_to") in self.waiting["replies"] for i in inputs):
+                self.waiting = None
+        reaction = {"outputs": [], "end": None, "timers": {}, "cancel": [], "steps": []}
+        self.now, self.reaction, self.execution, self.sequence = t_b, reaction, execution, 0
+        for step in due_steps:
+            reaction["outputs"].extend(step["outputs"])
+            reaction["end"] = reaction["end"] or step["end"]
+        for timer in fired:
+            self.output("out", {"fired": timer["id"]}, 0)
+        for item in inputs:
+            await self.on_input(item)
+        decision = self.plan(t_b, bound)
+        self.steps.update(decision["deferred"])
+        return self.result(decision)
+
+    def output(self, port, value, after, make=(), **extra):
+        """An output now or, after a delay, a step; `make` lists objects to create."""
+        output = {"port": port, "value": value, "make": list(make), **extra}
+        delay = self.ticks(after)
+        if delay == 0:
+            self.reaction["outputs"].append(output)
+        else:
+            self.reaction["steps"].append({"at": self.now + delay, "outputs": [output], "end": None})
+
+    def end(self, outcome, reason, after):
+        delay = self.ticks(after)
+        planned = {"outcome": outcome, "reason": reason}
+        if delay == 0:
+            self.reaction["end"] = planned
+        else:
+            self.reaction["steps"].append({"at": self.now + delay, "outputs": [], "end": planned})
+
+    def set_timer(self, name, after):
+        if not name or name.startswith("~"):
+            raise ValueError(f"bad timer name {name!r}")
+        self.reaction["timers"][name] = self.now + self.ticks(after)
+
+    async def on_input(self, item):
+        port, value = item["port"], item["value"]
+        if port == "command":
+            await self.command(value)
+        elif port == "answer":
+            request = self.requests.pop(item.get("reply_to"), None)
+            tag = None if request is None else request["tag"]
+            self.output("out", {"answer": value, "query": tag}, "1/10")
+        elif port == "binary_in":
+            self.output("out", describe(self.host.held[value["digest"]]), "1/10")
+        elif port == "document_in":
+            data = self.host.held[value["image"]["digest"]]
+            self.output("out", {"caption": value["caption"], **describe(data)}, "1/10")
+        else:
+            raise ValueError(f"no handler for input port {port!r}")
+
+    async def command(self, value):
+        op, after = value["kind"], value.get("after", "1/10")
+        if op == "append":  # the one command that does not count
+            self.keys.setdefault(value["key"], []).append(value["value"])
+            return
+        self.count += 1
+        if op == "emit":
+            self.output("out", value["value"], after)
+        elif op == "set":
+            self.keys[value["key"]] = value["value"]
+        elif op == "get":
+            key = value["key"]
+            self.output("out", {"key": key, "value": self.keys.get(key)}, after)
+        elif op == "count":
+            self.output("out", {"count": self.count}, after)
+        elif op == "timer":
+            self.set_timer(value["name"], value["after"])
+        elif op == "cancel":
+            self.reaction["timers"].pop(value["name"], None)
+            self.reaction["cancel"].append(value["name"])
+        elif op == "evidence":
+            for number in range(value["n"]):
+                self.sequence += 1
+                record = {"i": number, "count": self.count}
+                pointers = []
+                if "size" in value:
+                    data = bytes(i % 251 for i in range(value["size"]))
+                    record["image"] = self.host.hold(data, "image/png")
+                    pointers = ["/image"]
+                await self.host.evidence(self.execution, self.sequence, record, pointers)
+        elif op == "binary":
+            make = [{"at": "", "size": value["size"], "media_type": "application/octet-stream"}]
+            self.output("binary", None, after, make)
+        elif op == "document":
+            make = [{"at": "/image", "size": value["size"], "media_type": "image/png"}]
+            self.output("document", {"caption": value["caption"], "image": None}, after, make)
+        elif op == "ask":
+            if "wake_on" not in self.host.features:
+                raise ValueError("waiting needs the wake_on feature")
+            request_id = f"{self.host.instance}-rq{self.next_request}"
+            self.next_request += 1
+            self.requests[request_id] = {"port": "ask", "tag": value["query"]}
+            self.output("ask", {"query": value["query"]}, after, request_id=request_id)
+            self.waiting = {"replies": [request_id]}
+        elif op == "end":
+            self.end("done", "probe", after)
+        elif op == "fail":
+            raise RuntimeError(value["message"])
+        elif op == "leak":
+            raise RuntimeError("the credential is " + self.host.credentials[value["need"]])
+        elif op == "credential_length":
+            self.output("out", {"length": len(self.host.credentials[value["need"]])}, after)
+        else:
+            raise ValueError(f"unknown probe command {op!r}")
+
+    def plan(self, t_b, bound):
+        """What the call returns (S2 2.5, S4 4.5.3): outputs or an end happen at the batch
+        time and end the call; later activity becomes completion timers; a call never
+        passes the bound."""
+        reaction = self.reaction
+        timers = {name: max(at, t_b) for name, at in reaction["timers"].items()}
+        steps = sorted(
+            ({**s, "at": max(s["at"], t_b)} for s in reaction["steps"]), key=lambda s: s["at"]
+        )
+        deferred = {}
+
+        def defer(items):
+            for step in items:
+                step_id = f"{STEP_PREFIX}{self.next_step:08d}"
+                self.next_step += 1
+                deferred[step_id] = step
+                timers[step_id] = step["at"]
+
+        outputs, end = list(reaction["outputs"]), reaction["end"]
+        while steps and steps[0]["at"] == t_b:
+            step = steps.pop(0)
+            outputs.extend(step["outputs"])
+            end = end or step["end"]
+        if outputs or end is not None:
+            if end is None:
+                defer(steps)
+            return self.decision(t_b, outputs, end, timers, deferred)
+        while steps:
+            first = steps[0]
+            earliest = min(timers.values(), default=None)
+            if not ((bound is None or first["at"] < bound) and (earliest is None or first["at"] < earliest)):
+                defer(steps)
+                break
+            group = [steps.pop(0)]
+            while steps and steps[0]["at"] == first["at"]:
+                group.append(steps.pop(0))
+            outputs = [o for s in group for o in s["outputs"]]
+            end = next((s["end"] for s in group if s["end"] is not None), None)
+            if outputs or end is not None:
+                if end is None:
+                    defer(steps)
+                return self.decision(first["at"], outputs, end, timers, deferred)
+        t_end = t_b if bound is None else bound
+        if timers:
+            t_end = min(t_end, min(timers.values()))
+        return self.decision(max(t_end, t_b), [], None, timers, deferred)
+
+    def decision(self, t_end, outputs, end, timers, deferred):
+        # A timer never precedes t_end (S4 4.5.5).
+        timers = {name: max(at, t_end) for name, at in timers.items()}
+        return {"t_end": t_end, "outputs": outputs, "end": end, "timers": timers, "deferred": deferred}
+
+    def result(self, decision):
+        waiting = None if decision["end"] is not None else self.waiting
+        if decision["end"] is not None:
+            self.waiting = None
+        outputs = []
+        for planned in decision["outputs"]:
+            value, objects = planned["value"], []
+            for spec in planned["make"]:  # the bytes are the probe's: byte i is i mod 251
+                data = bytes(i % 251 for i in range(spec["size"]))
+                reference = self.host.hold(data, spec["media_type"])
+                objects.append(spec["at"])
+                if spec["at"] == "":
+                    value = reference
+                else:
+                    value = {**value, spec["at"][1:]: reference}
+            output = {"port": planned["port"], "value": value}
+            if objects:
+                output["object_pointers"] = objects
+            if planned.get("request_id") is not None:
+                output["request_id"] = planned["request_id"]
+            outputs.append(output)
+        body = {"t_end": decision["t_end"], "outputs": outputs}
+        cancel = sorted(set(self.reaction["cancel"]) - set(decision["timers"]))
+        changes = {}
+        if decision["timers"]:
+            changes["set"] = [{"at": at, "id": n} for n, at in sorted(decision["timers"].items())]
+        if cancel:
+            changes["cancel"] = cancel
+        if changes:
+            body["timers"] = changes
+        if waiting is not None:
+            body["wake_on"] = {"kind": "replies", "ids": sorted(waiting["replies"])}
+        if decision["end"] is not None:
+            body["end"] = decision["end"]
+        return body
+
+
+def check_snapshot(entries):
+    """`unchanged` only belongs in `captured` (S5 5.7.4)."""
+    for key, entry in entries.items():
+        if entry["kind"] == "unchanged":
+            raise Violation('snapshot_invalid', f"entry {key!r}: unchanged is only valid in captured")
+
+
+def describe(data):
+    return {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def entry_id(entry):
+    """The id of a snapshot entry (S5 5.7.4): the digest of the canonical entry."""
+    if entry["kind"] != "json":
+        raise ValueError("this host reads json snapshot entries only")
+    return digest_of(canonical({"kind": "json", "value": entry["value"]}))
+
+
+# The host program (S5 5.2) -----------------------------------------------------------------
+
+
+def read_bootstrap(argument):
+    data = sys.stdin.buffer.read() if argument == "-" else open(argument, "rb").read()
+    document = decode(data)
+    fields = {
+        "format",
+        "version",
+        "protocol",
+        "connection",
+        "frame_limit",
+        "instance",
+        "entry",
+        "bundle",
+        "timebase",
+    }
+    if not isinstance(document, dict) or document.get("format") != "awere.bootstrap":
+        raise Violation("bootstrap_invalid", "not an awere.bootstrap document")
+    if "version" not in document:
+        raise Violation("bootstrap_invalid", "missing required member /version")
+    version = document["version"]
+    if not isinstance(version, str) or re.fullmatch(r"1\.(0|[1-9][0-9]*)", version) is None:
+        raise Violation(
+            "version_unsupported",
+            f"version {version} of awere.bootstrap; this release reads version 1.x. "
+            "Use a launcher that writes awere.bootstrap version 1.x (S5 5.2.2).",
+        )
+    if fields - set(document):
+        raise Violation("bootstrap_invalid", "the bootstrap file has the members of S5 5.2.2")
+    # `bundle` names the directory where the framework unpacked this program's bundle.
+    # This host serves the one built-in probe component and needs no other file of the
+    # bundle, so it ignores it.
+    return document
+
+
+def connect(connection):
+    if connection["kind"] == "fd":
+        return socket.socket(fileno=connection["fd"])
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    sock.connect(connection["path"])
+    return sock
+
+
+async def run(bootstrap):
+    reader, writer = await asyncio.open_connection(sock=connect(bootstrap["connection"]))
+    host = Host(reader, writer, bootstrap)
+    status = 1
+    try:
+        await host.handshake()
+        server = asyncio.ensure_future(host.serve())
+        try:
+            await asyncio.wait({server, host.fatal}, return_when=asyncio.FIRST_COMPLETED)
+        finally:
+            # Stop the reader and call workers before sending a final failure.
+            tasks = (server, *host.tasks)
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+        for finished in (host.fatal, server):
+            if finished.done() and not finished.cancelled() and finished.exception():
+                raise finished.exception()
+        status = 0 if host.state == "closed" else 1
+    except Violation as violation:
+        await report(host, violation)
+    except (ConnectionError, OSError, asyncio.IncompleteReadError) as error:
+        print(f"connection lost: {error}", file=sys.stderr)
+    finally:
+        writer.close()
+    return status
+
+
+async def report(host, violation):
+    """Say that the framework broke a rule, once, and end the connection (S5 5.12 item 6)."""
+    print(f"protocol violation: {violation}", file=sys.stderr)
+    try:
+        if host.state == "new":  # nothing is negotiated yet: protocol_error (5.12 item 6)
+            await host.send(
+                "protocol_error",
+                {
+                    "stopped": "the connection before welcome",
+                    "why": str(violation),
+                    "fix": "report the defect of the framework",
+                },
+                instance="",
+            )
+            return
+        body = {
+            "class": "protocol_violation",
+            "finder": "host",
+            "message": f"{violation.code}: {violation.message}",
+        }
+        # A receipt, chunk or other connection error can arrive during an unrelated call.
+        if violation.call is not None:
+            kind, identifier, execution = violation.call
+            body["call"] = {"kind": kind}
+            if execution is not None:
+                body["call"]["execution"] = execution
+            await host.send("failure", body, re_=identifier)
+        else:
+            await host.send("failure", body, instance="")
+    except (ConnectionError, OSError, Violation):
+        pass
+
+
+def main(argv):
+    if len(argv) != 2:
+        print("usage: host BOOTSTRAP", file=sys.stderr)
+        return 2
+    try:
+        bootstrap = read_bootstrap(argv[1])
+    except (OSError, Violation) as error:
+        print(f"bootstrap: {error}", file=sys.stderr)
+        return 2
+    try:
+        return asyncio.run(run(bootstrap))
+    except SystemExit as stop:
+        return stop.code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

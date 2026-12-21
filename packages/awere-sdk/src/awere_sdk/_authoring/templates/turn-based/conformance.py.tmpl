@@ -1,0 +1,35 @@
+"""Exercise a complete game in the component conformance suite."""
+
+import awere_sdk as sdk
+
+from template_project.agent import Agent
+from template_project.schemas import AgentConfig, Choice, Config, Decision, Observation
+from template_project.world import World
+
+scenario = sdk.Scenario(
+    World,
+    config=Config(heaps=[2], max_take=1),
+    end=4,
+    injections=[
+        sdk.inject(World.decision, Decision(choice="0:1"), at=2),
+        sdk.inject(World.decision, Decision(choice="0:1"), at="7/2"),
+    ],
+    deterministic=True,
+    run_ending=True,
+)
+
+agent = sdk.Scenario(
+    Agent,
+    config=AgentConfig(),
+    end=2,
+    injections=[
+        sdk.inject(
+            Agent.observation,
+            Observation(
+                t=0, text="Choose a move.", choices=[Choice(id="0:1", text="Move")]
+            ),
+            at=1,
+        ),
+    ],
+    deterministic=True,
+)

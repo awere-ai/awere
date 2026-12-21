@@ -1,0 +1,33 @@
+{
+  "instances": {
+    "client": {
+      "component": "client",
+      "network": ["api.example.org"],
+      "credentials": {"api": "provider"}
+    }
+  },
+  "credential_identities": {
+    "provider": {
+      "use": "mediated",
+      "scope": "api.example.org/v1/",
+      "placeholder": "awere-provider-placeholder"
+    }
+  },
+  "network": {
+    "routes": {
+      "api.example.org": {
+        "target": "real",
+        "duration_source": {"kind": "declared", "duration": "1/2"},
+        "timeout": "30",
+        "limits": {"requests": 100, "bytes": 10485760},
+        "side_effects": false,
+        "credentials": ["provider"],
+        "methods": ["POST"],
+        "paths": ["/v1/chat"],
+        "query": [],
+        "request_headers": ["content-type"],
+        "response_headers": ["content-type"]
+      }
+    }
+  }
+}

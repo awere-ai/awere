@@ -1,0 +1,271 @@
+site_name: AWERE
+site_description: Agent World Experiment & Reproducibility Engine
+site_url: https://awere.dev/
+repo_url: https://github.com/awere-ai/awere
+repo_name: awere-ai/awere
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+exclude_docs: |
+  /_snippets/
+  /_sessions/
+  /_tools/
+  /tutorial/sessions/
+  /_theme/brand/SOURCE.md
+  /_theme/brand/TRADEMARKS.md
+  /_theme/overrides/
+not_in_nav: /guide/glossary/*.md
+validation:
+  invalid_links: true
+  invalid_link_anchors: true
+
+theme:
+  variant: classic
+  custom_dir: overrides
+  font: false
+  favicon: _theme/brand/favicon.svg
+  logo: _theme/brand/awere-horizontal-reverse.svg
+  palette:
+    - media: '(prefers-color-scheme)'
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to dark mode
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Follow system appearance
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.indexes
+    - navigation.top
+    - toc.follow
+    - content.action.edit
+
+extra:
+  archive_media_types:
+    .awere-run: application/zip
+    .awere-ckpt: application/zip
+    .awere-exp: application/zip
+  version:
+    provider: mike
+
+extra_css:
+  - _theme/brand.css
+  - _theme/explorer.css
+extra_javascript:
+  - path: _theme/site.js
+    type: module
+  - path: _theme/explorer.js
+    type: module
+
+plugins:
+  - search:
+      enabled: false
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [packages/awere-sdk/src]
+          options:
+            allow_inspection: false
+            docstring_style: google
+            show_source: false
+            show_bases: false
+            annotations_path: brief
+            show_signature_annotations: true
+            separate_signature: true
+            filters: ["!^_", "^__version__$"]
+
+markdown_extensions:
+  - sane_lists
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.snippets:
+      base_path:
+        - .
+      check_paths: true
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Tutorial:
+    - Tutorial: tutorial/index.md
+    - Before you start: tutorial/before-you-start.md
+    - 'Part 1 · Run a study':
+      - 1.1 Run a study: tutorial/run-a-study.md
+      - 1.2 Change a parameter: tutorial/change-a-parameter.md
+      - 1.3 Restore and derive: tutorial/restore-and-derive.md
+      - 1.4 Export, share and verify: tutorial/export-and-verify.md
+      - 1.5 How a component works: tutorial/how-a-component-works.md
+    - 'Part 2 · Build an agent':
+      - 2.1 Write an agent: tutorial/write-an-agent.md
+      - 2.2 Test and check it: tutorial/test-and-check.md
+      - 2.3 Run in a sandbox: tutorial/run-in-a-sandbox.md
+      - 2.4 Use a language model: tutorial/use-a-language-model.md
+      - 2.5 Bring your data: tutorial/bring-your-data.md
+    - 'Part 3 · Your own study':
+      - 3.1 A study of your own: tutorial/a-study-of-your-own.md
+    - Where next: tutorial/where-next.md
+    - Examples: examples.md
+  - Guide:
+    - Overview: guide/index.md
+    - Glossary: guide/glossary.md
+    - Components:
+      - Components, ports and messages: guide/components/index.md
+      - A component in full: guide/components/component.md
+      - Development directories: guide/components/development-directories.md
+      - Implement component handlers: guide/components/component-handlers.md
+      - Send directed outputs: guide/components/directed-outputs.md
+      - Send requests and reply to them: guide/components/requests-and-replies.md
+      - Schemas, constraints and config checks: guide/components/schemas-and-config.md
+      - Share schemas in a release: guide/components/schema-packages.md
+      - Component grades: guide/components/grades.md
+      - Dynamic instances: guide/components/dynamic-instances.md
+    - Time:
+      - Logical time: guide/time/index.md
+      - Time in components: guide/time/time.md
+      - "Tasks: the coroutine style": guide/time/tasks.md
+      - Schedule concurrent tasks and save their state: guide/time/schedule-tasks.md
+      - "Tasks: restore and pitfalls": guide/time/task-replay.md
+      - Set logical durations for network exchanges: guide/time/network-time.md
+    - State and data:
+      - State and data: guide/state/index.md
+      - Restore a component and evolve its state: guide/state/restore-component-state.md
+      - Files and directories: guide/state/files-and-directories.md
+      - Data entries and mounts: guide/state/packaged-data.md
+      - Capture snapshot and output directories: guide/state/snapshot-and-output-directories.md
+    - Projects and locks:
+      - Component projects and experiments: guide/projects/index.md
+      - The lock: guide/projects/lock.md
+      - Run specs and change sets: guide/projects/run-specs.md
+      - Install releases, components and data: guide/projects/install.md
+      - Install with uv or wheels: guide/projects/uv-and-wheels.md
+      - The author’s loop: guide/projects/author-loop.md
+      - AWERE and Git: guide/projects/git.md
+      - Pack and release: guide/projects/pack-and-release.md
+    - Runs:
+      - Runs, attempts and checkpoints: guide/runs/index.md
+      - Failures and holds: guide/runs/failures.md
+      - Plan and run: guide/runs/plan-and-run.md
+      - Control a live run: guide/runs/control.md
+      - Restore, derive and rerun: guide/runs/restore-derive-rerun.md
+      - Apply a change set: guide/runs/apply-a-change-set.md
+      - Watch a run in progress: guide/runs/watch-a-run.md
+      - Drive runs from Python: guide/runs/python.md
+      - A study with language-model agents: guide/runs/model-study.md
+      - Clean up an experiment: guide/runs/clean-up.md
+    - Evidence:
+      - Evidence and the journal: guide/evidence/index.md
+      - Write evidence and views: guide/evidence/evidence-and-views.md
+      - Read a run: guide/evidence/read-a-run.md
+    - Sandbox and network:
+      - Sandbox and network: guide/sandbox/index.md
+      - Containment levels and checks: guide/sandbox/containment.md
+      - Images: guide/sandbox/images.md
+      - Build a Python image without Docker: guide/sandbox/image-build.md
+      - Routes and credentials: guide/sandbox/routes-and-credentials.md
+      - Bind a configurable provider: guide/sandbox/bind-a-provider.md
+      - Reach a service on the machine’s loopback: guide/sandbox/loopback-routes.md
+      - Connect clients to the mediator: guide/sandbox/mediated-clients.md
+      - Record and reuse replies: guide/sandbox/recorded-replies.md
+      - Network packages: guide/sandbox/network-packages.md
+      - Grant a plaintext credential: guide/sandbox/plaintext-credentials.md
+    - Reproducibility:
+      - Reproducibility: guide/reproducibility/index.md
+      - Verify a run or an experiment: guide/reproducibility/verify.md
+      - Unmet hypotheses and their fixes: guide/reproducibility/hypotheses.md
+      - Export and import: guide/reproducibility/export-and-import.md
+      - Data protection: guide/reproducibility/data-protection.md
+    - Testing:
+      - Testing: guide/testing/index.md
+      - Test a component: guide/testing/test-a-component.md
+      - Test routes and tasks in process: guide/testing/test-routed-code.md
+      - Run and test an agent task: guide/testing/test-task-replay.md
+      - Test a component through AWERE: guide/testing/integration-fixtures.md
+      - Test a credentialed route offline: guide/testing/offline-route-fixture.md
+      - Type-check component code: guide/testing/type-check-a-component.md
+    - Migrate:
+      - Migrate: guide/migrate/index.md
+      - Start from a template: guide/migrate/templates.md
+      - The migration checklist: guide/migrate/checklist.md
+  - Reference:
+    - Reference: reference/index.md
+    - Command line:
+      - awere: reference/cli/awere.md
+      - awere-sdk: reference/cli/awere-sdk.md
+      - awere-verify: reference/cli/awere-verify.md
+    - Python API:
+      - Overview: reference/python-api.md
+      - Components and context: reference/api/components.md
+      - Declarations: reference/api/declarations.md
+      - Schemas and values: reference/api/schemas.md
+      - Network: reference/api/network.md
+      - Testing: reference/api/testing.md
+      - Runs client: reference/api/runs.md
+      - Built-ins and JSON: reference/api/extras.md
+    - Formats: reference/formats.md
+    - Evidence records: reference/evidence-records.md
+    - Schemas:
+      - Schema constructs: reference/schema-constructs.md
+      - Schema values: reference/schema-values.md
+      - Built-in schemas: reference/built-in-schemas.md
+      - Validate a release: reference/validate-a-schema-release.md
+    - Conformance:
+      - Overview: reference/conformance.md
+      - Conformance checks: reference/conformance-checks.md
+      - Test scenarios: reference/conformance-scenarios.md
+      - Test directed messages: reference/conformance-requests.md
+      - Scenarios in Python: reference/conformance-in-python.md
+    - Hosts:
+      - Python interpreters: reference/choose-a-host-interpreter.md
+      - Hand-written hosts: reference/own-host.md
+      - Other languages: reference/implement-a-host.md
+    - Network:
+      - Network limits: reference/network-limits.md
+      - Network errors: reference/network-errors.md
+    - Refusal codes: reference/refusal-codes.md
+    - Guarantees and status: reference/guarantees-and-status.md
+    - API stability: reference/api-stability.md
+    - SDK state format: reference/sdk-state.md
+    - Troubleshooting: reference/troubleshooting.md
+    - Specification:
+      - Overview: spec/README.md
+      - Format table: spec/formats.md
+      - S0 Versioning: spec/S0-versioning.md
+      - S1 Data model: spec/S1-data-model.md
+      - S2 Component model: spec/S2-component-model.md
+      - S3 Ports: spec/S3-ports-and-compatibility.md
+      - S4 Time and scheduling: spec/S4-time-and-scheduling.md
+      - S5 Host protocol: spec/S5-host-protocol.md
+      - S6 Setup and locks:
+        - S6 Overview: spec/S6-declarations-and-locks.md
+        - S6A Run spec format: spec/S6A-run-spec-format.md
+        - S6B Lock format: spec/S6B-lock-format.md
+      - S7 Persistence:
+        - S7 Overview: spec/S7-persistence.md
+        - S7A Export formats: spec/S7A-export-formats.md
+        - S7B Record formats: spec/S7B-record-formats.md
+      - S8 Observation: spec/S8-observation.md
+      - S9 Containment: spec/S9-containment.md
+      - S10 Run control: spec/S10-run-control.md
+      - S11 Command line: spec/S11-command-line.md
+      - S12 SDK projects: spec/S12-sdk-projects.md
+      - Schema language: spec/schema/README.md
+      - Conformance probe: spec/conformance/probe.md
+      - Test vectors: spec/vectors/README.md

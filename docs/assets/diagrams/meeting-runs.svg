@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 394" class="awere-drawing" role="img"
+     aria-labelledby="meeting-runs-title" aria-describedby="meeting-runs-desc"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" font-size="16" fill="currentColor"
+     style="color: var(--md-default-fg-color); --diagram-blue: var(--md-typeset-a-color);">
+  <title id="meeting-runs-title">One checkpoint, two attempts and two new runs</title>
+  <desc id="meeting-runs-desc">Each square is a message. Checkpoint cp-1-1 is saved after message 3, and every branch starts from it. Both attempts of meeting-setup agree on Friday at message 7. With one message of memory, Ben proposes Monday again, and the new run ben-forgets agrees on Friday at message 11. With Wednesday free, ben-free agrees on Wednesday at message 6.</desc>
+  <defs>
+    <rect id="meeting-message" x="-4" y="-4" width="8" height="8"/>
+    <rect id="meeting-end" x="-6" y="-6" width="12" height="12" fill="var(--diagram-blue)" transform="rotate(15)"/>
+  </defs>
+  <rect x="4" y="46" width="612" height="168" rx="8" fill="var(--diagram-blue)" opacity=".06"/>
+  <g font-size="15" text-anchor="middle">
+    <text x="18" y="23" text-anchor="start">Message</text>
+    <text x="113" y="23">1</text>
+    <text x="158" y="23">2</text>
+    <text x="203" y="23">3</text>
+    <text x="248" y="23">4</text>
+    <text x="293" y="23">5</text>
+    <text x="338" y="23">6</text>
+    <text x="383" y="23">7</text>
+    <text x="428" y="23">8</text>
+    <text x="473" y="23">9</text>
+    <text x="518" y="23">10</text>
+    <text x="563" y="23">11</text>
+  </g>
+  <g stroke="currentColor" opacity=".14" fill="none" stroke-dasharray="2 5">
+    <path d="M113 32V368M158 32V368M203 32V368M248 32V368M293 32V368M338 32V368M383 32V368M428 32V368M473 32V368M518 32V368M563 32V368"/>
+  </g>
+  <g fill="none" stroke="var(--diagram-blue)" stroke-width="2">
+    <path d="M68 98H405.5M215 184H405.5M215 272H585.5M215 358H360.5"/>
+  </g>
+  <path d="M203 98V346Q203 358 215 358M203 172Q203 184 215 184M203 260Q203 272 215 272" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+  <path d="M197 86h-6v24h6M209 86h6v24h-6" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+  <text x="188" y="129" text-anchor="end" fill="var(--diagram-blue)">checkpoint cp-1-1</text>
+  <text x="20" y="67" font-weight="bold">meeting-setup</text>
+  <text x="262" y="67">Attempt 1 · from the start</text>
+  <text x="20" y="163" font-weight="bold">meeting-setup</text>
+  <text x="262" y="163">Attempt 2 · restored, same messages</text>
+  <text x="20" y="228" font-size="14" fill="var(--diagram-blue)">NEW RUNS</text>
+  <text x="20" y="252" font-weight="bold">ben-forgets</text>
+  <text x="262" y="252">Ben remembers 1 message</text>
+  <text x="20" y="338" font-weight="bold">ben-free</text>
+  <text x="262" y="338">Ben is free on Wednesday</text>
+  <g transform="translate(0 98)">
+    <use href="#meeting-message" x="113"/>
+    <use href="#meeting-message" x="158"/>
+    <use href="#meeting-message" x="203"/>
+    <use href="#meeting-message" x="248"/>
+    <use href="#meeting-message" x="293"/>
+    <use href="#meeting-message" x="338"/>
+    <use href="#meeting-message" x="383"/>
+    <use href="#meeting-end" x="405.5"/>
+    <text x="421.5" y="6">Friday · 7 messages</text>
+  </g>
+  <g transform="translate(0 184)">
+    <use href="#meeting-message" x="248"/>
+    <use href="#meeting-message" x="293"/>
+    <use href="#meeting-message" x="338"/>
+    <use href="#meeting-message" x="383"/>
+    <use href="#meeting-end" x="405.5"/>
+    <text x="421.5" y="6">Friday · 7 messages</text>
+  </g>
+  <g transform="translate(0 272)">
+    <use href="#meeting-message" x="248"/>
+    <use href="#meeting-message" x="293"/>
+    <use href="#meeting-message" x="338"/>
+    <use href="#meeting-message" x="383"/>
+    <use href="#meeting-message" x="428"/>
+    <use href="#meeting-message" x="473"/>
+    <use href="#meeting-message" x="518"/>
+    <use href="#meeting-message" x="563"/>
+    <use href="#meeting-end" x="585.5"/>
+    <text x="598" y="25" text-anchor="end">Friday · 11 messages</text>
+  </g>
+  <g transform="translate(0 358)">
+    <use href="#meeting-message" x="248"/>
+    <use href="#meeting-message" x="293"/>
+    <use href="#meeting-message" x="338"/>
+    <use href="#meeting-end" x="360.5"/>
+    <text x="376.5" y="6">Wednesday · 6 messages</text>
+  </g>
+  <text x="20" y="387" font-size="14">■ Message</text><text x="143" y="387" font-size="14" fill="var(--diagram-blue)">End of run</text><use href="#meeting-end" x="129" y="382"/>
+</svg>

@@ -1,0 +1,23 @@
+wrote experiment export bot-study.awere-exp
+  content root: sha256:<digest>
+  7 runs, 5 packages, 4 schemas, 1 sources, 0 attachments
+  specs/model-live.json
+    /components/memory-bot.user  portable
+    /components/model-bot.bot  portable
+  specs/model-recorded.json
+    /components/memory-bot.user  portable
+    /components/model-bot.bot  portable
+  specs/paris-setup.json
+    /components/memory-bot.bot  portable
+    /components/memory-bot.user  portable
+    /instances/user/data_bindings/script  portable
+  specs/rome-setup.json
+    /components/memory-bot.bot  portable
+    /components/memory-bot.user  portable
+    /instances/user/data_bindings/script  portable
+  specs/sandbox-setup.json
+    /components/memory-bot.bot  portable
+    /components/memory-bot.user  portable
+  specs/study-setup.json
+    /components/memory-bot.bot  portable
+    /components/memory-bot.user  portable

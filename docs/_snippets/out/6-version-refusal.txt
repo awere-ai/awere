@@ -1,0 +1,4 @@
+refused [engineering] component_version_conflict
+  stopped: install of memory-bot/build
+  why: memory-bot.bot@0.1.0 tracks sha256:<digest>, and the release has sha256:<digest>
+  fix: give the changed component a new version

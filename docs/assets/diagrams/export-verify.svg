@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 254" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="export-verify-title" aria-describedby="export-verify-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S7 §§7.8–7.9 (transition function and layers), S7A §7A.2 (run export). -->
+  <title id="export-verify-title">What a verified run export can claim</title>
+  <desc id="export-verify-desc">awere-verify reads the run export and reports which layers its hypotheses support. Replay reconstructs the record, re-execution starts from locked inputs, and continuation resumes at a checkpoint.</desc>
+  <g>
+    <rect x="14" y="13" width="161" height="49" fill="var(--diagram-blue)" opacity="0.055"/>
+    <path d="M26 13 h-12 v49 h12 M163 13 h12 v49 h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <text x="95" y="44" text-anchor="middle" font-size="17" font-weight="600">Run export</text>
+    <path d="M179 37 H223" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M223 37 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M241 13 h-12 v49 h12 M433 13 h12 v49 h-12" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="337" y="44" text-anchor="middle" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="19">awere-verify</text>
+  </g>
+  <path d="M337 64 V82 H66 V101" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <path d="M66 101 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <text x="90" y="107" font-size="16">Claims supported by this record</text>
+  <g>
+    <circle cx="38" cy="140" r="13" fill="none" stroke="var(--diagram-blue)" stroke-width="1.7"/>
+    <text x="38" y="146" text-anchor="middle" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="16" fill="var(--diagram-blue)">1</text>
+    <text x="66" y="146" font-size="16" font-weight="600">Replay</text>
+    <text x="238" y="146" font-size="15">Fold the journal</text>
+  </g>
+  <g>
+    <circle cx="38" cy="183" r="13" fill="none" stroke="var(--diagram-blue)" stroke-width="1.7"/>
+    <text x="38" y="189" text-anchor="middle" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="16" fill="var(--diagram-blue)">2</text>
+    <text x="66" y="189" font-size="16" font-weight="600">Re-execution</text>
+    <text x="238" y="189" font-size="15">Repeat from locked inputs</text>
+  </g>
+  <g>
+    <circle cx="38" cy="226" r="13" fill="none" stroke="var(--diagram-blue)" stroke-width="1.7"/>
+    <text x="38" y="232" text-anchor="middle" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="16" fill="var(--diagram-blue)">3</text>
+    <text x="66" y="232" font-size="16" font-weight="600">Continuation</text>
+    <text x="238" y="232" font-size="15">Resume from a checkpoint</text>
+  </g>
+  <path d="M18 162 L442 162" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.2"/>
+  <path d="M18 205 L442 205" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.2"/>
+</svg>

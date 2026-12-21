@@ -1,0 +1,65 @@
+{
+  "components": {
+    "chess.text-converter": "0.1.0",
+    "chess.direct-agent": "0.1.0",
+    "chess.tactical-agent": "0.1.0",
+    "chess.text-agent": "0.1.0",
+    "chess.chess-world": "0.1.0"
+  },
+  "connections": [
+    {
+      "from": "world.white_observation",
+      "to": "converter.observation"
+    },
+    {
+      "from": "converter.request",
+      "to": "white.request"
+    },
+    {
+      "from": "white.response",
+      "to": "converter.response"
+    },
+    {
+      "from": "converter.action",
+      "to": "world.white_action"
+    },
+    {
+      "from": "world.black_observation",
+      "to": "black.observation"
+    },
+    {
+      "from": "black.action",
+      "to": "world.black_action"
+    }
+  ],
+  "format": "awere.run-spec",
+  "instances": {
+    "black": {
+      "component": "chess.tactical-agent"
+    },
+    "converter": {
+      "component": "chess.text-converter"
+    },
+    "white": {
+      "component": "chess.text-agent",
+      "config": {
+        "selection": "last"
+      }
+    },
+    "world": {
+      "component": "chess.chess-world",
+      "config": {
+        "maximum_plies": 12
+      },
+      "run_ending": true
+    }
+  },
+  "options": {
+    "isolation": "debug",
+    "end": {
+      "logical_end": "30"
+    },
+    "seed": 1
+  },
+  "version": 1
+}

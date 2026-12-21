@@ -1,0 +1,57 @@
+{
+  "components": {
+    "chess.direct-agent": "0.1.0",
+    "chess.tactical-agent": "0.1.0",
+    "chess.chess-world": "0.1.0"
+  },
+  "connections": [
+    {
+      "from": "world.white_observation",
+      "to": "white.observation"
+    },
+    {
+      "from": "white.action",
+      "to": "world.white_action"
+    },
+    {
+      "from": "world.black_observation",
+      "to": "black.observation"
+    },
+    {
+      "from": "black.action",
+      "to": "world.black_action"
+    }
+  ],
+  "format": "awere.run-spec",
+  "instances": {
+    "black": {
+      "component": "chess.tactical-agent"
+    },
+    "white": {
+      "component": "chess.direct-agent",
+      "config": {
+        "seed": 903916,
+        "strategy": "hashed"
+      }
+    },
+    "world": {
+      "component": "chess.chess-world",
+      "config": {
+        "initial_fen": "r3r2k/ppp3pp/2n5/3Q2N1/3P4/2P5/PP4PP/R4RK1 w - - 0 1",
+        "maximum_plies": 10
+      },
+      "run_ending": true
+    }
+  },
+  "options": {
+    "checkpoints": [
+      "5/4"
+    ],
+    "end": {
+      "logical_end": "30"
+    },
+    "isolation": "debug",
+    "seed": 1
+  },
+  "version": 1
+}

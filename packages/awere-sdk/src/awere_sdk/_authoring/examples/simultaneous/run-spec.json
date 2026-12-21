@@ -1,0 +1,56 @@
+{
+  "components": {
+    "agent": {
+      "path": "build/components/simultaneous-agent"
+    },
+    "world": {
+      "path": "build/components/simultaneous-world"
+    }
+  },
+  "connections": [
+    {
+      "from": "world.observation_a",
+      "to": "fast.observation"
+    },
+    {
+      "from": "fast.action",
+      "to": "world.action_a"
+    },
+    {
+      "from": "world.observation_b",
+      "to": "slow.observation"
+    },
+    {
+      "from": "slow.action",
+      "to": "world.action_b"
+    }
+  ],
+  "format": "awere.run-spec",
+  "instances": {
+    "fast": {
+      "component": "agent",
+      "config": {
+        "agent_id": "fast",
+        "think": "1/10"
+      }
+    },
+    "slow": {
+      "component": "agent",
+      "config": {
+        "agent_id": "slow",
+        "think": "1/2"
+      }
+    },
+    "world": {
+      "component": "world"
+    }
+  },
+  "options": {
+    "isolation": "debug",
+    "end": {
+      "logical_end": "4"
+    },
+    "seed": 1
+  },
+  "version": 1
+}

@@ -1,0 +1,25 @@
+{
+  "format": "awere.schema",
+  "id": "obj.ask",
+  "version": "1.0",
+  "root": {
+    "type": "Root"
+  },
+  "types": {
+    "Root": {
+      "type": "struct",
+      "fields": {
+        "caption": {
+          "type": "string"
+        },
+        "image": {
+          "type": "object",
+          "media_types": [
+            "image/png"
+          ]
+        }
+      }
+    }
+  },
+  "format_version": 1
+}

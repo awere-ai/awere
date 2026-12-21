@@ -1,0 +1,258 @@
+{
+  "api.test https://api.test:443": {
+    "key": "api.test",
+    "authority": "https://api.test:443",
+    "credential": null,
+    "valid": true,
+    "route": {}
+  },
+  "api.test http://api.test:443": {
+    "key": "api.test",
+    "authority": "http://api.test:443",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "api.test https://api.test:8443": {
+    "key": "api.test",
+    "authority": "https://api.test:8443",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "api.test https://API.TEST:443": {
+    "key": "api.test",
+    "authority": "https://API.TEST:443",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "api.test https://api.test.:443": {
+    "key": "api.test",
+    "authority": "https://api.test.:443",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "* http://test.example:80": {
+    "key": "*",
+    "authority": "http://test.example:80",
+    "credential": null,
+    "valid": true,
+    "route": {}
+  },
+  "* https://test.example:8080": {
+    "key": "*",
+    "authority": "https://test.example:8080",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "* https://api.test:443": {
+    "key": "*",
+    "authority": "https://api.test:443",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "* https://10.2.3.4:443": {
+    "key": "*",
+    "authority": "https://10.2.3.4:443",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "* https://bad..test:443": {
+    "key": "*",
+    "authority": "https://bad..test:443",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "10.2.3.4 https://10.2.3.4:443": {
+    "key": "10.2.3.4",
+    "authority": "https://10.2.3.4:443",
+    "credential": null,
+    "valid": true,
+    "route": {
+      "private": true
+    }
+  },
+  "fd01::2 https://fd01::2:443": {
+    "key": "fd01::2",
+    "authority": "https://fd01::2:443",
+    "credential": null,
+    "valid": true,
+    "route": {
+      "private": true
+    }
+  },
+  "fd00:ec2::254 https://fd00:ec2::254:443": {
+    "key": "fd00:ec2::254",
+    "authority": "https://fd00:ec2::254:443",
+    "credential": null,
+    "valid": false,
+    "route": {
+      "private": true
+    }
+  },
+  "127.0.0.1 https://127.0.0.1:443": {
+    "key": "127.0.0.1",
+    "authority": "https://127.0.0.1:443",
+    "credential": null,
+    "valid": false,
+    "route": {
+      "private": true
+    }
+  },
+  "pinned-name-keeps-route-authority": {
+    "key": "site.test",
+    "authority": "https://site.test:443",
+    "credential": null,
+    "valid": true,
+    "route": {
+      "pin": {
+        "address": "127.0.0.1",
+        "port": 8000
+      }
+    }
+  },
+  "pinned-address-is-not-the-route-authority": {
+    "key": "site.test",
+    "authority": "https://127.0.0.1:8000",
+    "credential": null,
+    "valid": false,
+    "route": {
+      "pin": {
+        "address": "127.0.0.1",
+        "port": 8000
+      }
+    }
+  },
+  "granted": {
+    "key": "api.test",
+    "authority": "https://api.test:443",
+    "credential": "key",
+    "granted": true,
+    "scope": "api.test/api",
+    "route": {
+      "credentials": [
+        "key"
+      ],
+      "paths": [
+        "/api/v1"
+      ]
+    },
+    "valid": true
+  },
+  "other-key": {
+    "key": "api.test",
+    "authority": "https://api.test:443",
+    "credential": "other",
+    "granted": true,
+    "scope": "api.test",
+    "route": {
+      "credentials": [
+        "key"
+      ],
+      "paths": [
+        "/api/v1"
+      ]
+    },
+    "valid": false
+  },
+  "no-grant": {
+    "key": "api.test",
+    "authority": "https://api.test:443",
+    "credential": "key",
+    "granted": false,
+    "scope": "api.test",
+    "route": {
+      "credentials": [
+        "key"
+      ],
+      "paths": [
+        "/api/v1"
+      ]
+    },
+    "valid": false
+  },
+  "missing": {
+    "key": "api.test",
+    "authority": "https://api.test:443",
+    "credential": null,
+    "granted": true,
+    "scope": "api.test",
+    "route": {
+      "credentials": [
+        "key"
+      ],
+      "paths": [
+        "/api/v1"
+      ]
+    },
+    "valid": false
+  },
+  "out-of-scope": {
+    "key": "api.test",
+    "authority": "https://api.test:443",
+    "credential": "key",
+    "granted": true,
+    "scope": "api.test/private",
+    "route": {
+      "credentials": [
+        "key"
+      ],
+      "paths": [
+        "/api/v1"
+      ]
+    },
+    "valid": false
+  },
+  "wrong-domain": {
+    "key": "api.test",
+    "authority": "https://api.test:443",
+    "credential": "key",
+    "granted": true,
+    "scope": "example.test",
+    "route": {
+      "credentials": [
+        "key"
+      ],
+      "paths": [
+        "/api/v1"
+      ]
+    },
+    "valid": false
+  },
+  "Api-2.Test. https://api-2.test:443": {
+    "key": "Api-2.Test.",
+    "authority": "https://api-2.test:443",
+    "credential": null,
+    "valid": true,
+    "route": {}
+  },
+  "worker.42 https://worker.42:443": {
+    "key": "worker.42",
+    "authority": "https://worker.42:443",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "api_v2.test https://api_v2.test:443": {
+    "key": "api_v2.test",
+    "authority": "https://api_v2.test:443",
+    "credential": null,
+    "valid": false,
+    "route": {}
+  },
+  "fd01::2%eth0 https://fd01::2%eth0:443": {
+    "key": "fd01::2%eth0",
+    "authority": "https://fd01::2%eth0:443",
+    "credential": null,
+    "valid": false,
+    "route": {
+      "private": true
+    }
+  }
+}

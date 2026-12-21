@@ -1,0 +1,7 @@
+created the experiment directory bot-study
+created the project memory-bot
+  check the component: cd memory-bot && awere-sdk check memory_bot.user:User
+  run its unit test:   cd memory-bot && pytest
+  With a separate uv project, use uv run inside it.
+wrote its run spec to drafts/study-setup.json and saved it as study-setup
+wrote its input scripts to inputs/paris/lines.txt and inputs/rome/lines.txt

@@ -1,0 +1,2 @@
+would remove run <run-id>-ben-free (<files> files, <bytes> bytes)
+Run with --confirm to remove the listed results.

@@ -1,0 +1,10 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "echo.value",
+  "version": "1.0",
+  "root": {
+    "type": "string"
+  },
+  "types": {}
+}

@@ -1,0 +1,24 @@
+"""Choose the first or last offered move."""
+
+import awere_sdk as sdk
+
+from template_project.schemas import AgentConfig, Decision, Observation
+
+
+class Agent(sdk.Component[AgentConfig, None]):
+    deterministic = True
+    observation = sdk.In(Observation)
+    decision = sdk.Out(Decision)
+
+    def initialize(self, ctx: sdk.Context, config: AgentConfig) -> None:
+        return None
+
+    def restore(
+        self, ctx: sdk.Context, config: AgentConfig, state: None, *, previous: AgentConfig
+    ) -> None:
+        return None
+
+    @observation.handler
+    def choose(self, ctx: sdk.Context, event: sdk.Input[Observation]) -> None:
+        choice = event.value.choices[-1 if self.config.last else 0]
+        ctx.emit(self.decision, Decision(choice=choice.id))

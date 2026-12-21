@@ -1,0 +1,80 @@
+{
+  "format": "awere.schema",
+  "id": "soak.config",
+  "version": "1.0",
+  "root": {
+    "type": "Root"
+  },
+  "types": {
+    "Root": {
+      "type": "struct",
+      "fields": {
+        "ack": {
+          "type": "bool",
+          "optional": true,
+          "default": true
+        },
+        "blob_bytes": {
+          "type": "int",
+          "optional": true,
+          "default": 0
+        },
+        "blob_every": {
+          "type": "int",
+          "optional": true,
+          "default": 1
+        },
+        "end_at": {
+          "type": "int",
+          "optional": true,
+          "default": 0
+        },
+        "evidence": {
+          "type": "bool",
+          "optional": true,
+          "default": false
+        },
+        "kill_at": {
+          "type": "int",
+          "optional": true,
+          "default": 0
+        },
+        "marker": {
+          "type": "string",
+          "optional": true
+        },
+        "mutate": {
+          "type": "int",
+          "optional": true,
+          "default": 1
+        },
+        "payload": {
+          "type": "int",
+          "optional": true,
+          "default": 0
+        },
+        "period": {
+          "type": "string",
+          "optional": true,
+          "default": "1/10"
+        },
+        "sleep_ms": {
+          "type": "int",
+          "optional": true,
+          "default": 0
+        },
+        "state_bytes": {
+          "type": "int",
+          "optional": true,
+          "default": 0
+        },
+        "state_items": {
+          "type": "int",
+          "optional": true,
+          "default": 0
+        }
+      }
+    }
+  },
+  "format_version": 1
+}

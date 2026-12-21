@@ -1,0 +1,7 @@
+{
+  "config": {},
+  "end": "2",
+  "format": "awere.conformance-scenario",
+  "injections": [{"at": "0", "port": "in", "value": {"n": 1}}],
+  "version": 1
+}

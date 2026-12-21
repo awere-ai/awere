@@ -1,0 +1,13 @@
+experiment export 1 (content root sha256:<digest>)  valid
+  runs/<run-id>-meeting-setup.awere-run  pass
+  runs/<run-id>-chloe-free.awere-run  pass
+  runs/<run-id>-ben-forgets.awere-run  pass
+  runs/<run-id>-ben-free.awere-run  pass
+dependencies
+  data protection: disabled
+  package sha256:<digest> carried
+  package sha256:<digest> carried
+  schema schemas/meeting.limits/1.0.json carried
+  schema schemas/meeting.remark/1.0.json carried
+  schema schemas/meeting.schedule/1.0.json carried
+  schema schemas/meeting.turn/1.0.json carried

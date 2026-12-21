@@ -1,0 +1,14 @@
+[project]
+name = "chess-game"
+version = "0.1.0"
+description = "The chess example of AWERE: standard chess between two policies."
+requires-python = ">=3.12"
+dependencies = ["awere-sdk==0.9.0", "python-chess>=1.999,<2"]
+
+[build-system]
+requires = ["uv_build>=0.11.25,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.awere-sdk]
+name = "chess"
+components = ["chess_game.world:ChessWorld", "chess_game.direct_agent:DirectAgent", "chess_game.tactical_agent:TacticalAgent", "chess_game.text_agent:TextAgent", "chess_game.text_converter:TextConverter"]

@@ -1,0 +1,2 @@
+paris_binding 18
+rome_binding 19

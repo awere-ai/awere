@@ -1,0 +1,8 @@
+isolation: L2
+started run sandbox-setup
+run sandbox-setup: succeeded
+  ended at 3.4 s (end)
+  3 evidence records
+wrote run_export export sandbox-setup.awere-run
+  content root: sha256:<digest>
+  run: <run-id>-sandbox-setup

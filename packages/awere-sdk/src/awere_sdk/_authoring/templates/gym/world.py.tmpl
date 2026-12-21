@@ -1,0 +1,87 @@
+"""Wrap a small deterministic environment with the turn protocol."""
+
+from dataclasses import dataclass, field
+from random import Random
+
+import awere_sdk as sdk
+
+from template_project.schemas import Choice, Config, Decision, Observation
+
+
+class Env:
+    # TODO Replace reset and step with your environment's implementation.
+    def reset(self, seed: int) -> int:
+        self.position = Random(seed).randrange(2)
+        return self.position
+
+    def step(self, action: str) -> int:
+        self.position += {"walk": 1, "jump": 2}[action]
+        return self.position
+
+
+@dataclass
+class State:
+    seed: int
+    actions: list[str] = field(default_factory=list)
+
+
+class World(sdk.Component[Config, State]):
+    lookahead = "1/10"
+    deterministic = True
+    observation = sdk.Out(Observation)
+    decision = sdk.In(Decision)
+    turn = sdk.Timer()
+
+    def check_config(self, config: Config) -> None:
+        start = Env().reset(config.seed)
+        if config.goal > start + 2 * config.max_steps:
+            raise sdk.Invalid("/goal", "the goal must be reachable within max_steps")
+
+    def initialize(self, ctx: sdk.Context, config: Config) -> State:
+        ctx.set_timer(self.turn, at=1)
+        return self._reset(State(seed=config.seed))
+
+    def restore(
+        self, ctx: sdk.Context, config: Config, state: State, *, previous: Config
+    ) -> State:
+        if config != previous:
+            raise sdk.Refuse("the environment configuration is fixed for the episode")
+        return self._reset(state)
+
+    def _reset(self, state: State) -> State:
+        self.env = Env()
+        self.env.reset(state.seed)
+        for action in state.actions:
+            self.env.step(action)
+        return state
+
+    @turn.handler
+    def offer(self, ctx: sdk.Context, event: sdk.TimerEvent) -> None:
+        # TODO Map the environment's discrete action space to choices.
+        ctx.emit(
+            self.observation,
+            Observation(
+                t=len(self.state.actions),
+                text=f"Position: {self.env.position}",
+                choices=[
+                    Choice(id="walk", text="Walk"),
+                    Choice(id="jump", text="Jump"),
+                ],
+            ),
+            after="1/10",
+        )
+
+    @decision.handler
+    def step(self, ctx: sdk.Context, event: sdk.Input[Decision]) -> None:
+        action = event.value.choice
+        position = self.env.step(action)
+        self.state.actions.append(action)
+        # TODO Record reward and use the environment's terminal condition.
+        ctx.evidence({"position": position, "reward": self.config.reward_scale})
+        if (
+            position >= self.config.goal
+            or len(self.state.actions) >= self.config.max_steps
+        ):
+            ctx.end("complete", after="1/10")
+        else:
+            ctx.set_timer(self.turn, after=1)

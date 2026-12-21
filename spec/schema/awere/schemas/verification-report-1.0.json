@@ -1,0 +1,537 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.verification-report",
+  "version": "1.0",
+  "description": "Report version 1 from the independent verifier (S7A 7A.4).",
+  "root": {
+    "type": "Report"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}",
+      "description": "'sha256:' and 64 lowercase hexadecimal digits (S1 1.5)."
+    },
+    "Verifier": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "enum",
+          "values": [
+            "awere-verify"
+          ]
+        },
+        "version": {
+          "type": "string"
+        },
+        "source_digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "Status": {
+      "type": "enum",
+      "values": [
+        "fail",
+        "not_applicable",
+        "not_checked",
+        "pass"
+      ]
+    },
+    "Check": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "Status"
+        },
+        "clause": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "any"
+        }
+      }
+    },
+    "Member": {
+      "type": "struct",
+      "fields": {
+        "path": {
+          "type": "string"
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "fail",
+            "not_checked",
+            "pass"
+          ]
+        },
+        "detail": {
+          "type": "any"
+        }
+      }
+    },
+    "Report": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.verification-report"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "verifier": {
+          "type": "Verifier"
+        },
+        "input": {
+          "type": "Input"
+        },
+        "verdict": {
+          "type": "enum",
+          "values": [
+            "incomplete",
+            "invalid",
+            "valid"
+          ]
+        },
+        "checks": {
+          "type": "list",
+          "of": {
+            "type": "Check"
+          }
+        },
+        "members": {
+          "type": "list",
+          "of": {
+            "type": "Member"
+          },
+          "optional": true
+        },
+        "dependencies": {
+          "type": "any",
+          "optional": true,
+          "description": "The Dependencies type for a readable experiment inventory. Null for an unreadable inventory. Omitted by run reports."
+        },
+        "trajectory_digest": {
+          "type": "any",
+          "optional": true
+        },
+        "lineage_trajectory_digest": {
+          "type": "any",
+          "optional": true
+        },
+        "hypotheses": {
+          "type": "list",
+          "of": {
+            "type": "Hypothesis"
+          },
+          "optional": true
+        },
+        "layers": {
+          "type": "struct",
+          "fields": {
+            "replay": {
+              "type": "Layer"
+            },
+            "reexecution": {
+              "type": "Layer"
+            },
+            "continuation": {
+              "type": "Layer"
+            }
+          },
+          "optional": true
+        }
+      }
+    },
+    "Input": {
+      "type": "struct",
+      "description": "Experiment inputs have version. Run inputs have run_id. Sealed run inputs also have key_id.",
+      "fields": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "experiment",
+            "run-export",
+            "sealed-run-export"
+          ]
+        },
+        "content_root": {
+          "type": "any",
+          "description": "The input content root digest, or null if absent or malformed."
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1,
+          "optional": true
+        },
+        "run_id": {
+          "type": "any",
+          "optional": true
+        },
+        "key_id": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    },
+    "Count": {
+      "type": "int",
+      "min": 0,
+      "description": "A count or a size in bytes."
+    },
+    "File": {
+      "type": "struct",
+      "fields": {
+        "path": {
+          "type": "string",
+          "min_length": 1
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        }
+      },
+      "description": "A member of the container, described by its full path in the container."
+    },
+    "Package": {
+      "type": "struct",
+      "fields": {
+        "package_digest": {
+          "type": "Digest",
+          "description": "Recomputed from the files by the reader."
+        },
+        "files": {
+          "type": "list",
+          "of": {
+            "type": "PackageFile"
+          },
+          "description": "In path order, without repeats."
+        }
+      }
+    },
+    "PackageFile": {
+      "type": "struct",
+      "fields": {
+        "path": {
+          "type": "string",
+          "min_length": 1,
+          "description": "Relative to the package, so that `components/sha256-<hex>/` + path is the member."
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        }
+      }
+    },
+    "MissingPackage": {
+      "type": "struct",
+      "fields": {
+        "package_digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "MissingSchema": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string",
+          "pattern": "[A-Za-z0-9][A-Za-z0-9_.:-]*"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
+        },
+        "digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "ComponentName": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string",
+          "pattern": "[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)*\\.[a-z][a-z0-9-]*"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?"
+        },
+        "digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "DataName": {
+      "type": "string",
+      "pattern": "[a-z][a-z0-9-]*"
+    },
+    "Nonempty": {
+      "type": "string",
+      "min_length": 1
+    },
+    "Reason": {
+      "type": "enum",
+      "values": [
+        "has_links",
+        "not_requested",
+        "protected"
+      ]
+    },
+    "Data": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "carried",
+            "missing",
+            "referenced"
+          ]
+        },
+        "reason": {
+          "type": "Reason",
+          "optional": true
+        },
+        "names": {
+          "type": "list",
+          "of": {
+            "type": "DataName"
+          },
+          "optional": true
+        },
+        "size": {
+          "type": "Count",
+          "optional": true
+        },
+        "files": {
+          "type": "Count",
+          "optional": true
+        },
+        "member": {
+          "type": "File",
+          "optional": true
+        }
+      }
+    },
+    "Image": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "references": {
+          "type": "list",
+          "of": {
+            "type": "Nonempty"
+          }
+        },
+        "packages": {
+          "type": "list",
+          "of": {
+            "type": "Digest"
+          }
+        }
+      }
+    },
+    "External": {
+      "type": "struct",
+      "fields": {
+        "origin": {
+          "type": "Nonempty"
+        },
+        "subject": {
+          "type": "Nonempty"
+        },
+        "entry": {
+          "type": "DataName"
+        }
+      }
+    },
+    "Dependencies": {
+      "type": "struct",
+      "fields": {
+        "unread_sources": {
+          "type": "list",
+          "of": {
+            "type": "UnreadSource"
+          },
+          "description": "In source member path order, unique by path."
+        },
+        "components": {
+          "type": "list",
+          "of": {
+            "type": "Package"
+          },
+          "description": "In package digest order."
+        },
+        "packages_missing": {
+          "type": "list",
+          "of": {
+            "type": "MissingPackage"
+          }
+        },
+        "schemas": {
+          "type": "list",
+          "of": {
+            "type": "File"
+          },
+          "description": "In path order; paths under schemas/."
+        },
+        "schemas_missing": {
+          "type": "list",
+          "of": {
+            "type": "MissingSchema"
+          }
+        },
+        "component_names": {
+          "type": "list",
+          "of": {
+            "type": "ComponentName"
+          }
+        },
+        "data": {
+          "type": "list",
+          "of": {
+            "type": "Data"
+          }
+        },
+        "externals": {
+          "type": "list",
+          "of": {
+            "type": "External"
+          }
+        },
+        "images": {
+          "type": "list",
+          "of": {
+            "type": "Image"
+          }
+        },
+        "protect_data": {
+          "type": "bool"
+        }
+      }
+    },
+    "UnreadSource": {
+      "type": "struct",
+      "fields": {
+        "path": {
+          "type": "string",
+          "min_length": 1
+        },
+        "reason": {
+          "type": "enum",
+          "values": [
+            "key_missing",
+            "unreadable",
+            "wrong_key"
+          ]
+        }
+      }
+    },
+    "HypothesisId": {
+      "type": "enum",
+      "values": [
+        "complete_snapshots",
+        "deterministic_components",
+        "lock_as_planned",
+        "logical_time",
+        "no_side_doors",
+        "ordered_replies",
+        "recorded_inputs",
+        "route_limits_not_reached"
+      ]
+    },
+    "Hypothesis": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "HypothesisId"
+        },
+        "basis": {
+          "type": "enum",
+          "values": [
+            "computed",
+            "declared",
+            "partly checked"
+          ]
+        },
+        "status": {
+          "type": "enum",
+          "values": [
+            "claimed",
+            "fails",
+            "holds",
+            "not_recorded",
+            "partly_checked"
+          ]
+        },
+        "evidence": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Stream": {
+      "type": "struct",
+      "fields": {
+        "instance": {
+          "type": "string"
+        },
+        "port": {
+          "type": "string"
+        }
+      }
+    },
+    "Layer": {
+      "type": "struct",
+      "fields": {
+        "claimable": {
+          "type": "bool"
+        },
+        "missing": {
+          "type": "list",
+          "of": {
+            "type": "HypothesisId"
+          }
+        },
+        "approximate_streams": {
+          "type": "list",
+          "of": {
+            "type": "Stream"
+          }
+        },
+        "verdict": {
+          "type": "enum",
+          "values": [
+            "incomplete",
+            "invalid",
+            "valid"
+          ]
+        }
+      }
+    }
+  }
+}

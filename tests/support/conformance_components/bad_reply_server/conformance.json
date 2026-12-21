@@ -1,0 +1,29 @@
+{
+  "config": {},
+  "end": "3",
+  "format": "awere.conformance-scenario",
+  "requests": [
+    {
+      "at": "0",
+      "port": "ask",
+      "value": {
+        "q": 1
+      }
+    },
+    {
+      "at": "1",
+      "port": "ask",
+      "value": {
+        "q": 2
+      }
+    },
+    {
+      "at": "1",
+      "port": "ask",
+      "value": {
+        "q": 3
+      }
+    }
+  ],
+  "version": 1
+}

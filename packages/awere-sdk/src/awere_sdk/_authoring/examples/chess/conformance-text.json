@@ -1,0 +1,6 @@
+{
+  "deterministic": false,
+  "format": "awere.conformance-scenario",
+  "run_spec": "run-spec-text.json",
+  "version": 1
+}

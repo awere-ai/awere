@@ -1,0 +1,3 @@
+run ben-forgets
+  derived from run meeting-setup, checkpoint sha256:<digest>
+    ben: memory 10 -> 1
