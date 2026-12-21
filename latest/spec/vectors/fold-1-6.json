@@ -1,0 +1,1361 @@
+{
+  "description": "S7B 7B.5: ordered positions and cache occurrences are framework state.",
+  "chapter": "spec/S7B-record-formats.md section 7B.5",
+  "status": "Normative (S7 7.8.5, S7B 7B.6): records are {record_type, record_version, payload}. The vectors pin the current fold and state formats.",
+  "layout": {
+    "case": "{name, note, input, expected}. input.lock is the lock member of the scheduling vectors (spec/vectors/README.md). Positions are [t, m]; times are ticks of the run's timebase.",
+    "input": "{lock, records, full?, start_state?}. records: journal records in order as {record_type, record_version, payload} (S7B 7B.6). A fresh attempt (start_state absent) starts with a run.initialized record, whose timers give each instance's initialize timers; otherwise start_state is a framework-state document (awere.framework-state) and the first record is run.attempt_started with its state_digest. full is false when messages are recorded as digests (S7 7.6.1 item 6); default true.",
+    "expected": "{digest, state}: the framework state after the last record and the S1 section 1.7 digest of its canonical encoding (the state digest of a checkpoint, S7 7.8.5); or {error}: a substring of the message with which the reference implementation refuses the sequence (an implementation only has to refuse it). Folding stops at the first refused record."
+  },
+  "cases": [
+    {
+      "name": "recording-position",
+      "note": "Ordered selections advance the cursor.",
+      "input": {
+        "lock": {
+          "connections": [["S1", "out", "R", "in"], ["S2", "out", "R", "in"], ["R", "out", "T", "in"]],
+          "instances": {
+            "S1": {
+
+            },
+            "S2": {
+
+            },
+            "R": {
+              "sampled": 5
+            },
+            "T": {
+
+            }
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 3
+          }
+        },
+        "records": [
+          {
+            "record_type": "run.initialized",
+            "record_version": 1,
+            "payload": {
+              "timers": {
+                "R": [],
+                "S1": [
+                  {
+                    "id": "t3",
+                    "at": 3
+                  },
+                  {
+                    "id": "t6",
+                    "at": 6
+                  },
+                  {
+                    "id": "t7",
+                    "at": 7
+                  },
+                  {
+                    "id": "t10",
+                    "at": 10
+                  }
+                ],
+                "S2": [
+                  {
+                    "id": "t6",
+                    "at": 6
+                  },
+                  {
+                    "id": "t8",
+                    "at": 8
+                  }
+                ],
+                "T": []
+              },
+              "state_digest": "sha256:143ff8cd7dc8cf3c74e49fd1d3e5faa2745918d01867ef14011a1c03b5ca805c"
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c1",
+              "state_digest": "sha256:143ff8cd7dc8cf3c74e49fd1d3e5faa2745918d01867ef14011a1c03b5ca805c"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S2:6.0",
+              "instance": "S2",
+              "eager": false,
+              "t": 0,
+              "batch": [6, 0],
+              "bound": [8, 0],
+              "timers": ["t6"],
+              "inputs": [],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.recording_selected",
+            "record_version": 1,
+            "payload": {
+              "network": 1,
+              "route": "api.test",
+              "execution": "R:attempt-1:exec:S2:6.0",
+              "entry": 0
+            }
+          },
+          {
+            "record_type": "run.recording_selected",
+            "record_version": 1,
+            "payload": {
+              "network": 2,
+              "route": "api.test",
+              "execution": "R:attempt-1:exec:S2:6.0",
+              "entry": 1
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S2:6.0",
+              "instance": "S2",
+              "result": {
+                "t_end": 6,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "y6"
+                  },
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "y6b"
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:769f8f75c73155e3547e8830a362655c06a52aa47744c7488213dae764b2a4fe",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [6, 1],
+              "tau": [6, 1],
+              "deliveries": [["in:6.1:S2:0:R:in"], ["in:6.1:S2:1:R:in"]],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c2",
+              "state_digest": "sha256:c9a2d57a4a9f9755627203ecde533102b28e6673a2571446041d3ada404894e3"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S1:3.0",
+              "instance": "S1",
+              "eager": false,
+              "t": 0,
+              "batch": [3, 0],
+              "bound": [6, 0],
+              "timers": ["t3"],
+              "inputs": [],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S1:3.0",
+              "instance": "S1",
+              "result": {
+                "t_end": 3,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "x3"
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:7006ac5fa615fa56065e30e92e8274a2d37e90eccaf39d5c9b57768d379c26d8",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [3, 1],
+              "tau": [3, 1],
+              "deliveries": [["in:3.1:S1:0:R:in"]],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c3",
+              "state_digest": "sha256:eebd42d1cbea5b2b72e45286c491a384b4381e8f4b6c54191ceecf84382ee2e8"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S2:8.0",
+              "instance": "S2",
+              "eager": false,
+              "t": 6,
+              "batch": [8, 0],
+              "bound": null,
+              "timers": ["t8"],
+              "inputs": [],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S2:8.0",
+              "instance": "S2",
+              "result": {
+                "t_end": 8,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "y8"
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:2890571340130834aaf740ce6db58000341f89046c0ca69e7a938e1d304fb756",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [8, 1],
+              "tau": [8, 1],
+              "deliveries": [["in:8.1:S2:0:R:in"]],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c4",
+              "state_digest": "sha256:65e71e4e6f5518d28849aebaa393854948bcfd20013d8364f05ff6e0eb522451"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S1:6.0",
+              "instance": "S1",
+              "eager": false,
+              "t": 3,
+              "batch": [6, 0],
+              "bound": [7, 0],
+              "timers": ["t6"],
+              "inputs": [],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S1:6.0",
+              "instance": "S1",
+              "result": {
+                "t_end": 6,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "x6"
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:ef13b231ce49162034cdc4916be2a6424611bc87b10bfd9776e2a2540737e750",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [6, 1],
+              "tau": [6, 1],
+              "deliveries": [["in:6.1:S1:0:R:in"]],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c5",
+              "state_digest": "sha256:0496bab3a957b64b34afd629f4b296d608aaa73b727c25c050fa9d496f0f45b2"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S1:7.0",
+              "instance": "S1",
+              "eager": false,
+              "t": 6,
+              "batch": [7, 0],
+              "bound": [10, 0],
+              "timers": ["t7"],
+              "inputs": [],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S1:7.0",
+              "instance": "S1",
+              "result": {
+                "t_end": 7,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "x7"
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:16d9f13a58d183d3e09f12dbdcadf7b509938774c1eedbb5aaf5aafbb6838352",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [7, 1],
+              "tau": [7, 1],
+              "deliveries": [["in:7.1:S1:0:R:in"]],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c6",
+              "state_digest": "sha256:7c5c5a8c7eb130c19ac984060c3f71621139ff10c224a0f07e007c84acae2502"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:R:5.0",
+              "instance": "R",
+              "eager": false,
+              "t": 0,
+              "batch": [5, 0],
+              "bound": [10, 0],
+              "timers": [],
+              "inputs": ["in:3.1:S1:0:R:in"],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:R:5.0",
+              "instance": "R",
+              "result": {
+                "t_end": 5,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "r"
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:7f2060d4a7832307fc699fddad2da599ee792e0866a86beab83162f55a724e56",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [5, 1],
+              "tau": [5, 1],
+              "deliveries": [["in:5.1:R:0:T:in"]],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c7",
+              "state_digest": "sha256:6d64b34e7dc47acd0dcac9bffcfb555040917178fe771e274df5beb864ee08dc"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S1:10.0",
+              "instance": "S1",
+              "eager": false,
+              "t": 7,
+              "batch": [10, 0],
+              "bound": null,
+              "timers": ["t10"],
+              "inputs": [],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:S1:10.0",
+              "instance": "S1",
+              "result": {
+                "t_end": 10,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "x10"
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:2af60ea5ce710cc386a6657f963af8d5e57f2797dbf0396ec475daba186afcc0",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [10, 1],
+              "tau": [10, 1],
+              "deliveries": [["in:10.1:S1:0:R:in"]],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c8",
+              "state_digest": "sha256:a3729d82fdfbb277d9549db657e096eee65ca56ab63621e4d72fb0c77449310d"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:R:10.0",
+              "instance": "R",
+              "eager": false,
+              "t": 5,
+              "batch": [10, 0],
+              "bound": [10, 1],
+              "timers": [],
+              "inputs": [
+                "in:6.1:S2:0:R:in",
+                "in:6.1:S2:1:R:in",
+                "in:6.1:S1:0:R:in",
+                "in:7.1:S1:0:R:in",
+                "in:8.1:S2:0:R:in"
+              ],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:R:10.0",
+              "instance": "R",
+              "result": {
+                "t_end": 10,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "r"
+                  },
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "r"
+                  },
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "r"
+                  },
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "r"
+                  },
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "r"
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:b1f64b29df458b0e17b025c26c9370e828e9357577254abf7c8726f21660527d",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [10, 1],
+              "tau": [10, 1],
+              "deliveries": [
+                ["in:10.1:R:0:T:in"],
+                ["in:10.1:R:1:T:in"],
+                ["in:10.1:R:2:T:in"],
+                ["in:10.1:R:3:T:in"],
+                ["in:10.1:R:4:T:in"]
+              ],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c9",
+              "state_digest": "sha256:becc3a3f7c33e96f15f10849034e3ed4bc9e83f5915e26ad5d8c65e19c7dbe2f"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:R:10.1",
+              "instance": "R",
+              "eager": false,
+              "t": 10,
+              "batch": [10, 1],
+              "bound": null,
+              "timers": [],
+              "inputs": ["in:10.1:S1:0:R:in"],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:R:10.1",
+              "instance": "R",
+              "result": {
+                "t_end": 10,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": "r"
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:14aecd95a0c43b4dc907099075af19868994cc349379c4e870d00667cc4f1068",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [10, 2],
+              "tau": [10, 2],
+              "deliveries": [["in:10.2:R:0:T:in"]],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c10",
+              "state_digest": "sha256:c6edb33d99f5a347b508d190b185a49cf8a30eed644e5afcf3d5d8aa737866a1"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:T:5.1",
+              "instance": "T",
+              "eager": false,
+              "t": 0,
+              "batch": [5, 1],
+              "bound": [10, 1],
+              "timers": [],
+              "inputs": ["in:5.1:R:0:T:in"],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:T:5.1",
+              "instance": "T",
+              "result": {
+                "t_end": 10,
+                "outputs": [],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:c46d91bb752608e1f5da89005fab0a6c4d265dd4cf196f502b7ffe340b40fd14",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [10, 1],
+              "tau": [10, 0],
+              "deliveries": [],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c11",
+              "state_digest": "sha256:baa425ed88b5ccd98496f38caf3508d632c05cbe662e2b070506b2fc7edc32c5"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:T:10.1",
+              "instance": "T",
+              "eager": false,
+              "t": 10,
+              "batch": [10, 1],
+              "bound": [10, 2],
+              "timers": [],
+              "inputs": [
+                "in:10.1:R:0:T:in",
+                "in:10.1:R:1:T:in",
+                "in:10.1:R:2:T:in",
+                "in:10.1:R:3:T:in",
+                "in:10.1:R:4:T:in"
+              ],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:T:10.1",
+              "instance": "T",
+              "result": {
+                "t_end": 10,
+                "outputs": [],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:c46d91bb752608e1f5da89005fab0a6c4d265dd4cf196f502b7ffe340b40fd14",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [10, 2],
+              "tau": [10, 2],
+              "deliveries": [],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.checkpoint_published",
+            "record_version": 1,
+            "payload": {
+              "name": "c12",
+              "state_digest": "sha256:27da356162844c486cfddb13be8cb828f2a72c2a5b281e2fe07958af9de19c1e"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:T:10.2",
+              "instance": "T",
+              "eager": false,
+              "t": 10,
+              "batch": [10, 2],
+              "bound": null,
+              "timers": [],
+              "inputs": ["in:10.2:R:0:T:in"],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:T:10.2",
+              "instance": "T",
+              "result": {
+                "t_end": 10,
+                "outputs": [],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:c46d91bb752608e1f5da89005fab0a6c4d265dd4cf196f502b7ffe340b40fd14",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [10, 3],
+              "tau": [10, 3],
+              "deliveries": [],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.framework_event",
+            "record_version": 1,
+            "payload": {
+              "kind": "quiescence",
+              "position": [10, 2],
+              "elapsed": {
+
+              },
+              "removed": [],
+              "released": [],
+              "cut": null
+            }
+          },
+          {
+            "record_type": "run.ended",
+            "record_version": 1,
+            "payload": {
+              "ends": [
+                {
+                  "condition": "quiescence",
+                  "position": [10, 2],
+                  "component": null,
+                  "outcome": null,
+                  "reason": null
+                }
+              ],
+              "held": {
+
+              },
+              "unanswered": {
+
+              },
+              "violations": {
+
+              },
+              "final_tau": {
+                "R": [10, 2],
+                "S1": [10, 1],
+                "S2": [8, 1],
+                "T": [10, 3]
+              },
+              "ran_past": [],
+              "after_end": [],
+              "pending": {
+
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "digest": "sha256:835021e919d590821485dfdec92099c69711a145e416d1b6fc304ea1d648b784",
+        "state": {
+          "changes": 0,
+          "checkpoints": [],
+          "components": {
+            "R": {
+              "added_at": null,
+              "delivered_requests": {
+
+              },
+              "eager_from": null,
+              "group": null,
+              "held": [],
+              "outstanding": {
+
+              },
+              "pending": [],
+              "removal_at": null,
+              "status": "live",
+              "tau": [10, 2],
+              "timers": [],
+              "violations": 0,
+              "wake_on": null
+            },
+            "S1": {
+              "added_at": null,
+              "delivered_requests": {
+
+              },
+              "eager_from": null,
+              "group": null,
+              "held": [],
+              "outstanding": {
+
+              },
+              "pending": [],
+              "removal_at": null,
+              "status": "live",
+              "tau": [10, 1],
+              "timers": [],
+              "violations": 0,
+              "wake_on": null
+            },
+            "S2": {
+              "added_at": null,
+              "delivered_requests": {
+
+              },
+              "eager_from": null,
+              "group": null,
+              "held": [],
+              "outstanding": {
+
+              },
+              "pending": [],
+              "removal_at": null,
+              "status": "live",
+              "tau": [8, 1],
+              "timers": [],
+              "violations": 0,
+              "wake_on": null
+            },
+            "T": {
+              "added_at": null,
+              "delivered_requests": {
+
+              },
+              "eager_from": null,
+              "group": null,
+              "held": [],
+              "outstanding": {
+
+              },
+              "pending": [],
+              "removal_at": null,
+              "status": "live",
+              "tau": [10, 3],
+              "timers": [],
+              "violations": 0,
+              "wake_on": null
+            }
+          },
+          "dynamic_instance_counts": {
+
+          },
+          "dynamic_instances": [],
+          "feed": [],
+          "format": "awere.framework-state",
+          "injections": [],
+          "last_event": [10, 2],
+          "latest_end": null,
+          "limit_counts": {
+
+          },
+          "pending_ends": [],
+          "recording_positions": {
+            "api.test": 2
+          },
+          "unsettled": [],
+          "version": 1
+        }
+      }
+    },
+    {
+      "name": "quiescence-before-checkpoint-at-end",
+      "note": "The checkpoint at the logical end time is still pending.",
+      "input": {
+        "lock": {
+          "instances": {
+            "A": {
+
+            }
+          },
+          "checkpoints": [10],
+          "end_time": 10
+        },
+        "records": [
+          {
+            "record_type": "run.initialized",
+            "record_version": 1,
+            "payload": {
+              "timers": {
+                "A": []
+              },
+              "state_digest": "sha256:8e7937f88a52220c1e913ff2546debe42830f20e3423fe8eeb4eaa2bbdcb274f"
+            }
+          },
+          {
+            "record_type": "run.framework_event",
+            "record_version": 1,
+            "payload": {
+              "kind": "quiescence",
+              "position": null,
+              "elapsed": {
+
+              },
+              "removed": [],
+              "released": [],
+              "cut": null
+            }
+          },
+          {
+            "record_type": "run.ended",
+            "record_version": 1,
+            "payload": {
+              "ends": [
+                {
+                  "condition": "quiescence",
+                  "position": null,
+                  "component": null,
+                  "outcome": null,
+                  "reason": null
+                }
+              ],
+              "held": {
+
+              },
+              "unanswered": {
+
+              },
+              "violations": {
+
+              },
+              "final_tau": {
+                "A": [0, 0]
+              },
+              "ran_past": [],
+              "after_end": [],
+              "pending": {
+
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "error": "framework event quiescence differs from the fold"
+      }
+    },
+    {
+      "name": "cache-position",
+      "note": "A cache advances the occurrence of a content even when the list indices are nonconsecutive.",
+      "input": {
+        "lock": {
+          "instances": {
+            "A": {
+              "lookahead": 10
+            },
+            "B": {
+              "lookahead": 10
+            }
+          },
+          "connections": [["A", "out", "B", "in"]],
+          "end_time": 100
+        },
+        "records": [
+          {
+            "record_type": "run.initialized",
+            "record_version": 1,
+            "payload": {
+              "timers": {
+                "A": [
+                  {
+                    "id": "go",
+                    "at": 0
+                  }
+                ],
+                "B": []
+              },
+              "state_digest": "sha256:8d03c07854d0403d44a47e25de310f3fee3403f189bb43a19b19ee208122c738"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:A:0.0",
+              "instance": "A",
+              "eager": false,
+              "t": 0,
+              "batch": [0, 0],
+              "bound": [100, 0],
+              "timers": ["go"],
+              "inputs": [],
+              "elapsed": {
+
+              }
+            }
+          },
+          {
+            "record_type": "run.recording_selected",
+            "record_version": 1,
+            "payload": {
+              "network": 1,
+              "route": "api.test",
+              "execution": "R:attempt-1:exec:A:0.0",
+              "entry": 1,
+              "cursor": "api.test/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "position": 0
+            }
+          },
+          {
+            "record_type": "run.recording_selected",
+            "record_version": 1,
+            "payload": {
+              "network": 2,
+              "route": "api.test",
+              "execution": "R:attempt-1:exec:A:0.0",
+              "entry": 3,
+              "cursor": "api.test/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "position": 1
+            }
+          },
+          {
+            "record_type": "run.committed",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:A:0.0",
+              "instance": "A",
+              "result": {
+                "t_end": 10,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": {
+                      "caption": "c",
+                      "image": {
+                        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                        "media_type": "image/png",
+                        "size": 3
+                      }
+                    },
+                    "object_pointers": ["/image"]
+                  },
+                  {
+                    "port": "out",
+                    "receiver": null,
+                    "value": {
+                      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                      "media_type": "application/octet-stream",
+                      "size": 5
+                    },
+                    "object_pointers": [""]
+                  }
+                ],
+                "timers": {
+                  "set": [],
+                  "cancel": []
+                },
+                "wake_on": null,
+                "end": null
+              },
+              "result_digest": "sha256:e8c4d241df89b867d9c960f70864fab55ddb9bec19808d47d8a393ff0953cacd",
+              "measured_duration": null,
+              "elapsed": {
+
+              },
+              "position": [10, 1],
+              "tau": [10, 1],
+              "deliveries": [["in:10.1:A:0:B:in"], ["in:10.1:A:1:B:in"]],
+              "added": [],
+              "charge": null,
+              "round_trip": null,
+              "task_steps": null
+            }
+          },
+          {
+            "record_type": "run.stopped",
+            "record_version": 1,
+            "payload": {
+              "kind": "user_stop",
+              "excluded": []
+            }
+          },
+          {
+            "record_type": "run.ended",
+            "record_version": 1,
+            "payload": {
+              "ends": [
+                {
+                  "condition": "user_stop",
+                  "position": null,
+                  "component": null,
+                  "outcome": null,
+                  "reason": null
+                }
+              ],
+              "held": {
+
+              },
+              "unanswered": {
+
+              },
+              "violations": {
+
+              },
+              "final_tau": {
+                "A": [10, 1],
+                "B": [0, 0]
+              },
+              "ran_past": [],
+              "after_end": [],
+              "pending": {
+                "B": ["in:10.1:A:0:B:in", "in:10.1:A:1:B:in"]
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "digest": "sha256:ba04ebbdf81573eeee0aa9004a42bf45d891168b4267055badc413cf6fdcf2f7",
+        "state": {
+          "changes": 0,
+          "checkpoints": [],
+          "components": {
+            "A": {
+              "added_at": null,
+              "delivered_requests": {
+
+              },
+              "eager_from": null,
+              "group": null,
+              "held": [],
+              "outstanding": {
+
+              },
+              "pending": [],
+              "removal_at": null,
+              "status": "live",
+              "tau": [10, 1],
+              "timers": [],
+              "violations": 0,
+              "wake_on": null
+            },
+            "B": {
+              "added_at": null,
+              "delivered_requests": {
+
+              },
+              "eager_from": null,
+              "group": null,
+              "held": [],
+              "outstanding": {
+
+              },
+              "pending": [
+                {
+                  "effective": [10, 1],
+                  "emission": [0, 0],
+                  "id": "in:10.1:A:0:B:in",
+                  "object_pointers": ["/image"],
+                  "origin": [10, 1],
+                  "port": "in",
+                  "receiver": "B",
+                  "reply_to": null,
+                  "request_id": null,
+                  "sender": "A",
+                  "stamp": 10,
+                  "value": {
+                    "caption": "c",
+                    "image": {
+                      "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                      "media_type": "image/png",
+                      "size": 3
+                    }
+                  }
+                },
+                {
+                  "effective": [10, 1],
+                  "emission": [0, 1],
+                  "id": "in:10.1:A:1:B:in",
+                  "object_pointers": [""],
+                  "origin": [10, 1],
+                  "port": "in",
+                  "receiver": "B",
+                  "reply_to": null,
+                  "request_id": null,
+                  "sender": "A",
+                  "stamp": 10,
+                  "value": {
+                    "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                    "media_type": "application/octet-stream",
+                    "size": 5
+                  }
+                }
+              ],
+              "removal_at": null,
+              "status": "live",
+              "tau": [0, 0],
+              "timers": [],
+              "violations": 0,
+              "wake_on": null
+            }
+          },
+          "dynamic_instance_counts": {
+
+          },
+          "dynamic_instances": [],
+          "feed": [],
+          "format": "awere.framework-state",
+          "injections": [],
+          "last_event": [10, 1],
+          "latest_end": null,
+          "limit_counts": {
+
+          },
+          "pending_ends": [],
+          "recording_positions": {
+            "api.test/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": 2
+          },
+          "unsettled": [],
+          "version": 1
+        }
+      }
+    }
+  ]
+}

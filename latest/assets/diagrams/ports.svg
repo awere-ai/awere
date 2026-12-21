@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 167" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="ports-title" aria-describedby="ports-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S2 §§2.3–2.5, S3 §§3.2–3.3 and S4 §4.5. -->
+  <title id="ports-title">Check an output before delivery</title>
+  <desc id="ports-desc">One component sends a message to another. AWERE checks the value against the sender’s output port schema before recording it and scheduling delivery to the receiver’s input port.</desc>
+  <g font-size="15" text-anchor="middle">
+    <path d="M25 14H13v72h12 M124 14h12v72h-12 M336 14h-12v72h12 M435 14h12v72h-12" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="74" y="46" font-weight="600" font-size="17">Sender</text>
+    <text x="74" y="68">Output port</text>
+    <text x="386" y="46" font-weight="600" font-size="17">Receiver</text>
+    <text x="386" y="68">Input port</text>
+    <text x="230" y="35" font-weight="600" font-size="15">AWERE</text>
+    <text x="230" y="75">Message</text>
+    <text x="230" y="121" font-size="16">Check the sender’s output against its port schema.</text>
+    <text x="230" y="144" font-size="16">Then record it and schedule delivery.</text>
+  </g>
+  <g fill="var(--diagram-blue)">
+    <circle cx="136" cy="50" r="4"/>
+    <circle cx="324" cy="50" r="4"/>
+    <circle cx="230" cy="50" r="10"/>
+  </g>
+  <path d="M136 50H220 M240 50H318 m-7 -4 7 4 -7 4" stroke="var(--diagram-blue)" fill="none" stroke-width="2"/>
+  <path d="M225 50l3 3 6 -7" stroke="var(--md-default-bg-color, light-dark(#F6F4EF, #12151C))" fill="none" stroke-width="2"/>
+</svg>

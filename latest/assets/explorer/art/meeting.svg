@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+<clipPath id="chat-window"><rect x="2" y="31" width="436" height="173"/></clipPath>
+<g id="ana" transform="scale(1.8)" stroke="#12151c" stroke-width="3">
+  <rect x="-36" y="-48" width="72" height="86" rx="32" fill="#392923"/>
+  <circle cx="-24" cy="-36" r="15" fill="#392923"/>
+  <path fill="#1e9fe3" d="M-47 46Q-46 12 0 12T47 46Z"/>
+  <path fill="#d99264" d="M-11 5v13q11 17 22 0V5z"/>
+  <path fill="#edb387" d="M-26-16Q-7-18 2-36Q9-19 26-18V-8A26 26 0 0 1-26-8Z"/>
+  <use href="#face"/>
+  <path stroke="#f6f4ef" d="M-17 20q17 24 34 0" fill="none"/>
+</g>
+<g id="ben" transform="scale(1.8)" stroke="#12151c" stroke-width="3">
+  <path fill="#e7a35b" d="M-47 46Q-46 12 0 12T47 46Z"/>
+  <path fill="#95593d" d="M-11 6v14l11 9 11-9V6Z"/>
+  <rect x="-27" y="-42" width="54" height="62" rx="25" fill="#b77650"/>
+  <path d="M-29-14Q-42-43-25-44Q-22-59-7-51Q5-60 12-51Q38-52 29-20L21-28Q0-17-19-29Z" fill="#222937"/>
+  <use href="#face"/>
+  <path fill="none" stroke-width="2.5" d="M-4-10h8m-8 0a9 9 0 1 1-18 0a9 9 0 1 1 18 0m26 0a9 9 0 1 1-18 0a9 9 0 1 1 18 0"/>
+  <path d="m-20 18 8 15 12-4 12 4 8-15" fill="#f6f4ef" stroke-width="2"/>
+</g>
+<g id="chloe" transform="scale(1.8)" stroke="#12151c" stroke-width="3">
+  <path d="M-34 25Q-50-47-6-48Q40-54 39 28Z" fill="#753f2e"/>
+  <path fill="#5bc2e7" d="M-47 46Q-46 12 0 12T47 46Z"/>
+  <path fill="#e4a77d" d="M-11 5v13q11 17 22 0V5z"/>
+  <path fill="#f4cba3" d="M-26-16Q-9-18-8-35Q4-20 26-20V-8A26 26 0 0 1-26-8Z"/>
+  <use href="#face"/>
+  <circle cx="-27" cy="4" r="4" fill="#e7a35b" stroke-width="2"/>
+  <circle cx="27" cy="4" r="4" fill="#e7a35b" stroke-width="2"/>
+</g>
+<g id="face" fill="#12151c" stroke="none">
+  <circle cx="-12" cy="-10" r="3"/><circle cx="12" cy="-10" r="3"/>
+  <path d="M-6 3q6 6 12 0" fill="none" stroke="#12151c" stroke-width="2.6" stroke-linecap="round"/>
+</g>
+<g id="busy"><path d="M-7-7 7 7M7-7-7 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></g>
+<g id="memory"><circle r="9" stroke="currentColor" stroke-width="2" fill="#e7a35b"/><path stroke="#12151c" stroke-width="3" d="M-6 0H6"/></g>
+<g id="proposal"><rect x="-25" y="-12" width="50" height="24" rx="5" fill="#5bc2e7"/><circle r="5" fill="#12151c"/></g>
+<g id="day-focus"><rect x="-26" y="-13" width="52" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/></g>
+</defs></svg>

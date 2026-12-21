@@ -1,0 +1,134 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.directory-tree",
+  "version": "1.0",
+  "description": "One captured directory (S7): its own mode and its entries sorted by name. A subdirectory is named by the digest of its own tree.",
+  "root": {
+    "type": "DirectoryTree"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "ObjectReference": {
+      "type": "struct",
+      "description": "A direct object reference.",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "int",
+          "min": 0
+        },
+        "media_type": {
+          "type": "string",
+          "min_length": 1
+        }
+      }
+    },
+    "Node": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "file": {
+          "fields": {
+            "name": {
+              "type": "string",
+              "min_length": 1,
+              "description": "One name, valid UTF-8, with each byte that is not as U+0000 and two uppercase hex digits."
+            },
+            "object": {
+              "type": "ObjectReference"
+            },
+            "mode": {
+              "type": "int",
+              "min": 0,
+              "max": 511
+            }
+          }
+        },
+        "link": {
+          "fields": {
+            "name": {
+              "type": "string",
+              "min_length": 1,
+              "description": "One name, valid UTF-8, with each byte that is not as U+0000 and two uppercase hex digits."
+            },
+            "target": {
+              "type": "string",
+              "min_length": 1,
+              "description": "Link text uses the same canonical byte escape as names; at most 4095 raw bytes, with no NUL."
+            }
+          }
+        },
+        "fifo": {
+          "fields": {
+            "name": {
+              "type": "string",
+              "min_length": 1,
+              "description": "One name, valid UTF-8, with each byte that is not as U+0000 and two uppercase hex digits."
+            },
+            "mode": {
+              "type": "int",
+              "min": 0,
+              "max": 511
+            }
+          }
+        },
+        "socket": {
+          "fields": {
+            "name": {
+              "type": "string",
+              "min_length": 1,
+              "description": "One name, valid UTF-8, with each byte that is not as U+0000 and two uppercase hex digits."
+            }
+          }
+        },
+        "directory": {
+          "fields": {
+            "name": {
+              "type": "string",
+              "min_length": 1,
+              "description": "One name, valid UTF-8, with each byte that is not as U+0000 and two uppercase hex digits."
+            },
+            "tree": {
+              "type": "ObjectReference"
+            }
+          }
+        }
+      }
+    },
+    "DirectoryTree": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.directory-tree"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "mode": {
+          "type": "int",
+          "min": 0,
+          "max": 511,
+          "optional": true,
+          "description": "The permission bits of the directory. Absent: the directory did not exist at the cut, and there are no nodes."
+        },
+        "nodes": {
+          "type": "list",
+          "of": {
+            "type": "Node"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "format": "awere.lock",
+  "version": 1,
+  "credential_identities": {
+    "key": {
+      "use": "mediated",
+      "scope": "api.example.org/v1/",
+      "placeholder": "sk-1"
+    }
+  },
+  "clock": {
+    "kind": "logical"
+  },
+  "timebase": 1000000000,
+  "end": {},
+  "checkpoints": [],
+  "injections": [],
+  "same_instant_order": {
+    "seed": 7,
+    "default": {
+      "kind": "seeded_shuffle"
+    },
+    "receivers": {}
+  },
+  "failure_preset": "hold",
+  "recording": {
+    "messages": "full"
+  },
+  "durability": "consistent_prefix",
+  "snapshot_directory_bytes": 17179869184,
+  "instances": {
+    "x": {
+      "component": {
+        "package_digest": "sha256:20e43bdd45bfb5fa3c950064146bd647ccb690b413b8dc2524d30fac142ca228",
+        "manifest": "sha256:f753a8ab99a17b9216209f2b8fe0883def7a1564af3f72a3dd007f4fe5155d23"
+      },
+      "category": "causal",
+      "driving": "advance",
+      "lookahead": {
+        "seconds": "0",
+        "ticks": 0
+      },
+      "config": {
+        "name": "x",
+        "scale": 1
+      },
+      "input_acceptance": {
+        "kind": "continuous"
+      },
+      "run_ending": false,
+      "retry": "single_step",
+      "watchdog": {
+        "launch": 600,
+        "queue": null,
+        "initialize": 600,
+        "restore": 1800,
+        "advance": 3600,
+        "capture": 1800,
+        "close": 300,
+        "transfer_progress": 300
+      },
+      "launch": {
+        "launcher": "local",
+        "package_digest": "sha256:20e43bdd45bfb5fa3c950064146bd647ccb690b413b8dc2524d30fac142ca228",
+        "resources": {
+          "cpu": 1,
+          "gpu": 0
+        },
+        "environment": {},
+        "host": [
+          "awere-host"
+        ]
+      },
+      "credentials": {
+        "api": "key"
+      },
+      "allow_insecure_credentials": false,
+      "isolation": "debug",
+      "network": [
+        "api.example.org"
+      ],
+      "duration_source": {
+        "kind": "declared"
+      },
+      "network_bindings": {},
+      "data_bindings": {},
+      "port_kinds": {},
+      "deterministic": true
+    }
+  },
+  "connections": [],
+  "schemas": {
+    "test.config@1.0": "sha256:c196f19ecade745b3fcaec977b30ca49c3b6cd5849f6cd3a8231e8a10bbc9788",
+    "test.msg@1.0": "sha256:78f48a049079d2b7a13c60f13cb79f3a7e410d03d15fe04677ff96d1235871d6"
+  },
+  "dynamic_instances": [],
+  "network": {
+    "routes": {
+      "api.example.org": {
+        "credentials": [
+          "key"
+        ],
+        "duration_source": {
+          "kind": "measured"
+        },
+        "limits": {
+          "bytes": "none",
+          "requests": "none"
+        },
+        "methods": [
+          "POST"
+        ],
+        "paths": [
+          "/v1/chat"
+        ],
+        "query": [],
+        "request_headers": [
+          "content-type"
+        ],
+        "response_headers": [
+          "content-type"
+        ],
+        "side_effects": false,
+        "target": "real",
+        "timeout": "30"
+      }
+    }
+  },
+  "protocol": {
+    "version": "1.0",
+    "features": []
+  }
+}

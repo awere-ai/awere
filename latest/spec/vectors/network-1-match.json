@@ -1,0 +1,11 @@
+{
+  "description": "JSON members omitted for replay matching (S9 9.6.2).",
+  "layout": "input gives the original JSON body and match_ignore.fields. expected is the JSON body used for matching.",
+  "cases": [
+    {"name":"ascending","input":{"body":[1,2,3],"fields":["/0","/1"]},"expected":[3]},
+    {"name":"descending","input":{"body":[1,2,3],"fields":["/1","/0"]},"expected":[3]},
+    {"name":"nested","input":{"body":[[1],[2,3,4],[5]],"fields":["/0","/1/0","/1/1","/0/0","/1/0"]},"expected":[[4],[5]]},
+    {"name":"strict_indices","input":{"body":[1,2,3],"fields":["/01","/٢","/-"]},"expected":[1,2,3]},
+    {"name":"object_keys","input":{"body":{"01":1,"a/b":[1,2,3]},"fields":["/01","/a~1b/0","/a~1b/1"]},"expected":{"a/b":[3]}}
+  ]
+}

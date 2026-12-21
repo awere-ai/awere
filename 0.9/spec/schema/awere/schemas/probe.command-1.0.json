@@ -1,0 +1,60 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.probe.command",
+  "version": "1.0",
+  "description": "A command for the probe (spec/conformance/probe.md): `kind` and the members of that kind.",
+  "root": {
+    "type": "Command"
+  },
+  "types": {
+    "Command": {
+      "type": "struct",
+      "fields": {
+        "after": {
+          "type": "string",
+          "optional": true
+        },
+        "caption": {
+          "type": "string",
+          "optional": true
+        },
+        "key": {
+          "type": "string",
+          "optional": true
+        },
+        "message": {
+          "type": "string",
+          "optional": true
+        },
+        "n": {
+          "type": "int",
+          "optional": true
+        },
+        "name": {
+          "type": "string",
+          "optional": true
+        },
+        "kind": {
+          "type": "string"
+        },
+        "query": {
+          "type": "any",
+          "optional": true
+        },
+        "size": {
+          "type": "int",
+          "optional": true
+        },
+        "need": {
+          "type": "string",
+          "optional": true
+        },
+        "value": {
+          "type": "any",
+          "optional": true
+        }
+      }
+    }
+  }
+}

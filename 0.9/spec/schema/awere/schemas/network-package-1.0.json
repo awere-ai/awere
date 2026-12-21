@@ -1,0 +1,158 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.network-package",
+  "version": "1.0",
+  "description": "A network package (S2): ordinary server code, packaged like a component.",
+  "root": {
+    "type": "NetworkPackage"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "Image": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "reference": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        }
+      }
+    },
+    "Need": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string",
+          "min_length": 1
+        }
+      }
+    },
+    "Port": {
+      "type": "struct",
+      "fields": {
+        "port": {
+          "type": "int",
+          "min": 1024,
+          "max": 65535
+        },
+        "protocol": {
+          "type": "string",
+          "min_length": 1
+        }
+      }
+    },
+    "Readiness": {
+      "type": "struct",
+      "fields": {
+        "port": {
+          "type": "int",
+          "min": 1024,
+          "max": 65535
+        },
+        "path": {
+          "type": "string",
+          "min_length": 1
+        },
+        "timeout": {
+          "type": "string",
+          "min_length": 1
+        }
+      }
+    },
+    "DurationInterface": {
+      "type": "struct",
+      "description": "A latency model's duration interface (S4 4.5.7, S9 9.6.9).",
+      "fields": {
+        "port": {
+          "type": "int",
+          "min": 1024,
+          "max": 65535
+        },
+        "path": {
+          "type": "string",
+          "min_length": 1
+        },
+        "parameters": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          }
+        }
+      }
+    },
+    "NetworkPackage": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "package": {
+          "type": "string",
+          "min_length": 1
+        },
+        "image": {
+          "type": "Image"
+        },
+        "names": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          }
+        },
+        "network": {
+          "type": "list",
+          "of": {
+            "type": "Need"
+          },
+          "optional": true
+        },
+        "ports": {
+          "type": "list",
+          "of": {
+            "type": "Port"
+          }
+        },
+        "start": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          }
+        },
+        "readiness": {
+          "type": "Readiness"
+        },
+        "keep": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "duration": {
+          "type": "DurationInterface",
+          "optional": true
+        },
+        "concurrency": {
+          "type": "int",
+          "min": 1,
+          "max": 1024
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,654 @@
+{
+  "description": "Test vectors for exact durations, the timebase, tick conversion and positions of spec/S4-time-and-scheduling.md (sections 4.1, 4.2, 4.4.1 and 4.6.1). tests/unit/test_time_vectors.py runs every vector against the reference implementation.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Durations are text 'n' or 'n/d'; positions are [t_ticks, microstep]; the timebase and ticks are integers.",
+    "parse": "input {op, text}. expected {seconds: '<canonical text, reduced>'} or {error: true}. Canonical text is 'n' for an integer and 'n/d' otherwise.",
+    "ticks": "input {op, duration, timebase}. expected {ticks, exact, rounded: '<canonical text of ticks/timebase>'} (rounded up to the next tick), or {error: true} when the tick count does not fit in 64 bits.",
+    "timebase": "input {op, durations: [text], end?: text, explicit?: integer}. expected {timebase: R} or {refused: true} (the tick range 2^64/R seconds is shorter than the end time, or than one year when there is no end, unless R is explicit).",
+    "compare": "input {op, a, b}. expected -1, 0 or 1: the lexicographic order of two positions.",
+    "after": "input {op, position}. expected the position (t, m + 1).",
+    "out": "input {op, position, lookahead}. expected the position (t, m + 1) for lookahead 0 and (t + lookahead, 0) otherwise (S4 4.4.1 lb of an input with floor t + L)."
+  },
+  "cases": [
+    {
+      "name": "parse-integer",
+      "input": {
+        "kind": "parse",
+        "text": "5"
+      },
+      "expected": {
+        "seconds": "5"
+      }
+    },
+    {
+      "name": "parse-zero",
+      "input": {
+        "kind": "parse",
+        "text": "0"
+      },
+      "expected": {
+        "seconds": "0"
+      }
+    },
+    {
+      "name": "parse-fraction",
+      "input": {
+        "kind": "parse",
+        "text": "1/3"
+      },
+      "expected": {
+        "seconds": "1/3"
+      }
+    },
+    {
+      "name": "parse-reduces",
+      "input": {
+        "kind": "parse",
+        "text": "6/4"
+      },
+      "expected": {
+        "seconds": "3/2"
+      }
+    },
+    {
+      "name": "parse-integral-fraction",
+      "input": {
+        "kind": "parse",
+        "text": "8/4"
+      },
+      "expected": {
+        "seconds": "2"
+      }
+    },
+    {
+      "name": "parse-zero-over-d",
+      "input": {
+        "kind": "parse",
+        "text": "0/7"
+      },
+      "expected": {
+        "seconds": "0"
+      }
+    },
+    {
+      "name": "parse-leading-zeros",
+      "input": {
+        "kind": "parse",
+        "text": "007/010"
+      },
+      "expected": {
+        "seconds": "7/10"
+      }
+    },
+    {
+      "name": "parse-refuses-denominator-zero",
+      "input": {
+        "kind": "parse",
+        "text": "1/0"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-refuses-decimal-point",
+      "input": {
+        "kind": "parse",
+        "text": "0.5"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-refuses-exponent",
+      "input": {
+        "kind": "parse",
+        "text": "1e3"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-refuses-sign",
+      "input": {
+        "kind": "parse",
+        "text": "-1"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-refuses-plus",
+      "input": {
+        "kind": "parse",
+        "text": "+1"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-refuses-space",
+      "input": {
+        "kind": "parse",
+        "text": "1 / 2"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-refuses-trailing-newline",
+      "input": {
+        "kind": "parse",
+        "text": "1\n"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-refuses-empty",
+      "input": {
+        "kind": "parse",
+        "text": ""
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-refuses-two-slashes",
+      "input": {
+        "kind": "parse",
+        "text": "1/2/3"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-refuses-non-ascii-digits",
+      "input": {
+        "kind": "parse",
+        "text": "\u0661"
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "parse-large-exact",
+      "input": {
+        "kind": "parse",
+        "text": "123456789012345678901234567890/10"
+      },
+      "expected": {
+        "seconds": "12345678901234567890123456789"
+      }
+    },
+    {
+      "name": "ticks-exact-integer",
+      "input": {
+        "kind": "ticks",
+        "duration": "3",
+        "timebase": 1000000000
+      },
+      "expected": {
+        "ticks": 3000000000,
+        "exact": true,
+        "rounded": "3"
+      }
+    },
+    {
+      "name": "ticks-exact-half",
+      "input": {
+        "kind": "ticks",
+        "duration": "3/2",
+        "timebase": 1000000000
+      },
+      "expected": {
+        "ticks": 1500000000,
+        "exact": true,
+        "rounded": "3/2"
+      }
+    },
+    {
+      "name": "ticks-zero",
+      "input": {
+        "kind": "ticks",
+        "duration": "0",
+        "timebase": 1000000000
+      },
+      "expected": {
+        "ticks": 0,
+        "exact": true,
+        "rounded": "0"
+      }
+    },
+    {
+      "name": "ticks-third-rounds-up",
+      "input": {
+        "kind": "ticks",
+        "duration": "1/3",
+        "timebase": 1000000000
+      },
+      "expected": {
+        "ticks": 333333334,
+        "exact": false,
+        "rounded": "166666667/500000000"
+      }
+    },
+    {
+      "name": "ticks-third-exact-on-extended-grid",
+      "input": {
+        "kind": "ticks",
+        "duration": "1/3",
+        "timebase": 3000000000
+      },
+      "expected": {
+        "ticks": 1000000000,
+        "exact": true,
+        "rounded": "1/3"
+      }
+    },
+    {
+      "name": "ticks-below-one-tick-rounds-to-one",
+      "input": {
+        "kind": "ticks",
+        "duration": "1/2000000000",
+        "timebase": 1000000000
+      },
+      "expected": {
+        "ticks": 1,
+        "exact": false,
+        "rounded": "1/1000000000"
+      }
+    },
+    {
+      "name": "ticks-just-over-a-tick",
+      "input": {
+        "kind": "ticks",
+        "duration": "1000000001/1000000000000000000",
+        "timebase": 1000000000
+      },
+      "expected": {
+        "ticks": 2,
+        "exact": false,
+        "rounded": "1/500000000"
+      }
+    },
+    {
+      "name": "ticks-largest-value",
+      "input": {
+        "kind": "ticks",
+        "duration": "18446744073709551615",
+        "timebase": 1
+      },
+      "expected": {
+        "ticks": 18446744073709551615,
+        "exact": true,
+        "rounded": "18446744073709551615"
+      }
+    },
+    {
+      "name": "ticks-overflow",
+      "input": {
+        "kind": "ticks",
+        "duration": "18446744073709551616",
+        "timebase": 1
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "ticks-overflow-at-default-timebase",
+      "input": {
+        "kind": "ticks",
+        "duration": "18446744074",
+        "timebase": 1000000000
+      },
+      "expected": {
+        "error": true
+      }
+    },
+    {
+      "name": "timebase-default",
+      "input": {
+        "kind": "timebase",
+        "durations": []
+      },
+      "expected": {
+        "timebase": 1000000000
+      }
+    },
+    {
+      "name": "timebase-denominator-divides-default",
+      "input": {
+        "kind": "timebase",
+        "durations": [
+          "1/8",
+          "3/1000",
+          "7/10"
+        ]
+      },
+      "expected": {
+        "timebase": 1000000000
+      }
+    },
+    {
+      "name": "timebase-third",
+      "input": {
+        "kind": "timebase",
+        "durations": [
+          "1/3"
+        ]
+      },
+      "expected": {
+        "timebase": 3000000000
+      }
+    },
+    {
+      "name": "timebase-lcm-of-several",
+      "input": {
+        "kind": "timebase",
+        "durations": [
+          "1/3",
+          "5/7",
+          "1/6",
+          "1/3"
+        ]
+      },
+      "expected": {
+        "timebase": 21000000000
+      }
+    },
+    {
+      "name": "timebase-denominator-after-reduction",
+      "input": {
+        "kind": "timebase",
+        "durations": [
+          "3/6"
+        ]
+      },
+      "expected": {
+        "timebase": 1000000000
+      }
+    },
+    {
+      "name": "timebase-end-extends",
+      "input": {
+        "kind": "timebase",
+        "durations": [],
+        "end": "100/3"
+      },
+      "expected": {
+        "timebase": 3000000000
+      }
+    },
+    {
+      "name": "timebase-range-covers-end",
+      "input": {
+        "kind": "timebase",
+        "durations": [],
+        "end": "18446744073"
+      },
+      "expected": {
+        "timebase": 1000000000
+      }
+    },
+    {
+      "name": "timebase-range-too-short-for-end",
+      "input": {
+        "kind": "timebase",
+        "durations": [],
+        "end": "18446744074"
+      },
+      "expected": {
+        "refused": true
+      }
+    },
+    {
+      "name": "timebase-extension-shortens-range",
+      "input": {
+        "kind": "timebase",
+        "durations": [
+          "1/7"
+        ],
+        "end": "2635249153"
+      },
+      "expected": {
+        "timebase": 7000000000
+      }
+    },
+    {
+      "name": "timebase-extension-shortens-range-refused",
+      "input": {
+        "kind": "timebase",
+        "durations": [
+          "1/7"
+        ],
+        "end": "2635249154"
+      },
+      "expected": {
+        "refused": true
+      }
+    },
+    {
+      "name": "timebase-one-year-without-end",
+      "input": {
+        "kind": "timebase",
+        "durations": [
+          "1/1000000000000"
+        ]
+      },
+      "expected": {
+        "refused": true
+      }
+    },
+    {
+      "name": "timebase-one-year-fits-at-1e11",
+      "input": {
+        "kind": "timebase",
+        "durations": [
+          "1/100000000000"
+        ]
+      },
+      "expected": {
+        "timebase": 100000000000
+      }
+    },
+    {
+      "name": "timebase-explicit-skips-range-check",
+      "input": {
+        "kind": "timebase",
+        "durations": [
+          "1/3"
+        ],
+        "end": "1000000000000",
+        "explicit": 1000000000
+      },
+      "expected": {
+        "timebase": 1000000000
+      }
+    },
+    {
+      "name": "timebase-explicit-refuses-zero",
+      "input": {
+        "kind": "timebase",
+        "durations": [],
+        "explicit": 0
+      },
+      "expected": {
+        "refused": true
+      }
+    },
+    {
+      "name": "compare-time-first",
+      "input": {
+        "kind": "compare",
+        "a": [
+          1,
+          9
+        ],
+        "b": [
+          2,
+          0
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "name": "compare-microstep-second",
+      "input": {
+        "kind": "compare",
+        "a": [
+          2,
+          1
+        ],
+        "b": [
+          2,
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "name": "compare-equal",
+      "input": {
+        "kind": "compare",
+        "a": [
+          5,
+          3
+        ],
+        "b": [
+          5,
+          3
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "name": "compare-zero-position",
+      "input": {
+        "kind": "compare",
+        "a": [
+          0,
+          0
+        ],
+        "b": [
+          0,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "name": "compare-large-times",
+      "input": {
+        "kind": "compare",
+        "a": [
+          18446744073709551615,
+          0
+        ],
+        "b": [
+          18446744073709551614,
+          99
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "name": "after-next-microstep",
+      "input": {
+        "kind": "after",
+        "position": [
+          7,
+          0
+        ]
+      },
+      "expected": [
+        7,
+        1
+      ]
+    },
+    {
+      "name": "after-keeps-time",
+      "input": {
+        "kind": "after",
+        "position": [
+          7,
+          41
+        ]
+      },
+      "expected": [
+        7,
+        42
+      ]
+    },
+    {
+      "name": "out-zero-lookahead-is-next-microstep",
+      "input": {
+        "kind": "out",
+        "position": [
+          10,
+          0
+        ],
+        "lookahead": 0
+      },
+      "expected": [
+        10,
+        1
+      ]
+    },
+    {
+      "name": "out-zero-lookahead-keeps-microstep-count",
+      "input": {
+        "kind": "out",
+        "position": [
+          10,
+          4
+        ],
+        "lookahead": 0
+      },
+      "expected": [
+        10,
+        5
+      ]
+    },
+    {
+      "name": "out-positive-lookahead-resets-microstep",
+      "input": {
+        "kind": "out",
+        "position": [
+          10,
+          4
+        ],
+        "lookahead": 5
+      },
+      "expected": [
+        15,
+        0
+      ]
+    },
+    {
+      "name": "out-one-tick-lookahead",
+      "input": {
+        "kind": "out",
+        "position": [
+          0,
+          0
+        ],
+        "lookahead": 1
+      },
+      "expected": [
+        1,
+        0
+      ]
+    }
+  ]
+}

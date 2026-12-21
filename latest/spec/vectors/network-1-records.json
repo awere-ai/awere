@@ -1,0 +1,326 @@
+{
+  "description": "What the run.network records of an attempt give (S9 9.10, 9.16.3, 9.11; S7 7.7.1): the tags computed when a run is read, and the controlled traffic estimate from one live intent. An intent records a live request before transmission and establishes no delivery of its bytes.",
+  "layout": {
+    "input": "tags: records: run.network payloads in journal order, with the members the tags read (others may be present); repeated: whether the run is derived or a rerun; exempt: the uncertain calls restores and derives counted; retried: the failed executions that a retry repeated. bits: intent: one intent payload",
+    "expected": "{tags: [tag, ...]} in the order network_outside_execution by instance, non_restorable_external_state, live_external_calls_in_rerun, uncertain_calls_unacknowledged; or {bits: integer}"
+  },
+  "cases": [
+    {
+      "name": "no-records",
+      "input": {
+        "kind": "tags",
+        "records": []
+      },
+      "expected": {
+        "tags": []
+      }
+    },
+    {
+      "name": "a-live-request",
+      "input": {
+        "kind": "tags",
+        "records": [
+          {
+            "network": 1,
+            "phase": "intent",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test"
+          },
+          {
+            "network": 1,
+            "phase": "settled",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test",
+            "outcome": "ok",
+            "code": null,
+            "resolved": true
+          }
+        ]
+      },
+      "expected": {
+        "tags": [
+          {
+            "tag": "non_restorable_external_state"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a-recorded-or-package-reply-has-no-intent",
+      "input": {
+        "kind": "tags",
+        "records": [
+          {
+            "network": 1,
+            "phase": "settled",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test",
+            "outcome": "ok",
+            "code": null,
+            "resolved": true
+          },
+          {
+            "network": 2,
+            "phase": "settled",
+            "source": "a",
+            "execution": "e1",
+            "route": "site.test",
+            "outcome": "ok",
+            "code": null,
+            "resolved": true
+          }
+        ]
+      },
+      "expected": {
+        "tags": []
+      }
+    },
+    {
+      "name": "requests-outside-an-execution",
+      "input": {
+        "kind": "tags",
+        "records": [
+          {
+            "network": 1,
+            "phase": "settled",
+            "source": "b",
+            "execution": null,
+            "route": "api.test",
+            "outcome": "denied",
+            "code": "outside_execution",
+            "resolved": true
+          },
+          {
+            "network": 2,
+            "phase": "settled",
+            "source": "a",
+            "execution": null,
+            "route": "api.test",
+            "outcome": "denied",
+            "code": "outside_execution",
+            "resolved": true
+          },
+          {
+            "network": 3,
+            "phase": "settled",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test",
+            "outcome": "not_delivered",
+            "code": "open_at_advanced",
+            "resolved": true
+          },
+          {
+            "network": 4,
+            "phase": "settled",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test",
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": true
+          }
+        ]
+      },
+      "expected": {
+        "tags": [
+          {
+            "tag": "network_outside_execution",
+            "instance": "a",
+            "count": 2
+          },
+          {
+            "tag": "network_outside_execution",
+            "instance": "b",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "live-requests-in-a-rerun",
+      "input": {
+        "kind": "tags",
+        "records": [
+          {
+            "network": 1,
+            "phase": "intent",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test"
+          },
+          {
+            "network": 1,
+            "phase": "settled",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test",
+            "outcome": "ok",
+            "code": null,
+            "resolved": true
+          },
+          {
+            "network": 2,
+            "phase": "intent",
+            "source": "a",
+            "execution": "e2",
+            "route": "api.test"
+          },
+          {
+            "network": 2,
+            "phase": "settled",
+            "source": "a",
+            "execution": "e2",
+            "route": "api.test",
+            "outcome": "ok",
+            "code": null,
+            "resolved": true
+          },
+          {
+            "network": 3,
+            "phase": "settled",
+            "source": "a",
+            "execution": "e3",
+            "route": "api.test",
+            "outcome": "ok",
+            "code": null,
+            "resolved": true
+          }
+        ],
+        "repeated": true
+      },
+      "expected": {
+        "tags": [
+          {
+            "tag": "non_restorable_external_state"
+          },
+          {
+            "tag": "live_external_calls_in_rerun",
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "an-intent-never-settled-in-a-retried-execution",
+      "input": {
+        "kind": "tags",
+        "records": [
+          {
+            "network": 1,
+            "phase": "intent",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test"
+          },
+          {
+            "network": 2,
+            "phase": "intent",
+            "source": "a",
+            "execution": "e2",
+            "route": "api.test"
+          }
+        ],
+        "retried": [
+          "e1"
+        ]
+      },
+      "expected": {
+        "tags": [
+          {
+            "tag": "non_restorable_external_state"
+          },
+          {
+            "tag": "uncertain_calls_unacknowledged",
+            "count": 1
+          }
+        ]
+      },
+      "note": "an intent without a settlement reads as an unresolved mediator_lost (S7 7.7.1 item 5); only e1 was retried"
+    },
+    {
+      "name": "uncertain-settlement-in-a-retried-execution",
+      "input": {
+        "kind": "tags",
+        "records": [
+          {
+            "network": 1,
+            "phase": "intent",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test"
+          },
+          {
+            "network": 1,
+            "phase": "settled",
+            "source": "a",
+            "execution": "e1",
+            "route": "api.test",
+            "outcome": "failed",
+            "code": "upstream_reset",
+            "resolved": false
+          }
+        ],
+        "retried": [
+          "e1"
+        ],
+        "exempt": 1
+      },
+      "expected": {
+        "tags": [
+          {
+            "tag": "non_restorable_external_state"
+          },
+          {
+            "tag": "uncertain_calls_unacknowledged",
+            "count": 2
+          }
+        ]
+      },
+      "note": "exempt: the uncertain calls a restore or derive counted in its attempt's effects"
+    },
+    {
+      "name": "request-line-headers-body-and-upstream-name",
+      "input": {
+        "kind": "bits",
+        "intent": {
+          "request": {
+            "method": "POST",
+            "target": "/v1",
+            "headers": [
+              [
+                "content-type",
+                "a"
+              ]
+            ]
+          },
+          "bytes": {
+            "request": 10
+          },
+          "authority": "https://api.example:443"
+        }
+      },
+      "expected": {
+        "bits": 328
+      },
+      "note": "8 * (4 + 3 + 12 + 1 + 10 + 11)"
+    },
+    {
+      "name": "no-request-recorded",
+      "input": {
+        "kind": "bits",
+        "intent": {
+          "bytes": {
+            "request": 0
+          }
+        }
+      },
+      "expected": {
+        "bits": 0
+      }
+    }
+  ]
+}

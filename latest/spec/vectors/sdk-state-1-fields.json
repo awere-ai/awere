@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "enabled": true,
+        "limit": 3,
+        "outstanding": [],
+        "status": "new"
+      },
+      "input": {
+        "declarations": [
+          "Bind test_sdk_ease:Inner to a dataclass with required integer n and Boolean enabled=True.",
+          "Bind test_sdk_ease:Shape to an SDK struct with required integer n and integer limit=3.",
+          "Bind test_sdk_ease:State to a dataclass with shape default factory Shape(n=3), integer total=99, items default factory [Inner(2)], outstanding default factory list and text status=\"new\".",
+          "For the required-field refusal add required field required to State. For the removed-field refusal remove State.total. For the renamed-class refusal remove the binding of test_sdk_ease:State."
+        ],
+        "entries": {
+          "author": {
+            "kind": "json",
+            "value": {
+              "records": [
+                {
+                  "class": "test_sdk_ease:Inner",
+                  "kind": "dataclass",
+                  "pointer": "/items/0"
+                },
+                {
+                  "class": "test_sdk_ease:Shape",
+                  "kind": "dataclass",
+                  "pointer": "/shape"
+                }
+              ],
+              "value": {
+                "items": [
+                  {
+                    "n": 2
+                  }
+                ],
+                "shape": {
+                  "n": 3
+                },
+                "total": 8
+              }
+            }
+          },
+          "sdk": {
+            "kind": "json",
+            "value": {
+              "author": {
+                "class": "test_sdk_ease:State",
+                "layout": "fields",
+                "parts": {}
+              },
+              "config": {},
+              "config_schema": {"id": "test.sdk-ease.config", "version": "1.0"},
+              "format": "awere.sdk-state",
+              "next_request": 1,
+              "next_step": 1,
+              "requests": {},
+              "steps": {},
+              "tasks": {
+                "configs": {},
+                "next": 1,
+                "open": [],
+                "queue": []
+              },
+              "version": 1,
+              "waiting": null
+            }
+          }
+        }
+      },
+      "name": "version-1-additive-fields"
+    }
+  ],
+  "description": "A version 1 snapshot read after additive field evolution.",
+  "layout": "The input holds the complete snapshot's JSON entries. The expected result lists the defaults supplied by the current class."
+}

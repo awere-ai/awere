@@ -1,0 +1,841 @@
+{
+  "cases": [
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "component-digest"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "path": "./worker"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "component-path",
+      "shared_spec_refusal": "spec_path_reference"
+    },
+    {
+      "document": {
+        "components": {
+          "publisher.project.worker": "1.2.0"
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "x": {
+            "component": "publisher.project.worker"
+          }
+        },
+        "options": {
+          "isolation": "debug",
+          "seed": 0
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "component-name"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "component": "publisher.project.worker"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "component-implied-version",
+      "shared_spec_refusal": "spec_version_missing"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "component": "publisher.project.worker",
+            "path": "worker",
+            "version": "1.2.0"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-name-and-path"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "component": "worker",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "publisher.project",
+            "version": "1.2.0"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-name-and-digest"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "path": "worker"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-path-and-digest"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "name": "publisher.project"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-missing-component",
+      "shared_spec_refusal": "document_invalid"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "component": "worker"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-missing-name"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "version": "1.0.0"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-version-with-digest"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "component": "publisher.project.worker",
+            "version": "latest"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-latest"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {}
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-empty"
+    },
+    {
+      "document": {
+        "components": {
+          "w": "publisher.project.worker@1.2.0"
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-text-selector"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:bad"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-bad-digest"
+    },
+    {
+      "document": {
+        "components": {
+          "publisher.project.worker": "1.2.0"
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 0
+      },
+      "expected": "version_unsupported",
+      "name": "unsupported-version"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "name": "corpus"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "data-name"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "path": "data"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "data-path"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "data-digest"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "path": "data"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "data-path-and-digest"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {}
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "data-empty"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "name": "corpus"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "data-name-and-digest"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "name": "corpus",
+                "path": "data"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "data-name-and-path"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "name": "corpus",
+                "version": "1.0.0"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "data-name-and-version"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "name": "Corpus"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "data-bad-name"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "w",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "path": "bad\u0000path"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "data-nul-path"
+    },
+    {
+      "document": {
+        "components": {},
+        "format": "awere.run-spec",
+        "instances": {},
+        "network": {
+          "routes": {
+            "example.test": {
+              "duration_source": {
+                "duration": "1",
+                "kind": "declared"
+              },
+              "target": {
+                "recording": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "recording-digest"
+    },
+    {
+      "document": {
+        "components": {},
+        "format": "awere.run-spec",
+        "instances": {},
+        "network": {
+          "routes": {
+            "example.test": {
+              "duration_source": {
+                "duration": "1",
+                "kind": "declared"
+              },
+              "target": {
+                "recording": {
+                  "name": "corpus"
+                }
+              }
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "recording-name"
+    },
+    {
+      "document": {
+        "components": {},
+        "format": "awere.run-spec",
+        "instances": {},
+        "network": {
+          "routes": {
+            "example.test": {
+              "duration_source": {
+                "duration": "1",
+                "kind": "declared"
+              },
+              "target": {
+                "recording": {
+                  "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "name": "corpus"
+                }
+              }
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "recording-extra"
+    },
+    {
+      "document": {
+        "components": {},
+        "format": "awere.run-spec",
+        "instances": {},
+        "network": {
+          "routes": {
+            "example.test": {
+              "duration_source": {
+                "duration": "1",
+                "kind": "declared"
+              },
+              "target": {
+                "recording": {
+                  "name": "corpus",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "recording-version"
+    },
+    {
+      "document": {
+        "components": {},
+        "format": "awere.run-spec",
+        "instances": {},
+        "network": {
+          "routes": {
+            "example.test": {
+              "duration_source": {
+                "duration": "1",
+                "kind": "declared"
+              },
+              "target": {
+                "recording": {}
+              }
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "recording-empty"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "path": "bad\u0000path"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "component-nul-path"
+    },
+    {
+      "document": {
+        "components": {
+          "w": {
+            "component": "worker",
+            "version": "1.2.0",
+            "name": "publisher.project"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "old-component-reference"
+    },
+    {
+      "document": {
+        "format": "awere.run-spec",
+        "version": 1,
+        "components": {
+          "w": "1.0.0"
+        },
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        }
+      },
+      "expected": "document_invalid",
+      "name": "component-version-needs-dotted-key"
+    },
+    {
+      "document": {
+        "format": "awere.run-spec",
+        "version": 1,
+        "components": {
+          "publisher.project.worker": {
+            "component": "publisher.project.worker",
+            "version": "1.2.0"
+          }
+        },
+        "instances": {},
+        "options": {
+          "isolation": "debug"
+        }
+      },
+      "expected": "document_invalid",
+      "name": "dotted-key-needs-version"
+    },
+    {
+      "document": {
+        "format": "awere.run-spec",
+        "version": 1,
+        "components": {},
+        "instances": {},
+        "options": {
+          "isolation": "debug",
+          "same_instant_order": {
+            "seed": 1
+          }
+        }
+      },
+      "expected": "document_invalid",
+      "name": "seed-belongs-in-options"
+    },
+    {
+      "document": {
+        "format": "awere.run-spec",
+        "version": 1,
+        "components": {},
+        "instances": {},
+        "options": {
+          "isolation": "debug",
+          "seed": 1,
+          "same_instant_order": {
+            "seed": 2,
+            "extra": 0
+          }
+        }
+      },
+      "expected": "document_invalid",
+      "pointer": "/options/same_instant_order/extra",
+      "name": "order-reports-first-unknown-member"
+    },
+    {
+      "document": {
+        "components": {},
+        "format": "awere.run-spec",
+        "instances": {},
+        "network": {
+          "routes": {
+            "example.test": {
+              "duration_source": {
+                "duration": "1",
+                "kind": "declared"
+              },
+              "target": {
+                "recording": {
+                  "run": "20261023T220658-k3v9q2m7-baseline",
+                  "route": "*"
+                }
+              }
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "recording-run"
+    }
+  ],
+  "description": "S6A reader vectors. shared_spec_refusal gives the additional expectation when a named spec is carried by an experiment export."
+}

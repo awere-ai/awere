@@ -1,0 +1,363 @@
+{
+  "description": "Network time of a call (S4 4.5.6, 4.8 item 3): the charge C = M + T of a call on a declared-duration component, M the sum of the declared durations of its settled requests and T the length of the union of the wall intervals of its measured requests, taken per source execution of the reply (a live reply is its own group); and R of a measured component, its recorded replies only. Both in ticks, rounded up once.",
+  "layout": {
+    "input": "timebase: ticks per second; component: declared or measured; exchanges: the settled requests of one call that cost time, each {duration: exact decimal or fraction text of a declared route} or {wall: [start, end] in nanoseconds of one monotonic clock, source: the execution that first received a replayed reply, absent for a live one}; alternatively settlements: run.network settled payloads, decoded by cost_of before computing the charge",
+    "expected": "{charge: ticks} or {refused: code}"
+  },
+  "cases": [
+    {
+      "name": "no-request",
+      "input": {
+        "timebase": 10,
+        "component": "declared",
+        "exchanges": []
+      },
+      "expected": {
+        "charge": 0
+      }
+    },
+    {
+      "name": "declared-summed-and-rounded-once",
+      "input": {
+        "timebase": 10,
+        "component": "declared",
+        "exchanges": [
+          {
+            "duration": "1/3"
+          },
+          {
+            "duration": "1/3"
+          },
+          {
+            "duration": "1/3"
+          }
+        ]
+      },
+      "expected": {
+        "charge": 10
+      },
+      "note": "1 s exactly: the sum is rounded up once, not each duration (4 + 4 + 4 ticks)"
+    },
+    {
+      "name": "declared-and-measured-on-one-wall-interval",
+      "input": {
+        "timebase": 1,
+        "component": "declared",
+        "exchanges": [
+          {
+            "duration": "1"
+          },
+          {
+            "wall": [
+              0,
+              10000000000
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "charge": 11
+      },
+      "note": "S4 4.5.6: C = 11, published (0, 1)"
+    },
+    {
+      "name": "a-nanosecond-rounds-up-to-a-tick",
+      "input": {
+        "timebase": 10,
+        "component": "declared",
+        "exchanges": [
+          {
+            "wall": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "charge": 1
+      }
+    },
+    {
+      "name": "disjoint-live-intervals-add",
+      "input": {
+        "timebase": 1,
+        "component": "declared",
+        "exchanges": [
+          {
+            "wall": [
+              0,
+              1000000000
+            ]
+          },
+          {
+            "wall": [
+              3000000000,
+              4000000000
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "charge": 2
+      }
+    },
+    {
+      "name": "overlapping-live-intervals-count-once",
+      "input": {
+        "timebase": 1,
+        "component": "declared",
+        "exchanges": [
+          {
+            "wall": [
+              0,
+              2000000000
+            ]
+          },
+          {
+            "wall": [
+              1000000000,
+              3000000000
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "charge": 3
+      }
+    },
+    {
+      "name": "two-overlapping-requests-live",
+      "input": {
+        "timebase": 1,
+        "component": "declared",
+        "exchanges": [
+          {
+            "wall": [
+              0,
+              10000000000
+            ]
+          },
+          {
+            "wall": [
+              0,
+              10000000000
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "charge": 10
+      }
+    },
+    {
+      "name": "two-overlapping-requests-replayed-from-one-source",
+      "input": {
+        "timebase": 1,
+        "component": "declared",
+        "exchanges": [
+          {
+            "wall": [
+              0,
+              10000000000
+            ],
+            "source": "e1"
+          },
+          {
+            "wall": [
+              0,
+              10000000000
+            ],
+            "source": "e1"
+          }
+        ]
+      },
+      "expected": {
+        "charge": 10
+      }
+    },
+    {
+      "name": "replies-from-two-source-executions",
+      "input": {
+        "timebase": 1,
+        "component": "declared",
+        "exchanges": [
+          {
+            "wall": [
+              0,
+              10000000000
+            ],
+            "source": "e1"
+          },
+          {
+            "wall": [
+              0,
+              10000000000
+            ],
+            "source": "e2"
+          }
+        ]
+      },
+      "expected": {
+        "charge": 20
+      },
+      "note": "intervals of different source executions are never merged"
+    },
+    {
+      "name": "retry-a-replayed-and-b-new",
+      "input": {
+        "timebase": 1,
+        "component": "declared",
+        "exchanges": [
+          {
+            "wall": [
+              0,
+              2000000000
+            ],
+            "source": "e1"
+          },
+          {
+            "wall": [
+              5000000000,
+              8000000000
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "charge": 5
+      },
+      "note": "two groups, the source execution's and the live one"
+    },
+    {
+      "name": "retry-declared",
+      "input": {
+        "timebase": 1,
+        "component": "declared",
+        "exchanges": [
+          {
+            "duration": "2"
+          },
+          {
+            "duration": "3"
+          }
+        ]
+      },
+      "expected": {
+        "charge": 5
+      }
+    },
+    {
+      "name": "measured-component-charged-its-recorded-replies",
+      "input": {
+        "timebase": 1,
+        "component": "measured",
+        "exchanges": [
+          {
+            "wall": [
+              0,
+              2000000000
+            ],
+            "source": "e1"
+          },
+          {
+            "wall": [
+              5000000000,
+              8000000000
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "charge": 2
+      },
+      "note": "R of S4 4.8 item 3: the live group is the component's own measured time"
+    },
+    {
+      "name": "measured-component-on-a-declared-route",
+      "input": {
+        "timebase": 1,
+        "component": "measured",
+        "exchanges": [
+          {
+            "duration": "1"
+          },
+          {
+            "wall": [
+              0,
+              10000000000
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "refused": "route_time_unprovable"
+      },
+      "note": "planning refuses it (S4 4.5.6)"
+    },
+    {
+      "name": "settlement-payloads-to-charge",
+      "input": {
+        "timebase": 10,
+        "component": "declared",
+        "settlements": [
+          {
+            "charge": {
+              "duration": "2",
+              "by": "model"
+            },
+            "task": {
+              "id": "1",
+              "sent": 1,
+              "taken": 3
+            }
+          },
+          {
+            "charge": {
+              "duration": "3"
+            },
+            "task": {
+              "id": "1",
+              "sent": 2,
+              "taken": 4
+            }
+          },
+          {
+            "charge": {
+              "duration": "1/3"
+            }
+          },
+          {
+            "charge": {
+              "interval": [
+                0,
+                200000000
+              ]
+            },
+            "source_execution": "old"
+          },
+          {
+            "charge": {
+              "interval": [
+                100000000,
+                300000000
+              ]
+            },
+            "source_execution": "old",
+            "wall": [
+              0,
+              99000000000
+            ]
+          },
+          {
+            "charge": null
+          }
+        ]
+      },
+      "expected": {
+        "charge": 37
+      },
+      "note": "Tagged path 3 + untagged 1/3 + recorded interval union 3/10 seconds, rounded up once. The charge uses the recorded interval and ignores wall. A null charge adds no time."
+    }
+  ]
+}

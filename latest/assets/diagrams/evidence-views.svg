@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 190" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="evidence-views-title" aria-describedby="evidence-views-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S2 §2.8, S7 §§7.5.1 and 7.5.3, S8 §§8.1–8.2. -->
+  <title id="evidence-views-title">Two outputs for readers</title>
+  <desc id="evidence-views-desc">A component’s evidence is kept in the journal and carried by the run export. Its views are sync frames and patches for a live reader. The display can lose frames.</desc>
+  <g>
+    <text x="14" y="96" font-size="15" font-weight="600">Component</text>
+    <path d="M136 88 H157" fill="none" stroke="var(--diagram-blue)" stroke-width="1.6"/>
+    <path d="M157 88 V47 H180" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M180 47 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M157 88 V138 H180" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M180 138 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  </g>
+  <g>
+    <text x="193" y="40" font-size="17" font-weight="600">Evidence</text>
+    <text x="193" y="62" font-size="15">Journal</text>
+    <path d="M280 47 H318" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M318 47 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="329" y="52" font-size="17">Run export</text>
+  </g>
+  <g>
+    <text x="193" y="132" font-size="17" font-weight="600">Views</text>
+    <text x="193" y="154" font-size="15">View files</text>
+    <path d="M280 138 H318" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M318 138 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="329" y="144" font-size="17">Live display</text>
+  </g>
+</svg>

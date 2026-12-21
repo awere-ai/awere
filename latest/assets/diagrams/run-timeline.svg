@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 258" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="run-timeline-title" aria-describedby="run-timeline-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S7 §§7.3.2–7.3.5, 7.4.7 and 7.11.6. S10 §§10.2 and 10.8. -->
+  <title id="run-timeline-title">Restore, derive and rerun</title>
+  <desc id="run-timeline-desc">Attempt 1 starts fresh, saves cp-1-1 and cp-1-2, then crashes. Attempt 2 restores cp-1-2 in the same run. Later records of attempt 1 are kept but superseded. A derived run starts at cp-1-1. A rerun starts at the beginning.</desc>
+  <rect x="6" y="8" width="448" height="130" fill="var(--diagram-blue)" opacity="0.055"/>
+  <path d="M18 8H6v130h12 M442 8h12v130h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+  <g font-weight="600" font-size="15">
+    <text x="17" y="54">Attempt 1</text>
+    <text x="17" y="117">Attempt 2</text>
+    <text x="17" y="181">Derived run</text>
+    <text x="17" y="241">Rerun</text>
+  </g>
+  <g font-size="15" text-anchor="middle">
+    <text x="142" y="32">Start</text>
+    <text x="217" y="32">cp-1-1</text>
+    <text x="300" y="32">cp-1-2</text>
+    <text x="416" y="32">Crash</text>
+    <text x="370" y="70" font-size="14">Superseded</text>
+    <text x="367" y="99">Restore cp-1-2</text>
+    <text x="312" y="163">Derive from cp-1-1</text>
+    <text x="268" y="223">Repeat from the start</text>
+  </g>
+  <g fill="none" stroke-width="2" stroke="currentColor">
+    <path d="M142 49H300"/>
+    <path d="M300 49H416" stroke-dasharray="4 4"/>
+    <path d="M411 44l10 10m0 -10l-10 10"/>
+  </g>
+  <g fill="none" stroke="var(--diagram-blue)" stroke-width="2">
+    <path d="M300 49V112H433m-7 -4 7 4 -7 4"/>
+    <path d="M217 49V176H433m-7 -4 7 4 -7 4"/>
+    <path d="M142 49V236H433m-7 -4 7 4 -7 4"/>
+  </g>
+  <g fill="var(--diagram-blue)">
+    <circle cx="142" cy="49" r="5"/>
+    <circle cx="217" cy="49" r="5"/>
+    <circle cx="300" cy="49" r="5"/>
+    <circle cx="300" cy="112" r="4"/>
+    <circle cx="217" cy="176" r="4"/>
+    <circle cx="142" cy="236" r="4"/>
+  </g>
+</svg>

@@ -1,0 +1,2413 @@
+{
+  "description": "Envelope and message validation of host protocol 1 (S5 5.4, 5.5, 5.7 to 5.14): one valid exchange for every message kind, and the refusals.",
+  "layout": "input is {receiver, json | hex, minor?, features?, after_id?}. receiver is the role that receives the payload of a message frame: framework or host. minor and features are the negotiated minor version and feature set; minor is absent before welcome (the newest schema validates and no feature is in use). after_id is the id of the previous message received in this direction. expected is {ok: message} with the optional fields filled in from their defaults (a field without a default stays absent), or {error: code}. Checks run in this order: JSON, envelope, kind, id, direction, schema, instance scope, re policy, features. Codes: json_invalid, envelope_invalid, message_kind_unknown, id_order_invalid, message_direction_invalid, schema_invalid, message_scope_invalid, correlation_invalid, feature_unsupported. Unknown fields, enum values and variants, and everything a later minor version added, are schema errors; minor 0 validates against schema 1.0 and minor 1 against 1.1.",
+  "cases": [
+    {
+      "name": "hello",
+      "input": {
+        "receiver": "framework",
+        "json": "{\"body\":{\"declarations\":{\"ports\":[{\"direction\":\"in\",\"name\":\"obs\",\"schema\":{\"id\":\"obs\",\"version\":\"1.0\"}},{\"direction\":\"out\",\"name\":\"act\",\"schema\":{\"id\":\"act\",\"version\":\"1.0\"}},{\"direction\":\"out\",\"name\":\"ask\",\"role\":\"request\",\"schema\":{\"id\":\"ask\",\"version\":\"1.0\"}}],\"retry\":\"none\",\"snapshot\":true},\"features\":[\"measured\",\"wake_on\"],\"implementation\":{\"name\":\"example-host\",\"version\":\"0.5.0\"},\"instance\":\"pilot\",\"limits\":{\"chunk_size\":1048576,\"evidence_window\":8,\"frame_limit\":16777216},\"versions\":{\"1\":{\"minor_max\":0,\"minor_min\":0}}},\"id\":1,\"instance\":\"\",\"kind\":\"hello\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "hello",
+          "id": 1,
+          "instance": "",
+          "body": {
+            "declarations": {
+              "category": "causal",
+              "deterministic": false,
+              "driving": "advance",
+              "duration_source": "model",
+              "lookahead": 0,
+              "ports": [
+                {
+                  "direction": "in",
+                  "name": "obs",
+                  "role": "data",
+                  "schema": {
+                    "id": "obs",
+                    "version": "1.0"
+                  }
+                },
+                {
+                  "direction": "out",
+                  "name": "act",
+                  "role": "data",
+                  "schema": {
+                    "id": "act",
+                    "version": "1.0"
+                  }
+                },
+                {
+                  "direction": "out",
+                  "name": "ask",
+                  "role": "request",
+                  "schema": {
+                    "id": "ask",
+                    "version": "1.0"
+                  }
+                }
+              ],
+              "retry": "none",
+              "snapshot": true
+            },
+            "features": [
+              "measured",
+              "wake_on"
+            ],
+            "implementation": {
+              "name": "example-host",
+              "version": "0.5.0"
+            },
+            "instance": "pilot",
+            "limits": {
+              "chunk_size": 1048576,
+              "evidence_window": 8,
+              "frame_limit": 16777216
+            },
+            "versions": {
+              "1": {
+                "minor_max": 0,
+                "minor_min": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "welcome",
+      "input": {
+        "receiver": "host",
+        "json": "{\"body\":{\"features\":[\"measured\",\"wake_on\"],\"limits\":{\"chunk_size\":1048576,\"evidence_window\":8,\"frame_limit\":16777216,\"max_digests\":1024,\"max_requests\":1024,\"max_timers\":4096},\"version\":{\"major\":12,\"minor\":0}},\"id\":1,\"instance\":\"\",\"kind\":\"welcome\",\"re\":1}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "welcome",
+          "id": 1,
+          "instance": "",
+          "re": 1,
+          "body": {
+            "features": [
+              "measured",
+              "wake_on"
+            ],
+            "limits": {
+              "chunk_size": 1048576,
+              "evidence_window": 8,
+              "frame_limit": 16777216,
+              "max_digests": 1024,
+              "max_requests": 1024,
+              "max_timers": 4096
+            },
+            "version": {
+              "major": 12,
+              "minor": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "welcome_with_heartbeat_and_staging",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "features": [
+          "real_component",
+          "shared_object_store"
+        ],
+        "json": "{\"body\":{\"features\":[\"real_component\",\"shared_object_store\"],\"heartbeat\":{\"interval_ms\":1000,\"tolerance_ms\":500},\"limits\":{\"chunk_size\":1048576,\"evidence_window\":8,\"frame_limit\":16777216,\"max_digests\":1024,\"max_requests\":1024,\"max_timers\":4096},\"staging\":\"/stage\",\"version\":{\"major\":12,\"minor\":0}},\"id\":1,\"instance\":\"\",\"kind\":\"welcome\",\"re\":1}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "welcome",
+          "id": 1,
+          "instance": "",
+          "re": 1,
+          "body": {
+            "features": [
+              "real_component",
+              "shared_object_store"
+            ],
+            "heartbeat": {
+              "interval_ms": 1000,
+              "tolerance_ms": 500
+            },
+            "limits": {
+              "chunk_size": 1048576,
+              "evidence_window": 8,
+              "frame_limit": 16777216,
+              "max_digests": 1024,
+              "max_requests": 1024,
+              "max_timers": 4096
+            },
+            "staging": "/stage",
+            "version": {
+              "major": 12,
+              "minor": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "protocol_error_to_host",
+      "input": {
+        "receiver": "host",
+        "json": "{\"body\":{\"fix\":\"use 1.0\",\"stopped\":\"hello\",\"why\":\"no common version\"},\"id\":1,\"instance\":\"\",\"kind\":\"protocol_error\",\"re\":1}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "protocol_error",
+          "id": 1,
+          "instance": "",
+          "re": 1,
+          "body": {
+            "fix": "use 1.0",
+            "stopped": "hello",
+            "why": "no common version"
+          }
+        }
+      }
+    },
+    {
+      "name": "protocol_error_to_framework",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"fix\":\"x\",\"stopped\":\"y\",\"why\":\"z\"},\"id\":1,\"instance\":\"\",\"kind\":\"protocol_error\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "protocol_error",
+          "id": 1,
+          "instance": "",
+          "body": {
+            "fix": "x",
+            "stopped": "y",
+            "why": "z"
+          }
+        }
+      }
+    },
+    {
+      "name": "credentials",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"needs\":{\"api\":\"sk-1\"}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"credentials\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "credentials",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "needs": {
+              "api": "sk-1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "credentials_empty",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"needs\":{}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"credentials\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "credentials",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "needs": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "initialize",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"config\":{\"seed\":1},\"environment\":{\"scratch\":\"/scratch\",\"workspace\":{\"data\":\"/work/data\"}},\"t0\":0,\"timebase\":1000000000},\"id\":1,\"instance\":\"pilot\",\"kind\":\"initialize\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "initialize",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "config": {
+              "seed": 1
+            },
+            "environment": {
+              "scratch": "/scratch",
+              "workspace": {
+                "data": "/work/data"
+              }
+            },
+            "t0": 0,
+            "timebase": 1000000000
+          }
+        }
+      }
+    },
+    {
+      "name": "initialize_default_environment",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"config\":null,\"environment\":{},\"t0\":0,\"timebase\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"initialize\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "initialize",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "config": null,
+            "environment": {
+              "workspace": {}
+            },
+            "t0": 0,
+            "timebase": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "initialized",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"timers\":[{\"at\":0,\"id\":\"t0\"}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"initialized\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "initialized",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "timers": [
+              {
+                "at": 0,
+                "id": "t0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "initialized_without_timers",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"pilot\",\"kind\":\"initialized\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "initialized",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "timers": []
+          }
+        }
+      }
+    },
+    {
+      "name": "restore",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"config\":{},\"environment\":{},\"snapshot\":{\"entries\":{\"a\":{\"kind\":\"json\",\"value\":{\"n\":1}},\"b\":{\"kind\":\"binary\",\"object\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"c\":{\"kind\":\"binary\",\"object\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}}}},\"t\":9,\"timebase\":1000000000},\"id\":1,\"instance\":\"pilot\",\"kind\":\"restore\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "restore",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "config": {},
+            "environment": {
+              "workspace": {}
+            },
+            "snapshot": {
+              "entries": {
+                "a": {
+                  "kind": "json",
+                  "value": {
+                    "n": 1
+                  }
+                },
+                "b": {
+                  "kind": "binary",
+                  "object": {
+                    "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                    "media_type": "application/octet-stream",
+                    "size": 1
+                  }
+                },
+                "c": {
+                  "kind": "binary",
+                  "object": {
+                    "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                    "media_type": "application/octet-stream",
+                    "size": 1
+                  }
+                }
+              }
+            },
+            "t": 9,
+            "timebase": 1000000000
+          }
+        }
+      }
+    },
+    {
+      "name": "restored",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"pilot\",\"kind\":\"restored\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "restored",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {}
+        }
+      }
+    },
+    {
+      "name": "refused",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"reason\":\"state too old\"},\"id\":1,\"instance\":\"pilot\",\"kind\":\"refused\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "refused",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "reason": "state too old"
+          }
+        }
+      }
+    },
+    {
+      "name": "advance_with_a_time_bound",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"at\":100,\"kind\":\"time\"},\"execution\":\"a1/b0/p0\",\"inputs\":[{\"effective\":7,\"id\":\"i-1\",\"port\":\"obs\",\"stamp\":5,\"value\":{\"x\":1},\"sender\":\"env\"},{\"effective\":7,\"id\":\"i-2\",\"port\":\"obs\",\"reply_to\":\"r-9\",\"stamp\":5,\"value\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},\"object_pointers\":[\"\"],\"sender\":\"awere\"}],\"t\":10,\"timers_due\":[{\"at\":10,\"id\":\"t1\"}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "advance",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "bound": {
+              "kind": "time",
+              "at": 100
+            },
+            "execution": "a1/b0/p0",
+            "inputs": [
+              {
+                "effective": 7,
+                "id": "i-1",
+                "object_pointers": [],
+                "port": "obs",
+                "sender": "env",
+                "stamp": 5,
+                "value": {
+                  "x": 1
+                }
+              },
+              {
+                "effective": 7,
+                "id": "i-2",
+                "object_pointers": [
+                  ""
+                ],
+                "port": "obs",
+                "reply_to": "r-9",
+                "sender": "awere",
+                "stamp": 5,
+                "value": {
+                  "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                  "media_type": "application/octet-stream",
+                  "size": 1
+                }
+              }
+            ],
+            "t": 10,
+            "timers_due": [
+              {
+                "at": 10,
+                "id": "t1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "advance_without_a_bound",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"none\"},\"execution\":\"a1/b0/p1\",\"t\":0},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "advance",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "bound": {
+              "kind": "none"
+            },
+            "execution": "a1/b0/p1",
+            "inputs": [],
+            "t": 0,
+            "timers_due": []
+          }
+        }
+      }
+    },
+    {
+      "name": "advanced",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "wake_on"
+        ],
+        "json": "{\"body\":{\"end\":{\"outcome\":\"won\",\"reason\":\"mate\"},\"outputs\":[{\"port\":\"act\",\"value\":{\"m\":\"e4\"}},{\"port\":\"act\",\"value\":{\"digest\":\"sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d\",\"media_type\":\"image/png\",\"size\":1},\"object_pointers\":[\"\"]},{\"port\":\"ask\",\"request_id\":\"q1\",\"value\":null}],\"t_end\":12,\"timers\":{\"cancel\":[\"t1\"],\"set\":[{\"at\":20,\"id\":\"t2\"}]},\"wake_on\":{\"ids\":[\"q1\"],\"kind\":\"replies\"}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advanced\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "advanced",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "end": {
+              "outcome": "won",
+              "reason": "mate"
+            },
+            "outputs": [
+              {
+                "object_pointers": [],
+                "port": "act",
+                "value": {
+                  "m": "e4"
+                }
+              },
+              {
+                "object_pointers": [
+                  ""
+                ],
+                "port": "act",
+                "value": {
+                  "digest": "sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+                  "media_type": "image/png",
+                  "size": 1
+                }
+              },
+              {
+                "object_pointers": [],
+                "port": "ask",
+                "request_id": "q1",
+                "value": null
+              }
+            ],
+            "t_end": 12,
+            "timers": {
+              "cancel": [
+                "t1"
+              ],
+              "set": [
+                {
+                  "at": 20,
+                  "id": "t2"
+                }
+              ]
+            },
+            "wake_on": {
+              "kind": "replies",
+              "ids": [
+                "q1"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "advanced_wake_on_timers",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "wake_on"
+        ],
+        "json": "{\"body\":{\"t_end\":12,\"wake_on\":{\"kind\":\"timers\"}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advanced\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "advanced",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "outputs": [],
+            "t_end": 12,
+            "wake_on": {
+              "kind": "timers"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "advanced_measured_has_no_t_end",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "measured"
+        ],
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advanced\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "advanced",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "outputs": []
+          }
+        }
+      }
+    },
+    {
+      "name": "capture",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"pilot\",\"kind\":\"capture\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "capture",
+          "id": 1,
+          "instance": "pilot",
+          "body": {}
+        }
+      }
+    },
+    {
+      "name": "captured",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"snapshot\":{\"entries\":{\"a\":{\"kind\":\"json\",\"value\":{\"n\":1}},\"b\":{\"kind\":\"binary\",\"object\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"c\":{\"kind\":\"binary\",\"object\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"d\":{\"entry_id\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"kind\":\"unchanged\"}}}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"captured\",\"re\":3}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "captured",
+          "id": 1,
+          "instance": "pilot",
+          "re": 3,
+          "body": {
+            "snapshot": {
+              "entries": {
+                "a": {
+                  "kind": "json",
+                  "value": {
+                    "n": 1
+                  }
+                },
+                "b": {
+                  "kind": "binary",
+                  "object": {
+                    "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                    "media_type": "application/octet-stream",
+                    "size": 1
+                  }
+                },
+                "c": {
+                  "kind": "binary",
+                  "object": {
+                    "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                    "media_type": "application/octet-stream",
+                    "size": 1
+                  }
+                },
+                "d": {
+                  "kind": "unchanged",
+                  "entry_id": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "captured_ok",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"pilot\",\"kind\":\"captured_ok\",\"re\":3}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "captured_ok",
+          "id": 1,
+          "instance": "pilot",
+          "re": 3,
+          "body": {}
+        }
+      }
+    },
+    {
+      "name": "close",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"reason\":\"run ended\"},\"id\":1,\"instance\":\"pilot\",\"kind\":\"close\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "close",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "reason": "run ended"
+          }
+        }
+      }
+    },
+    {
+      "name": "closed",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"pilot\",\"kind\":\"closed\",\"re\":4}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "closed",
+          "id": 1,
+          "instance": "pilot",
+          "re": 4,
+          "body": {}
+        }
+      }
+    },
+    {
+      "name": "bye",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"\",\"kind\":\"bye\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "bye",
+          "id": 1,
+          "instance": "",
+          "body": {}
+        }
+      }
+    },
+    {
+      "name": "evidence",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"execution\":\"a1/b0/p0\",\"record\":{\"kind\":\"note\",\"page\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},\"text\":\"hello\"},\"sequence\":1,\"object_pointers\":[\"/page\"]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"evidence\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "evidence",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "execution": "a1/b0/p0",
+            "object_pointers": [
+              "/page"
+            ],
+            "record": {
+              "kind": "note",
+              "page": {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "application/octet-stream",
+                "size": 1
+              },
+              "text": "hello"
+            },
+            "sequence": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "evidence_receipt",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"evidence_receipt\",\"re\":5}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "evidence_receipt",
+          "id": 1,
+          "instance": "pilot",
+          "re": 5,
+          "body": {
+            "sequence": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "offer",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"objects\":[{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d\",\"media_type\":\"image/png\",\"size\":1}]},\"id\":1,\"instance\":\"\",\"kind\":\"offer\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "offer",
+          "id": 1,
+          "instance": "",
+          "body": {
+            "objects": [
+              {
+                "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                "media_type": "application/octet-stream",
+                "size": 1
+              },
+              {
+                "digest": "sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+                "media_type": "image/png",
+                "size": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "want_answering_an_offer",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"digests\":[\"sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d\",\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\"]},\"id\":1,\"instance\":\"\",\"kind\":\"want\",\"re\":6}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "want",
+          "id": 1,
+          "instance": "",
+          "re": 6,
+          "body": {
+            "digests": [
+              "sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+              "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "want_fetch",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"digests\":[\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\"]},\"id\":1,\"instance\":\"\",\"kind\":\"want\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "want",
+          "id": 1,
+          "instance": "",
+          "body": {
+            "digests": [
+              "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"digests\":[\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\"]},\"id\":1,\"instance\":\"\",\"kind\":\"unavailable\",\"re\":7}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "unavailable",
+          "id": 1,
+          "instance": "",
+          "re": 7,
+          "body": {
+            "digests": [
+              "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "failure_answering_a_call",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"call\":{\"execution\":\"a1/b0/p0\",\"kind\":\"advance\"},\"class\":\"component_error\",\"code\":\"E42\",\"component_diagnosis\":{\"cause\":\"bad move\"},\"detail\":\"Traceback...\",\"finder\":\"host\",\"message\":\"boom\"},\"id\":1,\"instance\":\"pilot\",\"kind\":\"failure\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "failure",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "call": {
+              "execution": "a1/b0/p0",
+              "kind": "advance"
+            },
+            "class": "component_error",
+            "code": "E42",
+            "component_diagnosis": {
+              "cause": "bad move"
+            },
+            "detail": "Traceback...",
+            "finder": "host",
+            "message": "boom"
+          }
+        }
+      }
+    },
+    {
+      "name": "failure_minimal",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"class\":\"protocol_violation\",\"finder\":\"host\",\"message\":\"x\"},\"id\":1,\"instance\":\"pilot\",\"kind\":\"failure\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "failure",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "class": "protocol_violation",
+            "finder": "host",
+            "message": "x"
+          }
+        }
+      }
+    },
+    {
+      "name": "failure_unsolicited",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"class\":\"component_error\",\"finder\":\"host\",\"message\":\"x\"},\"id\":1,\"instance\":\"\",\"kind\":\"failure\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "failure",
+          "id": 1,
+          "instance": "",
+          "body": {
+            "class": "component_error",
+            "finder": "host",
+            "message": "x"
+          }
+        }
+      }
+    },
+    {
+      "name": "deliver",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"inputs\":[{\"effective\":7,\"id\":\"i-1\",\"port\":\"obs\",\"stamp\":5,\"value\":{\"x\":1},\"sender\":\"env\"}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"deliver\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "deliver",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "inputs": [
+              {
+                "effective": 7,
+                "id": "i-1",
+                "object_pointers": [],
+                "port": "obs",
+                "sender": "env",
+                "stamp": 5,
+                "value": {
+                  "x": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "emit",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":1}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "emit",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "outputs": [
+              {
+                "object_pointers": [],
+                "port": "act",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "heartbeat",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"heartbeat\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "heartbeat",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "sequence": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "invalid_utf8",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "hex": "ff"
+      },
+      "expected": {
+        "error": "json_invalid"
+      }
+    },
+    {
+      "name": "invalid_json",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{"
+      },
+      "expected": {
+        "error": "json_invalid"
+      }
+    },
+    {
+      "name": "duplicate_key",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":2,\"instance\":\"\",\"kind\":\"bye\",\"body\":{}}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "bye",
+          "id": 2,
+          "instance": "",
+          "body": {}
+        }
+      }
+    },
+    {
+      "name": "nan_is_refused",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":NaN,\"instance\":\"\",\"kind\":\"bye\",\"body\":{}}"
+      },
+      "expected": {
+        "error": "json_invalid"
+      }
+    },
+    {
+      "name": "integer_beyond_2_64",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":18446744073709551616,\"instance\":\"\",\"kind\":\"bye\",\"body\":{}}"
+      },
+      "expected": {
+        "error": "json_invalid"
+      }
+    },
+    {
+      "name": "lone_surrogate_escape",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":1,\"instance\":\"\\ud800\",\"kind\":\"bye\",\"body\":{}}"
+      },
+      "expected": {
+        "error": "json_invalid"
+      }
+    },
+    {
+      "name": "not_an_object",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "[1]"
+      },
+      "expected": {
+        "error": "envelope_invalid"
+      }
+    },
+    {
+      "name": "non_canonical_bytes_are_accepted",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": " { \"kind\" : \"bye\" , \"body\" : { } , \"instance\" : \"\" , \"id\" : 1 } "
+      },
+      "expected": {
+        "ok": {
+          "kind": "bye",
+          "id": 1,
+          "instance": "",
+          "body": {}
+        }
+      }
+    },
+    {
+      "name": "envelope_missing_instance",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":1,\"kind\":\"bye\",\"body\":{}}"
+      },
+      "expected": {
+        "error": "envelope_invalid"
+      }
+    },
+    {
+      "name": "envelope_missing_body",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":1,\"instance\":\"\",\"kind\":\"bye\"}"
+      },
+      "expected": {
+        "error": "envelope_invalid"
+      }
+    },
+    {
+      "name": "envelope_extra_member",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":1,\"instance\":\"\",\"kind\":\"bye\",\"body\":{},\"extra\":1}"
+      },
+      "expected": {
+        "error": "envelope_invalid"
+      }
+    },
+    {
+      "name": "envelope_kind_not_a_string",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":1,\"instance\":\"\",\"kind\":1,\"body\":{}}"
+      },
+      "expected": {
+        "error": "message_kind_unknown"
+      }
+    },
+    {
+      "name": "unknown_kind",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"\",\"kind\":\"rewind\"}"
+      },
+      "expected": {
+        "error": "message_kind_unknown"
+      }
+    },
+    {
+      "name": "id_equal_to_the_previous",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "after_id": 5,
+        "json": "{\"body\":{},\"id\":5,\"instance\":\"\",\"kind\":\"bye\"}"
+      },
+      "expected": {
+        "error": "id_order_invalid"
+      }
+    },
+    {
+      "name": "id_below_the_previous",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "after_id": 5,
+        "json": "{\"body\":{},\"id\":4,\"instance\":\"\",\"kind\":\"bye\"}"
+      },
+      "expected": {
+        "error": "id_order_invalid"
+      }
+    },
+    {
+      "name": "id_may_skip_ahead",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "after_id": 5,
+        "json": "{\"body\":{},\"id\":9,\"instance\":\"\",\"kind\":\"bye\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "bye",
+          "id": 9,
+          "instance": "",
+          "body": {}
+        }
+      }
+    },
+    {
+      "name": "id_zero",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":0,\"instance\":\"\",\"kind\":\"bye\"}"
+      },
+      "expected": {
+        "error": "id_order_invalid"
+      }
+    },
+    {
+      "name": "id_not_an_integer",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":\"1\",\"instance\":\"\",\"kind\":\"bye\",\"body\":{}}"
+      },
+      "expected": {
+        "error": "id_order_invalid"
+      }
+    },
+    {
+      "name": "host_sends_welcome",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"features\":[\"measured\",\"wake_on\"],\"limits\":{\"chunk_size\":1048576,\"evidence_window\":8,\"frame_limit\":16777216,\"max_digests\":1024,\"max_requests\":1024,\"max_timers\":4096},\"version\":{\"major\":12,\"minor\":0}},\"id\":1,\"instance\":\"\",\"kind\":\"welcome\",\"re\":1}"
+      },
+      "expected": {
+        "error": "message_direction_invalid"
+      }
+    },
+    {
+      "name": "framework_sends_hello",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"declarations\":{\"ports\":[{\"direction\":\"in\",\"name\":\"obs\",\"schema\":{\"id\":\"obs\",\"version\":\"1.0\"}},{\"direction\":\"out\",\"name\":\"act\",\"schema\":{\"id\":\"act\",\"version\":\"1.0\"}},{\"direction\":\"out\",\"name\":\"ask\",\"role\":\"request\",\"schema\":{\"id\":\"ask\",\"version\":\"1.0\"}}],\"retry\":\"single_step\",\"snapshot\":true},\"features\":[\"measured\",\"wake_on\"],\"implementation\":{\"name\":\"example-host\",\"version\":\"0.5.0\"},\"instance\":\"pilot\",\"limits\":{\"chunk_size\":1048576,\"evidence_window\":8,\"frame_limit\":16777216},\"versions\":{\"1\":{\"minor_max\":0,\"minor_min\":0}}},\"id\":1,\"instance\":\"\",\"kind\":\"hello\"}"
+      },
+      "expected": {
+        "error": "message_direction_invalid"
+      }
+    },
+    {
+      "name": "framework_sends_evidence",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"execution\":\"e\",\"record\":1,\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"evidence\"}"
+      },
+      "expected": {
+        "error": "message_direction_invalid"
+      }
+    },
+    {
+      "name": "unknown_field_in_body",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"extra\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"closed\",\"re\":4}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "unknown_field_nested",
+      "input": {
+        "receiver": "framework",
+        "json": "{\"body\":{\"declarations\":{\"ports\":[{\"direction\":\"in\",\"name\":\"obs\",\"schema\":{\"id\":\"obs\",\"version\":\"1.0\"}},{\"direction\":\"out\",\"name\":\"act\",\"schema\":{\"id\":\"act\",\"version\":\"1.0\"}},{\"direction\":\"out\",\"name\":\"ask\",\"role\":\"request\",\"schema\":{\"id\":\"ask\",\"version\":\"1.0\"}}],\"retry\":\"single_step\",\"snapshot\":true},\"features\":[\"measured\",\"wake_on\"],\"implementation\":{\"name\":\"example-host\",\"version\":\"0.5.0\"},\"instance\":\"pilot\",\"limits\":{\"burst\":1,\"chunk_size\":1048576,\"evidence_window\":8,\"frame_limit\":16777216},\"versions\":{\"1\":{\"minor_max\":0,\"minor_min\":0}}},\"id\":1,\"instance\":\"\",\"kind\":\"hello\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "late_minor_field_in_advance",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"none\"},\"execution\":\"e\",\"priority\":3,\"t\":0},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "late_minor_kind",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"pilot\",\"kind\":\"pause\"}"
+      },
+      "expected": {
+        "error": "message_kind_unknown"
+      }
+    },
+    {
+      "name": "late_minor_enum_value",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"class\":\"quota_exceeded\",\"finder\":\"host\",\"message\":\"x\"},\"id\":1,\"instance\":\"pilot\",\"kind\":\"failure\",\"re\":2}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "unknown_union_variant",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"approximately\"},\"execution\":\"e\",\"t\":0},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "unknown_enum_value",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"class\":\"oops\",\"finder\":\"host\",\"message\":\"x\"},\"id\":1,\"instance\":\"pilot\",\"kind\":\"failure\",\"re\":2}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "missing_required_field",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"execution\":\"e\",\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"evidence\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "float_where_ticks_expected",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"none\"},\"execution\":\"e\",\"t\":1.0},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "negative_ticks",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"none\"},\"execution\":\"e\",\"t\":-1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "null_where_a_value_is_required",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"none\"},\"execution\":null,\"t\":0},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "re_null_is_refused",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"pilot\",\"kind\":\"closed\",\"re\":null}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "unsorted_set",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"digests\":[\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d\"]},\"id\":1,\"instance\":\"\",\"kind\":\"want\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "repeated_set_element",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"digests\":[\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\"]},\"id\":1,\"instance\":\"\",\"kind\":\"want\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "malformed_digest",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"digests\":[\"sha256:abc\"]},\"id\":1,\"instance\":\"\",\"kind\":\"want\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "objects_lists_a_bare_digest",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"execution\":\"e\",\"objects\":[\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\"],\"record\":1,\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"evidence\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "ref_with_extra_member",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"execution\":\"e\",\"objects\":[{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"path\":\"/x\",\"size\":1}],\"record\":1,\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"evidence\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "ref_without_size",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"objects\":[{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"text/plain\"}]},\"id\":1,\"instance\":\"\",\"kind\":\"offer\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "objects_entry_without_a_ref",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"objects\":[{\"at\":\"\"}],\"port\":\"act\",\"value\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "objects_entry_with_a_bare_reference",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"objects\":[{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}],\"port\":\"act\",\"value\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "ref_shaped_value_in_a_portable_field_is_plain_data",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"execution\":\"e\",\"record\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"evidence\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "evidence",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "execution": "e",
+            "object_pointers": [],
+            "record": {
+              "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+              "media_type": "application/octet-stream",
+              "size": 1
+            },
+            "sequence": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "object_inside_an_output_value",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"parts\":[{\"text\":\"a\"},{\"image\":{\"digest\":\"sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d\",\"media_type\":\"image/png\",\"size\":1}}],\"thumb\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"object_pointers\":[\"/parts/1/image\",\"/thumb\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "emit",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "outputs": [
+              {
+                "object_pointers": [
+                  "/parts/1/image",
+                  "/thumb"
+                ],
+                "port": "act",
+                "value": {
+                  "parts": [
+                    {
+                      "text": "a"
+                    },
+                    {
+                      "image": {
+                        "digest": "sha256:3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+                        "media_type": "image/png",
+                        "size": 1
+                      }
+                    }
+                  ],
+                  "thumb": {
+                    "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                    "media_type": "application/octet-stream",
+                    "size": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "object_inside_an_input_value_with_an_escaped_pointer",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"none\"},\"execution\":\"e\",\"inputs\":[{\"effective\":0,\"id\":\"i-1\",\"port\":\"obs\",\"stamp\":0,\"value\":{\"a/b\":{\"~k\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}}},\"object_pointers\":[\"/a~1b/~0k\"],\"sender\":\"env\"}],\"t\":0},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "advance",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "bound": {
+              "kind": "none"
+            },
+            "execution": "e",
+            "inputs": [
+              {
+                "effective": 0,
+                "id": "i-1",
+                "object_pointers": [
+                  "/a~1b/~0k"
+                ],
+                "port": "obs",
+                "sender": "env",
+                "stamp": 0,
+                "value": {
+                  "a/b": {
+                    "~k": {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "t": 0,
+            "timers_due": []
+          }
+        }
+      }
+    },
+    {
+      "name": "objects_pointer_names_no_member",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"caption\":\"x\"},\"object_pointers\":[\"/image\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_pointer_without_a_leading_slash",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"objects\":[\"image\"],\"port\":\"act\",\"value\":{\"image\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}}}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "objects_pointer_with_a_bad_escape",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"a~2\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"object_pointers\":[\"/a~2\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_pointer_to_a_list_element_out_of_range",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"list\":[{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}]},\"object_pointers\":[\"/list/1\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_pointer_with_a_leading_zero_index",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"list\":[{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}]},\"object_pointers\":[\"/list/00\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_member_without_a_media_type",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"image\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"size\":1}},\"object_pointers\":[\"/image\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_member_with_an_extra_field",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"image\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"name\":\"x\",\"size\":1}},\"object_pointers\":[\"/image\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_member_with_a_float_size",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"image\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1.0}},\"object_pointers\":[\"/image\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_out_of_pointer_order",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"a\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},\"b\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"object_pointers\":[\"/b\",\"/a\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_listed_twice",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"a\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"object_pointers\":[\"/a\",\"/a\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_of_an_evidence_record_not_in_it",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"execution\":\"a1/b0/p0\",\"record\":{\"kind\":\"note\"},\"sequence\":1,\"object_pointers\":[\"/page\"]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"evidence\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_of_an_input_value_not_in_it",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"none\"},\"execution\":\"e\",\"inputs\":[{\"effective\":0,\"id\":\"i-1\",\"port\":\"obs\",\"stamp\":0,\"value\":{\"x\":1},\"object_pointers\":[\"\"],\"sender\":\"env\"}],\"t\":0},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "unlisted_reference_in_a_value_is_plain_data",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"looks_like\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}}}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "emit",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "outputs": [
+              {
+                "object_pointers": [],
+                "port": "act",
+                "value": {
+                  "looks_like": {
+                    "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                    "media_type": "application/octet-stream",
+                    "size": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "hello_with_an_instance",
+      "input": {
+        "receiver": "framework",
+        "json": "{\"body\":{\"declarations\":{\"ports\":[{\"direction\":\"in\",\"name\":\"obs\",\"schema\":{\"id\":\"obs\",\"version\":\"1.0\"}},{\"direction\":\"out\",\"name\":\"act\",\"schema\":{\"id\":\"act\",\"version\":\"1.0\"}},{\"direction\":\"out\",\"name\":\"ask\",\"role\":\"request\",\"schema\":{\"id\":\"ask\",\"version\":\"1.0\"}}],\"retry\":\"single_step\",\"snapshot\":true},\"features\":[\"measured\",\"wake_on\"],\"implementation\":{\"name\":\"example-host\",\"version\":\"0.5.0\"},\"instance\":\"pilot\",\"limits\":{\"chunk_size\":1048576,\"evidence_window\":8,\"frame_limit\":16777216},\"versions\":{\"1\":{\"minor_max\":0,\"minor_min\":0}}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"hello\"}"
+      },
+      "expected": {
+        "error": "message_scope_invalid"
+      }
+    },
+    {
+      "name": "advance_without_an_instance",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"none\"},\"execution\":\"e\",\"t\":0},\"id\":1,\"instance\":\"\",\"kind\":\"advance\"}"
+      },
+      "expected": {
+        "error": "message_scope_invalid"
+      }
+    },
+    {
+      "name": "offer_with_an_instance",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"object_pointers\":[]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"offer\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "failure_with_re_needs_the_instance",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"class\":\"component_error\",\"finder\":\"host\",\"message\":\"x\"},\"id\":1,\"instance\":\"\",\"kind\":\"failure\",\"re\":2}"
+      },
+      "expected": {
+        "error": "message_scope_invalid"
+      }
+    },
+    {
+      "name": "failure_without_re_has_no_instance",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"class\":\"component_error\",\"finder\":\"host\",\"message\":\"x\"},\"id\":1,\"instance\":\"pilot\",\"kind\":\"failure\"}"
+      },
+      "expected": {
+        "error": "message_scope_invalid"
+      }
+    },
+    {
+      "name": "advanced_without_re",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"t_end\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advanced\"}"
+      },
+      "expected": {
+        "error": "correlation_invalid"
+      }
+    },
+    {
+      "name": "closed_without_re",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{},\"id\":1,\"instance\":\"pilot\",\"kind\":\"closed\"}"
+      },
+      "expected": {
+        "error": "correlation_invalid"
+      }
+    },
+    {
+      "name": "advance_with_re",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "json": "{\"body\":{\"bound\":{\"kind\":\"none\"},\"execution\":\"e\",\"t\":0},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advance\",\"re\":1}"
+      },
+      "expected": {
+        "error": "correlation_invalid"
+      }
+    },
+    {
+      "name": "evidence_with_re",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"execution\":\"e\",\"record\":1,\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"evidence\",\"re\":1}"
+      },
+      "expected": {
+        "error": "correlation_invalid"
+      }
+    },
+    {
+      "name": "wake_on_needs_its_feature",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"t_end\":1,\"wake_on\":{\"kind\":\"timers\"}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advanced\",\"re\":2}"
+      },
+      "expected": {
+        "error": "feature_unsupported"
+      }
+    },
+    {
+      "name": "wake_on_with_its_feature",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "wake_on"
+        ],
+        "json": "{\"body\":{\"t_end\":1,\"wake_on\":{\"kind\":\"timers\"}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"advanced\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "advanced",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "outputs": [],
+            "t_end": 1,
+            "wake_on": {
+              "kind": "timers"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "deliver_needs_real_component",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "features": [
+          "wake_on"
+        ],
+        "json": "{\"body\":{\"inputs\":[]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"deliver\"}"
+      },
+      "expected": {
+        "error": "feature_unsupported"
+      }
+    },
+    {
+      "name": "emit_needs_real_component",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"outputs\":[]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "feature_unsupported"
+      }
+    },
+    {
+      "name": "heartbeat_needs_real_component",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "measured"
+        ],
+        "json": "{\"body\":{\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"heartbeat\"}"
+      },
+      "expected": {
+        "error": "feature_unsupported"
+      }
+    },
+    {
+      "name": "welcome_heartbeat_needs_real_component",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "features": [
+          "wake_on"
+        ],
+        "json": "{\"body\":{\"features\":[\"measured\",\"wake_on\"],\"heartbeat\":{\"interval_ms\":1,\"tolerance_ms\":1},\"limits\":{\"chunk_size\":1048576,\"evidence_window\":8,\"frame_limit\":16777216,\"max_digests\":1024,\"max_requests\":1024,\"max_timers\":4096},\"version\":{\"major\":12,\"minor\":0}},\"id\":1,\"instance\":\"\",\"kind\":\"welcome\",\"re\":1}"
+      },
+      "expected": {
+        "error": "feature_unsupported"
+      }
+    },
+    {
+      "name": "welcome_staging_needs_shared_object_store",
+      "input": {
+        "receiver": "host",
+        "minor": 0,
+        "features": [
+          "wake_on"
+        ],
+        "json": "{\"body\":{\"features\":[\"measured\",\"wake_on\"],\"limits\":{\"chunk_size\":1048576,\"evidence_window\":8,\"frame_limit\":16777216,\"max_digests\":1024,\"max_requests\":1024,\"max_timers\":4096},\"staging\":\"/stage\",\"version\":{\"major\":12,\"minor\":0}},\"id\":1,\"instance\":\"\",\"kind\":\"welcome\",\"re\":1}"
+      },
+      "expected": {
+        "error": "feature_unsupported"
+      }
+    },
+    {
+      "name": "objects_as_pairs_of_protocol_12_are_refused",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"objects\":[{\"at\":\"/image\",\"ref\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}}],\"port\":\"act\",\"value\":{\"image\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}}}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "objects_member_with_a_malformed_digest",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"image\":{\"digest\":\"sha256:ABC\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"object_pointers\":[\"/image\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "snapshot_entry_kinds_of_protocol_12_are_refused",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"snapshot\":{\"entries\":{\"a\":{\"kind\":\"inline\",\"value\":1}}}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"captured\",\"re\":2}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "snapshot_paged_entries_are_refused",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"snapshot\":{\"entries\":{\"a\":{\"kind\":\"paged\",\"pages\":[{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}]}}}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"captured\",\"re\":2}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "snapshot_unchanged_entry_id_is_a_digest",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"snapshot\":{\"entries\":{\"a\":{\"entry_id\":\"paged:sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"kind\":\"unchanged\"}}}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"captured\",\"re\":2}"
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "snapshot_json_and_binary_entries",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"snapshot\":{\"entries\":{\"a\":{\"kind\":\"json\",\"value\":{\"n\":1}},\"b\":{\"kind\":\"binary\",\"object\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"image/png\",\"size\":1}}}}},\"id\":1,\"instance\":\"pilot\",\"kind\":\"captured\",\"re\":2}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "captured",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "snapshot": {
+              "entries": {
+                "a": {
+                  "kind": "json",
+                  "value": {
+                    "n": 1
+                  }
+                },
+                "b": {
+                  "kind": "binary",
+                  "object": {
+                    "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                    "media_type": "image/png",
+                    "size": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "objects_sorted_by_code_point_ten_before_two",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"v\":[{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}]},\"object_pointers\":[\"/v/0\",\"/v/1\",\"/v/10\",\"/v/2\",\"/v/3\",\"/v/4\",\"/v/5\",\"/v/6\",\"/v/7\",\"/v/8\",\"/v/9\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "emit",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "outputs": [
+              {
+                "object_pointers": [
+                  "/v/0",
+                  "/v/1",
+                  "/v/10",
+                  "/v/2",
+                  "/v/3",
+                  "/v/4",
+                  "/v/5",
+                  "/v/6",
+                  "/v/7",
+                  "/v/8",
+                  "/v/9"
+                ],
+                "port": "act",
+                "value": {
+                  "v": [
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    },
+                    {
+                      "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                      "media_type": "application/octet-stream",
+                      "size": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "objects_in_numeric_order_are_out_of_pointer_order",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"v\":[{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}]},\"object_pointers\":[\"/v/0\",\"/v/1\",\"/v/2\",\"/v/3\",\"/v/4\",\"/v/5\",\"/v/6\",\"/v/7\",\"/v/8\",\"/v/9\",\"/v/10\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "objects_sorted_by_code_point_not_utf16",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"\\uffff\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},\"\\ud800\\udc00\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"object_pointers\":[\"/\\uffff\",\"/\\ud800\\udc00\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "emit",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "outputs": [
+              {
+                "object_pointers": [
+                  "/￿",
+                  "/𐀀"
+                ],
+                "port": "act",
+                "value": {
+                  "￿": {
+                    "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                    "media_type": "application/octet-stream",
+                    "size": 1
+                  },
+                  "𐀀": {
+                    "digest": "sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+                    "media_type": "application/octet-stream",
+                    "size": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "objects_in_utf16_order_are_out_of_pointer_order",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"act\",\"value\":{\"\\uffff\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1},\"\\ud800\\udc00\":{\"digest\":\"sha256:ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"media_type\":\"application/octet-stream\",\"size\":1}},\"object_pointers\":[\"/\\ud800\\udc00\",\"/\\uffff\"]}]},\"id\":1,\"instance\":\"pilot\",\"kind\":\"emit\"}"
+      },
+      "expected": {
+        "error": "object_pointers_invalid"
+      }
+    },
+    {
+      "name": "envelope_repeated_kind",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"id\":1,\"instance\":\"\",\"kind\":\"bye\",\"kind\":\"bye\",\"body\":{}}"
+      },
+      "expected": {
+        "error": "json_invalid"
+      }
+    },
+    {
+      "name": "output_receiver_with_its_feature",
+      "input": {
+        "receiver": "framework",
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"obs\",\"receiver\":\"alice\",\"value\":1}],\"t_end\":3},\"id\":2,\"instance\":\"pilot\",\"kind\":\"advanced\",\"re\":1}",
+        "minor": 0,
+        "features": [
+          "directed_delivery"
+        ],
+        "after_id": 1
+      },
+      "expected": {
+        "ok": {
+          "kind": "advanced",
+          "id": 2,
+          "instance": "pilot",
+          "re": 1,
+          "body": {
+            "outputs": [
+              {
+                "object_pointers": [],
+                "port": "obs",
+                "receiver": "alice",
+                "value": 1
+              }
+            ],
+            "t_end": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "output_receiver_needs_its_feature",
+      "input": {
+        "receiver": "framework",
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"obs\",\"receiver\":\"alice\",\"value\":1}],\"t_end\":3},\"id\":2,\"instance\":\"pilot\",\"kind\":\"advanced\",\"re\":1}",
+        "minor": 0,
+        "features": [],
+        "after_id": 1
+      },
+      "expected": {
+        "error": "feature_unsupported"
+      }
+    },
+    {
+      "name": "emit_receiver_with_its_feature",
+      "input": {
+        "receiver": "framework",
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"obs\",\"receiver\":\"alice\",\"value\":1}]},\"id\":2,\"instance\":\"pilot\",\"kind\":\"emit\"}",
+        "minor": 0,
+        "features": [
+          "directed_delivery",
+          "real_component"
+        ],
+        "after_id": 1
+      },
+      "expected": {
+        "ok": {
+          "kind": "emit",
+          "id": 2,
+          "instance": "pilot",
+          "body": {
+            "outputs": [
+              {
+                "object_pointers": [],
+                "port": "obs",
+                "receiver": "alice",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "emit_receiver_needs_its_feature",
+      "input": {
+        "receiver": "framework",
+        "json": "{\"body\":{\"outputs\":[{\"port\":\"obs\",\"receiver\":\"alice\",\"value\":1}]},\"id\":2,\"instance\":\"pilot\",\"kind\":\"emit\"}",
+        "minor": 0,
+        "features": [
+          "real_component"
+        ],
+        "after_id": 1
+      },
+      "expected": {
+        "error": "feature_unsupported"
+      }
+    },
+    {
+      "name": "view-sync-default",
+      "input": {
+        "receiver": "framework",
+        "minor": 0,
+        "json": "{\"body\":{\"data\":{\"tick\":1},\"execution\":\"e1\",\"format\":\"example.world\",\"sequence\":1},\"id\":1,\"instance\":\"pilot\",\"kind\":\"view\"}"
+      },
+      "expected": {
+        "ok": {
+          "kind": "view",
+          "id": 1,
+          "instance": "pilot",
+          "body": {
+            "execution": "e1",
+            "sequence": 1,
+            "format": "example.world",
+            "data": {
+              "tick": 1
+            },
+            "sync": true
+          }
+        }
+      }
+    }
+  ]
+}

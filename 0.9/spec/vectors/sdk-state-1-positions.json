@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "hex": "4400000000000000017600000000000000042f666f6f000000000000000178",
+        "name": "54faa9d206f6d0546cde9b69"
+      },
+      "input": {
+        "path": "x",
+        "pointer": "/foo",
+        "scope": "v"
+      },
+      "name": "directory"
+    },
+    {
+      "expected": {
+        "hex": "5000000000000000017600000000000000062f666f6f7c78",
+        "name": "99e103d4a007e7364f47c782"
+      },
+      "input": {
+        "path": null,
+        "pointer": "/foo|x",
+        "scope": "v"
+      },
+      "name": "map"
+    },
+    {
+      "expected": {
+        "hex": "440000000000000007613a6669656c64000000000000000a2f636166c3a97e317e300000000000000003787c7a",
+        "name": "efb8ede0c5f33e1c9a7f49b9"
+      },
+      "input": {
+        "path": "x|z",
+        "pointer": "/café~1~0",
+        "scope": "a:field"
+      },
+      "name": "utf8"
+    },
+    {
+      "expected": {
+        "hex": "500000000000000003713a310000000000000000",
+        "name": "bd26dced2b0ce78b7d2ae5ef"
+      },
+      "input": {
+        "path": null,
+        "pointer": "",
+        "scope": "q:1"
+      },
+      "name": "queue"
+    },
+    {
+      "expected": {
+        "hex": "500000000000000012733a7e737465702d30303030303030313a3000000000000000062f696d616765",
+        "name": "f3f436ce98918d8f108b667d"
+      },
+      "input": {
+        "path": null,
+        "pointer": "/image",
+        "scope": "s:~step-00000001:0"
+      },
+      "name": "step"
+    },
+    {
+      "expected": {
+        "hex": "500000000000000009743a313a6c6f673a3200000000000000022f31",
+        "name": "f30f5207a9af89c778726ac6"
+      },
+      "input": {
+        "path": null,
+        "pointer": "/1",
+        "scope": "t:1:log:2"
+      },
+      "name": "task"
+    }
+  ],
+  "description": "Payload positions of awere.sdk-state version 1 (S2 2.13).",
+  "layout": "Each input gives a scope, pointer and optional directory path (null for a record). Expected hex encodes the framed key. The name is its standalone suffix or group member."
+}

@@ -1,0 +1,1443 @@
+{
+  "description": "S4-V4: wake_on. The four release cases of 4.5.2 item 3: a matching reply releases held inputs into its batch; wake_on: timers releases them into the next timer batch; timers still activate a component waiting for a reply and its held inputs stay held; dropping wake_on releases them at (t_b, m_b + 1). Held inputs never take effect before their own position. Also the bound while inputs are held.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "safe_time": "input {op, nodes: {name: {lookahead?, sampled?, run_ending?, duration?, cap?, items: [{position, floor}], in_flight?: {batch, floor, measured?, elapsed?}, holding?}}, edges: [[sender, receiver]], virtual?: [{name, requester, receivers}], removers?: {instance: [requesters]}, framework?: F}. items are the non-held items. expected {start: O_i, S, paths, X, R, bound: B for every callable node (null for a measured one), callable: [names]} (S4 4.4.1, 4.5.3, 4.6, 4.12.2).",
+    "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+  },
+  "cases": [
+    {
+      "name": "reply-releases-into-reply-batch",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "A",
+              "ask",
+              "S",
+              "req"
+            ],
+            [
+              "S",
+              "answer",
+              "A",
+              "reply"
+            ],
+            [
+              "B",
+              "out",
+              "A",
+              "in"
+            ]
+          ],
+          "instances": {
+            "A": {
+              "ports": {
+                "ask": "request"
+              }
+            },
+            "S": {
+              "ports": {
+                "answer": "reply"
+              }
+            },
+            "B": {}
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 5
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "ask",
+                      "value": "q",
+                      "request_id": "q1"
+                    }
+                  ],
+                  "wake_on": {
+                    "replies": [
+                      "q1"
+                    ]
+                  }
+                }
+              },
+              {
+                "on": {
+                  "reply": true
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "log",
+                      "value": "got reply"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "rules": [
+              {
+                "on": {
+                  "port": "req"
+                },
+                "do": {
+                  "step": {
+                    "after": 5,
+                    "emit": [
+                      {
+                        "port": "answer",
+                        "value": "r",
+                        "reply_to": "$input"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "B": {
+            "initial": [
+              {
+                "id": "m2",
+                "at": 2
+              },
+              {
+                "id": "m6",
+                "at": 6
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "m2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "m2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "m6"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "m6"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "S",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "A",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "q",
+                null
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              2,
+              0
+            ],
+            [
+              "m2"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              5,
+              1
+            ],
+            [],
+            [
+              [
+                "B",
+                [
+                  2,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "m2",
+                null
+              ],
+              [
+                "S",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "r",
+                "q1"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              6,
+              0
+            ],
+            [
+              "m6"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              6,
+              1
+            ],
+            [],
+            [
+              [
+                "B",
+                [
+                  6,
+                  1
+                ],
+                [
+                  6,
+                  1
+                ],
+                "m6",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "A",
+            [
+              0,
+              1
+            ],
+            "ask",
+            "q"
+          ],
+          [
+            "B",
+            [
+              2,
+              1
+            ],
+            "out",
+            "m2"
+          ],
+          [
+            "S",
+            [
+              5,
+              1
+            ],
+            "answer",
+            "r"
+          ],
+          [
+            "A",
+            [
+              5,
+              2
+            ],
+            "log",
+            "got reply"
+          ],
+          [
+            "B",
+            [
+              6,
+              1
+            ],
+            "out",
+            "m6"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              6,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "timers-release-into-timer-batch",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "A",
+              "ask",
+              "S",
+              "req"
+            ],
+            [
+              "S",
+              "answer",
+              "A",
+              "reply"
+            ],
+            [
+              "B",
+              "out",
+              "A",
+              "in"
+            ]
+          ],
+          "instances": {
+            "A": {
+              "ports": {
+                "ask": "request"
+              }
+            },
+            "S": {
+              "ports": {
+                "answer": "reply"
+              }
+            },
+            "B": {}
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 5
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "set": [
+                    {
+                      "id": "t4",
+                      "at": 4
+                    }
+                  ],
+                  "wake_on": "timers"
+                }
+              },
+              {
+                "on": {
+                  "timer": "t4"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "log",
+                      "value": "timer"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "rules": [
+              {
+                "on": {
+                  "port": "req"
+                },
+                "do": {
+                  "step": {
+                    "after": 5,
+                    "emit": [
+                      {
+                        "port": "answer",
+                        "value": "r",
+                        "reply_to": "$input"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "B": {
+            "initial": [
+              {
+                "id": "m2",
+                "at": 2
+              },
+              {
+                "id": "m6",
+                "at": 6
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "m2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "m2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "m6"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "m6"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "B",
+            [
+              2,
+              0
+            ],
+            [
+              "m2"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              4,
+              0
+            ],
+            [
+              "t4"
+            ],
+            [
+              [
+                "B",
+                [
+                  2,
+                  1
+                ],
+                [
+                  4,
+                  0
+                ],
+                "m2",
+                null
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              6,
+              0
+            ],
+            [
+              "m6"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              6,
+              1
+            ],
+            [],
+            [
+              [
+                "B",
+                [
+                  6,
+                  1
+                ],
+                [
+                  6,
+                  1
+                ],
+                "m6",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "B",
+            [
+              2,
+              1
+            ],
+            "out",
+            "m2"
+          ],
+          [
+            "A",
+            [
+              4,
+              1
+            ],
+            "log",
+            "timer"
+          ],
+          [
+            "B",
+            [
+              6,
+              1
+            ],
+            "out",
+            "m6"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              6,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "timers-fire-while-waiting-for-a-reply",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "A",
+              "ask",
+              "S",
+              "req"
+            ],
+            [
+              "S",
+              "answer",
+              "A",
+              "reply"
+            ],
+            [
+              "B",
+              "out",
+              "A",
+              "in"
+            ]
+          ],
+          "instances": {
+            "A": {
+              "ports": {
+                "ask": "request"
+              }
+            },
+            "S": {
+              "ports": {
+                "answer": "reply"
+              }
+            },
+            "B": {}
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 5
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "ask",
+                      "value": "q",
+                      "request_id": "q1"
+                    }
+                  ],
+                  "wake_on": {
+                    "replies": [
+                      "q1"
+                    ]
+                  },
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "tick"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "log",
+                      "value": "tick while waiting"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "reply": true
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "log",
+                      "value": "got reply"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "rules": [
+              {
+                "on": {
+                  "port": "req"
+                },
+                "do": {
+                  "step": {
+                    "after": 5,
+                    "emit": [
+                      {
+                        "port": "answer",
+                        "value": "r",
+                        "reply_to": "$input"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "B": {
+            "initial": [
+              {
+                "id": "m2",
+                "at": 2
+              },
+              {
+                "id": "m6",
+                "at": 6
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "m2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "m2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "m6"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "m6"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "S",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "A",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "q",
+                null
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              2,
+              0
+            ],
+            [
+              "m2"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              3,
+              0
+            ],
+            [
+              "tick"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              5,
+              1
+            ],
+            [],
+            [
+              [
+                "B",
+                [
+                  2,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "m2",
+                null
+              ],
+              [
+                "S",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "r",
+                "q1"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              6,
+              0
+            ],
+            [
+              "m6"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              6,
+              1
+            ],
+            [],
+            [
+              [
+                "B",
+                [
+                  6,
+                  1
+                ],
+                [
+                  6,
+                  1
+                ],
+                "m6",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "A",
+            [
+              0,
+              1
+            ],
+            "ask",
+            "q"
+          ],
+          [
+            "B",
+            [
+              2,
+              1
+            ],
+            "out",
+            "m2"
+          ],
+          [
+            "A",
+            [
+              3,
+              1
+            ],
+            "log",
+            "tick while waiting"
+          ],
+          [
+            "S",
+            [
+              5,
+              1
+            ],
+            "answer",
+            "r"
+          ],
+          [
+            "A",
+            [
+              5,
+              2
+            ],
+            "log",
+            "got reply"
+          ],
+          [
+            "B",
+            [
+              6,
+              1
+            ],
+            "out",
+            "m6"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              6,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "dropping-wake-on-releases-at-next-microstep",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "A",
+              "ask",
+              "S",
+              "req"
+            ],
+            [
+              "S",
+              "answer",
+              "A",
+              "reply"
+            ],
+            [
+              "B",
+              "out",
+              "A",
+              "in"
+            ]
+          ],
+          "instances": {
+            "A": {
+              "ports": {
+                "ask": "request"
+              }
+            },
+            "S": {
+              "ports": {
+                "answer": "reply"
+              }
+            },
+            "B": {}
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 5
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "ask",
+                      "value": "q",
+                      "request_id": "q1"
+                    }
+                  ],
+                  "wake_on": {
+                    "replies": [
+                      "q1"
+                    ]
+                  },
+                  "set": [
+                    {
+                      "id": "give-up",
+                      "at": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "give-up"
+                },
+                "do": {
+                  "wake_on_any": true
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "rules": [
+              {
+                "on": {
+                  "port": "req"
+                },
+                "do": {
+                  "step": {
+                    "after": 5,
+                    "emit": [
+                      {
+                        "port": "answer",
+                        "value": "r",
+                        "reply_to": "$input"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "B": {
+            "initial": [
+              {
+                "id": "m2",
+                "at": 2
+              },
+              {
+                "id": "m6",
+                "at": 6
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "m2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "m2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "m6"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "m6"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "S",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "A",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "q",
+                null
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              2,
+              0
+            ],
+            [
+              "m2"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              3,
+              0
+            ],
+            [
+              "give-up"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              3,
+              1
+            ],
+            [],
+            [
+              [
+                "B",
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                "m2",
+                null
+              ]
+            ]
+          ],
+          [
+            "A",
+            [
+              5,
+              1
+            ],
+            [],
+            [
+              [
+                "S",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "r",
+                "q1"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              6,
+              0
+            ],
+            [
+              "m6"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              6,
+              1
+            ],
+            [],
+            [
+              [
+                "B",
+                [
+                  6,
+                  1
+                ],
+                [
+                  6,
+                  1
+                ],
+                "m6",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "A",
+            [
+              0,
+              1
+            ],
+            "ask",
+            "q"
+          ],
+          [
+            "B",
+            [
+              2,
+              1
+            ],
+            "out",
+            "m2"
+          ],
+          [
+            "S",
+            [
+              5,
+              1
+            ],
+            "answer",
+            "r"
+          ],
+          [
+            "B",
+            [
+              6,
+              1
+            ],
+            "out",
+            "m6"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              6,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "bound-while-holding",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "A": {
+            "items": [
+              {
+                "position": [
+                  3,
+                  0
+                ],
+                "floor": 3
+              }
+            ],
+            "holding": true
+          },
+          "S": {
+            "items": [
+              {
+                "position": [
+                  5,
+                  0
+                ],
+                "floor": 5
+              }
+            ]
+          }
+        },
+        "edges": [
+          [
+            "A",
+            "S"
+          ],
+          [
+            "S",
+            "A"
+          ]
+        ]
+      },
+      "expected": {
+        "start": {
+          "A": [
+            3,
+            1
+          ],
+          "S": [
+            5,
+            1
+          ]
+        },
+        "S": {
+          "A": [
+            5,
+            1
+          ],
+          "S": [
+            3,
+            1
+          ]
+        },
+        "paths": {
+          "A": [
+            5,
+            1
+          ],
+          "S": [
+            3,
+            1
+          ]
+        },
+        "X": {
+          "A": null,
+          "S": null
+        },
+        "R": {
+          "A": null,
+          "S": null
+        },
+        "bound": {
+          "A": [
+            3,
+            1
+          ]
+        },
+        "callable": [
+          "A"
+        ]
+      }
+    }
+  ]
+}

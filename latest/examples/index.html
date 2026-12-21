@@ -1,0 +1,6326 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <link rel="icon" href="../_theme/brand/favicon.ico" sizes="32x32">
+  
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+      
+      
+      
+        <link rel="canonical" href="https://awere.dev/0.9/examples/">
+      
+      
+      
+      
+        <link rel="prev" href="../tutorial/where-next/">
+      
+      
+        <link rel="next" href="../guide/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../_theme/brand/favicon.svg">
+      <meta name="generator" content="zensical-0.1.3">
+    
+
+    
+      
+        <title>Examples - AWERE</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/classic/main.0006804e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/classic/palette.813d4b3f.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../_theme/brand.css">
+    
+      <link rel="stylesheet" href="../_theme/explorer.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  
+  
+  
+  <link rel="preload" href="../_theme/fonts/jost-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="preload" href="../_theme/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="preload" href="../_theme/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="preload" href="../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="apple-touch-icon" href="../_theme/brand/apple-touch-icon-180.png">
+  <meta property="og:title" content="AWERE">
+  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  
+  <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta name="twitter:card" content="summary_large_image">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="AWERE" class="md-header__button md-logo" aria-label="AWERE" data-md-component="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318.7 72" role="img" aria-label="AWERE"><title>AWERE</title><g transform="translate(-14 -14)">
+  <path d="M14 14H40V22H22V78H40V86H14Z" fill="#F6F4EF"/>
+  <path d="M86 14H60V22H78V78H60V86H86Z" fill="#F6F4EF"/><rect x="41.241" y="35.500" width="29" height="29" transform="rotate(15 55.741 50.000)" fill="#5BC2E7"/></g><g transform="translate(100 14.4) scale(1.08)"><path d="M-0.524 40L16.017 0L20.983 0L37.524 40L30.076 40L26.437 31.2L10.563 31.2L6.924 40ZM18.5 12.005L23.377 23.8L13.623 23.8ZM38.634 0L45.766 0L53.663 28.978L64.84 0L68.36 0L79.537 28.978L87.434 0L94.566 0L83.666 40L76.412 40L66.6 14.562L56.788 40L49.534 40ZM103.3 0L128.3 0L128.3 7.4L110.7 7.4L110.7 16.3L126.3 16.3L126.3 23.7L110.7 23.7L110.7 32.6L128.3 32.6L128.3 40L103.3 40ZM136.8 0L151.8 0A13.95 13.95 0 0 1 156.708 27.008L170.275 40L160.325 40L147.689 27.9L144.2 27.9L144.2 40L136.8 40ZM144.2 7.4L151.8 7.4A6.55 6.55 0 0 1 151.8 20.5L144.2 20.5ZM177.5 0L202.5 0L202.5 7.4L184.9 7.4L184.9 16.3L200.5 16.3L200.5 23.7L184.9 23.7L184.9 32.6L202.5 32.6L202.5 40L177.5 40Z" fill="#F6F4EF" fill-rule="evenodd"/></g></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AWERE
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Examples
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Follow system appearance"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Follow system appearance" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+    
+    <div class="md-header__source">
+      
+        <button type="button" class="awere-header-search md-header__button md-icon" data-awere-search aria-label="Search documentation" title="Search documentation (Ctrl or Command K)">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+</button>
+<a href="https://github.com/awere-ai/awere" class="md-source awere-repository" aria-label="awere-ai/awere on GitHub">
+  <span class="md-icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </span>
+  <span>awere-ai/awere</span>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../tutorial/" class="md-tabs__link">
+          
+  
+  Tutorial
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../guide/" class="md-tabs__link">
+          
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="AWERE" class="md-nav__button md-logo" aria-label="AWERE" data-md-component="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318.7 72" role="img" aria-label="AWERE"><title>AWERE</title><g transform="translate(-14 -14)">
+  <path d="M14 14H40V22H22V78H40V86H14Z" fill="#F6F4EF"/>
+  <path d="M86 14H60V22H78V78H60V86H86Z" fill="#F6F4EF"/><rect x="41.241" y="35.500" width="29" height="29" transform="rotate(15 55.741 50.000)" fill="#5BC2E7"/></g><g transform="translate(100 14.4) scale(1.08)"><path d="M-0.524 40L16.017 0L20.983 0L37.524 40L30.076 40L26.437 31.2L10.563 31.2L6.924 40ZM18.5 12.005L23.377 23.8L13.623 23.8ZM38.634 0L45.766 0L53.663 28.978L64.84 0L68.36 0L79.537 28.978L87.434 0L94.566 0L83.666 40L76.412 40L66.6 14.562L56.788 40L49.534 40ZM103.3 0L128.3 0L128.3 7.4L110.7 7.4L110.7 16.3L126.3 16.3L126.3 23.7L110.7 23.7L110.7 32.6L128.3 32.6L128.3 40L103.3 40ZM136.8 0L151.8 0A13.95 13.95 0 0 1 156.708 27.008L170.275 40L160.325 40L147.689 27.9L144.2 27.9L144.2 40L136.8 40ZM144.2 7.4L151.8 7.4A6.55 6.55 0 0 1 151.8 20.5L144.2 20.5ZM177.5 0L202.5 0L202.5 7.4L184.9 7.4L184.9 16.3L200.5 16.3L200.5 23.7L184.9 23.7L184.9 32.6L202.5 32.6L202.5 40L177.5 40Z" fill="#F6F4EF" fill-rule="evenodd"/></g></svg>
+    </a>
+    AWERE
+  </label>
+  
+    <div class="md-nav__source">
+      <button type="button" class="awere-header-search md-header__button md-icon" data-awere-search aria-label="Search documentation" title="Search documentation (Ctrl or Command K)">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+</button>
+<a href="https://github.com/awere-ai/awere" class="md-source awere-repository" aria-label="awere-ai/awere on GitHub">
+  <span class="md-icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </span>
+  <span>awere-ai/awere</span>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorial/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorial
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorial
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/before-you-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Before you start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item awere-nav-group"><div class="awere-nav-title">Part 1 · Run a study</div>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/run-a-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.1 Run a study
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/change-a-parameter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.2 Change a parameter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/restore-and-derive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.3 Restore and derive
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/export-and-verify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.4 Export, share and verify
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/how-a-component-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.5 How a component works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item awere-nav-group"><div class="awere-nav-title">Part 2 · Build an agent</div>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/write-an-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.1 Write an agent
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/test-and-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.2 Test and check it
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/run-in-a-sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.3 Run in a sandbox
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/use-a-language-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.4 Use a language model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/bring-your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.5 Bring your data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item awere-nav-group"><div class="awere-nav-title">Part 3 · Your own study</div>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/a-study-of-your-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3.1 A study of your own
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/where-next/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Where next
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+        <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#example-explorer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example explorer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#try-a-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Try a study
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Try a study">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#warehouse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Warehouse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#meeting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Meeting
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chess" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Chess
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory-bot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        memory-bot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#model-bot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        model-bot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#four-smaller-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Four smaller examples
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/components/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Components
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Components
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/components/component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A component in full
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/components/development-directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development directories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/components/component-handlers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Implement component handlers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/components/directed-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Send directed outputs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/components/requests-and-replies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Send requests and reply to them
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/components/schemas-and-config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schemas, constraints and config checks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/components/schema-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Share schemas in a release
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/components/grades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Component grades
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/components/dynamic-instances/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dynamic instances
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/time/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Time
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Time
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/time/time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Time in components
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/time/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tasks: the coroutine style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/time/schedule-tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schedule concurrent tasks and save their state
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/time/task-replay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tasks: restore and pitfalls
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/time/network-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Set logical durations for network exchanges
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/state/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  State and data
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  State and data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/state/restore-component-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Restore a component and evolve its state
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/state/files-and-directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Files and directories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/state/packaged-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data entries and mounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/state/snapshot-and-output-directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Capture snapshot and output directories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/projects/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects and locks
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Projects and locks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/projects/lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The lock
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/projects/run-specs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run specs and change sets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/projects/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Install releases, components and data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/projects/uv-and-wheels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Install with uv or wheels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/projects/author-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The author’s loop
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/projects/git/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  AWERE and Git
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/projects/pack-and-release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pack and release
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/runs/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Runs
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Runs
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/runs/failures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Failures and holds
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/runs/plan-and-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Plan and run
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/runs/control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Control a live run
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/runs/restore-derive-rerun/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Restore, derive and rerun
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/runs/apply-a-change-set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Apply a change set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/runs/watch-a-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Watch a run in progress
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/runs/python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Drive runs from Python
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/runs/model-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A study with language-model agents
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/runs/clean-up/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clean up an experiment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/evidence/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evidence
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Evidence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/evidence/evidence-and-views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Write evidence and views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/evidence/read-a-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Read a run
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/sandbox/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sandbox and network
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Sandbox and network
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/containment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Containment levels and checks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Images
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/image-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build a Python image without Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/routes-and-credentials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Routes and credentials
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/bind-a-provider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bind a configurable provider
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/loopback-routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reach a service on the machine’s loopback
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/mediated-clients/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Connect clients to the mediator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/recorded-replies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Record and reuse replies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/network-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/sandbox/plaintext-credentials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Grant a plaintext credential
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/reproducibility/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reproducibility
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_10">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reproducibility
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/reproducibility/verify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verify a run or an experiment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/reproducibility/hypotheses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Unmet hypotheses and their fixes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/reproducibility/export-and-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Export and import
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/reproducibility/data-protection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data protection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/testing/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Testing
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_11">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Testing
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/testing/test-a-component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test a component
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/testing/test-routed-code/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test routes and tasks in process
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/testing/test-task-replay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run and test an agent task
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/testing/integration-fixtures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test a component through AWERE
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/testing/offline-route-fixture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test a credentialed route offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/testing/type-check-a-component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type-check component code
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_12" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/migrate/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Migrate
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_12" id="__nav_3_12_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_12_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_12">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Migrate
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/migrate/templates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Start from a template
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/migrate/checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The migration checklist
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Command line
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Command line
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli/awere/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  awere
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli/awere-sdk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  awere-sdk
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli/awere-verify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  awere-verify
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Python API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Components and context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/declarations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Declarations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schemas and values
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Testing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Runs client
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/extras/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Built-ins and JSON
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/evidence-records/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evidence records
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schemas
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Schemas
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/schema-constructs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schema constructs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/schema-values/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schema values
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/built-in-schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Built-in schemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/validate-a-schema-release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validate a release
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conformance
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Conformance
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/conformance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/conformance-checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conformance checks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/conformance-scenarios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test scenarios
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/conformance-requests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test directed messages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/conformance-in-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scenarios in Python
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hosts
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Hosts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/choose-a-host-interpreter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python interpreters
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/own-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hand-written hosts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/implement-a-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other languages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Network
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/network-limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network limits
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/network-errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network errors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/refusal-codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Refusal codes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/guarantees-and-status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guarantees and status
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api-stability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API stability
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/sdk-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SDK state format
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_15" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../spec/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Specification
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_15" id="__nav_4_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_15_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_15">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Specification
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Format table
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S0-versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S0 Versioning
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S1-data-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S1 Data model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S2-component-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S2 Component model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S3-ports-and-compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S3 Ports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S4-time-and-scheduling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S4 Time and scheduling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S5-host-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S5 Host protocol
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_15_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_15_9" id="__nav_4_15_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S6 Setup and locks
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_15_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_15_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  S6 Setup and locks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S6-declarations-and-locks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S6 Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S6A-run-spec-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S6A Run spec format
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S6B-lock-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S6B Lock format
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_15_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_15_10" id="__nav_4_15_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S7 Persistence
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_15_10_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_15_10">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  S7 Persistence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S7-persistence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S7 Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S7A-export-formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S7A Export formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S7B-record-formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S7B Record formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S8-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S8 Observation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S9-containment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S9 Containment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S10-run-control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S10 Run control
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S11-command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S11 Command line
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/S12-sdk-projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S12 SDK projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schema language
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/conformance/probe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conformance probe
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spec/vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test vectors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#example-explorer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example explorer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#try-a-study" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Try a study
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Try a study">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#warehouse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Warehouse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#meeting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Meeting
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#chess" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Chess
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#memory-bot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        memory-bot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#model-bot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        model-bot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#four-smaller-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Four smaller examples
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset" data-pagefind-body data-pagefind-meta="section[data-section]" data-section="examples">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/awere-ai/awere/edit/main/docs/examples.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="examples">Examples</h1>
+<p>Press <strong>Play</strong> to watch the original run, then a branch with one change from
+the saved checkpoint. Drag along either line to revisit a step.</p>
+<section aria-labelledby="example-explorer" class="awere-explorer" data-awere-explorer="data-awere-explorer">
+<h2 id="example-explorer">Example explorer</h2>
+<div data-awere-tabs="Examples"><div data-tab="Warehouse"><section class="study-player" data-example="warehouse" data-prefix="warehouse-" aria-label="Warehouse study"><div class="study-stage"><div class="study-heading"><strong>Can all six packages arrive?</strong><span data-counter=""></span></div><div class="study-pictures"><div class="study-view"><span class="study-track">Original</span><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tick 1. 0 of 6 delivered. A is ready. B is ready. C is ready. A in column 1, row 3 B in column 3, row 3 C in column 8, row 5" viewBox="0 0 680 440" font-family="var(--brand-font-text, sans-serif)" font-weight="bold" fill="currentColor"><defs><g id="warehouse-carton" stroke="#12151c" stroke-width="2" stroke-linejoin="round">  <rect x="-14" y="-13" width="28" height="28" rx="3" fill="#b47038"/>  <rect x="-14" y="-15" width="28" height="25" rx="3" fill="#f3bd82"/>  <path fill="#f6f4ef" stroke="none" d="M-4-14H4V-3L0-5-4-3Z"/>  <path d="M-10 5h7" stroke-width="2.5"/></g><g id="warehouse-beside"><use href="#warehouse-carton" transform="scale(.78)"/></g><g id="warehouse-shelf">  <rect x="-40" y="-28" width="80" height="62" rx="3" fill="#12151c" opacity=".21"/>  <rect x="-39" y="-31" width="78" height="60" rx="3" fill="#344b5a" stroke="#12151c" stroke-width="2"/>  <path stroke="#12151c" stroke-width="4" d="M-38 0h76"/>  <path stroke="#96adbb" stroke-width="3" d="M-36-28h72M-36 26h72"/>  <path stroke="#12151c" stroke-width="6" d="M-37-31v60M37-31v60"/>  <path stroke="#5bc2e7" stroke-width="3" d="M-37-30v9M37-30v9M-37 19v9M37 19v9"/></g><g id="warehouse-stock">  <rect x="-10" y="-10" width="20" height="20" rx="2" fill="#bc8c5a" stroke="#12151c" stroke-width="1.5"/>  <path d="M0-9V9" stroke="#e9c796" stroke-width="4"/>  <path d="M-8 7H8" stroke="#976532" stroke-width="2"/></g><g id="warehouse-pickup" fill="none" stroke="currentColor">  <rect x="-31" y="-31" width="62" height="62" rx="7" stroke-dasharray="6 4" stroke-width="1.8" opacity=".55"/>  <path d="M-9-20 0-27 9-20" stroke-width="3"/></g><g id="warehouse-dock" stroke="#0b6da6" stroke-width="3" fill="none">  <rect x="-32" y="-32" width="64" height="64" rx="6" fill="#5bc2e7" fill-opacity=".26"/>  <path d="M-25-14v-11h11m28 0h11v11m0 28v11H14m-28 0h-11V14"/>  <path stroke="currentColor" d="M-9-7 0 0 9-7M-9 4 0 11 9 4"/></g><g id="warehouse-truck" stroke="#12151c" stroke-linejoin="round">  <rect x="-25" y="-16" width="54" height="40" rx="10" opacity=".23" fill="#12151c"/>  <path d="M-22-29h14v12h-14zM7-29h14v12H7zM-22 17h14v12h-14zM7 17h14v12H7z" fill="#222d36" stroke-width="2"/>  <rect x="-27" y="-21" width="55" height="42" rx="9" stroke-width="2.7"/>  <path stroke="#fff" opacity=".56" stroke-width="2" d="M-20-17H19"/>  <rect x="-20" y="-15" width="32" height="30" rx="4" fill="#354455" stroke-width="2"/>  <path stroke="#788799" stroke-width="2" d="M-14-10V10M-7-10V10M0-10V10M7-10V10"/>  <path fill="#12151c" d="M16-9 24 0 16 9Z"/>  <path d="M25-13v5M25 8v5" stroke="#fff" stroke-width="3"/>  <path stroke="#8495a2" stroke-width="2" d="M-19-26h9m19 0h9M-19 26h9m19 0h9"/><path d="M-24-11V11" stroke-width="2.5"/></g><g id="warehouse-parked">  <circle cx="23" cy="-22" r="13" fill="#12151c" stroke="#f6f4ef" stroke-width="2"/>  <path stroke="#f6f4ef" stroke-width="4" d="M19-28v12M27-28v12"/></g><g id="warehouse-received">  <circle cx="21" cy="-22" r="13" fill="#5bc2e7" stroke="#12151c" stroke-width="2"/>  <path d="m14-22 5 5 9-10" fill="none" stroke="#12151c" stroke-width="3.7"/></g><g id="warehouse-focus"><rect x="-37" y="-37" width="74" height="74" rx="14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="8 4"/></g><g id="warehouse-due"><g opacity=".3"><use href="#warehouse-carton"/></g></g><g id="warehouse-robot-a"><use href="#warehouse-truck" fill="#1e9fe3"/></g><g id="warehouse-trail-robot-a"><circle r="4" fill="#1e9fe3" stroke="currentColor" stroke-width=".7" opacity=".75"/><path d="M8 0H72" stroke="#1e9fe3" stroke-width="3" stroke-dasharray="7 6" opacity=".6"/></g><g id="warehouse-badge-robot-a"><rect x="-13" y="18" width="26" height="20" rx="6" fill="#12151c" stroke="#1e9fe3" stroke-width="2"/><text x="0" y="34" text-anchor="middle" font-size="16" fill="#f6f4ef">A</text></g><g id="warehouse-robot-b"><use href="#warehouse-truck" fill="#e7a35b"/></g><g id="warehouse-trail-robot-b"><circle r="4" fill="#e7a35b" stroke="currentColor" stroke-width=".7" opacity=".75"/><path d="M8 0H72" stroke="#e7a35b" stroke-width="3" stroke-dasharray="7 6" opacity=".6"/></g><g id="warehouse-badge-robot-b"><rect x="-13" y="18" width="26" height="20" rx="6" fill="#12151c" stroke="#e7a35b" stroke-width="2"/><text x="0" y="34" text-anchor="middle" font-size="16" fill="#f6f4ef">B</text></g><g id="warehouse-robot-c"><use href="#warehouse-truck" fill="#5bc2e7"/></g><g id="warehouse-trail-robot-c"><circle r="4" fill="#5bc2e7" stroke="currentColor" stroke-width=".7" opacity=".75"/><path d="M8 0H72" stroke="#5bc2e7" stroke-width="3" stroke-dasharray="7 6" opacity=".6"/></g><g id="warehouse-badge-robot-c"><rect x="-13" y="18" width="26" height="20" rx="6" fill="#12151c" stroke="#5bc2e7" stroke-width="2"/><text x="0" y="34" text-anchor="middle" font-size="16" fill="#f6f4ef">C</text></g></defs>    <rect x="11" y="12" width="658" height="416" rx="16" stroke="currentColor" stroke-opacity=".42" stroke-width="2" fill="#5bc2e7" fill-opacity=".08"/>    <rect x="20" y="20" width="640" height="400" rx="9" stroke="currentColor" stroke-opacity=".56" stroke-width="2" fill="none"/>    <path d="M37 20h60m486 0h60M37 420h60m486 0h60" stroke="#1e9fe3" stroke-width="6"/>    <path d="M100 20v400" stroke="currentColor" opacity=".21"/><path d="M180 20v400" stroke="currentColor" opacity=".21"/><path d="M260 20v400" stroke="currentColor" opacity=".21"/><path d="M340 20v400" stroke="currentColor" opacity=".21"/><path d="M420 20v400" stroke="currentColor" opacity=".21"/><path d="M500 20v400" stroke="currentColor" opacity=".21"/><path d="M580 20v400" stroke="currentColor" opacity=".21"/><path d="M20 100h640" stroke="currentColor" opacity=".21"/><path d="M20 180h640" stroke="currentColor" opacity=".21"/><path d="M20 260h640" stroke="currentColor" opacity=".21"/><path d="M20 340h640" stroke="currentColor" opacity=".21"/><use href="#warehouse-shelf" transform="translate(140 140) rotate(0)"/><use href="#warehouse-stock" transform="translate(117 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(140 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(117 151) rotate(0)"/><use href="#warehouse-stock" transform="translate(140 151) rotate(0)"/><use href="#warehouse-shelf" transform="translate(220 140) rotate(0)"/><use href="#warehouse-stock" transform="translate(197 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(220 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(197 151) rotate(0)"/><use href="#warehouse-stock" transform="translate(220 151) rotate(0)"/><use href="#warehouse-stock" transform="translate(243 151) rotate(0)"/><use href="#warehouse-shelf" transform="translate(380 140) rotate(0)"/><use href="#warehouse-stock" transform="translate(380 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(403 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(380 151) rotate(0)"/><use href="#warehouse-stock" transform="translate(403 151) rotate(0)"/><use href="#warehouse-shelf" transform="translate(460 140) rotate(0)"/><use href="#warehouse-stock" transform="translate(460 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(483 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(437 151) rotate(0)"/><use href="#warehouse-stock" transform="translate(483 151) rotate(0)"/><use href="#warehouse-shelf" transform="translate(540 140) rotate(0)"/><use href="#warehouse-stock" transform="translate(517 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(563 127) rotate(0)"/><use href="#warehouse-stock" transform="translate(517 151) rotate(0)"/><use href="#warehouse-stock" transform="translate(563 151) rotate(0)"/><use href="#warehouse-shelf" transform="translate(140 300) rotate(0)"/><use href="#warehouse-stock" transform="translate(117 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(163 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(117 311) rotate(0)"/><use href="#warehouse-stock" transform="translate(140 311) rotate(0)"/><use href="#warehouse-shelf" transform="translate(220 300) rotate(0)"/><use href="#warehouse-stock" transform="translate(197 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(220 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(197 311) rotate(0)"/><use href="#warehouse-stock" transform="translate(220 311) rotate(0)"/><use href="#warehouse-shelf" transform="translate(380 300) rotate(0)"/><use href="#warehouse-stock" transform="translate(357 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(380 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(403 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(380 311) rotate(0)"/><use href="#warehouse-stock" transform="translate(403 311) rotate(0)"/><use href="#warehouse-shelf" transform="translate(460 300) rotate(0)"/><use href="#warehouse-stock" transform="translate(460 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(483 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(460 311) rotate(0)"/><use href="#warehouse-stock" transform="translate(483 311) rotate(0)"/><use href="#warehouse-shelf" transform="translate(540 300) rotate(0)"/><use href="#warehouse-stock" transform="translate(540 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(563 287) rotate(0)"/><use href="#warehouse-stock" transform="translate(517 311) rotate(0)"/><use href="#warehouse-stock" transform="translate(563 311) rotate(0)"/><use href="#warehouse-pickup" transform="translate(140 220) rotate(0)"/><use href="#warehouse-dock" transform="translate(540 220) rotate(0)"/><use href="#warehouse-pickup" transform="translate(380 220) rotate(0)"/><use href="#warehouse-dock" transform="translate(60 220) rotate(0)"/><use href="#warehouse-pickup" transform="translate(220 220) rotate(0)"/><use href="#warehouse-dock" transform="translate(620 60) rotate(0)"/><use href="#warehouse-pickup" transform="translate(540 60) rotate(0)"/><use href="#warehouse-dock" transform="translate(60 60) rotate(0)"/><use href="#warehouse-pickup" transform="translate(540 380) rotate(0)"/><use href="#warehouse-dock" transform="translate(60 380) rotate(0)"/><use href="#warehouse-pickup" transform="translate(140 380) rotate(0)"/><use href="#warehouse-dock" transform="translate(620 380) rotate(0)"/><g data-motion=""><use data-object="package-a1" href="#warehouse-carton" transform="translate(140 220) rotate(0)"/><use data-object="due-package-a2" href="#warehouse-due" transform="translate(380 220) rotate(0)"/><use data-object="due-package-b2" href="#warehouse-due" transform="translate(540 60) rotate(0)"/><use data-object="package-c1" href="#warehouse-carton" transform="translate(540 380) rotate(0)"/><use data-object="due-package-c2" href="#warehouse-due" transform="translate(140 380) rotate(0)"/><use data-object="robot-a" href="#warehouse-robot-a" transform="translate(60 220) rotate(0)"/><use data-object="badge-robot-a" href="#warehouse-badge-robot-a" transform="translate(60 220) rotate(0)"/><use data-object="robot-b" href="#warehouse-robot-b" transform="translate(220 220) rotate(0)"/><use data-object="badge-robot-b" href="#warehouse-badge-robot-b" transform="translate(220 220) rotate(0)"/><use data-object="robot-c" href="#warehouse-robot-c" transform="translate(620 380) rotate(180)"/><use data-object="badge-robot-c" href="#warehouse-badge-robot-c" transform="translate(620 380) rotate(0)"/><use data-object="package-b1" href="#warehouse-beside" transform="translate(196 198) rotate(0)"/></g></svg><strong data-score="">0 of 6 delivered</strong></div></div><div class="study-legend">Dashed bay: pickup. Blue bay: delivery. Faint box: arrives later. Pause mark: robot waits.</div><div class="study-rail" hidden><div class="study-lines" aria-hidden="true"></div><div role="slider" tabindex="0"></div><div role="slider" tabindex="0" hidden></div></div><div class="study-controls" hidden><button type="button" data-play="">Play</button><button type="button" data-step="">Step</button><span data-status="" role="status"></span></div></div><div class="study-tool"><p>Three robots and a floor. <a href="../examples/#warehouse">Run it yourself →</a></p><div data-part="0"><div class="awere-command copy"><span class="filename">Terminal</span><pre><code>awere run warehouse-setup</code></pre></div><p data-result="">Result: <strong>6 of 6 delivered</strong></p></div><div data-part="1"><div class="awere-file"><span class="filename">drafts/robot-waits.json</span><pre><code>"instance": "courier_b",
+"set": {
+<mark>  "mode": "wait"</mark>
+}</code></pre></div><div class="awere-command copy"><span class="filename">Terminal</span><pre><code>awere derive warehouse-setup cp-1-1 <span>-c robot-waits</span></code></pre></div><p data-result="">Result: <strong>2 of 6 delivered</strong></p></div></div><details class="study-details"><summary>All commands and fingerprints</summary><div class="awere-command copy"><span class="filename">Terminal</span><pre><code>awere-sdk example warehouse my-warehouse
+cd my-warehouse
+awere-sdk pack warehouse
+awere install warehouse/build/
+awere run warehouse-setup
+awere read checkpoints warehouse-setup --json
+awere read trajectory warehouse-setup --digest --json
+awere restore warehouse-setup cp-1-1
+awere read trajectory warehouse-setup --digest --json
+awere derive warehouse-setup cp-1-1 -c robot-waits
+awere read trajectory robot-waits --digest --json</code></pre></div><div class="awere-file copy"><span class="filename">Change set</span><pre><code>{
+  &quot;changes&quot;: [
+    {
+      &quot;instance&quot;: &quot;courier_b&quot;,
+      &quot;kind&quot;: &quot;set_config&quot;,
+      &quot;set&quot;: {
+        &quot;mode&quot;: &quot;wait&quot;
+      }
+    }
+  ],
+  &quot;format&quot;: &quot;awere.change-set&quot;,
+  &quot;version&quot;: 1
+}</code></pre></div><p>Trajectory digests · 2026-12-20</p><div>Original <code>sha256:cb81f567c0144878a241c729f6def422e7a84ab4e50cf0edca62e354340ed06c</code></div><div>Restored <code>sha256:cb81f567c0144878a241c729f6def422e7a84ab4e50cf0edca62e354340ed06c</code></div><div>Changed <code>sha256:fe2a47a2e8b1c21c5cc4ceb71b054cbfb7866684731fb7955469fa03b17215e7</code></div></details></section></div><div data-tab="Meeting"><section class="study-player" data-example="meeting" data-prefix="meeting-" aria-label="Meeting study"><div class="study-stage"><div class="study-heading"><strong>Will they agree on a day?</strong><span data-counter=""></span></div><div class="study-pictures"><div class="study-view"><span class="study-track">Original</span><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1 s. Ana: How about Monday? Ana proposes Monday. Ana: Tuesday busy. Ben: Wednesday busy, Thursday busy. Chloe: Monday busy." viewBox="0 0 440 322" font-family="var(--brand-font-text, sans-serif)" font-weight="bold" fill="currentColor"><defs><clipPath id="meeting-chat-window"><rect x="2" y="31" width="436" height="173"/></clipPath><g id="meeting-ana" transform="scale(1.8)" stroke="#12151c" stroke-width="3">  <rect x="-36" y="-48" width="72" height="86" rx="32" fill="#392923"/>  <circle cx="-24" cy="-36" r="15" fill="#392923"/>  <path fill="#1e9fe3" d="M-47 46Q-46 12 0 12T47 46Z"/>  <path fill="#d99264" d="M-11 5v13q11 17 22 0V5z"/>  <path fill="#edb387" d="M-26-16Q-7-18 2-36Q9-19 26-18V-8A26 26 0 0 1-26-8Z"/>  <use href="#meeting-face"/>  <path stroke="#f6f4ef" d="M-17 20q17 24 34 0" fill="none"/></g><g id="meeting-ben" transform="scale(1.8)" stroke="#12151c" stroke-width="3">  <path fill="#e7a35b" d="M-47 46Q-46 12 0 12T47 46Z"/>  <path fill="#95593d" d="M-11 6v14l11 9 11-9V6Z"/>  <rect x="-27" y="-42" width="54" height="62" rx="25" fill="#b77650"/>  <path d="M-29-14Q-42-43-25-44Q-22-59-7-51Q5-60 12-51Q38-52 29-20L21-28Q0-17-19-29Z" fill="#222937"/>  <use href="#meeting-face"/>  <path fill="none" stroke-width="2.5" d="M-4-10h8m-8 0a9 9 0 1 1-18 0a9 9 0 1 1 18 0m26 0a9 9 0 1 1-18 0a9 9 0 1 1 18 0"/>  <path d="m-20 18 8 15 12-4 12 4 8-15" fill="#f6f4ef" stroke-width="2"/></g><g id="meeting-chloe" transform="scale(1.8)" stroke="#12151c" stroke-width="3">  <path d="M-34 25Q-50-47-6-48Q40-54 39 28Z" fill="#753f2e"/>  <path fill="#5bc2e7" d="M-47 46Q-46 12 0 12T47 46Z"/>  <path fill="#e4a77d" d="M-11 5v13q11 17 22 0V5z"/>  <path fill="#f4cba3" d="M-26-16Q-9-18-8-35Q4-20 26-20V-8A26 26 0 0 1-26-8Z"/>  <use href="#meeting-face"/>  <circle cx="-27" cy="4" r="4" fill="#e7a35b" stroke-width="2"/>  <circle cx="27" cy="4" r="4" fill="#e7a35b" stroke-width="2"/></g><g id="meeting-face" fill="#12151c" stroke="none">  <circle cx="-12" cy="-10" r="3"/><circle cx="12" cy="-10" r="3"/>  <path d="M-6 3q6 6 12 0" fill="none" stroke="#12151c" stroke-width="2.6" stroke-linecap="round"/></g><g id="meeting-busy"><path d="M-7-7 7 7M7-7-7 7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></g><g id="meeting-memory"><circle r="9" stroke="currentColor" stroke-width="2" fill="#e7a35b"/><path stroke="#12151c" stroke-width="3" d="M-6 0H6"/></g><g id="meeting-proposal"><rect x="-25" y="-12" width="50" height="24" rx="5" fill="#5bc2e7"/><circle r="5" fill="#12151c"/></g><g id="meeting-day-focus"><rect x="-26" y="-13" width="52" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/></g><g id="meeting-line-0-0"><use href="#meeting-ana" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ana</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">1 s</text><text x="58" y="41" font-weight="normal" font-size="16">How about Monday?</text></g><g id="meeting-line-0-1"><use href="#meeting-ben" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ben</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">2 s</text><text x="58" y="41" font-weight="normal" font-size="16">Monday works for me.</text></g><g id="meeting-line-0-2"><use href="#meeting-chloe" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Chloe</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">3 s</text><text x="58" y="41" font-weight="normal" font-size="16">I can&#x27;t do Monday. How about Tuesday?</text></g><g id="meeting-line-0-3"><use href="#meeting-ana" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ana</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">4 s</text><text x="58" y="41" font-weight="normal" font-size="16">I can&#x27;t do Tuesday. How about Wednesday?</text></g><g id="meeting-line-0-4"><use href="#meeting-ben" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ben</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">5 s</text><text x="58" y="41" font-weight="normal" font-size="16">I can&#x27;t do Wednesday. How about Friday?</text></g><g id="meeting-line-0-5"><use href="#meeting-chloe" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Chloe</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">6 s</text><text x="58" y="41" font-weight="normal" font-size="16">Friday works for me.</text></g><g id="meeting-line-0-6"><use href="#meeting-ana" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ana</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">7 s</text><text x="58" y="41" font-weight="normal" font-size="16">Friday works for me.</text></g><g id="meeting-line-1-0"><use href="#meeting-ana" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ana</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">1 s</text><text x="58" y="41" font-weight="normal" font-size="16">How about Monday?</text></g><g id="meeting-line-1-1"><use href="#meeting-ben" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ben</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">2 s</text><text x="58" y="41" font-weight="normal" font-size="16">Monday works for me.</text></g><g id="meeting-line-1-2"><use href="#meeting-chloe" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Chloe</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">3 s</text><text x="58" y="41" font-weight="normal" font-size="16">I can&#x27;t do Monday. How about Tuesday?</text></g><g id="meeting-line-1-3"><use href="#meeting-ana" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ana</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">4 s</text><text x="58" y="41" font-weight="normal" font-size="16">I can&#x27;t do Tuesday. How about Wednesday?</text></g><g id="meeting-line-1-4"><use href="#meeting-ben" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="var(--md-typeset-a-color)" stroke-width="2"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ben</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">5 s</text><text x="58" y="41" font-weight="normal" font-size="16">I can&#x27;t do Wednesday. How about Monday?</text></g><g id="meeting-line-1-5"><use href="#meeting-chloe" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Chloe</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">6 s</text><text x="58" y="41" font-weight="normal" font-size="16">I can&#x27;t do Monday. How about Thursday?</text></g><g id="meeting-line-1-6"><use href="#meeting-ana" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ana</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">7 s</text><text x="58" y="41" font-weight="normal" font-size="16">Thursday works for me.</text></g><g id="meeting-line-1-7"><use href="#meeting-ben" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ben</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">8 s</text><text x="58" y="41" font-weight="normal" font-size="16">I can&#x27;t do Thursday. How about Monday?</text></g><g id="meeting-line-1-8"><use href="#meeting-chloe" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Chloe</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">9 s</text><text x="58" y="41" font-weight="normal" font-size="16">I can&#x27;t do Monday. How about Friday?</text></g><g id="meeting-line-1-9"><use href="#meeting-ana" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ana</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">10 s</text><text x="58" y="41" font-weight="normal" font-size="16">Friday works for me.</text></g><g id="meeting-line-1-10"><use href="#meeting-ben" transform="translate(22 26) scale(.21)"/><path d="M56 1H414Q425 1 425 12V40Q425 51 414 51H56Q46 51 46 41V10L40 1Z" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".14"/><text x="58" y="19" font-size="15" fill="var(--md-typeset-a-color)">Ben</text><text x="411" y="19" font-size="14" font-weight="normal" text-anchor="end">11 s</text><text x="58" y="41" font-weight="normal" font-size="16">Friday works for me.</text></g></defs><rect x="1" y="1" width="438" height="204" rx="10" fill="var(--md-default-bg-color)" stroke="currentColor" stroke-opacity=".28"/><path d="M2 30H438V195Q438 204 429 204H11Q2 204 2 195Z" opacity=".07"/><path d="M1 30H439" stroke="currentColor" stroke-opacity=".18"/><text x="13" y="21" font-size="16">Meeting</text><g fill="currentColor" font-weight="normal"><text x="426" y="21" text-anchor="end" font-size="15">Ana · Ben · Chloe</text><text x="132" y="225" text-anchor="middle" font-size="15" fill="currentColor">Mon</text><text x="197" y="225" text-anchor="middle" font-size="15" fill="currentColor">Tue</text><text x="262" y="225" text-anchor="middle" font-size="15" fill="currentColor">Wed</text><text x="327" y="225" text-anchor="middle" font-size="15" fill="currentColor">Thu</text><text x="392" y="225" text-anchor="middle" font-size="15" fill="currentColor">Fri</text><text x="55" y="251" text-anchor="middle" font-size="16" fill="currentColor">Ana</text><rect x="107" y="233" width="50" height="24" rx="5" opacity=".065"/><rect x="172" y="233" width="50" height="24" rx="5" opacity=".065"/><rect x="237" y="233" width="50" height="24" rx="5" opacity=".065"/><rect x="302" y="233" width="50" height="24" rx="5" opacity=".065"/><rect x="367" y="233" width="50" height="24" rx="5" opacity=".065"/><text x="55" y="281" text-anchor="middle" font-size="16" fill="currentColor">Ben</text><rect x="107" y="263" width="50" height="24" rx="5" opacity=".065"/><rect x="172" y="263" width="50" height="24" rx="5" opacity=".065"/><rect x="237" y="263" width="50" height="24" rx="5" opacity=".065"/><rect x="302" y="263" width="50" height="24" rx="5" opacity=".065"/><rect x="367" y="263" width="50" height="24" rx="5" opacity=".065"/><text x="55" y="311" text-anchor="middle" font-size="16" fill="currentColor">Chloe</text><rect x="107" y="293" width="50" height="24" rx="5" opacity=".065"/><rect x="172" y="293" width="50" height="24" rx="5" opacity=".065"/><rect x="237" y="293" width="50" height="24" rx="5" opacity=".065"/><rect x="302" y="293" width="50" height="24" rx="5" opacity=".065"/><rect x="367" y="293" width="50" height="24" rx="5" opacity=".065"/></g><g data-chat="" clip-path="url(#meeting-chat-window)"><use data-object="message-0" href="#meeting-line-0-0" transform="translate(5 35) rotate(0)"/></g><g data-motion=""><use data-object="proposed" href="#meeting-proposal" transform="translate(132 245) rotate(0)"/><use data-object="ana-1" href="#meeting-busy" transform="translate(197 245) rotate(0)"/><use data-object="ben-2" href="#meeting-busy" transform="translate(262 275) rotate(0)"/><use data-object="ben-3" href="#meeting-busy" transform="translate(327 275) rotate(0)"/><use data-object="chloe-0" href="#meeting-busy" transform="translate(132 305) rotate(0)"/></g></svg><strong data-score="">Ana proposes Monday</strong></div></div><div class="study-legend">× busy · − remembered objection · ● proposed day</div><div class="study-rail" hidden><div class="study-lines" aria-hidden="true"></div><div role="slider" tabindex="0"></div><div role="slider" tabindex="0" hidden></div></div><div class="study-controls" hidden><button type="button" data-play="">Play</button><button type="button" data-step="">Step</button><span data-status="" role="status"></span></div></div><div class="study-tool"><p>Three attendees and a room. <a href="../examples/#meeting">Run it yourself →</a> <a href="../tutorial/run-a-study/">Start the tutorial →</a></p><div data-part="0"><div class="awere-command copy"><span class="filename">Terminal</span><pre><code>awere run meeting-setup</code></pre></div><p data-result="">Result: <strong>Friday in 7 messages</strong></p></div><div data-part="1"><div class="awere-file"><span class="filename">drafts/ben-forgets.json</span><pre><code>"instance": "ben",
+"set": {
+<mark>  "memory": 1</mark>
+}</code></pre></div><div class="awere-command copy"><span class="filename">Terminal</span><pre><code>awere derive meeting-setup cp-1-1 <span>-c ben-forgets</span></code></pre></div><p data-result="">Result: <strong>Friday in 11 messages</strong></p></div></div><details class="study-details"><summary>All commands and fingerprints</summary><div class="awere-command copy"><span class="filename">Terminal</span><pre><code>awere-sdk example meeting my-meeting
+cd my-meeting
+awere-sdk pack meeting
+awere install meeting/build/
+awere run meeting-setup
+awere read checkpoints meeting-setup --json
+awere read trajectory meeting-setup --digest --json
+awere restore meeting-setup cp-1-1
+awere read trajectory meeting-setup --digest --json
+awere derive meeting-setup cp-1-1 -c ben-forgets
+awere read trajectory ben-forgets --digest --json</code></pre></div><div class="awere-file copy"><span class="filename">Change set</span><pre><code>{
+  &quot;changes&quot;: [
+    {
+      &quot;instance&quot;: &quot;ben&quot;,
+      &quot;kind&quot;: &quot;set_config&quot;,
+      &quot;set&quot;: {
+        &quot;memory&quot;: 1
+      }
+    }
+  ],
+  &quot;format&quot;: &quot;awere.change-set&quot;,
+  &quot;version&quot;: 1
+}</code></pre></div><p>Trajectory digests · 2026-12-20</p><div>Original <code>sha256:6ede308c51f57fb769514b061b53f17260c194fd64690c5af4c2d30ba3450477</code></div><div>Restored <code>sha256:6ede308c51f57fb769514b061b53f17260c194fd64690c5af4c2d30ba3450477</code></div><div>Changed <code>sha256:f1180077f18e4cfd62d88b9bab98a72896896eca742e0c3b3148c8adb18d5ac8</code></div></details></section></div><div data-tab="Chess"><section class="study-player" data-example="chess" data-prefix="chess-" aria-label="Chess study"><div class="study-stage"><div class="study-heading"><strong>Can White find mate?</strong><span data-counter=""></span></div><div class="study-pictures"><div class="study-view"><span class="study-track">Original</span><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Turn 1. White plays g5–f7. White knight f7, queen d5, pawn d4, pawn c3, pawn a2, pawn b2, pawn g2, pawn h2, rook a1, rook f1, king g1. Black rook a8, rook e8, king h8, pawn a7, pawn b7, pawn c7, pawn g7, pawn h7, knight c6" viewBox="0 0 410 410" font-family="var(--brand-font-text, sans-serif)" font-weight="bold" fill="currentColor"><defs><g id="chess-piece-db"><g style="opacity:1;fill:none; fill-rule:evenodd; fill-opacity:1;stroke:#000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.6)"><g style="fill:#000; stroke:#000; stroke-linecap:butt;"><path d="M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.65,38.99 6.68,38.97 6,38 C 7.35,36.54 9,36 9,36 z"/><path d="M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z"/><path d="M 25 8 A 2.5 2.5 0 1 1 20,8 A 2.5 2.5 0 1 1 25 8 z"/></g><path d="M 17.5,26 L 27.5,26 M 15,30 L 30,30 M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18" style="fill:none; stroke:#fff; stroke-linejoin:miter;"/></g></g><g id="chess-piece-lb"><g style="opacity:1;fill:none; fill-rule:evenodd; fill-opacity:1;stroke:#000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.6)"><g style="fill:#fff; stroke:#000; stroke-linecap:butt;"><path d="M 9,36 C 12.39,35.03 19.11,36.43 22.5,34 C 25.89,36.43 32.61,35.03 36,36 C 36,36 37.65,36.54 39,38 C 38.32,38.97 37.35,38.99 36,38.5 C 32.61,37.53 25.89,38.96 22.5,37.5 C 19.11,38.96 12.39,37.53 9,38.5 C 7.65,38.99 6.68,38.97 6,38 C 7.35,36.54 9,36 9,36 z"/><path d="M 15,32 C 17.5,34.5 27.5,34.5 30,32 C 30.5,30.5 30,30 30,30 C 30,27.5 27.5,26 27.5,26 C 33,24.5 33.5,14.5 22.5,10.5 C 11.5,14.5 12,24.5 17.5,26 C 17.5,26 15,27.5 15,30 C 15,30 14.5,30.5 15,32 z"/><path d="M 25 8 A 2.5 2.5 0 1 1 20,8 A 2.5 2.5 0 1 1 25 8 z"/></g><path d="M 17.5,26 L 27.5,26 M 15,30 L 30,30 M 22.5,15.5 L 22.5,20.5 M 20,18 L 25,18" style="fill:none; stroke:#000; stroke-linejoin:miter;"/></g></g><g id="chess-piece-dk"><g style="fill:none; fill-opacity:1;fill-rule:evenodd; stroke:#000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"><path d="M 22.5,11.63 L 22.5,6" style="fill:none; stroke:#000; stroke-linejoin:miter;"/><path d="M 22.5,25 C 22.5,25 27,17.5 25.5,14.5 C 25.5,14.5 24.5,12 22.5,12 C 20.5,12 19.5,14.5 19.5,14.5 C 18,17.5 22.5,25 22.5,25" style="fill:#000;fill-opacity:1;stroke-linecap:butt; stroke-linejoin:miter;"/><path d="M 12.5,37 C 18,40.5 27,40.5 32.5,37 L 32.5,30 C 32.5,30 41.5,25.5 38.5,19.5 C 34.5,13 25,16 22.5,23.5 L 22.5,27 L 22.5,23.5 C 20,16 10.5,13 6.5,19.5 C 3.5,25.5 12.5,30 12.5,30 L 12.5,37" style="fill:#000; stroke:#000;"/><path d="M 20,8 L 25,8" style="fill:none; stroke:#000; stroke-linejoin:miter;"/><path d="M 32,29.5 C 32,29.5 40.5,25.5 38.03,19.85 C 34.15,14 25,18 22.5,24.5 L 22.5,26.6 L 22.5,24.5 C 20,18 10.85,14 6.97,19.85 C 4.5,25.5 13,29.5 13,29.5" style="fill:none; stroke:#fff;"/><path d="M 12.5,30 C 18,27 27,27 32.5,30 M 12.5,33.5 C 18,30.5 27,30.5 32.5,33.5 M 12.5,37 C 18,34 27,34 32.5,37" style="fill:none; stroke:#fff;"/></g></g><g id="chess-piece-lk"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linejoin="miter" d="M22.5 11.63V6M20 8h5"/><path fill="#fff" stroke-linecap="butt" stroke-linejoin="miter" d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path fill="#fff" d="M12.5 37c5.5 3.5 14.5 3.5 20 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-2.5-7.5-12-10.5-16-4-3 6 6 10.5 6 10.5v7"/><path d="M12.5 30c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0m-20 3.5c5.5-3 14.5-3 20 0"/></g></g><g id="chess-piece-dn"><g style="opacity:1;fill:none; fill-opacity:1;fill-rule:evenodd; stroke:#000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" style="fill:#000; stroke:#000;" /><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" style="fill:#000; stroke:#000;" /><path d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z" style="fill:#fff; stroke:#fff;" /><path d="M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" style="fill:#fff; stroke:#fff;" /><path d="M 24.55,10.4 L 24.1,11.85 L 24.6,12 C 27.75,13 30.25,14.49 32.5,18.75 C 34.75,23.01 35.75,29.06 35.25,39 L 35.2,39.5 L 37.45,39.5 L 37.5,39 C 38,28.94 36.62,22.15 34.25,17.66 C 31.88,13.17 28.46,11.02 25.06,10.5 L 24.55,10.4 z " style="fill:#fff; stroke:none;" /></g></g><g id="chess-piece-ln"><g style="opacity:1;fill:none; fill-opacity:1;fill-rule:evenodd; stroke:#000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" style="fill:#fff; stroke:#000;" /><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" style="fill:#fff; stroke:#000;" /><path d="M 9.5 25.5 A 0.5 0.5 0 1 1 8.5,25.5 A 0.5 0.5 0 1 1 9.5 25.5 z" style="fill:#000; stroke:#000;" /><path d="M 15 15.5 A 0.5 1.5 0 1 1 14,15.5 A 0.5 1.5 0 1 1 15 15.5 z" transform="matrix(0.866,0.5,-0.5,0.866,9.693,-5.173)" style="fill:#000; stroke:#000;" /></g></g><g id="chess-piece-dp"><path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1;fill:#000; fill-opacity:1;fill-rule:nonzero; stroke:#000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/></g><g id="chess-piece-lp"><path d="m 22.5,9 c -2.21,0 -4,1.79 -4,4 0,0.89 0.29,1.71 0.78,2.38 C 17.33,16.5 16,18.59 16,21 c 0,2.03 0.94,3.84 2.41,5.03 C 15.41,27.09 11,31.58 11,39.5 H 34 C 34,31.58 29.59,27.09 26.59,26.03 28.06,24.84 29,23.03 29,21 29,18.59 27.67,16.5 25.72,15.38 26.21,14.71 26.5,13.89 26.5,13 c 0,-2.21 -1.79,-4 -4,-4 z" style="opacity:1;fill:#fff; fill-opacity:1;fill-rule:nonzero; stroke:#000; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:miter; stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;"/></g><g id="chess-piece-dq"><g style="fill:#000;stroke:#000;stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round"><path d="M 9,26 C 17.5,24.5 30,24.5 36,26 L 38.5,13.5 L 31,25 L 30.7,10.9 L 25.5,24.5 L 22.5,10 L 19.5,24.5 L 14.3,10.9 L 14,25 L 6.5,13.5 L 9,26 z" style="stroke-linecap:butt;fill:#000" /><path d="m 9,26 c 0,2 1.5,2 2.5,4 1,1.5 1,1 0.5,3.5 -1.5,1 -1,2.5 -1,2.5 -1.5,1.5 0,2.5 0,2.5 6.5,1 16.5,1 23,0 0,0 1.5,-1 0,-2.5 0,0 0.5,-1.5 -1,-2.5 -0.5,-2.5 -0.5,-2 0.5,-3.5 1,-2 2.5,-2 2.5,-4 -8.5,-1.5 -18.5,-1.5 -27,0 z" /><path d="M 11.5,30 C 15,29 30,29 33.5,30" /><path d="m 12,33.5 c 6,-1 15,-1 21,0" /><circle cx="6" cy="12" r="2" /><circle cx="14" cy="9" r="2" /><circle cx="22.5" cy="8" r="2" /><circle cx="31" cy="9" r="2" /><circle cx="39" cy="12" r="2" /><path d="M 11,38.5 A 35,35 1 0 0 34,38.5" style="fill:none; stroke:#000;stroke-linecap:butt;" /><g style="fill:none; stroke:#fff;"><path d="M 11,29 A 35,35 1 0 1 34,29" /><path d="M 12.5,31.5 L 32.5,31.5" /><path d="M 11.5,34.5 A 35,35 1 0 0 33.5,34.5" /><path d="M 10.5,37.5 A 35,35 1 0 0 34.5,37.5" /></g></g></g><g id="chess-piece-lq"><g style="fill:#fff;stroke:#000;stroke-width:1.5;stroke-linejoin:round"><path d="M 9,26 C 17.5,24.5 30,24.5 36,26 L 38.5,13.5 L 31,25 L 30.7,10.9 L 25.5,24.5 L 22.5,10 L 19.5,24.5 L 14.3,10.9 L 14,25 L 6.5,13.5 L 9,26 z"/><path d="M 9,26 C 9,28 10.5,28 11.5,30 C 12.5,31.5 12.5,31 12,33.5 C 10.5,34.5 11,36 11,36 C 9.5,37.5 11,38.5 11,38.5 C 17.5,39.5 27.5,39.5 34,38.5 C 34,38.5 35.5,37.5 34,36 C 34,36 34.5,34.5 33,33.5 C 32.5,31 32.5,31.5 33.5,30 C 34.5,28 36,28 36,26 C 27.5,24.5 17.5,24.5 9,26 z"/><path d="M 11.5,30 C 15,29 30,29 33.5,30" style="fill:none"/><path d="M 12,33.5 C 18,32.5 27,32.5 33,33.5" style="fill:none"/><circle cx="6" cy="12" r="2" /><circle cx="14" cy="9" r="2" /><circle cx="22.5" cy="8" r="2" /><circle cx="31" cy="9" r="2" /><circle cx="39" cy="12" r="2" /></g></g><g id="chess-piece-dr"><g style="opacity:1;fill:#000; fill-opacity:1;fill-rule:evenodd; stroke:#000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)"><path d="M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z " style="stroke-linecap:butt;" /><path d="M 12.5,32 L 14,29.5 L 31,29.5 L 32.5,32 L 12.5,32 z " style="stroke-linecap:butt;" /><path d="M 12,36 L 12,32 L 33,32 L 33,36 L 12,36 z " style="stroke-linecap:butt;" /><path d="M 14,29.5 L 14,16.5 L 31,16.5 L 31,29.5 L 14,29.5 z " style="stroke-linecap:butt;stroke-linejoin:miter;" /><path d="M 14,16.5 L 11,14 L 34,14 L 31,16.5 L 14,16.5 z " style="stroke-linecap:butt;" /><path d="M 11,14 L 11,9 L 15,9 L 15,11 L 20,11 L 20,9 L 25,9 L 25,11 L 30,11 L 30,9 L 34,9 L 34,14 L 11,14 z " style="stroke-linecap:butt;" /><path d="M 12,35.5 L 33,35.5 L 33,35.5" style="fill:none; stroke:#fff; stroke-width:1; stroke-linejoin:miter;" /><path d="M 13,31.5 L 32,31.5" style="fill:none; stroke:#fff; stroke-width:1; stroke-linejoin:miter;" /><path d="M 14,29.5 L 31,29.5" style="fill:none; stroke:#fff; stroke-width:1; stroke-linejoin:miter;" /><path d="M 14,16.5 L 31,16.5" style="fill:none; stroke:#fff; stroke-width:1; stroke-linejoin:miter;" /><path d="M 11,14 L 34,14" style="fill:none; stroke:#fff; stroke-width:1; stroke-linejoin:miter;" /></g></g><g id="chess-piece-lr"><g style="opacity:1;fill:#fff; fill-opacity:1;fill-rule:evenodd; stroke:#000; stroke-width:1.5; stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4; stroke-dasharray:none; stroke-opacity:1;" transform="translate(0,0.3)"><path d="M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z " style="stroke-linecap:butt;" /><path d="M 12,36 L 12,32 L 33,32 L 33,36 L 12,36 z " style="stroke-linecap:butt;" /><path d="M 11,14 L 11,9 L 15,9 L 15,11 L 20,11 L 20,9 L 25,9 L 25,11 L 30,11 L 30,9 L 34,9 L 34,14" style="stroke-linecap:butt;" /><path d="M 34,14 L 31,17 L 14,17 L 11,14" /><path d="M 31,17 L 31,29.5 L 14,29.5 L 14,17" style="stroke-linecap:butt; stroke-linejoin:miter;" /><path d="M 31,29.5 L 32.5,32 L 12.5,32 L 14,29.5" /><path d="M 11,14 L 34,14" style="fill:none; stroke:#000; stroke-linejoin:miter;" /></g></g><g id="chess-from"><rect width="45" height="45" fill="#ffd292"/></g><g id="chess-to"><rect width="45" height="45" fill="#e7a35b"/></g><g id="chess-mate"><rect width="45" height="45" fill="#5bc2e7"/><path d="M2 3h41v39H2Z" fill="none" stroke="#0b5a88" stroke-width="3"/></g><g id="chess-square"><rect x="0" y="0" width="45" height="45" stroke="#12151c" stroke-width="3" stroke-dasharray="6 3" fill="none"/></g></defs><text x="47" y="403" text-anchor="middle" font-size="18" fill="currentColor">a</text><text x="12" y="54" text-anchor="middle" font-size="18" fill="currentColor">8</text><rect x="25" y="25" width="45" height="45" fill="#e9e9de"/><rect x="70" y="25" width="45" height="45" fill="#71a6be"/><rect x="115" y="25" width="45" height="45" fill="#e9e9de"/><rect x="160" y="25" width="45" height="45" fill="#71a6be"/><rect x="205" y="25" width="45" height="45" fill="#e9e9de"/><rect x="250" y="25" width="45" height="45" fill="#71a6be"/><rect x="295" y="25" width="45" height="45" fill="#e9e9de"/><rect x="340" y="25" width="45" height="45" fill="#71a6be"/><text x="92" y="403" text-anchor="middle" font-size="18" fill="currentColor">b</text><text x="12" y="99" text-anchor="middle" font-size="18" fill="currentColor">7</text><rect x="25" y="70" width="45" height="45" fill="#71a6be"/><rect x="70" y="70" width="45" height="45" fill="#e9e9de"/><rect x="115" y="70" width="45" height="45" fill="#71a6be"/><rect x="160" y="70" width="45" height="45" fill="#e9e9de"/><rect x="205" y="70" width="45" height="45" fill="#71a6be"/><rect x="250" y="70" width="45" height="45" fill="#e9e9de"/><rect x="295" y="70" width="45" height="45" fill="#71a6be"/><rect x="340" y="70" width="45" height="45" fill="#e9e9de"/><text x="137" y="403" text-anchor="middle" font-size="18" fill="currentColor">c</text><text x="12" y="144" text-anchor="middle" font-size="18" fill="currentColor">6</text><rect x="25" y="115" width="45" height="45" fill="#e9e9de"/><rect x="70" y="115" width="45" height="45" fill="#71a6be"/><rect x="115" y="115" width="45" height="45" fill="#e9e9de"/><rect x="160" y="115" width="45" height="45" fill="#71a6be"/><rect x="205" y="115" width="45" height="45" fill="#e9e9de"/><rect x="250" y="115" width="45" height="45" fill="#71a6be"/><rect x="295" y="115" width="45" height="45" fill="#e9e9de"/><rect x="340" y="115" width="45" height="45" fill="#71a6be"/><text x="182" y="403" text-anchor="middle" font-size="18" fill="currentColor">d</text><text x="12" y="189" text-anchor="middle" font-size="18" fill="currentColor">5</text><rect x="25" y="160" width="45" height="45" fill="#71a6be"/><rect x="70" y="160" width="45" height="45" fill="#e9e9de"/><rect x="115" y="160" width="45" height="45" fill="#71a6be"/><rect x="160" y="160" width="45" height="45" fill="#e9e9de"/><rect x="205" y="160" width="45" height="45" fill="#71a6be"/><rect x="250" y="160" width="45" height="45" fill="#e9e9de"/><rect x="295" y="160" width="45" height="45" fill="#71a6be"/><rect x="340" y="160" width="45" height="45" fill="#e9e9de"/><text x="227" y="403" text-anchor="middle" font-size="18" fill="currentColor">e</text><text x="12" y="234" text-anchor="middle" font-size="18" fill="currentColor">4</text><rect x="25" y="205" width="45" height="45" fill="#e9e9de"/><rect x="70" y="205" width="45" height="45" fill="#71a6be"/><rect x="115" y="205" width="45" height="45" fill="#e9e9de"/><rect x="160" y="205" width="45" height="45" fill="#71a6be"/><rect x="205" y="205" width="45" height="45" fill="#e9e9de"/><rect x="250" y="205" width="45" height="45" fill="#71a6be"/><rect x="295" y="205" width="45" height="45" fill="#e9e9de"/><rect x="340" y="205" width="45" height="45" fill="#71a6be"/><text x="272" y="403" text-anchor="middle" font-size="18" fill="currentColor">f</text><text x="12" y="279" text-anchor="middle" font-size="18" fill="currentColor">3</text><rect x="25" y="250" width="45" height="45" fill="#71a6be"/><rect x="70" y="250" width="45" height="45" fill="#e9e9de"/><rect x="115" y="250" width="45" height="45" fill="#71a6be"/><rect x="160" y="250" width="45" height="45" fill="#e9e9de"/><rect x="205" y="250" width="45" height="45" fill="#71a6be"/><rect x="250" y="250" width="45" height="45" fill="#e9e9de"/><rect x="295" y="250" width="45" height="45" fill="#71a6be"/><rect x="340" y="250" width="45" height="45" fill="#e9e9de"/><text x="317" y="403" text-anchor="middle" font-size="18" fill="currentColor">g</text><text x="12" y="324" text-anchor="middle" font-size="18" fill="currentColor">2</text><rect x="25" y="295" width="45" height="45" fill="#e9e9de"/><rect x="70" y="295" width="45" height="45" fill="#71a6be"/><rect x="115" y="295" width="45" height="45" fill="#e9e9de"/><rect x="160" y="295" width="45" height="45" fill="#71a6be"/><rect x="205" y="295" width="45" height="45" fill="#e9e9de"/><rect x="250" y="295" width="45" height="45" fill="#71a6be"/><rect x="295" y="295" width="45" height="45" fill="#e9e9de"/><rect x="340" y="295" width="45" height="45" fill="#71a6be"/><text x="362" y="403" text-anchor="middle" font-size="18" fill="currentColor">h</text><text x="12" y="369" text-anchor="middle" font-size="18" fill="currentColor">1</text><rect x="25" y="340" width="45" height="45" fill="#71a6be"/><rect x="70" y="340" width="45" height="45" fill="#e9e9de"/><rect x="115" y="340" width="45" height="45" fill="#71a6be"/><rect x="160" y="340" width="45" height="45" fill="#e9e9de"/><rect x="205" y="340" width="45" height="45" fill="#71a6be"/><rect x="250" y="340" width="45" height="45" fill="#e9e9de"/><rect x="295" y="340" width="45" height="45" fill="#71a6be"/><rect x="340" y="340" width="45" height="45" fill="#e9e9de"/><g data-motion=""><use data-object="start" href="#chess-from" transform="translate(295 160) rotate(0)"/><use data-object="end" href="#chess-to" transform="translate(250 70) rotate(0)"/><use data-object="at-a8" href="#chess-piece-dr" transform="translate(25 25) rotate(0)"/><use data-object="at-e8" href="#chess-piece-dr" transform="translate(205 25) rotate(0)"/><use data-object="at-h8" href="#chess-piece-dk" transform="translate(340 25) rotate(0)"/><use data-object="at-a7" href="#chess-piece-dp" transform="translate(25 70) rotate(0)"/><use data-object="at-b7" href="#chess-piece-dp" transform="translate(70 70) rotate(0)"/><use data-object="at-c7" href="#chess-piece-dp" transform="translate(115 70) rotate(0)"/><use data-object="at-g7" href="#chess-piece-dp" transform="translate(295 70) rotate(0)"/><use data-object="at-h7" href="#chess-piece-dp" transform="translate(340 70) rotate(0)"/><use data-object="at-c6" href="#chess-piece-dn" transform="translate(115 115) rotate(0)"/><use data-object="at-d5" href="#chess-piece-lq" transform="translate(160 160) rotate(0)"/><use data-object="at-d4" href="#chess-piece-lp" transform="translate(160 205) rotate(0)"/><use data-object="at-c3" href="#chess-piece-lp" transform="translate(115 250) rotate(0)"/><use data-object="at-a2" href="#chess-piece-lp" transform="translate(25 295) rotate(0)"/><use data-object="at-b2" href="#chess-piece-lp" transform="translate(70 295) rotate(0)"/><use data-object="at-g2" href="#chess-piece-lp" transform="translate(295 295) rotate(0)"/><use data-object="at-h2" href="#chess-piece-lp" transform="translate(340 295) rotate(0)"/><use data-object="at-a1" href="#chess-piece-lr" transform="translate(25 340) rotate(0)"/><use data-object="at-f1" href="#chess-piece-lr" transform="translate(250 340) rotate(0)"/><use data-object="at-g1" href="#chess-piece-lk" transform="translate(295 340) rotate(0)"/><use data-object="at-f7" href="#chess-piece-ln" transform="translate(250 70) rotate(0)"/></g></svg><strong data-score="">White plays g5–f7</strong></div></div><div class="study-legend">Amber marks the last move. Each player takes one turn at a time.</div><div class="study-rail" hidden><div class="study-lines" aria-hidden="true"></div><div role="slider" tabindex="0"></div><div role="slider" tabindex="0" hidden></div></div><div class="study-controls" hidden><button type="button" data-play="">Play</button><button type="button" data-step="">Step</button><span data-status="" role="status"></span></div></div><div class="study-tool"><p>Two players and a board. <a href="../examples/#chess">Run it yourself →</a></p><div data-part="0"><div class="awere-command copy"><span class="filename">Terminal</span><pre><code>awere run chess-setup</code></pre></div><p data-result="">Result: <strong>White wins by checkmate</strong></p></div><div data-part="1"><div class="awere-file"><span class="filename">drafts/first-move.json</span><pre><code>"instance": "white",
+"set": {
+<mark>  "strategy": "first"</mark>
+}</code></pre></div><div class="awere-command copy"><span class="filename">Terminal</span><pre><code>awere derive chess-setup cp-1-1 <span>-c first-move</span></code></pre></div><p data-result="">Result: <strong>Draw at the move limit</strong></p></div></div><details class="study-details"><summary>All commands and fingerprints</summary><div class="awere-command copy"><span class="filename">Terminal</span><pre><code>pip install python-chess
+awere-sdk example chess my-chess
+cd my-chess
+awere-sdk pack chess
+awere install chess/build/
+awere run chess-setup
+awere read checkpoints chess-setup --json
+awere read trajectory chess-setup --digest --json
+awere restore chess-setup cp-1-1
+awere read trajectory chess-setup --digest --json
+awere derive chess-setup cp-1-1 -c first-move
+awere read trajectory first-move --digest --json</code></pre></div><div class="awere-file copy"><span class="filename">Change set</span><pre><code>{
+  &quot;changes&quot;: [
+    {
+      &quot;instance&quot;: &quot;white&quot;,
+      &quot;kind&quot;: &quot;set_config&quot;,
+      &quot;set&quot;: {
+        &quot;strategy&quot;: &quot;first&quot;
+      }
+    }
+  ],
+  &quot;format&quot;: &quot;awere.change-set&quot;,
+  &quot;version&quot;: 1
+}</code></pre></div><p>Trajectory digests · 2026-12-20</p><div>Original <code>sha256:2904217228a7866d9ba69cd96ec335d28d87abe99db1523df837f5f720d31b4e</code></div><div>Restored <code>sha256:2904217228a7866d9ba69cd96ec335d28d87abe99db1523df837f5f720d31b4e</code></div><div>Changed <code>sha256:1fef8cff1e1c5f856d53c53241734e32d01a370521a1166e1427bc23b0f95ad5</code></div></details></section></div></div>
+</section>
+<h2 id="try-a-study">Try a study</h2>
+<p>Use <code>awere-sdk example NAME DIR</code> to put the project in <code>DIR/NAME/</code>. With
+<code>DIR</code> omitted, it goes in the current experiment. Use <code>cd ..</code> between
+standalone examples. Most run with access to your files and network.</p>
+<h3 id="warehouse">Warehouse</h3>
+<p>Three robots move six packages. Use their movement rules as a model for
+studies where one agent can block another.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>awere-sdk<span class="w"> </span>example<span class="w"> </span>warehouse<span class="w"> </span>my-warehouse
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>my-warehouse
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>awere-sdk<span class="w"> </span>pack<span class="w"> </span>warehouse
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>awere<span class="w"> </span>install<span class="w"> </span>warehouse/build/
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>awere<span class="w"> </span>run<span class="w"> </span>warehouse-setup
+</code></pre></div>
+<h3 id="meeting">Meeting</h3>
+<p>Three attendees try to agree on a day. The tutorial uses this study to
+<a href="../tutorial/restore-and-derive/">compare two conversations</a>.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>awere-sdk<span class="w"> </span>example<span class="w"> </span>meeting<span class="w"> </span>my-meeting
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>my-meeting
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>awere-sdk<span class="w"> </span>pack<span class="w"> </span>meeting
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>awere<span class="w"> </span>install<span class="w"> </span>meeting/build/
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>awere<span class="w"> </span>run<span class="w"> </span>meeting-setup
+</code></pre></div>
+<h3 id="chess">Chess</h3>
+<p>White gives up the queen and wins on the seventh turn. Change how White picks
+a move and see why it misses mate.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>python-chess
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>awere-sdk<span class="w"> </span>example<span class="w"> </span>chess<span class="w"> </span>my-chess
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nb">cd</span><span class="w"> </span>my-chess
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>awere-sdk<span class="w"> </span>pack<span class="w"> </span>chess
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>awere<span class="w"> </span>install<span class="w"> </span>chess/build/
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>awere<span class="w"> </span>run<span class="w"> </span>chess-setup
+</code></pre></div>
+<h3 id="memory-bot">memory-bot</h3>
+<p>A user tells a bot two facts and asks a question. The basic setup reads prompts
+from the user’s settings. The data setup uses the same components with an
+installed prompt file.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>awere-sdk<span class="w"> </span>example<span class="w"> </span>memory-bot<span class="w"> </span>my-memory-bot
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">cd</span><span class="w"> </span>my-memory-bot
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>awere-sdk<span class="w"> </span>pack<span class="w"> </span>memory-bot
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>awere<span class="w"> </span>install<span class="w"> </span>memory-bot/build/
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>awere<span class="w"> </span>run<span class="w"> </span>memory-bot-setup
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>awere<span class="w"> </span>install<span class="w"> </span>--data<span class="w"> </span>memory-bot/inputs/paris<span class="w"> </span>--name<span class="w"> </span>paris-script
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>awere<span class="w"> </span>run<span class="w"> </span>drafts/memory-bot-data.json
+</code></pre></div>
+<h3 id="model-bot">model-bot</h3>
+<p>The <code>model-bot</code> project provides a text bot that calls an OpenAI-compatible
+chat-completions endpoint. It uses the user from <code>memory-bot</code>. The two model
+drafts use the same <code>memory-bot.user@0.2.0</code> sandbox release as Tutorial 2.3.</p>
+<p>If you finished step 2.4, you already have this run. To try it from the
+examples, run this block in <code>my-memory-bot/</code> after setting up <a href="../guide/sandbox/containment/">L2</a>.
+If you finished <a href="../tutorial/run-in-a-sandbox/">step 2.3</a>, you can instead enter
+<code>~/awere-tutorial/bot-study</code> and skip this first block.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">image</span><span class="o">=</span>docker.io/library/python@sha256:6e13e65c55e33adf203d77ee371cf8bf5d81bd4902ef07565721f46bf44917af
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>awere<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$image</span><span class="s2">&quot;</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>awere-sdk<span class="w"> </span>pack<span class="w"> </span>memory-bot<span class="w"> </span>--release-version<span class="w"> </span><span class="m">0</span>.2.0<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>--image<span class="w"> </span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">image</span><span class="p">##*@</span><span class="si">}</span><span class="s2">&quot;</span><span class="w"> </span>--image-reference<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$image</span><span class="s2">&quot;</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>awere<span class="w"> </span>install<span class="w"> </span>memory-bot/build/
+</code></pre></div>
+<p>Add the model bot and import the recording in the same experiment.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>awere-sdk<span class="w"> </span>example<span class="w"> </span>model-bot
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>awere-sdk<span class="w"> </span>pack<span class="w"> </span>model-bot
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>awere<span class="w"> </span>install<span class="w"> </span>model-bot/build/
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>awere<span class="w"> </span>import<span class="w"> </span>model-bot/model-live.awere-run
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>awere<span class="w"> </span>run<span class="w"> </span>drafts/model-recorded.json
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>evidence<span class="w"> </span>model-recorded
+</code></pre></div>
+<p>The recorded draft needs no key or internet connection after setup.
+<a href="../tutorial/use-a-language-model/">Tutorial 2.4</a> explains both drafts.</p>
+<h2 id="four-smaller-examples">Four smaller examples</h2>
+<p>Use the first column as <code>NAME</code>. For example, run <code>turn-based</code> in a new
+experiment with these commands.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>awere-sdk<span class="w"> </span>example<span class="w"> </span>turn-based<span class="w"> </span>my-turn-based
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">cd</span><span class="w"> </span>my-turn-based
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>awere-sdk<span class="w"> </span>pack<span class="w"> </span>turn-based
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>awere<span class="w"> </span>install<span class="w"> </span>turn-based/build/
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>awere<span class="w"> </span>run<span class="w"> </span>turn-based-setup
+</code></pre></div>
+<p>For the others, replace <code>turn-based</code> with the name in the first column.
+Use the saved run spec in the last column for <code>awere run</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>What to copy</th>
+<th>Setup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn-based</code></td>
+<td>Ask a question and wait for one answer before continuing.</td>
+<td><code>turn-based-setup</code></td>
+</tr>
+<tr>
+<td><code>simultaneous</code></td>
+<td>Wait for both agents, even if one takes longer.</td>
+<td><code>simultaneous-setup</code></td>
+</tr>
+<tr>
+<td><code>timer-driven</code></td>
+<td>Wake a program at a set time without sending it a message.</td>
+<td><code>timer-driven-setup</code></td>
+</tr>
+<tr>
+<td><code>mixed-timing</code></td>
+<td>Connect programs that work at different speeds.</td>
+<td><code>mixed-timing-setup</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>awere run turn-based-tasks</code> in <code>my-turn-based/</code> to try the coroutine agent.</p>
+
+  
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+  <div class="awere-footer">
+    <div class="md-grid">
+      <nav aria-label="Community">
+        <a href="https://github.com/awere-ai/awere">GitHub</a>
+        <a href="https://github.com/awere-ai/awere/blob/main/CONTRIBUTING.md">Contribute</a>
+        <a href="https://github.com/awere-ai/awere/blob/main/CITATION.cff">Cite AWERE</a>
+        <a href="https://github.com/awere-ai/awere/blob/main/LICENSE">Licence</a>
+      </nav>
+      <a class="awere-spec-link" href="../spec/">Implementing the spec? Read the Specification</a>
+    </div>
+  </div>
+  
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+  <dialog id="awere-search" class="awere-search" aria-labelledby="awere-search-title">
+  <form method="dialog" class="awere-search-heading">
+    <strong id="awere-search-title">Search documentation</strong>
+    <button type="submit" aria-label="Close search">Close</button>
+  </form>
+  <label class="md-visually-hidden" for="awere-query">Search query</label>
+  <input type="search" id="awere-query" placeholder="Search AWERE" autocomplete="off">
+  <p class="awere-search-status" role="status"></p>
+  <div class="awere-search-results"></div>
+</dialog>
+
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","navigation.tabs.sticky","navigation.indexes","navigation.top","toc.follow","content.action.edit"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      
+      
+        <script src="../_theme/site.js" type="module"></script>
+      
+        <script src="../_theme/explorer.js" type="module"></script>
+      
+    
+  </body>
+</html>

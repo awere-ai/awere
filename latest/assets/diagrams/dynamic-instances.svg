@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 212" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="dynamic-instances-title" aria-describedby="dynamic-instances-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S3 §3.8 items 1–4 (group declaration, request, effective position and result). -->
+  <title id="dynamic-instances-title">Adding a member at the next microstep</title>
+  <desc id="dynamic-instances-desc">A group’s manager requests an add at (t, m). If admitted, the framework allocates a member ID and launches and connects the member at (t, m+1). The manager receives a typed result.</desc>
+  <text x="16" y="26" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="15" fill="var(--diagram-blue)">(t, m)</text>
+  <text x="235" y="26" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="15" fill="var(--diagram-blue)">(t, m + 1)</text>
+  <g>
+    <path d="M26 44 h-12 v63 h12 M144 44 h12 v63 h-12" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="27" y="74" font-size="17" font-weight="600">Manager</text>
+    <text x="27" y="96" font-size="14">Group owner</text>
+  </g>
+  <g>
+    <path d="M156 68 H229" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M229 68 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="190" y="55" text-anchor="middle" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="15">add</text>
+    <rect x="235" y="44" width="210" height="63" fill="var(--diagram-blue)" opacity="0.055"/>
+    <path d="M247 44 h-12 v63 h12 M433 44 h12 v63 h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <text x="249" y="74" font-size="17" font-weight="600">New member</text>
+    <text x="249" y="97" font-size="15">ID assigned by AWERE</text>
+  </g>
+  <g>
+    <path d="M338 107 V148 H88 V109" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M88 109 m-4 6 4 -6 4 6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="230" y="177" text-anchor="middle" font-size="17">Typed result to the manager</text>
+    <text x="230" y="200" text-anchor="middle" font-size="14">The lock fixes the group and its capacity.</text>
+  </g>
+</svg>

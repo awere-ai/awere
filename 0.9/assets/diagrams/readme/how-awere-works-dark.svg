@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 328" role="img"
+     font-family="'IBM Plex Sans', sans-serif" fill="#F6F4EF"
+     aria-labelledby="how-awere-works-title" aria-describedby="how-awere-works-desc">
+  <!-- S2 §§2.1–2.5, S4 §4.5, S7 §§7.4.4, 7.5.1 and 7.9. -->
+  <title id="how-awere-works-title">How AWERE works</title>
+  <desc id="how-awere-works-desc">A World and an Agent exchange messages through AWERE, each in its own process. AWERE schedules deliveries on the logical clock and journals events and evidence. A run export can be checked independently.</desc>
+  <g>
+    <path d="M27 13 h-12 v69 h12 M173 13 h12 v69 h-12" fill="none" stroke="#F6F4EF" stroke-width="2"/>
+    <rect x="37" y="34" width="14" height="14"/>
+    <text x="65" y="49" font-family="Jost, sans-serif" font-size="22" font-weight="600">World</text>
+    <text x="36" y="71" font-size="14">Component process</text>
+  </g>
+  <g>
+    <path d="M287 13 h-12 v69 h12 M433 13 h12 v69 h-12" fill="none" stroke="#F6F4EF" stroke-width="2"/>
+    <rect x="297" y="34" width="14" height="14" transform="rotate(15 304 41)" fill="#1E9FE3"/>
+    <text x="324" y="49" font-family="Jost, sans-serif" font-size="22" font-weight="600">Agent</text>
+    <text x="296" y="71" font-size="14">Component process</text>
+  </g>
+  <g>
+    <path d="M80 82 V132" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <path d="M80 132 m-4 -6 4 6 4 -6" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <path d="M98 132 V83" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <path d="M98 83 m-4 6 4 -6 4 6" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <text x="227" y="113" text-anchor="middle" font-size="16">Typed messages</text>
+    <path d="M360 82 V132" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <path d="M360 132 m-4 -6 4 6 4 -6" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <path d="M378 132 V83" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <path d="M378 83 m-4 6 4 -6 4 6" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+  </g>
+  <g>
+    <rect x="22" y="134" width="416" height="75" fill="#5BC2E7" opacity="0.055"/>
+    <path d="M34 134 h-12 v75 h12 M426 134 h12 v75 h-12" fill="none" stroke="#5BC2E7" stroke-width="2"/>
+    <circle cx="64" cy="170" r="20" fill="none" stroke="#5BC2E7" stroke-width="2"/>
+    <path d="M64 156 V170 L75 176" fill="none" stroke="#5BC2E7" stroke-width="2.4"/>
+    <text x="104" y="166" font-family="Jost, sans-serif" font-size="22" font-weight="600">AWERE scheduler</text>
+    <text x="104" y="191" font-size="17">Batches on the logical clock</text>
+  </g>
+  <path d="M91 209 V243" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+  <path d="M91 243 m-4 -6 4 6 4 -6" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+  <g>
+    <text x="17" y="272" font-family="Jost, sans-serif" font-size="20" font-weight="600">Run record</text>
+    <text x="17" y="295" font-size="14">Journal + evidence</text>
+    <path d="M159 265 H175" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <path d="M175 265 m-6 -4 6 4 -6 4" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <text x="225" y="272" text-anchor="middle" font-family="Jost, sans-serif" font-size="20" font-weight="600">Export</text>
+    <text x="224" y="295" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14">.awere-run</text>
+    <path d="M267 265 H308" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <path d="M308 265 m-6 -4 6 4 -6 4" fill="none" stroke="#5BC2E7" stroke-width="1.8"/>
+    <text x="327" y="272" font-family="Jost, sans-serif" font-size="22" font-weight="600">Verify</text>
+    <text x="327" y="295" font-family="'IBM Plex Mono', monospace" font-size="14">awere-verify</text>
+  </g>
+</svg>

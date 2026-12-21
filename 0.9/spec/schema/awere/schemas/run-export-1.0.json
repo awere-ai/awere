@@ -1,0 +1,779 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.run-export",
+  "version": "1.0",
+  "description": "The run export container, awere.run-export version 1 (S7A). The root document is RunExport; the rows of the JSONL members are Entry, JournalStream, RunLock, EmbeddedObject, MetadataLine and JournalLine, validated by name.",
+  "root": {
+    "type": "RunExport"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}",
+      "description": "'sha256:' and 64 lowercase hexadecimal digits (S1 1.5)."
+    },
+    "Count": {
+      "type": "int",
+      "min": 0,
+      "description": "A count or a size in bytes."
+    },
+    "Creation": {
+      "type": "struct",
+      "description": "When and by what the container was written. It is part of the root member only, not of the content root.",
+      "fields": {
+        "created_at_unix_ns": {
+          "type": "int",
+          "min": 0,
+          "description": "Wall-clock nanoseconds since the Unix epoch."
+        },
+        "producer": {
+          "type": "enum",
+          "values": [
+            "awere"
+          ]
+        },
+        "producer_version": {
+          "type": "string",
+          "min_length": 1
+        }
+      }
+    },
+    "CitedObject": {
+      "type": "struct",
+      "description": "A cited object (S7 7.2): scheme, locator, digest, media type (or null) and size.",
+      "fields": {
+        "scheme": {
+          "type": "string"
+        },
+        "locator": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "media_type": {
+          "type": "any",
+          "description": "A media type, or null."
+        },
+        "size": {
+          "type": "int"
+        }
+      }
+    },
+    "EmbeddedObject": {
+      "type": "struct",
+      "description": "An object member of the container, in digest order (S7A 7A.4).",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        },
+        "media_types": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "description": "Sorted, without repeats."
+        },
+        "roles": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "description": "The roles that own the object, sorted, without repeats (S7 7.4.4)."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "objects/sha256-[0-9a-f]{64}|objects/hmac-sha256/[0-9a-f]{64}",
+          "description": "The member: the digest as `objects/sha256-<hex>`, or in a sealed export the keyed name `objects/hmac-sha256/<hex>`."
+        }
+      }
+    },
+    "SchemaRow": {
+      "type": "struct",
+      "description": "A schema document the container carries, in path order.",
+      "fields": {
+        "path": {
+          "type": "string",
+          "pattern": "schemas/.+/[0-9]+\\.[0-9]+\\.json",
+          "description": "`schemas/<id>/<major>.<minor>.json`."
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        }
+      }
+    },
+    "Tags": {
+      "type": "list",
+      "of": {
+        "type": "enum",
+        "values": [
+          "host log, public-hub upload permitted",
+          "host log, unprotected export",
+          "protected data, public-hub upload permitted",
+          "protected data, unprotected export"
+        ]
+      },
+      "description": "Sorted, unique tags derived from protection and host logs (S7A 7A.6)."
+    },
+    "Encryption": {
+      "type": "struct",
+      "description": "The encryption option of S7 7.4.4 (kind aead).",
+      "fields": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "aead"
+          ]
+        },
+        "suite": {
+          "type": "enum",
+          "values": [
+            "aes-256-gcm+hkdf-sha256",
+            "chacha20-poly1305+hkdf-sha256"
+          ]
+        },
+        "key_id": {
+          "type": "string",
+          "pattern": "[0-9a-f]{32}",
+          "description": "16 bytes: the fingerprint of the master key."
+        },
+        "salt": {
+          "type": "string",
+          "pattern": "[0-9a-f]{64}",
+          "description": "32 bytes, random per export."
+        },
+        "wrapped_key": {
+          "type": "string",
+          "pattern": "[0-9a-f]{96}",
+          "description": "48 bytes: the wrapped data key and its tag."
+        }
+      }
+    },
+    "Protection": {
+      "type": "struct",
+      "description": "The protection document, equal in the root, the envelope and a checkpoint file.",
+      "fields": {
+        "encryption": {
+          "type": "any",
+          "description": "null for a container that is not sealed, else an Encryption (the language has no null)."
+        },
+        "redaction": {
+          "type": "any",
+          "description": "Always null: redaction is reserved, readers refuse anything else."
+        },
+        "public_hub_upload": {
+          "type": "enum",
+          "values": [
+            "permitted",
+            "refused"
+          ],
+          "description": "`refused` when `protect_data` is true or the export carries a stored host log, unless public-hub upload was explicitly permitted."
+        }
+      }
+    },
+    "Segment": {
+      "type": "struct",
+      "description": "One JSONL member of a segmented manifest.",
+      "fields": {
+        "path": {
+          "type": "string",
+          "pattern": "[a-z/-]+/[0-9]{6}\\.jsonl"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        },
+        "count": {
+          "type": "int",
+          "min": 1,
+          "max": 65536
+        }
+      }
+    },
+    "Segments": {
+      "type": "struct",
+      "description": "A segmented manifest: the count of records and its segments in order. Every segment but the last holds 65 536 records.",
+      "fields": {
+        "count": {
+          "type": "Count"
+        },
+        "segments": {
+          "type": "list",
+          "of": {
+            "type": "Segment"
+          }
+        }
+      }
+    },
+    "Completeness": {
+      "type": "struct",
+      "description": "The completeness of a run export (S7 7.4.4), derived again from its records by the verifier.",
+      "fields": {
+        "classification": {
+          "type": "enum",
+          "values": [
+            "checkpoint_boundary",
+            "partial_capture",
+            "terminal_evidence"
+          ],
+          "description": "terminal_evidence: every attempt ended in a terminal state; checkpoint_boundary: otherwise a checkpoint is at every stream's cut; partial_capture: neither."
+        },
+        "causal_payloads_complete_through_exported_cut": {
+          "type": "bool",
+          "description": "Whether `payload_coverage` is `full`."
+        },
+        "payload_coverage": {
+          "type": "enum",
+          "values": [
+            "full",
+            "none",
+            "partial",
+            "unknown"
+          ],
+          "description": "Over every stream: full (every message payload kept, the lock known), unknown (no gap, a lock unknown), partial (gaps and some payloads), none (no payload)."
+        },
+        "payload_coverage_streams": {
+          "type": "list",
+          "of": {
+            "type": "PayloadCoverage"
+          }
+        },
+        "terminal_outcome_present": {
+          "type": "bool"
+        },
+        "checkpoint_at_current_cut": {
+          "type": "bool",
+          "description": "Whether a checkpoint is at every stream's current cut."
+        },
+        "reproducible_at_current_cut": {
+          "type": "bool",
+          "description": "Whether one of them is restorable at every stream's cut."
+        },
+        "current_cut_coverage": {
+          "type": "list",
+          "of": {
+            "type": "CutCoverage"
+          }
+        },
+        "missing_or_nonreproducible_streams": {
+          "type": "list",
+          "of": {
+            "type": "struct",
+            "fields": {
+              "run_id": {
+                "type": "string"
+              },
+              "stream_id": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "The streams without a restorable checkpoint at their cut."
+        },
+        "absent_or_external": {
+          "type": "list",
+          "of": {
+            "type": "enum",
+            "values": [
+              "checkpoint-at-current-cut",
+              "complete-causal-payloads",
+              "embedded-external-objects",
+              "restorable-checkpoint",
+              "terminal-outcome"
+            ]
+          },
+          "description": "What the export lacks, sorted."
+        }
+      }
+    },
+    "PayloadCoverage": {
+      "type": "struct",
+      "description": "The message payload coverage of one journal stream.",
+      "fields": {
+        "run_id": {
+          "type": "string"
+        },
+        "stream_id": {
+          "type": "string"
+        },
+        "message_level": {
+          "type": "any",
+          "description": "The recording level of the stream's lock, `full` or `digest`, or null when its lock is unknown."
+        },
+        "approximate_streams": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The output streams that the lock records approximately."
+        },
+        "saved_causal_records": {
+          "type": "int"
+        },
+        "saved_messages": {
+          "type": "int"
+        },
+        "message_gaps": {
+          "type": "int"
+        },
+        "coverage": {
+          "type": "enum",
+          "values": [
+            "full",
+            "none",
+            "partial",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "CutCoverage": {
+      "type": "struct",
+      "description": "Whether a checkpoint is at a stream's current cut.",
+      "fields": {
+        "run_id": {
+          "type": "string"
+        },
+        "stream_id": {
+          "type": "string"
+        },
+        "journal_cut": {
+          "type": "int"
+        },
+        "checkpoint_ids": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The checkpoints at the cut, sorted."
+        },
+        "checkpoint_at_current_cut": {
+          "type": "bool"
+        },
+        "reproducible_at_current_cut": {
+          "type": "bool"
+        }
+      }
+    },
+    "ExportCounts": {
+      "type": "struct",
+      "description": "The counts of a run export (S7 7.4.4).",
+      "fields": {
+        "metadata": {
+          "type": "int",
+          "description": "Metadata records: the run record and its attempt records."
+        },
+        "journal_streams": {
+          "type": "int"
+        },
+        "journal_records": {
+          "type": "int"
+        },
+        "embedded_objects": {
+          "type": "int"
+        },
+        "external_objects": {
+          "type": "int"
+        }
+      }
+    },
+    "ExportWarning": {
+      "type": "struct",
+      "description": "A structural availability warning of a run export.",
+      "fields": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "external_object_reference"
+          ],
+          "description": "A role field cites an object outside the export."
+        },
+        "object": {
+          "type": "CitedObject"
+        },
+        "availability": {
+          "type": "enum",
+          "values": [
+            "not_embedded"
+          ]
+        }
+      }
+    },
+    "Origin": {
+      "type": "struct",
+      "description": "The origin of a derived run (S7 7.3.5).",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.origin"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "source_checkpoint": {
+          "type": "Digest"
+        },
+        "source_run_id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "source_lock_digest": {
+          "type": "Digest"
+        },
+        "cut": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          },
+          "description": "The cut position of the source (S7 7.3.5)."
+        },
+        "change_set": {
+          "type": "list",
+          "of": {
+            "type": "any"
+          },
+          "description": "The recorded list of changes (S10 10.8.1)."
+        },
+        "source_export_root": {
+          "type": "any",
+          "description": "The content root of the source run export (a Digest) or null."
+        },
+        "start_checkpoint": {
+          "type": "struct",
+          "fields": {
+            "content_digest": {
+              "type": "Digest"
+            },
+            "name": {
+              "type": "string",
+              "min_length": 1
+            }
+          }
+        },
+        "source_checkpoint_object": {
+          "type": "CitedObject",
+          "description": "Version 1: the source checkpoint document, owned by the derived run; a checkpoint file cites it externally."
+        }
+      }
+    },
+    "Run": {
+      "type": "struct",
+      "description": "The one run of the export and the segmented manifests of its members.",
+      "fields": {
+        "run_id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "lock_digest": {
+          "type": "Digest",
+          "description": "The lock of the run's first attempt."
+        },
+        "origin": {
+          "type": "any",
+          "description": "null for a fresh run, else an Origin."
+        },
+        "entries": {
+          "type": "Segments",
+          "description": "Rows of Entry."
+        },
+        "journal_streams": {
+          "type": "Segments",
+          "description": "Rows of JournalStream."
+        },
+        "run_locks": {
+          "type": "Segments",
+          "description": "Rows of RunLock."
+        }
+      }
+    },
+    "Content": {
+      "type": "struct",
+      "fields": {
+        "run": {
+          "type": "Run"
+        },
+        "objects": {
+          "type": "Segments",
+          "description": "Rows of EmbeddedObject, in digest order, under manifest/objects/."
+        },
+        "external_objects": {
+          "type": "list",
+          "of": {
+            "type": "CitedObject"
+          },
+          "description": "Objects that a role field cites and the export does not embed, in canonical order."
+        },
+        "schemas": {
+          "type": "list",
+          "of": {
+            "type": "SchemaRow"
+          }
+        },
+        "protection": {
+          "type": "Protection"
+        },
+        "tags": {
+          "type": "Tags"
+        },
+        "completeness": {
+          "type": "Completeness"
+        },
+        "counts": {
+          "type": "ExportCounts"
+        },
+        "warnings": {
+          "type": "list",
+          "of": {
+            "type": "ExportWarning"
+          }
+        },
+        "views": {
+          "type": "any",
+          "description": "The optional view inventory (S7A): a segmented manifest {count, segments} of ViewRow, or null. It lies outside the closure."
+        },
+        "protect_data": {
+          "type": "bool"
+        },
+        "project_protect_data": {
+          "type": "bool"
+        }
+      }
+    },
+    "RunExport": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.run-export"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "creation": {
+          "type": "Creation"
+        },
+        "content": {
+          "type": "Content"
+        },
+        "content_root": {
+          "type": "Digest",
+          "description": "SHA-256 of the canonical encoding of `content`."
+        }
+      }
+    },
+    "Entry": {
+      "type": "struct",
+      "description": "A row of run/manifest/entries: one member of the run, in path order.",
+      "fields": {
+        "path": {
+          "type": "string",
+          "pattern": "run/(metadata|journals/[0-9]{6})\\.jsonl|run/journals/[0-9]{6}\\.jsonl"
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "journal_record",
+            "metadata"
+          ]
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        },
+        "record_count": {
+          "type": "Count"
+        }
+      }
+    },
+    "JournalStream": {
+      "type": "struct",
+      "description": "A row of run/manifest/journal-streams, in stream-id order.",
+      "fields": {
+        "stream_id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "path": {
+          "type": "string",
+          "pattern": "run/journals/[0-9]{6}\\.jsonl"
+        },
+        "record_count": {
+          "type": "Count"
+        },
+        "journal_digest": {
+          "type": "Digest",
+          "description": "The chain head of `awere.journal-chain` over the stream's records."
+        }
+      }
+    },
+    "RunLock": {
+      "type": "struct",
+      "description": "A row of run/manifest/run-locks: a lock the run's attempts use.",
+      "fields": {
+        "object": {
+          "type": "CitedObject"
+        },
+        "content_digest": {
+          "type": "Digest"
+        },
+        "instances": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The instance names of the lock, sorted."
+        },
+        "dynamic_groups": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "description": "The group ids of the lock, sorted."
+        },
+        "recording": {
+          "type": "struct",
+          "fields": {
+            "messages": {
+              "type": "enum",
+              "values": [
+                "digest",
+                "full"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "MetadataLine": {
+      "type": "struct",
+      "description": "A line of run/metadata.jsonl: the run record and the attempt records.",
+      "fields": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "attempt",
+            "run"
+          ]
+        },
+        "identity": {
+          "type": "string",
+          "min_length": 1,
+          "description": "The run id, or `RUN:attempt-N`."
+        },
+        "revision": {
+          "type": "int",
+          "min": 1
+        },
+        "record_version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "created_at_unix_ns": {
+          "type": "int",
+          "min": 0
+        },
+        "updated_at_unix_ns": {
+          "type": "int",
+          "min": 0
+        },
+        "payload_digest": {
+          "type": "Digest"
+        },
+        "payload": {
+          "type": "any",
+          "description": "The record, an object of the kind's own fields."
+        }
+      }
+    },
+    "JournalLine": {
+      "type": "struct",
+      "description": "A line of run/journals/NNNNNN.jsonl: one journal record.",
+      "fields": {
+        "stream_id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "sequence": {
+          "type": "int",
+          "min": 1
+        },
+        "record_type": {
+          "type": "string",
+          "pattern": "run\\.[a-z_]+"
+        },
+        "record_version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "payload_digest": {
+          "type": "Digest"
+        },
+        "payload": {
+          "type": "any",
+          "description": "The record, an object of the type's own fields."
+        },
+        "created_at_unix_ns": {
+          "type": "int",
+          "min": 0
+        }
+      }
+    },
+    "ViewRow": {
+      "type": "struct",
+      "description": "One view file of the inventory.",
+      "fields": {
+        "path": {
+          "type": "string",
+          "min_length": 1
+        },
+        "attempt": {
+          "type": "string",
+          "min_length": 1
+        },
+        "instance": {
+          "type": "string",
+          "min_length": 1
+        },
+        "formats": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          }
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        },
+        "lines": {
+          "type": "Count"
+        }
+      }
+    }
+  }
+}

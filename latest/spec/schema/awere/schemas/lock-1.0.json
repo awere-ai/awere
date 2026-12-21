@@ -1,0 +1,1150 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.lock",
+  "version": "1.0",
+  "description": "The lock, awere.lock version 1: bound data entries and data bindings, and the scheduling members that make the scheduling spec a function of the lock: port kinds of every instance and group, the timing of dynamic groups and the manifest's deterministic (S2, S6A, S6B, S7B 7B.8).",
+  "root": {
+    "type": "Lock"
+  },
+  "types": {
+    "Name": {
+      "type": "string",
+      "pattern": "[A-Za-z][A-Za-z0-9_-]*",
+      "description": "An instance, port, component alias, group or sender name: ASCII letters, digits, '_' and '-', starting with a letter; no dot."
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "Endpoint": {
+      "type": "string",
+      "pattern": "[A-Za-z][A-Za-z0-9_-]*\\.[A-Za-z][A-Za-z0-9_-]*",
+      "description": "'instance.port'. In a group of dynamic instances one end has the instance 'instance'."
+    },
+    "Duration": {
+      "type": "string",
+      "pattern": "[0-9]+(/[0-9]*[1-9][0-9]*)?",
+      "description": "A logical duration in seconds, written as text 'n' or 'n/d' (d > 0); never a number (S4 4.2)."
+    },
+    "Seconds": {
+      "type": "any",
+      "description": "A positive integer number of seconds, or null for unbounded. The schema language has no null: the type is any, and the reader refuses any other value."
+    },
+    "CredentialId": {
+      "type": "string",
+      "pattern": "[a-z][a-z0-9-]*"
+    },
+    "CredentialIdentity": {
+      "description": "A scope is a nonempty string or object. A placeholder belongs to a mediated identity.",
+      "type": "union",
+      "by": "use",
+      "common": {
+        "account": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        }
+      },
+      "variants": {
+        "data_decryption": {
+          "fields": {
+            "scope": {
+              "type": "any"
+            }
+          }
+        },
+        "database": {
+          "fields": {
+            "scope": {
+              "type": "any"
+            }
+          }
+        },
+        "insecure_plaintext": {
+          "fields": {
+            "scope": {
+              "type": "any"
+            }
+          }
+        },
+        "mediated": {
+          "fields": {
+            "scope": {
+              "type": "any"
+            },
+            "placeholder": {
+              "type": "string",
+              "min_length": 1
+            }
+          }
+        },
+        "oauth2": {
+          "fields": {
+            "scope": {
+              "type": "any"
+            }
+          }
+        },
+        "request_signature": {
+          "fields": {
+            "scope": {
+              "type": "any"
+            }
+          }
+        },
+        "ssh": {
+          "fields": {
+            "scope": {
+              "type": "any"
+            }
+          }
+        },
+        "substitution": {
+          "fields": {
+            "scope": {
+              "type": "any",
+              "optional": true
+            }
+          }
+        },
+        "substitution_key": {
+          "fields": {
+            "scope": {
+              "type": "any",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "Metadata": {
+      "type": "struct",
+      "fields": {
+        "citation": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "description": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "license": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "source": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "authors": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "categories": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "keywords": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        }
+      }
+    },
+    "LockedDuration": {
+      "type": "struct",
+      "fields": {
+        "seconds": {
+          "type": "Duration"
+        },
+        "ticks": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "description": "The author's exact value and the ticks it rounds up to at the lock's timebase; the reader checks that they agree."
+    },
+    "Connection": {
+      "type": "struct",
+      "fields": {
+        "from": {
+          "type": "Endpoint"
+        },
+        "to": {
+          "type": "Endpoint"
+        }
+      }
+    },
+    "Component": {
+      "type": "struct",
+      "fields": {
+        "package_digest": {
+          "type": "Digest"
+        },
+        "manifest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "Watchdog": {
+      "type": "struct",
+      "fields": {
+        "launch": {
+          "type": "Seconds"
+        },
+        "queue": {
+          "type": "Seconds"
+        },
+        "initialize": {
+          "type": "Seconds"
+        },
+        "restore": {
+          "type": "Seconds"
+        },
+        "advance": {
+          "type": "Seconds"
+        },
+        "capture": {
+          "type": "Seconds"
+        },
+        "close": {
+          "type": "Seconds"
+        },
+        "transfer_progress": {
+          "type": "Seconds"
+        }
+      },
+      "description": "Every call type is present."
+    },
+    "Launch": {
+      "type": "struct",
+      "fields": {
+        "launcher": {
+          "type": "Name"
+        },
+        "package_digest": {
+          "type": "Digest"
+        },
+        "resources": {
+          "type": "struct",
+          "fields": {
+            "cpu": {
+              "type": "int",
+              "min": 1
+            },
+            "gpu": {
+              "type": "int",
+              "min": 0
+            },
+            "memory_mib": {
+              "type": "int",
+              "min": 1,
+              "optional": true
+            }
+          }
+        },
+        "environment": {
+          "type": "map",
+          "of": {
+            "type": "string"
+          }
+        },
+        "host": {
+          "type": "list",
+          "min_length": 1,
+          "of": {
+            "type": "string"
+          },
+          "description": "The host command: a program, then fixed arguments; the reader checks the program (S2 2.3 item 4)."
+        },
+        "placement": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        }
+      }
+    },
+    "InputAcceptance": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "continuous": {
+          "fields": {}
+        },
+        "sampled": {
+          "fields": {
+            "period": {
+              "type": "LockedDuration"
+            }
+          }
+        }
+      }
+    },
+    "DurationSource": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "declared": {
+          "fields": {}
+        },
+        "measured": {
+          "fields": {
+            "concurrency_limit": {
+              "type": "int",
+              "min": 1,
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "Instance": {
+      "type": "struct",
+      "fields": {
+        "component": {
+          "type": "Component"
+        },
+        "category": {
+          "type": "enum",
+          "values": [
+            "causal",
+            "evaluator"
+          ]
+        },
+        "driving": {
+          "type": "enum",
+          "values": [
+            "advance",
+            "real"
+          ]
+        },
+        "lookahead": {
+          "type": "LockedDuration"
+        },
+        "config": {
+          "type": "any"
+        },
+        "input_acceptance": {
+          "type": "InputAcceptance"
+        },
+        "run_ending": {
+          "type": "bool"
+        },
+        "retry": {
+          "type": "enum",
+          "values": [
+            "none",
+            "single_step"
+          ]
+        },
+        "watchdog": {
+          "type": "Watchdog"
+        },
+        "launch": {
+          "type": "Launch"
+        },
+        "credentials": {
+          "type": "map",
+          "of": {
+            "type": "CredentialId"
+          }
+        },
+        "allow_insecure_credentials": {
+          "type": "bool"
+        },
+        "duration_source": {
+          "type": "DurationSource"
+        },
+        "isolation": {
+          "type": "Isolation",
+          "description": "The requested level, always written; not causal."
+        },
+        "network": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "description": "The routes granted, sorted."
+        },
+        "network_bindings": {
+          "type": "map",
+          "description": "Bound manifest names mapped to non-wildcard route keys listed in network.",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          }
+        },
+        "data_bindings": {
+          "type": "map",
+          "of": {
+            "type": "DataSource"
+          },
+          "description": "Bound data entry names [a-z][a-z0-9-]* to sources; the reader enforces key spelling."
+        },
+        "port_kinds": {
+          "type": "PortKinds"
+        },
+        "deterministic": {
+          "type": "bool",
+          "optional": true,
+          "description": "The manifest's deterministic (S2 2.3), written only when true; absent means not declared. The reader refuses false."
+        }
+      }
+    },
+    "DynamicGroup": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "Name"
+        },
+        "component": {
+          "type": "Component"
+        },
+        "connections": {
+          "type": "list",
+          "of": {
+            "type": "Connection"
+          }
+        },
+        "max_instances": {
+          "type": "int",
+          "min": 1
+        },
+        "managers": {
+          "type": "list",
+          "of": {
+            "type": "Name"
+          }
+        },
+        "launch": {
+          "type": "Launch"
+        },
+        "credentials": {
+          "type": "map",
+          "of": {
+            "type": "CredentialId"
+          }
+        },
+        "allow_insecure_credentials": {
+          "type": "bool"
+        },
+        "watchdog": {
+          "type": "Watchdog"
+        },
+        "isolation": {
+          "type": "Isolation",
+          "description": "The requested level, always written; not causal."
+        },
+        "network": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "description": "The routes granted, sorted."
+        },
+        "network_bindings": {
+          "type": "map",
+          "description": "Bound manifest names mapped to non-wildcard route keys listed in network.",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          }
+        },
+        "data_bindings": {
+          "type": "map",
+          "of": {
+            "type": "DataSource"
+          },
+          "description": "Bound data entry names [a-z][a-z0-9-]* to sources; the reader enforces key spelling."
+        },
+        "lookahead": {
+          "type": "LockedDuration",
+          "description": "The lookahead of the group's component (its manifest) at the lock's timebase."
+        },
+        "duration_source": {
+          "type": "GroupDurationSource"
+        },
+        "port_kinds": {
+          "type": "PortKinds"
+        },
+        "deterministic": {
+          "type": "bool",
+          "optional": true,
+          "description": "The manifest's deterministic (S2 2.3), written only when true; absent means not declared. The reader refuses false."
+        },
+        "retry": {
+          "type": "enum",
+          "values": [
+            "none",
+            "single_step"
+          ]
+        }
+      }
+    },
+    "Clock": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "logical": {
+          "fields": {}
+        },
+        "real_time": {
+          "fields": {
+            "pacing": {
+              "type": "LockedDuration"
+            }
+          }
+        }
+      }
+    },
+    "End": {
+      "type": "struct",
+      "fields": {
+        "logical_end": {
+          "type": "LockedDuration",
+          "optional": true
+        },
+        "max_messages": {
+          "type": "struct",
+          "fields": {
+            "total": {
+              "type": "int",
+              "min": 1,
+              "optional": true
+            },
+            "per_instance": {
+              "type": "int",
+              "min": 1,
+              "optional": true
+            }
+          },
+          "optional": true,
+          "description": "Present only when it has a member."
+        },
+        "max_microsteps_per_instant": {
+          "type": "int",
+          "min": 1,
+          "optional": true
+        }
+      }
+    },
+    "OrderVariant": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "seeded_shuffle": {
+          "fields": {}
+        },
+        "priority": {
+          "fields": {
+            "senders": {
+              "type": "list",
+              "of": {
+                "type": "Name"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Order": {
+      "type": "struct",
+      "fields": {
+        "seed": {
+          "type": "int",
+          "min": 0,
+          "max": 18446744073709551615
+        },
+        "default": {
+          "type": "OrderVariant"
+        },
+        "receivers": {
+          "type": "map",
+          "of": {
+            "type": "OrderVariant"
+          }
+        }
+      }
+    },
+    "Injection": {
+      "type": "struct",
+      "fields": {
+        "at": {
+          "type": "LockedDuration"
+        },
+        "instance": {
+          "type": "Name"
+        },
+        "port": {
+          "type": "Name"
+        },
+        "value": {
+          "type": "any"
+        }
+      }
+    },
+    "Lock": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.lock"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "credential_identities": {
+          "type": "map",
+          "of": {
+            "type": "CredentialIdentity"
+          }
+        },
+        "clock": {
+          "type": "Clock"
+        },
+        "timebase": {
+          "type": "int",
+          "min": 1
+        },
+        "end": {
+          "type": "End"
+        },
+        "checkpoints": {
+          "type": "list",
+          "of": {
+            "type": "LockedDuration"
+          }
+        },
+        "injections": {
+          "type": "list",
+          "of": {
+            "type": "Injection"
+          }
+        },
+        "same_instant_order": {
+          "type": "Order"
+        },
+        "failure_preset": {
+          "type": "enum",
+          "values": [
+            "hold",
+            "strict",
+            "unattended"
+          ]
+        },
+        "recording": {
+          "type": "struct",
+          "fields": {
+            "messages": {
+              "type": "enum",
+              "values": [
+                "digest",
+                "full"
+              ]
+            }
+          }
+        },
+        "durability": {
+          "type": "enum",
+          "values": [
+            "consistent_prefix",
+            "strict"
+          ]
+        },
+        "snapshot_directory_bytes": {
+          "type": "int",
+          "min": 1
+        },
+        "instances": {
+          "type": "map",
+          "of": {
+            "type": "Instance"
+          }
+        },
+        "connections": {
+          "type": "list",
+          "of": {
+            "type": "Connection"
+          }
+        },
+        "schemas": {
+          "type": "map",
+          "of": {
+            "type": "Digest"
+          },
+          "description": "'id@major.minor' to the schema document's digest."
+        },
+        "dynamic_instances": {
+          "type": "list",
+          "of": {
+            "type": "DynamicGroup"
+          }
+        },
+        "protocol": {
+          "type": "struct",
+          "fields": {
+            "version": {
+              "type": "string",
+              "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
+            },
+            "features": {
+              "type": "list",
+              "of": {
+                "type": "Name"
+              }
+            }
+          }
+        },
+        "metadata": {
+          "type": "Metadata",
+          "optional": true
+        },
+        "annotations": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          },
+          "optional": true
+        },
+        "network": {
+          "type": "Network",
+          "description": "The routes and packages, resolved; empty without network."
+        }
+      }
+    },
+    "Isolation": {
+      "type": "enum",
+      "values": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "debug"
+      ]
+    },
+    "LatencyModel": {
+      "type": "struct",
+      "description": "A latency model: a selected network package with a duration interface, and overrides of its parameters (S4 4.5.7, S9 9.6.9).",
+      "fields": {
+        "package": {
+          "type": "string",
+          "min_length": 1
+        },
+        "parameters": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          },
+          "optional": true
+        }
+      }
+    },
+    "RouteDuration": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "declared": {
+          "fields": {
+            "duration": {
+              "type": "Duration",
+              "optional": true
+            },
+            "from": {
+              "type": "string",
+              "optional": true,
+              "description": "\"package\": the duration the target package gives with its reply (S4 4.5.7)."
+            },
+            "model": {
+              "type": "LatencyModel",
+              "optional": true
+            }
+          }
+        },
+        "measured": {
+          "fields": {}
+        }
+      }
+    },
+    "RouteLimit": {
+      "type": "any",
+      "description": "A non-negative integer, or \"none\"."
+    },
+    "RouteLimits": {
+      "type": "struct",
+      "fields": {
+        "requests": {
+          "type": "RouteLimit"
+        },
+        "bytes": {
+          "type": "RouteLimit"
+        }
+      }
+    },
+    "RouteBase": {
+      "type": "struct",
+      "fields": {
+        "port": {
+          "type": "int",
+          "min": 1024,
+          "max": 65535
+        }
+      }
+    },
+    "Position": {
+      "type": "any",
+      "description": "One of {header, prefix}, {query} or {body}: where a credential or substituted value sits in a request."
+    },
+    "Substitution": {
+      "type": "struct",
+      "description": "By value (`value`, `placeholder`, `request`) or by field (`field`, `derived`).",
+      "fields": {
+        "value": {
+          "type": "CredentialId",
+          "optional": true
+        },
+        "placeholder": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "request": {
+          "type": "list",
+          "of": {
+            "type": "Position"
+          },
+          "optional": true
+        },
+        "field": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "derived": {
+          "type": "struct",
+          "fields": {
+            "key": {
+              "type": "CredentialId"
+            },
+            "prefix": {
+              "type": "string"
+            }
+          },
+          "optional": true
+        }
+      }
+    },
+    "MatchIgnore": {
+      "type": "struct",
+      "fields": {
+        "headers": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "fields": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        }
+      }
+    },
+    "Route": {
+      "type": "struct",
+      "description": "A network route (S9 9.6.2). The target is real, deny, a package key or a recording of a run route.",
+      "fields": {
+        "target": {
+          "type": "any",
+          "description": "A recording target has {recording: {run, route, list}}, where run is the resolved run id and list is the object reference of the ordered exchanges."
+        },
+        "credentials": {
+          "type": "list",
+          "of": {
+            "type": "CredentialId"
+          },
+          "optional": true
+        },
+        "base": {
+          "type": "RouteBase",
+          "optional": true
+        },
+        "duration_source": {
+          "type": "RouteDuration",
+          "optional": true
+        },
+        "timeout": {
+          "type": "Duration",
+          "optional": true
+        },
+        "limits": {
+          "type": "RouteLimits",
+          "optional": true
+        },
+        "side_effects": {
+          "type": "bool",
+          "optional": true
+        },
+        "private": {
+          "type": "bool",
+          "optional": true
+        },
+        "scheme": {
+          "type": "enum",
+          "values": [
+            "http",
+            "https"
+          ],
+          "optional": true
+        },
+        "port": {
+          "type": "int",
+          "min": 1,
+          "max": 65535,
+          "optional": true
+        },
+        "methods": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "paths": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "query": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "request_headers": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "response_headers": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "substitutions": {
+          "type": "list",
+          "of": {
+            "type": "Substitution"
+          },
+          "optional": true
+        },
+        "match_ignore": {
+          "type": "MatchIgnore",
+          "optional": true
+        },
+        "data_policy": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        },
+        "max_body": {
+          "type": "int",
+          "min": 1,
+          "optional": true,
+          "description": "The largest request or response body, in bytes; 67108864 (64 MiB) when absent (S9 9.6.2 item 11).",
+          "max": 67108864
+        },
+        "pin": {
+          "type": "RoutePin",
+          "optional": true
+        },
+        "cache": {
+          "type": "ReplySource",
+          "optional": true
+        },
+        "recording": {
+          "type": "ReplySource",
+          "optional": true
+        }
+      }
+    },
+    "NetworkPackage": {
+      "type": "struct",
+      "description": "A selected network package.",
+      "fields": {
+        "package": {
+          "type": "Digest"
+        },
+        "network": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        },
+        "names": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true
+        }
+      }
+    },
+    "Network": {
+      "type": "struct",
+      "description": "Packages and routes (S6). Planning refuses every member until the network steps build it.",
+      "fields": {
+        "packages": {
+          "type": "map",
+          "of": {
+            "type": "NetworkPackage"
+          },
+          "optional": true
+        },
+        "routes": {
+          "type": "map",
+          "of": {
+            "type": "Route"
+          },
+          "optional": true
+        }
+      }
+    },
+    "RoutePin": {
+      "type": "struct",
+      "fields": {
+        "address": {
+          "type": "string",
+          "min_length": 1,
+          "description": "Canonical loopback address: 127.0.0.0/8 or ::1."
+        },
+        "port": {
+          "type": "int",
+          "min": 1,
+          "max": 65535
+        }
+      },
+      "description": "Broker destination only; the canonical authority remains the route name, scheme and port."
+    },
+    "DataSource": {
+      "type": "struct",
+      "description": "At least one of digest or path. A pool digest names a sealed directory; a path names a host directory, verified at each attempt when digest is stated. The reader enforces this rule.",
+      "fields": {
+        "digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "path": {
+          "type": "string",
+          "min_length": 1,
+          "optional": true
+        }
+      }
+    },
+    "PortKinds": {
+      "type": "map",
+      "of": {
+        "type": "enum",
+        "values": [
+          "dynamic_instance_reply",
+          "dynamic_instance_request",
+          "reply",
+          "request"
+        ]
+      },
+      "description": "The ports of the component that are not plain message ports, by name: output ports of role request or reply, and ports of schema awere.dynamic-instances (an output is dynamic_instance_request, an input dynamic_instance_reply). Every other port is a message port. Keys are Names."
+    },
+    "GroupDurationSource": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "declared": {
+          "fields": {}
+        },
+        "measured": {
+          "fields": {}
+        }
+      },
+      "description": "The duration source kind of the group's component (its manifest); a group has no concurrency limit."
+    },
+    "ReplySource": {
+      "type": "struct",
+      "fields": {
+        "run": {
+          "type": "string",
+          "min_length": 1
+        },
+        "route": {
+          "type": "string",
+          "min_length": 1
+        },
+        "list": {
+          "type": "ReplyListRef"
+        },
+        "created": {
+          "type": "any",
+          "optional": true
+        }
+      }
+    },
+    "ReplyListRef": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "int",
+          "min": 2
+        },
+        "media_type": {
+          "type": "enum",
+          "values": [
+            "application/vnd.awere.recording-list+json"
+          ]
+        }
+      }
+    }
+  }
+}

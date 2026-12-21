@@ -1,0 +1,36 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.experiment",
+  "version": "1.0",
+  "description": "The project descriptor in .awere/experiment.json (S7 7.4.1).",
+  "root": {
+    "type": "struct",
+    "fields": {
+      "format": {
+        "type": "enum",
+        "values": [
+          "awere.experiment"
+        ]
+      },
+      "version": {
+        "type": "int",
+        "min": 1,
+        "max": 1
+      },
+      "name": {
+        "type": "string",
+        "optional": true
+      },
+      "description": {
+        "type": "string",
+        "optional": true
+      },
+      "protect_data": {
+        "type": "bool",
+        "optional": true
+      }
+    }
+  },
+  "types": {}
+}

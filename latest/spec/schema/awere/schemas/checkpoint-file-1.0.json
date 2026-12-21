@@ -1,0 +1,358 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.checkpoint-file",
+  "version": "1.0",
+  "description": "The .awere-ckpt container, awere.checkpoint-file version 1 (S7A): the member checkpoint-file.json.",
+  "root": {
+    "type": "CheckpointFile"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}",
+      "description": "'sha256:' and 64 lowercase hexadecimal digits (S1 1.5)."
+    },
+    "Count": {
+      "type": "int",
+      "min": 0,
+      "description": "A count or a size in bytes."
+    },
+    "Creation": {
+      "type": "struct",
+      "description": "When and by what the container was written. It is part of the root member only, not of the content root.",
+      "fields": {
+        "created_at_unix_ns": {
+          "type": "int",
+          "min": 0,
+          "description": "Wall-clock nanoseconds since the Unix epoch."
+        },
+        "producer": {
+          "type": "enum",
+          "values": [
+            "awere"
+          ]
+        },
+        "producer_version": {
+          "type": "string",
+          "min_length": 1
+        }
+      }
+    },
+    "CitedObject": {
+      "type": "struct",
+      "description": "A cited object (S7 7.2): scheme, locator, digest, media type (or null) and size.",
+      "fields": {
+        "scheme": {
+          "type": "string"
+        },
+        "locator": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "media_type": {
+          "type": "any",
+          "description": "A media type, or null."
+        },
+        "size": {
+          "type": "int"
+        }
+      }
+    },
+    "EmbeddedObject": {
+      "type": "struct",
+      "description": "An object member of the container, in digest order (S7A 7A.4).",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        },
+        "media_types": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "description": "Sorted, without repeats."
+        },
+        "roles": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "description": "The roles that own the object, sorted, without repeats (S7 7.4.4)."
+        },
+        "path": {
+          "type": "string",
+          "pattern": "objects/sha256-[0-9a-f]{64}|objects/hmac-sha256/[0-9a-f]{64}",
+          "description": "The member: the digest as `objects/sha256-<hex>`, or in a sealed export the keyed name `objects/hmac-sha256/<hex>`."
+        }
+      }
+    },
+    "SchemaRow": {
+      "type": "struct",
+      "description": "A schema document the container carries, in path order.",
+      "fields": {
+        "path": {
+          "type": "string",
+          "pattern": "schemas/.+/[0-9]+\\.[0-9]+\\.json",
+          "description": "`schemas/<id>/<major>.<minor>.json`."
+        },
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "Count"
+        }
+      }
+    },
+    "Tags": {
+      "type": "list",
+      "of": {
+        "type": "enum",
+        "values": [
+          "host log, public-hub upload permitted",
+          "host log, unprotected export",
+          "protected data, public-hub upload permitted",
+          "protected data, unprotected export"
+        ]
+      },
+      "description": "Sorted, unique tags derived from protection and host logs (S7A 7A.6)."
+    },
+    "Encryption": {
+      "type": "struct",
+      "description": "The encryption option of S7 7.4.4 (kind aead).",
+      "fields": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "aead"
+          ]
+        },
+        "suite": {
+          "type": "enum",
+          "values": [
+            "aes-256-gcm+hkdf-sha256",
+            "chacha20-poly1305+hkdf-sha256"
+          ]
+        },
+        "key_id": {
+          "type": "string",
+          "pattern": "[0-9a-f]{32}",
+          "description": "16 bytes: the fingerprint of the master key."
+        },
+        "salt": {
+          "type": "string",
+          "pattern": "[0-9a-f]{64}",
+          "description": "32 bytes, random per export."
+        },
+        "wrapped_key": {
+          "type": "string",
+          "pattern": "[0-9a-f]{96}",
+          "description": "48 bytes: the wrapped data key and its tag."
+        }
+      }
+    },
+    "Protection": {
+      "type": "struct",
+      "description": "The protection document, equal in the root, the envelope and a checkpoint file.",
+      "fields": {
+        "encryption": {
+          "type": "any",
+          "description": "null for a container that is not sealed, else an Encryption (the language has no null)."
+        },
+        "redaction": {
+          "type": "any",
+          "description": "Always null: redaction is reserved, readers refuse anything else."
+        },
+        "public_hub_upload": {
+          "type": "enum",
+          "values": [
+            "permitted",
+            "refused"
+          ],
+          "description": "`refused` when `protect_data` is true or the export carries a stored host log, unless public-hub upload was explicitly permitted."
+        }
+      }
+    },
+    "Origin": {
+      "type": "struct",
+      "description": "The origin of a derived run (S7 7.3.5).",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.origin"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "source_checkpoint": {
+          "type": "Digest"
+        },
+        "source_run_id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "source_lock_digest": {
+          "type": "Digest"
+        },
+        "cut": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          },
+          "description": "The cut position of the source (S7 7.3.5)."
+        },
+        "change_set": {
+          "type": "list",
+          "of": {
+            "type": "any"
+          },
+          "description": "The recorded list of changes (S10 10.8.1)."
+        },
+        "source_export_root": {
+          "type": "any",
+          "description": "The content root of the source run export (a Digest) or null."
+        },
+        "start_checkpoint": {
+          "type": "struct",
+          "fields": {
+            "content_digest": {
+              "type": "Digest"
+            },
+            "name": {
+              "type": "string",
+              "min_length": 1
+            }
+          }
+        },
+        "source_checkpoint_object": {
+          "type": "CitedObject",
+          "description": "Version 1: the source checkpoint document, owned by the derived run; a checkpoint file cites it externally."
+        }
+      }
+    },
+    "Checkpoint": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string",
+          "min_length": 1
+        },
+        "object": {
+          "type": "CitedObject"
+        },
+        "content_digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "LockReference": {
+      "type": "struct",
+      "fields": {
+        "object": {
+          "type": "CitedObject"
+        },
+        "content_digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "Content": {
+      "type": "struct",
+      "fields": {
+        "checkpoint": {
+          "type": "Checkpoint"
+        },
+        "lock": {
+          "type": "LockReference"
+        },
+        "origin": {
+          "type": "any",
+          "description": "null for a checkpoint of a fresh run, else an Origin."
+        },
+        "source_export_root": {
+          "type": "any",
+          "description": "The content root of the run export the checkpoint was taken from (a Digest), or null when it was taken from a working store."
+        },
+        "protection": {
+          "type": "Protection"
+        },
+        "tags": {
+          "type": "Tags"
+        },
+        "objects": {
+          "type": "list",
+          "of": {
+            "type": "EmbeddedObject"
+          },
+          "description": "In digest order; inline (a checkpoint file has no manifest members)."
+        },
+        "external_objects": {
+          "type": "list",
+          "of": {
+            "type": "CitedObject"
+          }
+        },
+        "schemas": {
+          "type": "list",
+          "of": {
+            "type": "SchemaRow"
+          }
+        },
+        "containment_tags": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          },
+          "optional": true
+        },
+        "substitution_checks": {
+          "type": "map",
+          "of": {
+            "type": "string"
+          },
+          "description": "The check value of each substitution key (S7A)."
+        },
+        "protect_data": {
+          "type": "bool"
+        }
+      }
+    },
+    "CheckpointFile": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.checkpoint-file"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "creation": {
+          "type": "Creation"
+        },
+        "content": {
+          "type": "Content"
+        },
+        "content_root": {
+          "type": "Digest",
+          "description": "SHA-256 of the canonical encoding of `content`."
+        }
+      }
+    }
+  }
+}

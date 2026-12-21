@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 279" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="change-set-title" aria-describedby="change-set-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S10 §10.8 items 1–5, S4 §4.11.3, S7 §7.11.6. -->
+  <title id="change-set-title">Applying a change set at a checkpoint</title>
+  <desc id="change-set-desc">Restore changes the latest attempt’s lock. Derive changes the checkpoint’s lock. Both replan before writing. Derive can also inject or replace pending inputs in its own start checkpoint.</desc>
+  <g>
+    <text x="113" y="28" text-anchor="middle" font-size="17" font-weight="600">Restore</text>
+    <text x="347" y="28" text-anchor="middle" font-size="17" font-weight="600">Derive</text>
+    <text x="113" y="53" text-anchor="middle" font-size="16">Latest attempt’s lock</text>
+    <text x="347" y="53" text-anchor="middle" font-size="16">Checkpoint’s lock</text>
+    <text x="113" y="76" text-anchor="middle" fill="var(--diagram-blue)" font-size="15">Change recording settings</text>
+    <text x="347" y="76" text-anchor="middle" fill="var(--diagram-blue)" font-size="15">Inject a pending input</text>
+  </g>
+  <g transform="translate(0 26)">
+    <path d="M113 62 V90" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M113 90 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M347 62 V90" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M347 90 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <rect x="14" y="93" width="432" height="69" fill="var(--diagram-blue)" opacity="0.055"/>
+    <path d="M26 93 h-12 v69 h12 M434 93 h12 v69 h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <text x="230" y="122" text-anchor="middle" font-size="17" font-weight="600">Apply changes and replan</text>
+    <text x="230" y="147" text-anchor="middle" font-size="15">Keep the timebase and the ordering seed</text>
+  </g>
+  <g transform="translate(0 26)">
+    <path d="M113 162 V189" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M113 189 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M347 162 V189" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M347 189 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="113" y="215" text-anchor="middle" font-size="17" font-weight="600">New attempt</text>
+    <text x="113" y="238" text-anchor="middle" font-size="15">Same run ID</text>
+    <text x="347" y="215" text-anchor="middle" font-size="17" font-weight="600">New run</text>
+    <text x="347" y="238" text-anchor="middle" font-size="15">Start includes the injection</text>
+  </g>
+</svg>

@@ -1,0 +1,337 @@
+{
+  "description": "Golden experiment exports and rejected version 1 archives with recomputed roots and rows except where the row is the subject of the check.",
+  "archives": {
+    "experiment-export-1-posix-tar.awere-exp": {
+      "input": {
+        "kind": "experiment",
+        "version": 1,
+        "content_root": "sha256:4a83e49acdb7b1cfebb87f21d57f8687276939e21bf5355c84bc14bf9e001468"
+      },
+      "verdict": "valid",
+      "members": {
+        "sources/20261127T000000-0awere09-example.sha256-6cb4b7f31564e0307b28603bbf2b0f980d842d149f5dccef048b3b63a4c55d2f.awere-ckpt": "pass"
+      }
+    },
+    "experiment-export-1.awere-exp": {
+      "input": {
+        "kind": "experiment",
+        "version": 1,
+        "content_root": "sha256:9eb9de454c543ff02be0e8b8475ba159e4dcd254c6394d815cb877460debd75a"
+      },
+      "verdict": "valid",
+      "members": {
+        "sources/20261127T000000-0awere09-example.sha256-6cb4b7f31564e0307b28603bbf2b0f980d842d149f5dccef048b3b63a4c55d2f.awere-ckpt": "pass"
+      }
+    },
+    "experiment-export-1-unread-source.awere-exp": {
+      "input": {
+        "kind": "experiment",
+        "version": 1,
+        "content_root": "sha256:50e0d9833e6e51a76049f4d26f512a19b5f868913d65e3128ef5992548b35228"
+      },
+      "verdict": "incomplete",
+      "members": {
+        "sources/20261127T000000-0awere09-example.sha256-c1417fc8b5da0af2b049425592c625d883e7299b4b3f2c555fe53566765b50e4.awere-ckpt": "pass"
+      },
+      "source_key": "2727272727272727272727272727272727272727272727272727272727272727",
+      "checks": {
+        "dependencies": {
+          "status": "not_checked",
+          "detail": "not checked: the exporter could not read this source"
+        }
+      }
+    },
+    "experiment-export-1-unknown-builtin.awere-exp": {
+      "input": {
+        "kind": "experiment",
+        "version": 1,
+        "content_root": "sha256:9ba0a6100646b76a26d81c3b585b48231cdc281e5f07d1e22b3c7b1d8002289e"
+      },
+      "verdict": "incomplete",
+      "members": {
+        "sources/20261127T000000-0awere09-example.sha256-84af3bb9b1aa641a9df4fd8caadab82dd5b2543a426682196c3618f52fd951a3.awere-ckpt": "not_checked"
+      },
+      "checks": {
+        "dependencies": {
+          "status": "not_checked",
+          "detail": "not checked: a built-in this verifier does not know"
+        }
+      }
+    },
+    "experiment-export-1-run-spec.awere-exp": {
+      "input": {
+        "kind": "experiment",
+        "version": 1,
+        "content_root": "sha256:bd858301d316e09f16b77ee5cdcb040adc34cbc3c820b3a81213d47b90798a7e"
+      },
+      "verdict": "valid",
+      "members": {
+        "sources/20261127T000000-0awere09-example.sha256-6cb4b7f31564e0307b28603bbf2b0f980d842d149f5dccef048b3b63a4c55d2f.awere-ckpt": "pass"
+      },
+      "checks": {
+        "documents": {
+          "status": "pass"
+        }
+      }
+    },
+    "experiment-export-1-change-set.awere-exp": {
+      "input": {
+        "kind": "experiment",
+        "version": 1,
+        "content_root": "sha256:68b01c9b85c8ccc6da010669172861655d5aaa8724385d83b71c4e2284a80c55"
+      },
+      "verdict": "valid",
+      "members": {
+        "sources/20261127T000000-0awere09-example.sha256-6cb4b7f31564e0307b28603bbf2b0f980d842d149f5dccef048b3b63a4c55d2f.awere-ckpt": "pass"
+      },
+      "checks": {
+        "documents": {
+          "status": "pass"
+        }
+      }
+    }
+  },
+  "refusals": {
+    "missing-format": "not an awere.experiment-export",
+    "wrong-format": "not an awere.experiment-export",
+    "missing-version": "missing version",
+    "future-version": "version_unsupported",
+    "unsupported-version": "version_unsupported"
+  },
+  "member_cases": {
+    "false-checkpoint-protection": "protection tags",
+    "source-protection-omitted": "outer protect_data"
+  },
+  "writer_cases": [
+    {
+      "name": "protected-carrier",
+      "input": {
+        "attachment": "notes.txt",
+        "attachment_text": "plaintext carrier bytes",
+        "accept_carriers": false,
+        "protect_data": true
+      },
+      "expected": "export_carriers_unreviewed"
+    },
+    {
+      "name": "complete-with-missing-tree",
+      "input": {
+        "tree_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pool_entry": false,
+        "complete": true,
+        "accept_carriers": true
+      },
+      "expected": "export_incomplete"
+    }
+  ],
+  "cases": {
+    "schema-invalid-pattern": {
+      "check": "dependencies",
+      "detail": "/root/pattern: invalid I-Regexp"
+    },
+    "schema-default-pattern-mismatch": {
+      "check": "dependencies",
+      "detail": "/root/fields/value/default: does not match pattern"
+    },
+    "deflate": {
+      "check": "container",
+      "detail": "is not stored"
+    },
+    "duplicate": {
+      "check": "container",
+      "detail": "names repeat"
+    },
+    "extra-field": {
+      "check": "container",
+      "detail": "extra field other than ZIP64"
+    },
+    "nul-node-path": {
+      "check": "trees",
+      "detail": "node path"
+    },
+    "bad-node-digest": {
+      "check": "trees",
+      "detail": "node"
+    },
+    "node-below-file": {
+      "check": "trees",
+      "detail": "parent"
+    },
+    "missing-parent": {
+      "check": "trees",
+      "detail": "parent"
+    },
+    "linked-node": {
+      "check": "trees",
+      "detail": "node"
+    },
+    "unsorted-node-paths": {
+      "check": "trees",
+      "detail": "unordered node path"
+    },
+    "wrong-tree-total": {
+      "check": "trees",
+      "detail": "total"
+    },
+    "wrong-blob-size": {
+      "check": "trees",
+      "detail": "blob"
+    },
+    "unclaimed-blob": {
+      "check": "trees",
+      "detail": "blob set"
+    },
+    "image-reference-invented": {
+      "check": "packages",
+      "detail": "references"
+    },
+    "image-reference-omitted": {
+      "check": "packages",
+      "detail": "references"
+    },
+    "image-row-missing": {
+      "check": "packages",
+      "detail": "image row"
+    },
+    "unrelated-image-package": {
+      "check": "packages",
+      "detail": "names another image"
+    },
+    "wrong-package-identity": {
+      "check": "packages",
+      "detail": "package digest"
+    },
+    "missing-member": {
+      "check": "container",
+      "detail": "inventory"
+    },
+    "unlisted-member": {
+      "check": "container",
+      "detail": "inventory"
+    },
+    "wrong-member-digest": {
+      "check": "container",
+      "detail": "size or digest"
+    },
+    "duplicate-package": {
+      "check": "container",
+      "detail": "packages_missing"
+    },
+    "overlapping-package-rows": {
+      "check": "dependencies",
+      "detail": "package rows overlap"
+    },
+    "overlapping-schema-rows": {
+      "check": "dependencies",
+      "detail": "schema rows overlap"
+    },
+    "locked-package-unlisted": {
+      "check": "dependencies",
+      "detail": "locked package"
+    },
+    "protected-reason": {
+      "check": "trees",
+      "detail": "wrong protection reason"
+    },
+    "duplicate-external": {
+      "check": "container",
+      "detail": "externals"
+    },
+    "invented-external": {
+      "check": "dependencies",
+      "detail": "no matching locked path"
+    },
+    "named-spec-invalid-body": {
+      "check": "documents",
+      "detail": "/options"
+    },
+    "named-spec-path": {
+      "check": "documents",
+      "detail": "spec_path_reference"
+    },
+    "named-spec-unsupported-version": {
+      "check": "documents",
+      "detail": "version_unsupported"
+    },
+    "named-change-invalid-body": {
+      "check": "documents",
+      "detail": "/changes"
+    },
+    "named-change-path": {
+      "check": "documents",
+      "detail": "spec_path_reference"
+    },
+    "named-change-unsupported-version": {
+      "check": "documents",
+      "detail": "version_unsupported"
+    },
+    "invalid-named-member": {
+      "check": "documents",
+      "detail": "name"
+    },
+    "wrong-locked-builtin": {
+      "check": "dependencies",
+      "detail": "built-in"
+    },
+    "locked-schema-unlisted": {
+      "check": "dependencies",
+      "detail": "locked schema"
+    },
+    "conflicting-locked-schemas": {
+      "check": "dependencies",
+      "detail": "schema conflict"
+    },
+    "locked-tree-unlisted": {
+      "check": "dependencies",
+      "detail": "locked tree"
+    },
+    "locked-path-unlisted": {
+      "check": "dependencies",
+      "detail": "locked path source"
+    },
+    "not-requested-with-carried-tree": {
+      "check": "trees",
+      "detail": "not_requested"
+    },
+    "unread-source-unknown-member": {
+      "check": "container",
+      "detail": "unread_sources"
+    },
+    "unread-source-known-coverage": {
+      "check": "container",
+      "detail": "outer protect_data"
+    },
+    "named-spec-version-missing": {
+      "check": "documents",
+      "detail": "spec_version_missing"
+    },
+    "named-spec-options-missing": {
+      "check": "documents",
+      "detail": "/options"
+    },
+    "false-protected-reason": {
+      "check": "trees",
+      "detail": "wrong protection reason"
+    },
+    "protected-tree-carried": {
+      "check": "trees",
+      "detail": "protected"
+    },
+    "conservative-protection-tree-carried": {
+      "check": "trees",
+      "detail": "protected"
+    },
+    "image-null": {
+      "check": "packages",
+      "detail": "invalid image declaration"
+    },
+    "network-no-image": {
+      "check": "packages",
+      "detail": "invalid image declaration"
+    },
+    "component-package-unlisted": {
+      "check": "dependencies",
+      "detail": "component name refers to an unlisted package"
+    }
+  }
+}

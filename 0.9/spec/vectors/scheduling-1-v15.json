@@ -1,0 +1,874 @@
+{
+ "description": "S4-V15: measured requests (S4 4.5.6 item 3): overlap within a source execution, replay from one and from two source executions, a retry with a replayed and a new request, a measured component with recorded replies (R) and a recorded duration table. R = 10, so a wall interval of 10 ticks is 1 s.",
+ "layout": {
+  "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'. Network time (S4 4.5.6): a lock instance or group template may set routes: true (the tightest bound, no eager calls). A rule's do may hold network: the call's settled requests, each {declared: D} (a declared route of D ticks) or {measured: [start, end], source?} (a wall interval in ticks of a measured route; with source, a reply served again from that source execution, else live); the call's charge is C = M + T for a declared-duration call and R for a measured one, as specified in [Rule-table vector inputs](README.md#rule-table-vector-inputs). pins: [busy] adds busy_until to the cuts. A safe_time node may set routes: true.",
+  "safe_time": "input {op, nodes: {name: {lookahead?, sampled?, run_ending?, duration?, cap?, items: [{position, floor}], in_flight?: {batch, floor, measured?, elapsed?}, holding?}}, edges: [[sender, receiver]], virtual?: [{name, requester, receivers}], removers?: {instance: [requesters]}, framework?: F}. items are the non-held items. expected {start: O_i, S, paths, X, R, bound: B for every callable node (null for a measured one), callable: [names]} (S4 4.4.1, 4.5.3, 4.6, 4.12.2).",
+  "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+ },
+ "cases": [
+  {
+   "name": "overlap-live",
+   "note": "Two overlapping 10 s measured requests, live: T = 10 s, the output at (100, 1).",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "measured": [
+            0,
+            100
+           ]
+          },
+          {
+           "measured": [
+            0,
+            100
+           ]
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       100,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         100,
+         1
+        ],
+        [
+         100,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       100,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       100,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "overlap-replayed-from-one-source",
+   "note": "The same replies served again from one source execution: 10 s, as live.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "measured": [
+            0,
+            100
+           ],
+           "source": "e1"
+          },
+          {
+           "measured": [
+            0,
+            100
+           ],
+           "source": "e1"
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       100,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         100,
+         1
+        ],
+        [
+         100,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       100,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       100,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "replayed-from-two-sources",
+   "note": "Replies from two source executions add: 20 s.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "measured": [
+            0,
+            100
+           ],
+           "source": "e1"
+          },
+          {
+           "measured": [
+            0,
+            100
+           ],
+           "source": "e2"
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       200,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         200,
+         1
+        ],
+        [
+         200,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       200,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       200,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "retry-replayed-and-new",
+   "note": "A retry: request A replayed (original 2 s) and B new (3 s), two groups: 5 s.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "measured": [
+            0,
+            20
+           ],
+           "source": "e1"
+          },
+          {
+           "measured": [
+            0,
+            30
+           ]
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       50,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         50,
+         1
+        ],
+        [
+         50,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       50,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       50,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "retry-declared",
+   "note": "The same retry on declared routes of 2 s and 3 s: the two durations, 5 s.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 20
+          },
+          {
+           "declared": 30
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       50,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         50,
+         1
+        ],
+        [
+         50,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       50,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       50,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "measured-component-with-recorded-replies",
+   "note": "A measured component with d = 4 s, a live request of 3 s (inside d) and a recorded reply of 2 s: t_end = s + max(d + R, L) = 6 s.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "M": {
+       "duration": "measured",
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "M",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "M": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "measured": [
+            0,
+            30
+           ]
+          },
+          {
+           "measured": [
+            0,
+            20
+           ],
+           "source": "e1"
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    },
+    "durations": {
+     "M": [
+      40
+     ]
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "M",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       60,
+       1
+      ],
+      [],
+      [
+       [
+        "M",
+        [
+         60,
+         1
+        ],
+        [
+         60,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "M",
+      [
+       60,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       60,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  }
+ ]
+}

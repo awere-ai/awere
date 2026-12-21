@@ -1,0 +1,935 @@
+{
+  "description": "S4-V3: a receiver sampled at period 5 ticks: delivery at the next sample point (or at q itself on a sample point), collapsed batches ordered by original position and shuffled only among ties, path terms through e(), and a bound that is S_j.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "safe_time": "input {op, nodes: {name: {lookahead?, sampled?, run_ending?, duration?, cap?, items: [{position, floor}], in_flight?: {batch, floor, measured?, elapsed?}, holding?}}, edges: [[sender, receiver]], virtual?: [{name, requester, receivers}], removers?: {instance: [requesters]}, framework?: F}. items are the non-held items. expected {start: O_i, S, paths, X, R, bound: B for every callable node (null for a measured one), callable: [names]} (S4 4.4.1, 4.5.3, 4.6, 4.12.2).",
+    "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+  },
+  "cases": [
+    {
+      "name": "path-through-sampled-off-grid",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "S": {
+            "items": [
+              {
+                "position": [
+                  3,
+                  0
+                ],
+                "floor": 3
+              }
+            ]
+          },
+          "R": {
+            "sampled": 5,
+            "items": []
+          },
+          "T": {
+            "items": [
+              {
+                "position": [
+                  4,
+                  0
+                ],
+                "floor": 4
+              }
+            ]
+          }
+        },
+        "edges": [
+          [
+            "S",
+            "R"
+          ],
+          [
+            "R",
+            "T"
+          ]
+        ]
+      },
+      "expected": {
+        "start": {
+          "R": null,
+          "S": [
+            3,
+            1
+          ],
+          "T": [
+            4,
+            1
+          ]
+        },
+        "S": {
+          "R": [
+            5,
+            0
+          ],
+          "S": null,
+          "T": [
+            5,
+            1
+          ]
+        },
+        "paths": {
+          "R": [
+            5,
+            0
+          ],
+          "S": null,
+          "T": [
+            5,
+            1
+          ]
+        },
+        "X": {
+          "R": null,
+          "S": null,
+          "T": null
+        },
+        "R": {
+          "R": null,
+          "S": null,
+          "T": null
+        },
+        "bound": {
+          "S": null,
+          "T": [
+            5,
+            1
+          ]
+        },
+        "callable": [
+          "S",
+          "T"
+        ]
+      }
+    },
+    {
+      "name": "path-through-sampled-on-grid",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "S": {
+            "items": [
+              {
+                "position": [
+                  10,
+                  0
+                ],
+                "floor": 10
+              }
+            ]
+          },
+          "R": {
+            "sampled": 5,
+            "lookahead": 2,
+            "items": []
+          },
+          "T": {
+            "items": [
+              {
+                "position": [
+                  11,
+                  0
+                ],
+                "floor": 11
+              }
+            ]
+          }
+        },
+        "edges": [
+          [
+            "S",
+            "R"
+          ],
+          [
+            "R",
+            "T"
+          ]
+        ]
+      },
+      "expected": {
+        "start": {
+          "R": null,
+          "S": [
+            10,
+            1
+          ],
+          "T": [
+            11,
+            1
+          ]
+        },
+        "S": {
+          "R": [
+            10,
+            1
+          ],
+          "S": null,
+          "T": [
+            12,
+            0
+          ]
+        },
+        "paths": {
+          "R": [
+            10,
+            1
+          ],
+          "S": null,
+          "T": [
+            12,
+            0
+          ]
+        },
+        "X": {
+          "R": null,
+          "S": null,
+          "T": null
+        },
+        "R": {
+          "R": null,
+          "S": null,
+          "T": null
+        },
+        "bound": {
+          "S": null,
+          "T": [
+            12,
+            0
+          ]
+        },
+        "callable": [
+          "S",
+          "T"
+        ]
+      }
+    },
+    {
+      "name": "sampled-receiver-bound-is-safe-time",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "S": {
+            "items": [
+              {
+                "position": [
+                  7,
+                  0
+                ],
+                "floor": 7
+              }
+            ]
+          },
+          "R": {
+            "sampled": 5,
+            "items": [
+              {
+                "position": [
+                  5,
+                  0
+                ],
+                "floor": 5
+              }
+            ]
+          }
+        },
+        "edges": [
+          [
+            "S",
+            "R"
+          ]
+        ]
+      },
+      "expected": {
+        "start": {
+          "R": [
+            5,
+            1
+          ],
+          "S": [
+            7,
+            1
+          ]
+        },
+        "S": {
+          "R": [
+            10,
+            0
+          ],
+          "S": null
+        },
+        "paths": {
+          "R": [
+            10,
+            0
+          ],
+          "S": null
+        },
+        "X": {
+          "R": null,
+          "S": null
+        },
+        "R": {
+          "R": null,
+          "S": null
+        },
+        "bound": {
+          "R": [
+            10,
+            0
+          ],
+          "S": null
+        },
+        "callable": [
+          "R",
+          "S"
+        ]
+      }
+    },
+    {
+      "name": "run",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "S1",
+              "out",
+              "R",
+              "in"
+            ],
+            [
+              "S2",
+              "out",
+              "R",
+              "in"
+            ],
+            [
+              "R",
+              "out",
+              "T",
+              "in"
+            ]
+          ],
+          "instances": {
+            "S1": {},
+            "S2": {},
+            "R": {
+              "sampled": 5
+            },
+            "T": {}
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 3
+          }
+        },
+        "behaviours": {
+          "S1": {
+            "initial": [
+              {
+                "id": "t3",
+                "at": 3
+              },
+              {
+                "id": "t6",
+                "at": 6
+              },
+              {
+                "id": "t7",
+                "at": 7
+              },
+              {
+                "id": "t10",
+                "at": 10
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "t3"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x3"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "t6"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x6"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "t7"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x7"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "t10"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x10"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "S2": {
+            "initial": [
+              {
+                "id": "t6",
+                "at": 6
+              },
+              {
+                "id": "t8",
+                "at": 8
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "t6"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "y6"
+                    },
+                    {
+                      "port": "out",
+                      "value": "y6b"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "t8"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "y8"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "R": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "r"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "T": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "S1",
+            [
+              3,
+              0
+            ],
+            [
+              "t3"
+            ],
+            []
+          ],
+          [
+            "R",
+            [
+              5,
+              0
+            ],
+            [],
+            [
+              [
+                "S1",
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  0
+                ],
+                "x3",
+                null
+              ]
+            ]
+          ],
+          [
+            "T",
+            [
+              5,
+              1
+            ],
+            [],
+            [
+              [
+                "R",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "r",
+                null
+              ]
+            ]
+          ],
+          [
+            "S1",
+            [
+              6,
+              0
+            ],
+            [
+              "t6"
+            ],
+            []
+          ],
+          [
+            "S2",
+            [
+              6,
+              0
+            ],
+            [
+              "t6"
+            ],
+            []
+          ],
+          [
+            "S1",
+            [
+              7,
+              0
+            ],
+            [
+              "t7"
+            ],
+            []
+          ],
+          [
+            "S2",
+            [
+              8,
+              0
+            ],
+            [
+              "t8"
+            ],
+            []
+          ],
+          [
+            "R",
+            [
+              10,
+              0
+            ],
+            [],
+            [
+              [
+                "S2",
+                [
+                  6,
+                  1
+                ],
+                [
+                  10,
+                  0
+                ],
+                "y6",
+                null
+              ],
+              [
+                "S2",
+                [
+                  6,
+                  1
+                ],
+                [
+                  10,
+                  0
+                ],
+                "y6b",
+                null
+              ],
+              [
+                "S1",
+                [
+                  6,
+                  1
+                ],
+                [
+                  10,
+                  0
+                ],
+                "x6",
+                null
+              ],
+              [
+                "S1",
+                [
+                  7,
+                  1
+                ],
+                [
+                  10,
+                  0
+                ],
+                "x7",
+                null
+              ],
+              [
+                "S2",
+                [
+                  8,
+                  1
+                ],
+                [
+                  10,
+                  0
+                ],
+                "y8",
+                null
+              ]
+            ]
+          ],
+          [
+            "S1",
+            [
+              10,
+              0
+            ],
+            [
+              "t10"
+            ],
+            []
+          ],
+          [
+            "R",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "S1",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "x10",
+                null
+              ]
+            ]
+          ],
+          [
+            "T",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "R",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "r",
+                null
+              ],
+              [
+                "R",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "r",
+                null
+              ],
+              [
+                "R",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "r",
+                null
+              ],
+              [
+                "R",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "r",
+                null
+              ],
+              [
+                "R",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "r",
+                null
+              ]
+            ]
+          ],
+          [
+            "T",
+            [
+              10,
+              2
+            ],
+            [],
+            [
+              [
+                "R",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "r",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "S1",
+            [
+              3,
+              1
+            ],
+            "out",
+            "x3"
+          ],
+          [
+            "R",
+            [
+              5,
+              1
+            ],
+            "out",
+            "r"
+          ],
+          [
+            "S1",
+            [
+              6,
+              1
+            ],
+            "out",
+            "x6"
+          ],
+          [
+            "S2",
+            [
+              6,
+              1
+            ],
+            "out",
+            "y6"
+          ],
+          [
+            "S2",
+            [
+              6,
+              1
+            ],
+            "out",
+            "y6b"
+          ],
+          [
+            "S1",
+            [
+              7,
+              1
+            ],
+            "out",
+            "x7"
+          ],
+          [
+            "S2",
+            [
+              8,
+              1
+            ],
+            "out",
+            "y8"
+          ],
+          [
+            "R",
+            [
+              10,
+              1
+            ],
+            "out",
+            "r"
+          ],
+          [
+            "R",
+            [
+              10,
+              1
+            ],
+            "out",
+            "r"
+          ],
+          [
+            "R",
+            [
+              10,
+              1
+            ],
+            "out",
+            "r"
+          ],
+          [
+            "R",
+            [
+              10,
+              1
+            ],
+            "out",
+            "r"
+          ],
+          [
+            "R",
+            [
+              10,
+              1
+            ],
+            "out",
+            "r"
+          ],
+          [
+            "S1",
+            [
+              10,
+              1
+            ],
+            "out",
+            "x10"
+          ],
+          [
+            "R",
+            [
+              10,
+              2
+            ],
+            "out",
+            "r"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              10,
+              2
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    }
+  ]
+}

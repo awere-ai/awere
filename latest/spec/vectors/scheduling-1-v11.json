@@ -1,0 +1,277 @@
+{
+  "description": "S4-V11: the change check of 4.11.3 on a mixed-time state. After the run P is at 0.2 s, Q (L = 0.4 s) at 0.6 s, R at 2.0 s and the run-ending M at 0. Injections are placed after every used microstep at their time; one whose effect reaches a component before its tau, directly or through X, is refused with the earliest acceptable time.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "change": "input {op, lock, behaviours, schedule, checks: [{target, time}]}. The schedule leaves a mixed-time state; each check places an injection at time (after every used microstep) and expected gives {position, admissible, earliest_time, conflicts [component, term, position]} (S4 4.11.3)."
+  },
+  "cases": [
+    {
+      "name": "mixed-time-state",
+      "input": {
+        "kind": "change",
+        "lock": {
+          "connections": [
+            [
+              "P",
+              "out",
+              "Q",
+              "in"
+            ],
+            [
+              "Q",
+              "out",
+              "R",
+              "in"
+            ],
+            [
+              "R",
+              "out",
+              "M",
+              "in"
+            ]
+          ],
+          "instances": {
+            "P": {},
+            "Q": {
+              "lookahead": 4
+            },
+            "R": {},
+            "M": {
+              "run_ending": true
+            }
+          }
+        },
+        "behaviours": {
+          "P": {
+            "initial": [
+              {
+                "id": "t",
+                "at": 2
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "t"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "Q": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {
+                  "step": {
+                    "after": 4,
+                    "emit": [
+                      {
+                        "port": "out",
+                        "value": "y"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "R": {
+            "initial": [
+              {
+                "id": "r",
+                "at": 20
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "M": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "schedule": [
+          [
+            "drive_except",
+            []
+          ]
+        ],
+        "checks": [
+          {
+            "time": 0,
+            "instance": "P"
+          },
+          {
+            "time": 6,
+            "instance": "P"
+          },
+          {
+            "time": 17,
+            "instance": "P"
+          },
+          {
+            "time": 3,
+            "instance": "Q"
+          },
+          {
+            "time": 1,
+            "instance": "M"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "position": [
+            0,
+            1
+          ],
+          "admissible": false,
+          "earliest_time": 17,
+          "conflicts": [
+            [
+              "P",
+              "target",
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              "Q",
+              "path",
+              [
+                0,
+                2
+              ]
+            ],
+            [
+              "R",
+              "path",
+              [
+                4,
+                0
+              ]
+            ],
+            [
+              "R",
+              "run_end",
+              [
+                4,
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "position": [
+            6,
+            2
+          ],
+          "admissible": false,
+          "earliest_time": 17,
+          "conflicts": [
+            [
+              "R",
+              "path",
+              [
+                10,
+                0
+              ]
+            ],
+            [
+              "R",
+              "run_end",
+              [
+                10,
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "position": [
+            17,
+            0
+          ],
+          "admissible": true,
+          "earliest_time": null,
+          "conflicts": []
+        },
+        {
+          "position": [
+            3,
+            0
+          ],
+          "admissible": false,
+          "earliest_time": 17,
+          "conflicts": [
+            [
+              "Q",
+              "target",
+              [
+                3,
+                0
+              ]
+            ],
+            [
+              "R",
+              "path",
+              [
+                7,
+                0
+              ]
+            ],
+            [
+              "R",
+              "run_end",
+              [
+                7,
+                2
+              ]
+            ]
+          ]
+        },
+        {
+          "position": [
+            1,
+            0
+          ],
+          "admissible": false,
+          "earliest_time": 20,
+          "conflicts": [
+            [
+              "R",
+              "run_end",
+              [
+                1,
+                1
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

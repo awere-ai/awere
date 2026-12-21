@@ -1,0 +1,357 @@
+{
+  "description": "S4-V9: floors. A component with L = 1 s takes an input at 0 and completes a step at 1.2 s; under small bounds the step becomes a completion timer at 1.2 s whose floor max(1.2, 1.0) lets it emit at its completion time. A timer at 0.8 s set by a call with floor 1.0 s keeps floor 1.0 s, so its start is (1.0 s, 0), not (0.8 s, 1).",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "safe_time": "input {op, nodes: {name: {lookahead?, sampled?, run_ending?, duration?, cap?, items: [{position, floor}], in_flight?: {batch, floor, measured?, elapsed?}, holding?}}, edges: [[sender, receiver]], virtual?: [{name, requester, receivers}], removers?: {instance: [requesters]}, framework?: F}. items are the non-held items. expected {start: O_i, S, paths, X, R, bound: B for every callable node (null for a measured one), callable: [names]} (S4 4.4.1, 4.5.3, 4.6, 4.12.2).",
+    "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+  },
+  "cases": [
+    {
+      "name": "completion-timer-keeps-its-floor",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "S",
+              "out",
+              "W",
+              "in"
+            ],
+            [
+              "W",
+              "out",
+              "S",
+              "in"
+            ]
+          ],
+          "end_time": 50,
+          "instances": {
+            "S": {},
+            "W": {
+              "lookahead": 10
+            }
+          }
+        },
+        "behaviours": {
+          "S": {
+            "initial": [
+              {
+                "id": "s",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "s"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "job"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "W": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {
+                  "step": {
+                    "after": 12,
+                    "emit": [
+                      {
+                        "port": "out",
+                        "value": "result"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "S",
+            [
+              0,
+              0
+            ],
+            [
+              "s"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "S",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "job",
+                null
+              ]
+            ]
+          ],
+          [
+            "S",
+            [
+              12,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  12,
+                  1
+                ],
+                [
+                  12,
+                  1
+                ],
+                "result",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "S",
+            [
+              0,
+              1
+            ],
+            "out",
+            "job"
+          ],
+          [
+            "W",
+            [
+              12,
+              1
+            ],
+            "out",
+            "result"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              12,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "completion-timer-after-the-call-floor",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "W": {
+            "lookahead": 10,
+            "items": [
+              {
+                "position": [
+                  12,
+                  0
+                ],
+                "floor": 12
+              }
+            ]
+          },
+          "S": {
+            "items": []
+          }
+        },
+        "edges": [
+          [
+            "S",
+            "W"
+          ],
+          [
+            "W",
+            "S"
+          ]
+        ]
+      },
+      "expected": {
+        "start": {
+          "S": null,
+          "W": [
+            12,
+            1
+          ]
+        },
+        "S": {
+          "S": [
+            12,
+            1
+          ],
+          "W": null
+        },
+        "paths": {
+          "S": [
+            12,
+            1
+          ],
+          "W": null
+        },
+        "X": {
+          "S": null,
+          "W": null
+        },
+        "R": {
+          "S": null,
+          "W": null
+        },
+        "bound": {
+          "W": null
+        },
+        "callable": [
+          "W"
+        ]
+      }
+    },
+    {
+      "name": "completion-timer-before-the-call-floor",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "W": {
+            "lookahead": 10,
+            "items": [
+              {
+                "position": [
+                  8,
+                  0
+                ],
+                "floor": 10
+              }
+            ]
+          },
+          "S": {
+            "items": [
+              {
+                "position": [
+                  9,
+                  0
+                ],
+                "floor": 9
+              }
+            ]
+          }
+        },
+        "edges": [
+          [
+            "S",
+            "W"
+          ],
+          [
+            "W",
+            "S"
+          ]
+        ]
+      },
+      "expected": {
+        "start": {
+          "S": [
+            9,
+            1
+          ],
+          "W": [
+            10,
+            0
+          ]
+        },
+        "S": {
+          "S": [
+            10,
+            0
+          ],
+          "W": [
+            9,
+            1
+          ]
+        },
+        "paths": {
+          "S": [
+            10,
+            0
+          ],
+          "W": [
+            9,
+            1
+          ]
+        },
+        "X": {
+          "S": null,
+          "W": null
+        },
+        "R": {
+          "S": null,
+          "W": null
+        },
+        "bound": {
+          "S": [
+            10,
+            0
+          ],
+          "W": [
+            9,
+            1
+          ]
+        },
+        "callable": [
+          "S",
+          "W"
+        ]
+      }
+    }
+  ]
+}

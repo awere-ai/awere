@@ -1,0 +1,44 @@
+{
+  "description": "Refusals at ordinary reader and writer entry points. JSON values used as files are encoded as UTF-8. When a case names another case, use its input as described in that vector file. A refused operation leaves both its inputs and any existing store entries unchanged and does not publish an output.",
+  "release": [
+    {"name": "unknown-component", "operation": "install", "base": "release-1.json#two-components-with-foreign-schema", "components": ["absent"], "pool": {}, "expected": "release_component_unknown"},
+    {"name": "unresolved-schema", "operation": "install", "base": "release-1.json#two-components-with-foreign-schema", "remove_schema": "shared.echo.config@1.0", "components": ["second"], "pool": {}, "expected": "schema_unresolved"},
+    {"name": "schema-conflict", "operation": "install", "base": "release-1.json#two-components-with-foreign-schema", "pool": {"schemas/alice.echo.config/1.0.json": {"format": "awere.schema", "format_version": 1, "id": "alice.echo.config", "version": "1.0", "root": {"type": "int"}, "types": {}}}, "expected": "schema_conflict"}
+  ],
+  "experiment": [
+    {"name": "conflicting-init-marker", "operation": "init", "files": {".awere": "ordinary file"}, "expected": "experiment_exists"}
+  ],
+  "authored": {
+    "run_spec_base": {"format": "awere.run-spec", "version": 1, "components": {}, "instances": {}, "options": {"isolation": "debug"}},
+    "change_set_base": {"format": "awere.change-set", "version": 1, "changes": []},
+    "cases": [
+      {"name": "missing-format", "remove": "format", "expected": "document_invalid", "pointer": "/format"},
+      {"name": "wrong-format", "set": {"format": "other"}, "expected": "document_invalid", "pointer": "/format"},
+      {"name": "missing-version", "remove": "version", "expected": "document_invalid", "pointer": "/version"},
+      {"name": "wrong-version-type", "set": {"version": true}, "expected": "version_unsupported", "detail": "this release reads version"},
+      {"name": "unsupported-zero-version", "set": {"version": 0}, "expected": "version_unsupported", "detail": "this release reads version"},
+      {"name": "future-version", "set": {"version": 17}, "expected": "version_unsupported", "detail": "this release reads version"}
+    ]
+  },
+  "stored_input": [
+    {"name": "absent", "operation": "read spec", "attempt_payload": {"number": 1}, "expected": "spec_not_recorded"},
+    {"name": "wrong-kind", "operation": "add spec --from-run", "attempt_payload": {"number": 1, "input": {"kind": "change_set", "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a", "text": "{}"}}, "expected": "input_kind_mismatch"},
+    {"name": "digest-mismatch", "operation": "read spec", "attempt_payload": {"number": 1, "input": {"kind": "run_spec", "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a", "text": "{ }"}}, "expected": "input_invalid"},
+    {"name": "reserved-name", "operation": "add spec", "name_argument": "con", "expected": "spec_name_invalid"},
+    {"name": "encoded-input-limit", "operation": "store authored input", "kind": "run_spec", "text": {"initial": "{\"padding\":\"", "repeat": "a", "count": 33554380, "final": "\"}"}, "expected": "input_too_large", "limit": 33554432},
+    {"name": "metadata-line-limit", "operation": "start with an authored input", "kind": "run_spec", "text": "{}", "payload_member": "description", "payload_value": {"repeat": "a", "count": 67108864}, "expected": "input_too_large", "limit": 67108864}
+  ],
+  "earlier_document_headers": [
+    {"document": {"format": "awere.manifest", "version": 0}, "expected": "version_unsupported", "reads": 1, "fix": "write awere.manifest version 1 as described in S2 2.3"},
+    {"document": {"format": "awere.conformance-scenario", "version": 0}, "expected": "version_unsupported", "reads": 1, "fix": "write awere.conformance-scenario version 1 as described in S2 2.13"},
+    {"document": {"format": "awere.schedule-spec", "version": 0}, "expected": "version_unsupported", "reads": 1},
+    {"document": {"format": "awere.checkpoint", "version": 0}, "expected": "version_unsupported", "reads": 1},
+    {"document": {"format": "awere.origin", "version": 0}, "expected": "version_unsupported", "reads": 1},
+    {"document": {"format": "awere.framework-state", "version": 0}, "expected": "version_unsupported", "reads": 1},
+    {"document": {"format": "awere.experiment", "version": 0}, "expected": "version_unsupported", "reads": 1, "fix": "write awere.experiment version 1 as described in S7 7.4.1"}
+  ],
+  "other_headers": [
+    {"name": "bootstrap-major", "operation": "read bootstrap file", "document": {"format": "awere.bootstrap", "version": "2.0", "connection": {"kind": "fd", "fd": 3}, "protocol": {"major": 1, "minor_min": 0, "minor_max": 0}, "frame_limit": 65536, "instance": "world", "entry": "world", "bundle": "/bundle", "timebase": 1000}, "expected": "version_unsupported"},
+    {"name": "verification-report-major", "operation": "read a verification report", "document": {"format": "awere.verification-report", "version": 0}, "expected": "version_unsupported", "before": "interpret the report body"}
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "description": "Failure records of host protocol 1 (S5 5.12): what a host may send. The classes host_lost, watchdog_timeout and launch_failure, and the finders framework and launcher, are written by the framework or the launcher, not sent by a host.",
+  "layout": "input is {message}, a `failure` envelope received by the framework. expected is {ok: message with defaults filled in; a field without a default stays absent} or {error: code}: failure_class (a class or finder that a host may not send) or the codes of host-protocol-1-messages.json.",
+  "cases": [
+    {
+      "name": "component_error_answering_a_call",
+      "input": {
+        "message": {
+          "body": {
+            "call": {
+              "execution": "e1",
+              "kind": "advance"
+            },
+            "class": "component_error",
+            "code": "E1",
+            "component_diagnosis": {
+              "why": "x"
+            },
+            "detail": "tb",
+            "finder": "host",
+            "message": "boom"
+          },
+          "id": 1,
+          "instance": "pilot",
+          "kind": "failure",
+          "re": 2
+        }
+      },
+      "expected": {
+        "ok": {
+          "kind": "failure",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "call": {
+              "execution": "e1",
+              "kind": "advance"
+            },
+            "class": "component_error",
+            "code": "E1",
+            "component_diagnosis": {
+              "why": "x"
+            },
+            "detail": "tb",
+            "finder": "host",
+            "message": "boom"
+          }
+        }
+      }
+    },
+    {
+      "name": "protocol_violation_found_by_the_host",
+      "input": {
+        "message": {
+          "body": {
+            "class": "protocol_violation",
+            "finder": "host",
+            "message": "unchanged without a baseline"
+          },
+          "id": 1,
+          "instance": "pilot",
+          "kind": "failure",
+          "re": 2
+        }
+      },
+      "expected": {
+        "ok": {
+          "kind": "failure",
+          "id": 1,
+          "instance": "pilot",
+          "re": 2,
+          "body": {
+            "class": "protocol_violation",
+            "finder": "host",
+            "message": "unchanged without a baseline"
+          }
+        }
+      }
+    },
+    {
+      "name": "host_may_not_report_host_lost",
+      "input": {
+        "message": {
+          "body": {
+            "class": "host_lost",
+            "finder": "host",
+            "message": "x"
+          },
+          "id": 1,
+          "instance": "pilot",
+          "kind": "failure",
+          "re": 2
+        }
+      },
+      "expected": {
+        "error": "failure_class_invalid"
+      }
+    },
+    {
+      "name": "host_may_not_report_a_watchdog_timeout",
+      "input": {
+        "message": {
+          "body": {
+            "class": "watchdog_timeout",
+            "finder": "host",
+            "message": "x"
+          },
+          "id": 1,
+          "instance": "pilot",
+          "kind": "failure",
+          "re": 2
+        }
+      },
+      "expected": {
+        "error": "failure_class_invalid"
+      }
+    },
+    {
+      "name": "host_may_not_report_a_launch_failure",
+      "input": {
+        "message": {
+          "body": {
+            "class": "launch_failure",
+            "finder": "host",
+            "message": "x"
+          },
+          "id": 1,
+          "instance": "pilot",
+          "kind": "failure",
+          "re": 2
+        }
+      },
+      "expected": {
+        "error": "failure_class_invalid"
+      }
+    },
+    {
+      "name": "host_may_not_name_the_framework_as_finder",
+      "input": {
+        "message": {
+          "body": {
+            "class": "component_error",
+            "finder": "framework",
+            "message": "x"
+          },
+          "id": 1,
+          "instance": "pilot",
+          "kind": "failure",
+          "re": 2
+        }
+      },
+      "expected": {
+        "error": "failure_class_invalid"
+      }
+    },
+    {
+      "name": "host_may_not_name_the_launcher_as_finder",
+      "input": {
+        "message": {
+          "body": {
+            "class": "component_error",
+            "finder": "launcher",
+            "message": "x"
+          },
+          "id": 1,
+          "instance": "pilot",
+          "kind": "failure",
+          "re": 2
+        }
+      },
+      "expected": {
+        "error": "failure_class_invalid"
+      }
+    },
+    {
+      "name": "unsolicited_failure_of_the_host",
+      "input": {
+        "message": {
+          "body": {
+            "class": "component_error",
+            "finder": "host",
+            "message": "x"
+          },
+          "id": 1,
+          "instance": "",
+          "kind": "failure"
+        }
+      },
+      "expected": {
+        "ok": {
+          "kind": "failure",
+          "id": 1,
+          "instance": "",
+          "body": {
+            "class": "component_error",
+            "finder": "host",
+            "message": "x"
+          }
+        }
+      }
+    },
+    {
+      "name": "failure_is_missing_its_message",
+      "input": {
+        "message": {
+          "body": {
+            "class": "component_error",
+            "finder": "host"
+          },
+          "id": 1,
+          "instance": "pilot",
+          "kind": "failure",
+          "re": 2
+        }
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    },
+    {
+      "name": "failure_with_an_unknown_class",
+      "input": {
+        "message": {
+          "body": {
+            "class": "crash",
+            "finder": "host",
+            "message": "x"
+          },
+          "id": 1,
+          "instance": "pilot",
+          "kind": "failure",
+          "re": 2
+        }
+      },
+      "expected": {
+        "error": "schema_invalid"
+      }
+    }
+  ]
+}

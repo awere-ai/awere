@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 241" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="logical-time-title" aria-describedby="logical-time-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S4 §§4.2, 4.5.3 (one batch per call), 4.5.4 and 4.7.2. -->
+  <title id="logical-time-title">One position, one batch per receiver</title>
+  <desc id="logical-time-desc">At tick 4, microstep 0, the receiver gets two due inputs and a timer in one advance call. It emits immediately at (4, 1) and sets a timer for tick 6. That timer is due at (6, 0).</desc>
+  <g>
+    <text x="17" y="24" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="15" fill="var(--diagram-blue)">(tick, microstep)</text>
+    <path d="M15 62 L440 62" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.3"/>
+    <circle cx="53" cy="62" r="4" fill="var(--diagram-blue)"/>
+    <circle cx="231" cy="62" r="4" fill="var(--diagram-blue)"/>
+    <circle cx="399" cy="62" r="4" fill="var(--diagram-blue)"/>
+    <text x="53" y="51" text-anchor="middle" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="17">(4, 0)</text>
+    <text x="231" y="51" text-anchor="middle" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="17">(4, 1)</text>
+    <text x="399" y="51" text-anchor="middle" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="17">(6, 0)</text>
+  </g>
+  <g>
+    <rect x="14" y="86" width="149" height="121" fill="var(--diagram-blue)" opacity="0.055"/>
+    <path d="M26 86 h-12 v121 h12 M151 86 h12 v121 h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <text x="26" y="113" font-size="17" font-weight="600">One batch</text>
+    <text x="26" y="141" font-size="17">2 inputs</text>
+    <text x="26" y="163" font-size="17">1 timer</text>
+    <text x="26" y="191" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="15" fill="var(--diagram-blue)">advance</text>
+    <path d="M53 66 L53 85" fill="none" stroke="var(--diagram-blue)" stroke-width="1.6"/>
+  </g>
+  <g>
+    <path d="M163 129 H231 V68" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M231 68 m-4 6 4 -6 4 6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="243" y="122" font-size="16">Immediate output</text>
+    <text x="246" y="143" font-size="14">Next microstep</text>
+  </g>
+  <g>
+    <path d="M163 192 H399 V68" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M399 68 m-4 6 4 -6 4 6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="219" y="180" font-size="17">Timer set for tick 6</text>
+    <text x="219" y="218" font-size="14">Later tick, microstep 0</text>
+  </g>
+</svg>

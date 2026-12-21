@@ -1,0 +1,291 @@
+{
+  "spec": {
+    "format": "awere.schedule-spec",
+    "version": 1,
+    "instances": [
+      {
+        "name": "W",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {
+          "ask": "request",
+          "pop": "dynamic_instance_request",
+          "pop-reply": "dynamic_instance_reply"
+        },
+        "max_messages": null,
+        "same_instant_order": null
+      },
+      {
+        "name": "X",
+        "lookahead": 0,
+        "duration": "declared",
+        "sampled": null,
+        "run_ending": false,
+        "routes": false,
+        "ports": {},
+        "max_messages": null,
+        "same_instant_order": null
+      }
+    ],
+    "connections": [],
+    "dynamic_instances": [
+      {
+        "id": "agents",
+        "instance": {
+          "name": "$instance",
+          "lookahead": 0,
+          "duration": "measured",
+          "sampled": null,
+          "run_ending": false,
+          "routes": false,
+          "ports": {
+            "answer": "reply"
+          },
+          "max_messages": null,
+          "same_instant_order": null
+        },
+        "connections": [
+          [
+            "W",
+            "ask",
+            "$instance",
+            "req"
+          ],
+          [
+            "$instance",
+            "answer",
+            "W",
+            "reply"
+          ]
+        ],
+        "max_instances": 1,
+        "managers": [
+          "W"
+        ]
+      }
+    ],
+    "same_instant_order": {
+      "kind": "seeded_shuffle",
+      "seed": 0
+    },
+    "end_time": 100,
+    "checkpoints": [],
+    "injections": [],
+    "max_messages": null,
+    "max_microsteps_per_instant": null,
+    "start_time": 0
+  },
+  "state": {
+    "format": "awere.framework-state",
+    "version": 1,
+    "components": {
+      "W": {
+        "status": "live",
+        "tau": [
+          0,
+          0
+        ],
+        "timers": [
+          {
+            "id": "start",
+            "at": 0,
+            "position": [
+              0,
+              0
+            ],
+            "floor": 0
+          }
+        ],
+        "pending": [],
+        "held": [],
+        "wake_on": null,
+        "delivered_requests": {},
+        "outstanding": {},
+        "group": null,
+        "added_at": null,
+        "removal_at": null,
+        "violations": 0,
+        "eager_from": null
+      },
+      "X": {
+        "status": "live",
+        "tau": [
+          0,
+          0
+        ],
+        "timers": [],
+        "pending": [],
+        "held": [],
+        "wake_on": null,
+        "delivered_requests": {},
+        "outstanding": {},
+        "group": null,
+        "added_at": null,
+        "removal_at": null,
+        "violations": 0,
+        "eager_from": null
+      }
+    },
+    "dynamic_instances": [],
+    "dynamic_instance_counts": {
+      "agents": 0
+    },
+    "checkpoints": [],
+    "injections": [],
+    "changes": 0,
+    "pending_ends": [],
+    "limit_counts": {},
+    "unsettled": [],
+    "feed": [],
+    "last_event": null,
+    "latest_end": null
+  },
+  "change_set": [
+    {
+      "kind": "inject",
+      "instance": "X",
+      "port": "in",
+      "value": 1,
+      "at": "0"
+    },
+    {
+      "kind": "inject",
+      "instance": "W",
+      "port": "in",
+      "value": 1,
+      "at": "0"
+    }
+  ],
+  "timebase": 1,
+  "changed_digest": "sha256:ba4d9cee17eb528f8e75a39cbef1455105202af492776f87a93988d36d94412e",
+  "records": [
+    {
+      "record_type": "run.called",
+      "record_version": 1,
+      "payload": {
+        "execution": "exec:W:0.0",
+        "instance": "W",
+        "eager": false,
+        "t": 0,
+        "batch": [
+          0,
+          0
+        ],
+        "bound": [
+          0,
+          2
+        ],
+        "timers": [
+          "start"
+        ],
+        "inputs": [],
+        "elapsed": {}
+      }
+    },
+    {
+      "record_type": "run.committed",
+      "record_version": 1,
+      "payload": {
+        "execution": "exec:W:0.0",
+        "instance": "W",
+        "result": {
+          "t_end": 0,
+          "outputs": [
+            {
+              "port": "pop",
+              "receiver": null,
+              "value": {
+                "kind": "add",
+                "group": "agents"
+              }
+            }
+          ],
+          "timers": {
+            "set": [],
+            "cancel": []
+          },
+          "wake_on": null,
+          "end": null
+        },
+        "result_digest": "sha256:4fd52dd84a44c8c67d9955477f10c051126cb34c4d7f4e907fbfadf93649fd71",
+        "measured_duration": null,
+        "elapsed": {},
+        "position": [
+          0,
+          1
+        ],
+        "tau": [
+          0,
+          1
+        ],
+        "deliveries": [
+          [
+            "in:0.2:awere:dynamic-instance-0:W:pop-reply"
+          ]
+        ],
+        "added": [
+          "agents-1"
+        ],
+        "charge": null,
+        "round_trip": null,
+        "task_steps": null
+      }
+    },
+    {
+      "record_type": "run.dynamic_instance",
+      "record_version": 1,
+      "payload": {
+        "requester": "W",
+        "position": [
+          0,
+          1
+        ],
+        "emission": 0,
+        "kind": "add",
+        "group": "agents",
+        "instance": "agents-1",
+        "outcome": "added",
+        "reason": null
+      }
+    },
+    {
+      "record_type": "run.instance_initialized",
+      "record_version": 1,
+      "payload": {
+        "instance": "agents-1",
+        "group": "agents",
+        "name": "",
+        "config": null,
+        "add_time": 0,
+        "timers": []
+      }
+    },
+    {
+      "record_type": "run.called",
+      "record_version": 1,
+      "payload": {
+        "execution": "exec:W:0.2",
+        "instance": "W",
+        "eager": false,
+        "t": 0,
+        "batch": [
+          0,
+          2
+        ],
+        "bound": [
+          100,
+          0
+        ],
+        "timers": [],
+        "inputs": [
+          "in:0.2:awere:change-1:W:in",
+          "in:0.2:awere:dynamic-instance-0:W:pop-reply"
+        ],
+        "elapsed": {}
+      }
+    }
+  ]
+}

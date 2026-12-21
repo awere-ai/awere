@@ -1,0 +1,261 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.trajectory",
+  "version": "1.0",
+  "description": "The bound-invariant trajectory document of S4 4.19. Orders and draining-end filtering are defined there.",
+  "root": {
+    "type": "Trajectory"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "Position": {
+      "type": "list",
+      "of": {
+        "type": "int",
+        "min": 0
+      },
+      "min_length": 2,
+      "max_length": 2
+    },
+    "NullableText": {
+      "type": "any",
+      "description": "Text or null; the schema language has no nullable constructor."
+    },
+    "NullablePosition": {
+      "type": "any",
+      "description": "Null or a Position whose tick and microstep are both nonnegative integers."
+    },
+    "Output": {
+      "type": "struct",
+      "fields": {
+        "sender": {
+          "type": "string"
+        },
+        "position": {
+          "type": "Position"
+        },
+        "emission": {
+          "type": "int",
+          "min": 0
+        },
+        "port": {
+          "type": "string"
+        },
+        "value": {
+          "type": "Digest"
+        },
+        "request_id": {
+          "type": "NullableText"
+        },
+        "reply_to": {
+          "type": "NullableText"
+        },
+        "receiver": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    },
+    "Input": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "receiver": {
+          "type": "string"
+        },
+        "effective": {
+          "type": "Position"
+        }
+      }
+    },
+    "Drop": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "receiver": {
+          "type": "string"
+        },
+        "effective": {
+          "type": "Position"
+        },
+        "reason": {
+          "type": "enum",
+          "values": [
+            "receiver_ended",
+            "receiver_removed",
+            "sender_removed"
+          ]
+        }
+      }
+    },
+    "ComponentEnd": {
+      "type": "struct",
+      "fields": {
+        "component": {
+          "type": "string"
+        },
+        "position": {
+          "type": "Position"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "DynamicInstance": {
+      "type": "struct",
+      "fields": {
+        "requester": {
+          "type": "string"
+        },
+        "position": {
+          "type": "Position"
+        },
+        "emission": {
+          "type": "int",
+          "min": 0
+        },
+        "kind": {
+          "type": "enum",
+          "values": [
+            "add",
+            "remove"
+          ]
+        },
+        "group": {
+          "type": "NullableText"
+        },
+        "instance": {
+          "type": "NullableText"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "NullableText"
+        }
+      }
+    },
+    "End": {
+      "type": "struct",
+      "fields": {
+        "condition": {
+          "type": "string"
+        },
+        "position": {
+          "type": "NullablePosition"
+        },
+        "component": {
+          "type": "NullableText"
+        },
+        "outcome": {
+          "type": "NullableText"
+        },
+        "reason": {
+          "type": "NullableText"
+        }
+      }
+    },
+    "RunEnd": {
+      "type": "struct",
+      "fields": {
+        "ends": {
+          "type": "list",
+          "of": {
+            "type": "End"
+          },
+          "min_length": 1
+        },
+        "held": {
+          "optional": true,
+          "type": "map",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "string"
+            }
+          }
+        },
+        "unanswered": {
+          "optional": true,
+          "type": "map",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "string"
+            }
+          }
+        },
+        "violations": {
+          "optional": true,
+          "type": "map",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        }
+      }
+    },
+    "Trajectory": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.trajectory"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "outputs": {
+          "type": "list",
+          "of": {
+            "type": "Output"
+          }
+        },
+        "inputs": {
+          "type": "list",
+          "of": {
+            "type": "Input"
+          }
+        },
+        "drops": {
+          "type": "list",
+          "of": {
+            "type": "Drop"
+          }
+        },
+        "component_ends": {
+          "type": "list",
+          "of": {
+            "type": "ComponentEnd"
+          }
+        },
+        "dynamic_instances": {
+          "type": "list",
+          "of": {
+            "type": "DynamicInstance"
+          }
+        },
+        "run_end": {
+          "type": "any",
+          "description": "A RunEnd, or null while the run has not ended."
+        }
+      }
+    }
+  }
+}

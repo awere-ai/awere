@@ -1,0 +1,2024 @@
+{
+ "description": "S4-V13: charged calls under the tightest bound (S4 4.5.6): the cases of 4.5.6, declared requests summed, a transient denial with no charge, a timer that falls due at tau, a busy call that crosses a scheduled checkpoint, the logical end and a removal position, wake_on with a held input inside a busy call. R = 10.",
+ "layout": {
+  "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'. Network time (S4 4.5.6): a lock instance or group template may set routes: true (the tightest bound, no eager calls). A rule's do may hold network: the call's charged settled requests, each {declared: D} (a declared route of D ticks) or {measured: [start, end], source?} (a wall interval in ticks of a measured route; with source, a reply served again from that source execution, else live); the call's charge is C = M + T for a declared-duration call and R for a measured one, as specified in [Rule-table vector inputs](README.md#rule-table-vector-inputs). pins: [busy] adds busy_until to the cuts. A safe_time node may set routes: true.",
+  "safe_time": "input {op, nodes: {name: {lookahead?, sampled?, run_ending?, duration?, cap?, items: [{position, floor}], in_flight?: {batch, floor, measured?, elapsed?}, holding?}}, edges: [[sender, receiver]], virtual?: [{name, requester, receivers}], removers?: {instance: [requesters]}, framework?: F}. items are the non-held items. expected {start: O_i, S, paths, X, R, bound: B for every callable node (null for a measured one), callable: [names]} (S4 4.4.1, 4.5.3, 4.6, 4.12.2).",
+  "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+ },
+ "cases": [
+  {
+   "name": "step-then-request",
+   "note": "Batch at 0, a step at 5, then a declared request of 10 and an output: stamp 15 under every scheduler (a call at 0, a timer at 5, a call at 5).",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "step": {
+          "after": 5,
+          "set": [
+           {
+            "id": "t5",
+            "at": 5
+           }
+          ]
+         }
+        }
+       },
+       {
+        "on": {
+         "timer": "t5"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 10
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    },
+    "bounds_modes": [
+     "max",
+     "min",
+     "random"
+    ]
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "A",
+      [
+       5,
+       1
+      ],
+      [
+       "t5"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       15,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         15,
+         1
+        ],
+        [
+         15,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       15,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       15,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "delay-and-request-10",
+   "note": "A handler with a delay of 5 and a declared request of 10 in one call: C = 10, the completion timer at 5 falls due at tau after the call, stamp 10.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 10
+          }
+         ],
+         "step": {
+          "after": 5,
+          "emit": [
+           {
+            "port": "out",
+            "value": "x"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    },
+    "bounds_modes": [
+     "max",
+     "min",
+     "random"
+    ]
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       10,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         10,
+         1
+        ],
+        [
+         10,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       10,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       10,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "delay-and-request-1",
+   "note": "The same with C = 1: the timer at 5 lies after t_e and keeps its time, stamp 5.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 1
+          }
+         ],
+         "step": {
+          "after": 5,
+          "emit": [
+           {
+            "port": "out",
+            "value": "x"
+           }
+          ]
+         }
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       5,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         5,
+         1
+        ],
+        [
+         5,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       5,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       5,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "declared-and-measured",
+   "note": "A declared request of 1 and a measured one on the wall interval [0, 10] in a declared-duration call: C = 11, the output at (11, 1).",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 1
+          },
+          {
+           "measured": [
+            0,
+            10
+           ]
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       11,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         11,
+         1
+        ],
+        [
+         11,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       11,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       11,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "declared-and-measured-in-flight",
+   "note": "While that call is in flight, A publishes lb of its batch, (0, 1), and never more, however long its requests take; B may advance to it.",
+   "input": {
+    "kind": "safe_time",
+    "nodes": {
+     "A": {
+      "routes": true,
+      "items": [],
+      "in_flight": {
+       "batch": [
+        0,
+        0
+       ],
+       "floor": 0
+      }
+     },
+     "B": {
+      "items": [
+       {
+        "position": [
+         0,
+         0
+        ],
+        "floor": 0
+       },
+       {
+        "position": [
+         3,
+         0
+        ],
+        "floor": 3
+       }
+      ]
+     }
+    },
+    "edges": [
+     [
+      "A",
+      "B"
+     ]
+    ],
+    "framework": [
+     100,
+     0
+    ]
+   },
+   "expected": {
+    "start": {
+     "A": [
+      0,
+      1
+     ],
+     "B": [
+      0,
+      1
+     ]
+    },
+    "S": {
+     "A": [
+      100,
+      0
+     ],
+     "B": [
+      0,
+      1
+     ]
+    },
+    "paths": {
+     "A": null,
+     "B": [
+      0,
+      1
+     ]
+    },
+    "X": {
+     "A": null,
+     "B": null
+    },
+    "R": {
+     "A": null,
+     "B": null
+    },
+    "bound": {
+     "B": [
+      0,
+      1
+     ]
+    },
+    "callable": [
+     "B"
+    ]
+   }
+  },
+  {
+   "name": "tightest-bound",
+   "note": "An instance with routes gets the bound (t_b, m_b + 1) whatever S_j is; B, without routes, gets min(S, its next item).",
+   "input": {
+    "kind": "safe_time",
+    "nodes": {
+     "A": {
+      "routes": true,
+      "items": [
+       {
+        "position": [
+         2,
+         0
+        ],
+        "floor": 2
+       },
+       {
+        "position": [
+         6,
+         0
+        ],
+        "floor": 6
+       }
+      ]
+     },
+     "B": {
+      "items": [
+       {
+        "position": [
+         9,
+         0
+        ],
+        "floor": 9
+       }
+      ]
+     }
+    },
+    "edges": [
+     [
+      "B",
+      "A"
+     ]
+    ],
+    "framework": [
+     100,
+     0
+    ]
+   },
+   "expected": {
+    "start": {
+     "A": [
+      2,
+      1
+     ],
+     "B": [
+      9,
+      1
+     ]
+    },
+    "S": {
+     "A": [
+      9,
+      1
+     ],
+     "B": [
+      100,
+      0
+     ]
+    },
+    "paths": {
+     "A": [
+      9,
+      1
+     ],
+     "B": null
+    },
+    "X": {
+     "A": null,
+     "B": null
+    },
+    "R": {
+     "A": null,
+     "B": null
+    },
+    "bound": {
+     "A": [
+      2,
+      1
+     ],
+     "B": [
+      100,
+      0
+     ]
+    },
+    "callable": [
+     "A",
+     "B"
+    ]
+   }
+  },
+  {
+   "name": "declared-requests-are-summed",
+   "note": "Three concurrent declared requests of 2 cost 6, whatever their overlap in wall time.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 2
+          },
+          {
+           "declared": 2
+          },
+          {
+           "declared": 2
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       6,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         6,
+         1
+        ],
+        [
+         6,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       6,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       6,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "transient-denial-costs-nothing",
+   "note": "A denied request on a declared route of 3 is transient. It has no charge and is absent from the list of charged exchanges.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [],
+         "emit": [
+          {
+           "port": "out",
+           "value": "denied"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       0,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         1
+        ],
+        "denied",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       0,
+       1
+      ],
+      "out",
+      "denied"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       0,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "busy-call-crosses-a-checkpoint",
+   "note": "A call at 4 with C = 10 crosses the checkpoint at 8: the cut is taken after it, A busy until 14 and its output channel state at (14, 1).",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ],
+     "checkpoints": [
+      8
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 4
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 10
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "x"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "initial": [
+       {
+        "id": "b",
+        "at": 9
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    },
+    "pins": [
+     "busy"
+    ]
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       4,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       9,
+       0
+      ],
+      [
+       "b"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       14,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         14,
+         1
+        ],
+        [
+         14,
+         1
+        ],
+        "x",
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "A",
+      [
+       14,
+       1
+      ],
+      "out",
+      "x"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [
+     [
+      8,
+      {
+       "A": {
+        "timers": [],
+        "steps": [],
+        "status": "live",
+        "pending": [],
+        "held": [],
+        "busy_until": 14
+       },
+       "B": {
+        "timers": [
+         [
+          "b",
+          [
+           9,
+           0
+          ]
+         ]
+        ],
+        "steps": [],
+        "status": "live",
+        "pending": [
+         [
+          14,
+          1
+         ]
+        ],
+        "held": []
+       }
+      }
+     ]
+    ],
+    "end": [
+     [
+      "quiescence",
+      [
+       14,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "busy-call-crosses-the-logical-end",
+   "note": "A call at 18 with C = 5 ends at 23, past the logical end 20: its output is kept and tagged after run end, and B does not process it.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "out",
+       "B",
+       "in"
+      ]
+     ],
+     "end_time": 20
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "go",
+        "at": 18
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "go"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 5
+          }
+         ],
+         "emit": [
+          {
+           "port": "out",
+           "value": "late"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "B": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    },
+    "schedule": [
+     [
+      "call",
+      "A"
+     ],
+     [
+      "accept",
+      "A"
+     ]
+    ]
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       18,
+       0
+      ],
+      [
+       "go"
+      ],
+      []
+     ]
+    ],
+    "outputs": [],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "end_time",
+      [
+       20,
+       0
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {},
+    "final_tau": {
+     "A": [
+      23,
+      1
+     ],
+     "B": [
+      0,
+      0
+     ]
+    },
+    "ran_past": [
+     "A"
+    ],
+    "after_end": [
+     [
+      "A",
+      [
+       23,
+       1
+      ],
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "busy-call-crosses-a-removal",
+   "note": "t-1 is called at 2 and charged 10; W removes it at 4. Its output at (12, 1) lies after the removal position (4, 2): kept and not delivered, journaled sender_removed, in every order of commits.",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "W": {
+       "ports": {
+        "pop": "dynamic_instance_request",
+        "pop-reply": "dynamic_instance_reply"
+       }
+      },
+      "R": {}
+     },
+     "dynamic_instances": [
+      {
+       "id": "t",
+       "instance": {
+        "routes": true
+       },
+       "connections": [
+        [
+         "W",
+         "obs",
+         "$instance",
+         "obs"
+        ],
+        [
+         "$instance",
+         "act",
+         "R",
+         "in"
+        ]
+       ],
+       "max_instances": 4,
+       "managers": [
+        "W"
+       ]
+      }
+     ],
+     "end_time": 30
+    },
+    "behaviours": {
+     "W": {
+      "initial": [
+       {
+        "id": "add",
+        "at": 1
+       },
+       {
+        "id": "poke",
+        "at": 2
+       },
+       {
+        "id": "drop",
+        "at": 4
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "add"
+        },
+        "do": {
+         "emit": [
+          {
+           "port": "pop",
+           "value": {
+            "kind": "add",
+            "group": "t",
+            "name": "a"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "timer": "poke"
+        },
+        "do": {
+         "emit": [
+          {
+           "port": "obs",
+           "value": "work"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "timer": "drop"
+        },
+        "do": {
+         "emit": [
+          {
+           "port": "pop",
+           "value": {
+            "kind": "remove",
+            "instance": "t-1"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "R": {
+      "rules": [
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    },
+    "dynamic_instances": {
+     "t": {
+      "rules": [
+       {
+        "on": {
+         "port": "obs"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 10
+          }
+         ],
+         "emit": [
+          {
+           "port": "act",
+           "value": "done"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "W",
+      [
+       1,
+       0
+      ],
+      [
+       "add"
+      ],
+      []
+     ],
+     [
+      "W",
+      [
+       1,
+       2
+      ],
+      [],
+      [
+       [
+        "awere",
+        [
+         1,
+         2
+        ],
+        [
+         1,
+         2
+        ],
+        {
+         "kind": "added",
+         "instance": "t-1",
+         "name": "a"
+        },
+        null
+       ]
+      ]
+     ],
+     [
+      "W",
+      [
+       2,
+       0
+      ],
+      [
+       "poke"
+      ],
+      []
+     ],
+     [
+      "t-1",
+      [
+       2,
+       1
+      ],
+      [],
+      [
+       [
+        "W",
+        [
+         2,
+         1
+        ],
+        [
+         2,
+         1
+        ],
+        "work",
+        null
+       ]
+      ]
+     ],
+     [
+      "W",
+      [
+       4,
+       0
+      ],
+      [
+       "drop"
+      ],
+      []
+     ],
+     [
+      "W",
+      [
+       4,
+       2
+      ],
+      [],
+      [
+       [
+        "awere",
+        [
+         4,
+         2
+        ],
+        [
+         4,
+         2
+        ],
+        {
+         "kind": "removed",
+         "instance": "t-1"
+        },
+        null
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "W",
+      [
+       1,
+       1
+      ],
+      "pop",
+      {
+       "kind": "add",
+       "group": "t",
+       "name": "a"
+      }
+     ],
+     [
+      "W",
+      [
+       2,
+       1
+      ],
+      "obs",
+      "work"
+     ],
+     [
+      "W",
+      [
+       4,
+       1
+      ],
+      "pop",
+      {
+       "kind": "remove",
+       "instance": "t-1"
+      }
+     ],
+     [
+      "t-1",
+      [
+       12,
+       1
+      ],
+      "act",
+      "done"
+     ]
+    ],
+    "ends": [],
+    "drops": [
+     [
+      "R",
+      [
+       12,
+       1
+      ],
+      "sender_removed"
+     ]
+    ],
+    "dynamic_instances": [
+     [
+      "W",
+      [
+       1,
+       1
+      ],
+      "add",
+      "t-1",
+      "added"
+     ],
+     [
+      "W",
+      [
+       4,
+       1
+      ],
+      "remove",
+      "t-1",
+      "removed"
+     ]
+    ],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       12,
+       1
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  },
+  {
+   "name": "held-input-inside-a-busy-call",
+   "note": "A asks at 0, waits with wake_on and is charged 10. B's message at 3 falls inside the busy call: it takes effect at tau = (10, 1), is held, and is released into the reply's batch at (10, 2).",
+   "input": {
+    "kind": "run",
+    "lock": {
+     "instances": {
+      "A": {
+       "routes": true,
+       "ports": {
+        "ask": "request"
+       }
+      },
+      "S": {
+       "ports": {
+        "answer": "reply"
+       }
+      },
+      "B": {}
+     },
+     "connections": [
+      [
+       "A",
+       "ask",
+       "S",
+       "req"
+      ],
+      [
+       "S",
+       "answer",
+       "A",
+       "reply"
+      ],
+      [
+       "B",
+       "out",
+       "A",
+       "in"
+      ]
+     ]
+    },
+    "behaviours": {
+     "A": {
+      "initial": [
+       {
+        "id": "start",
+        "at": 0
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "start"
+        },
+        "do": {
+         "network": [
+          {
+           "declared": 10
+          }
+         ],
+         "emit": [
+          {
+           "port": "ask",
+           "value": "q",
+           "request_id": "q1"
+          }
+         ],
+         "wake_on": {
+          "replies": [
+           "q1"
+          ]
+         }
+        }
+       },
+       {
+        "on": {
+         "reply": true
+        },
+        "do": {
+         "emit": [
+          {
+           "port": "log",
+           "value": "got reply"
+          }
+         ]
+        }
+       },
+       {
+        "on": {
+         "any": true
+        },
+        "do": {}
+       }
+      ]
+     },
+     "S": {
+      "rules": [
+       {
+        "on": {
+         "port": "req"
+        },
+        "do": {
+         "emit": [
+          {
+           "port": "answer",
+           "value": "r",
+           "reply_to": "$input"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "B": {
+      "initial": [
+       {
+        "id": "m3",
+        "at": 3
+       }
+      ],
+      "rules": [
+       {
+        "on": {
+         "timer": "m3"
+        },
+        "do": {
+         "emit": [
+          {
+           "port": "out",
+           "value": "m3"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "expected": {
+    "batches": [
+     [
+      "A",
+      [
+       0,
+       0
+      ],
+      [
+       "start"
+      ],
+      []
+     ],
+     [
+      "B",
+      [
+       3,
+       0
+      ],
+      [
+       "m3"
+      ],
+      []
+     ],
+     [
+      "S",
+      [
+       10,
+       1
+      ],
+      [],
+      [
+       [
+        "A",
+        [
+         10,
+         1
+        ],
+        [
+         10,
+         1
+        ],
+        "q",
+        null
+       ]
+      ]
+     ],
+     [
+      "A",
+      [
+       10,
+       2
+      ],
+      [],
+      [
+       [
+        "B",
+        [
+         3,
+         1
+        ],
+        [
+         10,
+         2
+        ],
+        "m3",
+        null
+       ],
+       [
+        "S",
+        [
+         10,
+         2
+        ],
+        [
+         10,
+         2
+        ],
+        "r",
+        "q1"
+       ]
+      ]
+     ]
+    ],
+    "outputs": [
+     [
+      "B",
+      [
+       3,
+       1
+      ],
+      "out",
+      "m3"
+     ],
+     [
+      "A",
+      [
+       10,
+       1
+      ],
+      "ask",
+      "q"
+     ],
+     [
+      "S",
+      [
+       10,
+       2
+      ],
+      "answer",
+      "r"
+     ],
+     [
+      "A",
+      [
+       10,
+       3
+      ],
+      "log",
+      "got reply"
+     ]
+    ],
+    "ends": [],
+    "drops": [],
+    "dynamic_instances": [],
+    "cuts": [],
+    "end": [
+     [
+      "quiescence",
+      [
+       10,
+       3
+      ],
+      null,
+      null
+     ]
+    ],
+    "violations": {}
+   }
+  }
+ ]
+}

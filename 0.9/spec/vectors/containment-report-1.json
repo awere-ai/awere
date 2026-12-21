@@ -1,0 +1,26 @@
+{
+  "description": "A GPU check with selected probes. The frame covers three paths only in the start with --nv.",
+  "without_nv": ["/", "/sys"],
+  "with_nv": ["/", "/sys", "/opt/graphics/board.conf", "/dev/nvidia1", "/dev/nvidia0", "/dev/dri", "/var/run/nvidia-persistenced/socket"],
+  "gpu_covers": ["/dev/dri", "/dev/nvidia1", "/var/run/nvidia-persistenced/socket"],
+  "report": {
+    "format": "awere.containment-report",
+    "version": 1,
+    "suite": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "level": "L2",
+    "backend": "apptainer",
+    "backends": {
+      "apptainer": {"version": "example", "kernel": "example", "lsm": []}
+    },
+    "image": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "profiles": {
+      "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": "passed"
+    },
+    "gpu_mounts": ["/dev/nvidia0", "/opt/graphics/board.conf"],
+    "probes": [
+      {"id": "filesystem/the mounts added by --nv meet the GPU rules", "result": "passed"},
+      {"id": "filesystem/the GPU file covers are empty files", "result": "passed", "detail": "[]"},
+      {"id": "filesystem/no display device is reachable", "result": "passed", "detail": "/dev/dri: []"}
+    ]
+  }
+}

@@ -1,0 +1,449 @@
+{
+  "description": "S7 7.4.1. Index values are literal UTF-8 bytes, or null for absent. Present says whether the journal entry has been placed.",
+  "header_diagnosis": {"missing-format": "not an awere.install-journal document", "missing-version": "missing /version", "future-version": "version_unsupported"},
+  "cases": [
+    {
+      "name": "missing-format",
+      "journal": {
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": "next bytes",
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "missing-version",
+      "journal": {
+        "format": "awere.install-journal",
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": "next bytes",
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "future-version",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 2,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": "next bytes",
+      "present": true,
+      "expected": {
+        "code": "version_unsupported"
+      }
+    },
+    {
+      "name": "committed-unrelated-live-index",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "committed",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "unrelated bytes",
+      "next_index": "next bytes",
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "prepared-hides-placed",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": "next bytes",
+      "present": true,
+      "expected": {
+        "visible": false
+      }
+    },
+    {
+      "name": "prepared-unchanged-index",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": "old bytes",
+      "present": true,
+      "expected": {
+        "visible": false
+      }
+    },
+    {
+      "name": "prepared-new-index",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": null,
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": null,
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "visible": false
+      }
+    },
+    {
+      "name": "committed-next-index",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "committed",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": "next bytes",
+      "present": true,
+      "expected": {
+        "visible": true
+      }
+    },
+    {
+      "name": "committed-promoted-index",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "committed",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "next bytes",
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "visible": true
+      }
+    },
+    {
+      "name": "committed-unchanged-index",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "committed",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": "old bytes",
+      "present": true,
+      "expected": {
+        "visible": true
+      }
+    },
+    {
+      "name": "prepared-wrong-old-index",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "next bytes",
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "committed-wrong-next-index",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "committed",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "next bytes",
+      "next_index": "old bytes",
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "committed-missing-entry",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "committed",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "next bytes",
+      "next_index": null,
+      "present": false,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "duplicate-entry",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "path-traversal",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "schemas",
+            "path": "../index.json"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "nul-in-path",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "data",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\u0000"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "bad-digest",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:bad",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "bad-pool",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "sources",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "unknown-field",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": 1,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "unexpected": true
+      },
+      "index": "old bytes",
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "code": "experiment_journal_invalid"
+      }
+    },
+    {
+      "name": "boolean-version",
+      "journal": {
+        "format": "awere.install-journal",
+        "version": true,
+        "state": "prepared",
+        "old_index": "sha256:b4dddecf813201f4a83f2ae71f6fa1a03ea961c3738e3da7fff94859c5ad1c17",
+        "new_index": "sha256:46eac2946f9f42f8d1083a306f81560ba56209a2b7d232c7a45c0b6362ce7d7e",
+        "entries": [
+          {
+            "pool": "components",
+            "path": "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "index": "old bytes",
+      "next_index": null,
+      "present": true,
+      "expected": {
+        "code": "version_unsupported"
+      }
+    }
+  ]
+}

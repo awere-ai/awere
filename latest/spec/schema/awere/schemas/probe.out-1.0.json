@@ -1,0 +1,57 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.probe.out",
+  "version": "1.0",
+  "description": "What the probe reports; each report sets the members of its kind.",
+  "root": {
+    "type": "Out"
+  },
+  "types": {
+    "Out": {
+      "type": "struct",
+      "fields": {
+        "answer": {
+          "type": "any",
+          "optional": true
+        },
+        "caption": {
+          "type": "string",
+          "optional": true
+        },
+        "count": {
+          "type": "int",
+          "optional": true
+        },
+        "fired": {
+          "type": "string",
+          "optional": true
+        },
+        "key": {
+          "type": "string",
+          "optional": true
+        },
+        "length": {
+          "type": "int",
+          "optional": true
+        },
+        "query": {
+          "type": "any",
+          "optional": true
+        },
+        "sha256": {
+          "type": "string",
+          "optional": true
+        },
+        "size": {
+          "type": "int",
+          "optional": true
+        },
+        "value": {
+          "type": "any",
+          "optional": true
+        }
+      }
+    }
+  }
+}

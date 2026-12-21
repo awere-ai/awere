@@ -1,0 +1,1683 @@
+{
+  "description": "Object offer, want, unavailable and chunks of host protocol 1 (S5 5.10), seen from one end of a connection.",
+  "layout": "input describes one end: role (framework or host), chunk_size (the negotiated chunk limit), max_digests, max_object_size (the applicable ref limit), holds (objects the end already holds, as {data_hex}), referenced (refs it referenced to the peer, which it serves), and events. An event is {op: need, refs} (the end needs the objects: it wants those it lacks), {op: offer, id, objects} (the peer offers), {op: want, id, digests, re?} (the peer wants), {op: chunk, digest, offset, data_hex} or {op: chunk_raw, payload_hex} (a chunk frame body after the kind byte), {op: unavailable, re, digests} or {op: offer_out, objects} (the end offers). expected is {events: [...]} with, per event, sent (what the end sent, in order: kind[first 8 hex digits of each digest] with re=N when it answers, and chunk[digest@offset+length]), held (first 8 hex digits of every object the end now holds) and error (a code) when the event is refused. Messages sent by the end are numbered from 101. Codes: reference_invalid, reference_oversized, bounds_exceeded, correlation_invalid, want_scope_invalid, object_unavailable, chunk_invalid, chunk_unsolicited, chunk_interleaved, chunk_offset_invalid, chunk_size_invalid, chunk_overrun, object_digest_invalid. After a refusal the connection ends; the cases stop there.",
+  "cases": [
+    {
+      "name": "want_then_the_whole_object",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "data_hex": "68656c6c6f",
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "offset": 0,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": [
+              "2cf24dba"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "object_in_contiguous_chunks",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ]
+          },
+          {
+            "data_hex": "3031323334",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 0,
+            "kind": "chunk"
+          },
+          {
+            "data_hex": "3536373839",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 5,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[84d89877]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": [
+              "84d89877"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "two_objects_one_after_the_other",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              },
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ]
+          },
+          {
+            "data_hex": "68656c6c6f",
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "offset": 0,
+            "kind": "chunk"
+          },
+          {
+            "data_hex": "3031323334",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 0,
+            "kind": "chunk"
+          },
+          {
+            "data_hex": "3536373839",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 5,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba,84d89877]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": [
+              "2cf24dba"
+            ]
+          },
+          {
+            "sent": [],
+            "held": [
+              "2cf24dba"
+            ]
+          },
+          {
+            "sent": [],
+            "held": [
+              "2cf24dba",
+              "84d89877"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "gap_before_the_first_chunk",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ]
+          },
+          {
+            "data_hex": "3536373839",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 5,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[84d89877]"
+            ],
+            "held": []
+          },
+          {
+            "error": "chunk_offset_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "gap_between_chunks",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ]
+          },
+          {
+            "data_hex": "3031323334",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 0,
+            "kind": "chunk"
+          },
+          {
+            "data_hex": "36373839",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 6,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[84d89877]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": []
+          },
+          {
+            "error": "chunk_offset_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "chunk_repeated",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ]
+          },
+          {
+            "data_hex": "3031323334",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 0,
+            "kind": "chunk"
+          },
+          {
+            "data_hex": "3031323334",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 0,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[84d89877]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": []
+          },
+          {
+            "error": "chunk_offset_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "chunk_for_an_object_nobody_wanted",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "data_hex": "68656c6c6f",
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "offset": 0,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "chunk_unsolicited",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "chunk_after_the_object_is_complete",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "data_hex": "68656c6c6f",
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "offset": 0,
+            "kind": "chunk"
+          },
+          {
+            "data_hex": "68656c6c6f",
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "offset": 0,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": [
+              "2cf24dba"
+            ]
+          },
+          {
+            "error": "chunk_unsolicited",
+            "sent": [],
+            "held": [
+              "2cf24dba"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "chunks_of_two_objects_interleave",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              },
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ]
+          },
+          {
+            "data_hex": "3031323334",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 0,
+            "kind": "chunk"
+          },
+          {
+            "data_hex": "68656c6c6f",
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "offset": 0,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba,84d89877]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": []
+          },
+          {
+            "error": "chunk_interleaved",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "chunk_without_payload",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "kind": "chunk_raw",
+            "payload_hex": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b98240000000000000000"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "error": "chunk_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "chunk_shorter_than_its_header",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "chunk_raw",
+            "payload_hex": "aabb"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "chunk_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "chunk_beyond_the_declared_size",
+      "input": {
+        "chunk_size": 8,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "data_hex": "68656c6c6f21",
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "offset": 0,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "error": "chunk_overrun",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "chunk_larger_than_the_negotiated_size",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ]
+          },
+          {
+            "data_hex": "303132333435",
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "offset": 0,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[84d89877]"
+            ],
+            "held": []
+          },
+          {
+            "error": "chunk_size_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "bytes_with_another_digest",
+      "input": {
+        "chunk_size": 8,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "data_hex": "48454c4c4f",
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "offset": 0,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "error": "object_digest_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "oversized_ref_is_refused_before_any_want",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 101
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "reference_oversized",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "ref_at_the_size_limit_is_wanted",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 100
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "ref_with_a_bad_media_type",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "text",
+                "size": 5
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "reference_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "ref_with_two_sizes",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 6
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "error": "reference_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "object_already_held_is_not_wanted",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "holds": [
+          {
+            "data_hex": "68656c6c6f"
+          }
+        ],
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [],
+            "held": [
+              "2cf24dba"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "same_object_twice_is_wanted_once",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              },
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty_object_needs_no_want",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "media_type": "text/plain",
+                "size": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [],
+            "held": [
+              "e3b0c442"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty_object_with_another_digest",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "text/plain",
+                "size": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "reference_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "offer_is_answered_with_a_want_for_what_is_missing",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "holds": [
+          {
+            "data_hex": "68656c6c6f"
+          }
+        ],
+        "events": [
+          {
+            "id": 7,
+            "objects": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              },
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ],
+            "kind": "offer"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[84d89877] re=7"
+            ],
+            "held": [
+              "2cf24dba"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "offer_of_held_objects_is_answered_with_an_empty_want",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "holds": [
+          {
+            "data_hex": "68656c6c6f"
+          }
+        ],
+        "events": [
+          {
+            "id": 7,
+            "objects": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ],
+            "kind": "offer"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[] re=7"
+            ],
+            "held": [
+              "2cf24dba"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "offer_of_an_oversized_object",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "id": 7,
+            "objects": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 101
+              }
+            ],
+            "kind": "offer"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "reference_oversized",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "offer_above_max_digests",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 2,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "id": 7,
+            "objects": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              },
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              },
+              {
+                "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "media_type": "text/plain",
+                "size": 0
+              }
+            ],
+            "kind": "offer"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "bounds_exceeded",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "offered_objects_arrive_as_chunks",
+      "input": {
+        "chunk_size": 8,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "id": 7,
+            "objects": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ],
+            "kind": "offer"
+          },
+          {
+            "data_hex": "68656c6c6f",
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "offset": 0,
+            "kind": "chunk"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba] re=7"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": [
+              "2cf24dba"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "framework_serves_what_it_referenced",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "referenced": [
+          {
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "media_type": "application/octet-stream",
+            "size": 10
+          }
+        ],
+        "holds": [
+          {
+            "data_hex": "30313233343536373839"
+          }
+        ],
+        "events": [
+          {
+            "digests": [
+              "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882"
+            ],
+            "id": 9,
+            "kind": "want"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "chunk[84d89877@0+5]",
+              "chunk[84d89877@5+5]"
+            ],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "referenced_but_lost_is_answered_with_unavailable",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "referenced": [
+          {
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "media_type": "application/octet-stream",
+            "size": 10
+          }
+        ],
+        "events": [
+          {
+            "digests": [
+              "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882"
+            ],
+            "id": 9,
+            "kind": "want"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "unavailable[84d89877] re=9"
+            ],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "framework_refuses_a_want_for_an_unreferenced_object",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "referenced": [
+          {
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "media_type": "application/octet-stream",
+            "size": 10
+          }
+        ],
+        "events": [
+          {
+            "digests": [
+              "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+            ],
+            "id": 9,
+            "kind": "want"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "want_scope_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "host_answers_an_unreferenced_want_with_unavailable",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "host",
+        "referenced": [
+          {
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "media_type": "application/octet-stream",
+            "size": 10
+          }
+        ],
+        "holds": [
+          {
+            "data_hex": "30313233343536373839"
+          }
+        ],
+        "events": [
+          {
+            "digests": [
+              "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+              "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882"
+            ],
+            "id": 9,
+            "kind": "want"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "unavailable[2cf24dba] re=9",
+              "chunk[84d89877@0+5]",
+              "chunk[84d89877@5+5]"
+            ],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "want_above_max_digests",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 2,
+        "max_object_size": 100,
+        "role": "framework",
+        "referenced": [
+          {
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "media_type": "application/octet-stream",
+            "size": 5
+          },
+          {
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "media_type": "application/octet-stream",
+            "size": 10
+          }
+        ],
+        "events": [
+          {
+            "digests": [
+              "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+              "sha256:2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+              "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882"
+            ],
+            "id": 9,
+            "kind": "want"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "bounds_exceeded",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "want_for_an_empty_object",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "referenced": [
+          {
+            "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "media_type": "text/plain",
+            "size": 0
+          }
+        ],
+        "events": [
+          {
+            "digests": [
+              "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ],
+            "id": 9,
+            "kind": "want"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "want_scope_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "want_answering_an_offer_records_what_the_peer_holds",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "holds": [
+          {
+            "data_hex": "68656c6c6f"
+          },
+          {
+            "data_hex": "30313233343536373839"
+          }
+        ],
+        "events": [
+          {
+            "objects": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              },
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ],
+            "kind": "offer_out"
+          },
+          {
+            "digests": [
+              "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882"
+            ],
+            "id": 9,
+            "kind": "want",
+            "re": 101
+          },
+          {
+            "objects": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              },
+              {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 10
+              }
+            ],
+            "kind": "offer_out"
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "offer[2cf24dba,84d89877]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [
+              "chunk[84d89877@0+5]",
+              "chunk[84d89877@5+5]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "want_naming_something_not_offered",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "referenced": [
+          {
+            "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+            "media_type": "application/octet-stream",
+            "size": 10
+          }
+        ],
+        "events": [
+          {
+            "objects": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ],
+            "kind": "offer_out"
+          },
+          {
+            "digests": [
+              "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882"
+            ],
+            "id": 9,
+            "kind": "want",
+            "re": 101
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "offer[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "error": "want_scope_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "want_answering_no_offer",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "referenced": [
+          {
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "media_type": "application/octet-stream",
+            "size": 5
+          }
+        ],
+        "events": [
+          {
+            "digests": [
+              "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+            ],
+            "id": 9,
+            "kind": "want",
+            "re": 55
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "correlation_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "unavailable_from_the_host_is_a_violation",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "framework",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "digests": [
+              "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+            ],
+            "kind": "unavailable",
+            "re": 101
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "error": "object_unavailable",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "unavailable_from_the_framework_fails_the_fetch",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "host",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "digests": [
+              "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+            ],
+            "kind": "unavailable",
+            "re": 101
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "sent": [],
+            "held": [],
+            "failed": [
+              "2cf24dba"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unavailable_answering_no_want",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "host",
+        "events": [
+          {
+            "digests": [
+              "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+            ],
+            "kind": "unavailable",
+            "re": 55
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "correlation_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "unavailable_for_a_digest_not_wanted",
+      "input": {
+        "chunk_size": 5,
+        "max_digests": 4,
+        "max_object_size": 100,
+        "role": "host",
+        "events": [
+          {
+            "kind": "need",
+            "refs": [
+              {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            ]
+          },
+          {
+            "digests": [
+              "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882"
+            ],
+            "kind": "unavailable",
+            "re": 101
+          }
+        ]
+      },
+      "expected": {
+        "events": [
+          {
+            "sent": [
+              "want[2cf24dba]"
+            ],
+            "held": []
+          },
+          {
+            "error": "correlation_invalid",
+            "sent": [],
+            "held": []
+          }
+        ]
+      }
+    }
+  ]
+}

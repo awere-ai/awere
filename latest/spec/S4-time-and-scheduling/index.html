@@ -1,0 +1,7950 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
+  
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+      
+      
+      
+        <link rel="canonical" href="https://awere.dev/0.9/spec/S4-time-and-scheduling/">
+      
+      
+      
+      
+        <link rel="prev" href="../S3-ports-and-compatibility/">
+      
+      
+        <link rel="next" href="../S5-host-protocol/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../_theme/brand/favicon.svg">
+      <meta name="generator" content="zensical-0.1.3">
+    
+
+    
+      
+        <title>S4 Time and scheduling - AWERE</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/classic/main.0006804e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/classic/palette.813d4b3f.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../_theme/brand.css">
+    
+      <link rel="stylesheet" href="../../_theme/explorer.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  
+  
+  
+  <link rel="preload" href="../../_theme/fonts/jost-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="preload" href="../../_theme/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="preload" href="../../_theme/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
+  <meta property="og:title" content="AWERE">
+  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  
+  <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta name="twitter:card" content="summary_large_image">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="AWERE" class="md-header__button md-logo" aria-label="AWERE" data-md-component="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318.7 72" role="img" aria-label="AWERE"><title>AWERE</title><g transform="translate(-14 -14)">
+  <path d="M14 14H40V22H22V78H40V86H14Z" fill="#F6F4EF"/>
+  <path d="M86 14H60V22H78V78H60V86H86Z" fill="#F6F4EF"/><rect x="41.241" y="35.500" width="29" height="29" transform="rotate(15 55.741 50.000)" fill="#5BC2E7"/></g><g transform="translate(100 14.4) scale(1.08)"><path d="M-0.524 40L16.017 0L20.983 0L37.524 40L30.076 40L26.437 31.2L10.563 31.2L6.924 40ZM18.5 12.005L23.377 23.8L13.623 23.8ZM38.634 0L45.766 0L53.663 28.978L64.84 0L68.36 0L79.537 28.978L87.434 0L94.566 0L83.666 40L76.412 40L66.6 14.562L56.788 40L49.534 40ZM103.3 0L128.3 0L128.3 7.4L110.7 7.4L110.7 16.3L126.3 16.3L126.3 23.7L110.7 23.7L110.7 32.6L128.3 32.6L128.3 40L103.3 40ZM136.8 0L151.8 0A13.95 13.95 0 0 1 156.708 27.008L170.275 40L160.325 40L147.689 27.9L144.2 27.9L144.2 40L136.8 40ZM144.2 7.4L151.8 7.4A6.55 6.55 0 0 1 151.8 20.5L144.2 20.5ZM177.5 0L202.5 0L202.5 7.4L184.9 7.4L184.9 16.3L200.5 16.3L200.5 23.7L184.9 23.7L184.9 32.6L202.5 32.6L202.5 40L177.5 40Z" fill="#F6F4EF" fill-rule="evenodd"/></g></svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            AWERE
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              S4 Time and scheduling
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Follow system appearance"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Follow system appearance" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+    
+    <div class="md-header__source">
+      
+        <button type="button" class="awere-header-search md-header__button md-icon" data-awere-search aria-label="Search documentation" title="Search documentation (Ctrl or Command K)">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+</button>
+<a href="https://github.com/awere-ai/awere" class="md-source awere-repository" aria-label="awere-ai/awere on GitHub">
+  <span class="md-icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </span>
+  <span>awere-ai/awere</span>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorial/" class="md-tabs__link">
+          
+  
+  Tutorial
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guide/" class="md-tabs__link">
+          
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../reference/" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="AWERE" class="md-nav__button md-logo" aria-label="AWERE" data-md-component="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318.7 72" role="img" aria-label="AWERE"><title>AWERE</title><g transform="translate(-14 -14)">
+  <path d="M14 14H40V22H22V78H40V86H14Z" fill="#F6F4EF"/>
+  <path d="M86 14H60V22H78V78H60V86H86Z" fill="#F6F4EF"/><rect x="41.241" y="35.500" width="29" height="29" transform="rotate(15 55.741 50.000)" fill="#5BC2E7"/></g><g transform="translate(100 14.4) scale(1.08)"><path d="M-0.524 40L16.017 0L20.983 0L37.524 40L30.076 40L26.437 31.2L10.563 31.2L6.924 40ZM18.5 12.005L23.377 23.8L13.623 23.8ZM38.634 0L45.766 0L53.663 28.978L64.84 0L68.36 0L79.537 28.978L87.434 0L94.566 0L83.666 40L76.412 40L66.6 14.562L56.788 40L49.534 40ZM103.3 0L128.3 0L128.3 7.4L110.7 7.4L110.7 16.3L126.3 16.3L126.3 23.7L110.7 23.7L110.7 32.6L128.3 32.6L128.3 40L103.3 40ZM136.8 0L151.8 0A13.95 13.95 0 0 1 156.708 27.008L170.275 40L160.325 40L147.689 27.9L144.2 27.9L144.2 40L136.8 40ZM144.2 7.4L151.8 7.4A6.55 6.55 0 0 1 151.8 20.5L144.2 20.5ZM177.5 0L202.5 0L202.5 7.4L184.9 7.4L184.9 16.3L200.5 16.3L200.5 23.7L184.9 23.7L184.9 32.6L202.5 32.6L202.5 40L177.5 40Z" fill="#F6F4EF" fill-rule="evenodd"/></g></svg>
+    </a>
+    AWERE
+  </label>
+  
+    <div class="md-nav__source">
+      <button type="button" class="awere-header-search md-header__button md-icon" data-awere-search aria-label="Search documentation" title="Search documentation (Ctrl or Command K)">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+</button>
+<a href="https://github.com/awere-ai/awere" class="md-source awere-repository" aria-label="awere-ai/awere on GitHub">
+  <span class="md-icon" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </span>
+  <span>awere-ai/awere</span>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tutorial/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorial
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorial
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/before-you-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Before you start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item awere-nav-group"><div class="awere-nav-title">Part 1 · Run a study</div>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/run-a-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.1 Run a study
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/change-a-parameter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.2 Change a parameter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/restore-and-derive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.3 Restore and derive
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/export-and-verify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.4 Export, share and verify
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/how-a-component-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1.5 How a component works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item awere-nav-group"><div class="awere-nav-title">Part 2 · Build an agent</div>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/write-an-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.1 Write an agent
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/test-and-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.2 Test and check it
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/run-in-a-sandbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.3 Run in a sandbox
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/use-a-language-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.4 Use a language model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/bring-your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2.5 Bring your data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item awere-nav-group"><div class="awere-nav-title">Part 3 · Your own study</div>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/a-study-of-your-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3.1 A study of your own
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/where-next/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Where next
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/components/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Components
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Components
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/components/component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A component in full
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/components/development-directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development directories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/components/component-handlers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Implement component handlers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/components/directed-outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Send directed outputs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/components/requests-and-replies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Send requests and reply to them
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/components/schemas-and-config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schemas, constraints and config checks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/components/schema-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Share schemas in a release
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/components/grades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Component grades
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/components/dynamic-instances/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dynamic instances
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/time/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Time
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Time
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/time/time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Time in components
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/time/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tasks: the coroutine style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/time/schedule-tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schedule concurrent tasks and save their state
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/time/task-replay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tasks: restore and pitfalls
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/time/network-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Set logical durations for network exchanges
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/state/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  State and data
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  State and data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/state/restore-component-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Restore a component and evolve its state
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/state/files-and-directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Files and directories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/state/packaged-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data entries and mounts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/state/snapshot-and-output-directories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Capture snapshot and output directories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/projects/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects and locks
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Projects and locks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/projects/lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The lock
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/projects/run-specs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run specs and change sets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/projects/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Install releases, components and data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/projects/uv-and-wheels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Install with uv or wheels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/projects/author-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The author’s loop
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/projects/git/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  AWERE and Git
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/projects/pack-and-release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pack and release
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/runs/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Runs
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Runs
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/runs/failures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Failures and holds
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/runs/plan-and-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Plan and run
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/runs/control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Control a live run
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/runs/restore-derive-rerun/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Restore, derive and rerun
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/runs/apply-a-change-set/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Apply a change set
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/runs/watch-a-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Watch a run in progress
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/runs/python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Drive runs from Python
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/runs/model-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A study with language-model agents
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/runs/clean-up/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clean up an experiment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/evidence/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evidence
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Evidence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/evidence/evidence-and-views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Write evidence and views
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/evidence/read-a-run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Read a run
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/sandbox/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sandbox and network
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Sandbox and network
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/containment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Containment levels and checks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Images
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/image-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build a Python image without Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/routes-and-credentials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Routes and credentials
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/bind-a-provider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bind a configurable provider
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/loopback-routes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reach a service on the machine’s loopback
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/mediated-clients/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Connect clients to the mediator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/recorded-replies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Record and reuse replies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/network-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/sandbox/plaintext-credentials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Grant a plaintext credential
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/reproducibility/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reproducibility
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_10">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reproducibility
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/reproducibility/verify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Verify a run or an experiment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/reproducibility/hypotheses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Unmet hypotheses and their fixes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/reproducibility/export-and-import/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Export and import
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/reproducibility/data-protection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data protection
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/testing/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Testing
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_11">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Testing
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/testing/test-a-component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test a component
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/testing/test-routed-code/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test routes and tasks in process
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/testing/test-task-replay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Run and test an agent task
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/testing/integration-fixtures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test a component through AWERE
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/testing/offline-route-fixture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test a credentialed route offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/testing/type-check-a-component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Type-check component code
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_12" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../guide/migrate/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Migrate
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_12" id="__nav_3_12_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_12_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_12">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Migrate
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/migrate/templates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Start from a template
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/migrate/checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The migration checklist
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Command line
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Command line
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/awere/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  awere
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/awere-sdk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  awere-sdk
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/awere-verify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  awere-verify
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Python API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Components and context
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/declarations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Declarations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schemas and values
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Testing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Runs client
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/extras/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Built-ins and JSON
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/evidence-records/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evidence records
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schemas
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Schemas
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/schema-constructs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schema constructs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/schema-values/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schema values
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/built-in-schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Built-in schemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/validate-a-schema-release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validate a release
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conformance
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Conformance
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/conformance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/conformance-checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conformance checks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/conformance-scenarios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test scenarios
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/conformance-requests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test directed messages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/conformance-in-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scenarios in Python
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hosts
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Hosts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/choose-a-host-interpreter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python interpreters
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/own-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hand-written hosts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/implement-a-host/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other languages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Network
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/network-limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network limits
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/network-errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Network errors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/refusal-codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Refusal codes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/guarantees-and-status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guarantees and status
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api-stability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API stability
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/sdk-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SDK state format
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_15" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Specification
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_15" id="__nav_4_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_15_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_15">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Specification
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Format table
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S0-versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S0 Versioning
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S1-data-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S1 Data model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S2-component-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S2 Component model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S3-ports-and-compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S3 Ports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+        <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S4 Time and scheduling
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S4 Time and scheduling
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#41-terminology" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.1 Terminology
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#42-time-representation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.2 Time representation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#43-clock-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.3 Clock modes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#44-component-timing-declarations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.4 Component timing declarations
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.4 Component timing declarations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#441-lookahead-and-floors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.4.1 Lookahead and floors
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#442-duration-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.4.2 Duration source
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#45-the-advance-call-scheduler-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5 The <code>advance</code> call, scheduler side
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.5 The advance call, scheduler side">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#451-rules-on-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.1 Rules on components
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#452-when-a-component-is-called" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.2 When a component is called
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#453-what-a-call-carries" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.3 What a call carries
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#454-what-a-result-carries" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.4 What a result carries
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#455-checks-at-return" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.5 Checks at return
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#456-network-requests-and-the-charge" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.6 Network requests and the charge
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#457-network-time-the-upstream-interval-and-the-critical-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.7 Network time: the upstream interval and the critical path
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#46-safe-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6 Safe time
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.6 Safe time">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#461-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.1 Definition
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#462-measured-components-in-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.2 Measured components in flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#463-dynamic-instance-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.3 Dynamic-instance terms
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#464-guarantee" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.4 Guarantee
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#465-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.5 Worked example
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#47-progress-and-same-instant-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.7 Progress and same-instant order
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.7 Progress and same-instant order">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#471-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.7.1 Progress
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#472-order-within-a-batch" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.7.2 Order within a batch
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#48-measured-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.8 Measured components
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#49-sampled-input-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.9 Sampled input acceptance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#410-real-time-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.10 Real-time runs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#411-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.11 Checkpoints
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.11 Checkpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4111-scheduled-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.11.1 Scheduled checkpoints
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4112-on-demand-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.11.2 On-demand checkpoints
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4113-changes-applied-to-a-checkpoint-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.11.3 Changes applied to a checkpoint state
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#412-end-of-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12 End of a run
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.12 End of a run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4121-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12.1 Conditions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4122-the-run-end-term-x" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12.2 The run-end term X
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4123-pending-ends" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12.3 Pending ends
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4124-message-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12.4 Message limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#413-eager-advance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.13 Eager advance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#414-bound-invariance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.14 Bound invariance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#415-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.15 Timeouts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#417-reserved-for-future-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.17 Reserved for future versions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#418-test-vectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.18 Test vectors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#419-the-trajectory" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.19 The trajectory
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S5-host-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S5 Host protocol
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_15_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_15_9" id="__nav_4_15_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S6 Setup and locks
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_15_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_15_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  S6 Setup and locks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S6-declarations-and-locks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S6 Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S6A-run-spec-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S6A Run spec format
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S6B-lock-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S6B Lock format
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_15_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_15_10" id="__nav_4_15_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S7 Persistence
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_15_10_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_15_10">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  S7 Persistence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S7-persistence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S7 Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S7A-export-formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S7A Export formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S7B-record-formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S7B Record formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S8-observation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S8 Observation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S9-containment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S9 Containment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S10-run-control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S10 Run control
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S11-command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S11 Command line
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S12-sdk-projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  S12 SDK projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schema language
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conformance/probe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conformance probe
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test vectors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#41-terminology" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.1 Terminology
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#42-time-representation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.2 Time representation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#43-clock-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.3 Clock modes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#44-component-timing-declarations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.4 Component timing declarations
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.4 Component timing declarations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#441-lookahead-and-floors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.4.1 Lookahead and floors
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#442-duration-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.4.2 Duration source
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#45-the-advance-call-scheduler-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5 The <code>advance</code> call, scheduler side
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.5 The advance call, scheduler side">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#451-rules-on-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.1 Rules on components
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#452-when-a-component-is-called" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.2 When a component is called
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#453-what-a-call-carries" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.3 What a call carries
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#454-what-a-result-carries" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.4 What a result carries
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#455-checks-at-return" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.5 Checks at return
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#456-network-requests-and-the-charge" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.6 Network requests and the charge
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#457-network-time-the-upstream-interval-and-the-critical-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.5.7 Network time: the upstream interval and the critical path
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#46-safe-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6 Safe time
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.6 Safe time">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#461-definition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.1 Definition
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#462-measured-components-in-flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.2 Measured components in flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#463-dynamic-instance-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.3 Dynamic-instance terms
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#464-guarantee" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.4 Guarantee
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#465-worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.6.5 Worked example
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#47-progress-and-same-instant-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.7 Progress and same-instant order
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.7 Progress and same-instant order">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#471-progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.7.1 Progress
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#472-order-within-a-batch" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.7.2 Order within a batch
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#48-measured-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.8 Measured components
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#49-sampled-input-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.9 Sampled input acceptance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#410-real-time-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.10 Real-time runs
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#411-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.11 Checkpoints
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.11 Checkpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4111-scheduled-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.11.1 Scheduled checkpoints
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4112-on-demand-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.11.2 On-demand checkpoints
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4113-changes-applied-to-a-checkpoint-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.11.3 Changes applied to a checkpoint state
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#412-end-of-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12 End of a run
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.12 End of a run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#4121-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12.1 Conditions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4122-the-run-end-term-x" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12.2 The run-end term X
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4123-pending-ends" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12.3 Pending ends
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4124-message-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.12.4 Message limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#413-eager-advance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.13 Eager advance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#414-bound-invariance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.14 Bound invariance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#415-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.15 Timeouts
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#417-reserved-for-future-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.17 Reserved for future versions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#418-test-vectors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.18 Test vectors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#419-the-trajectory" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4.19 The trajectory
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset" data-pagefind-body data-pagefind-meta="section[data-section]" data-section="spec" data-pagefind-weight="0.3">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/awere-ai/awere/edit/main/spec/S4-time-and-scheduling.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="s4-time-and-scheduling">S4. Time and scheduling</h1>
+<p>This chapter specifies logical time, call placement, safe scheduling and the
+trajectory for framework contract 1.0.</p>
+<h2 id="41-terminology">4.1 Terminology</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Logical time</strong></td>
+<td>The study’s own clock, in exact rational seconds. In a logical run it is independent of wall time.</td>
+</tr>
+<tr>
+<td><strong>Timebase R</strong></td>
+<td>The number of ticks per second of a run (4.2).</td>
+</tr>
+<tr>
+<td><strong>Position</strong></td>
+<td>A pair (t, m) of a nonnegative logical time t and a nonnegative integer microstep m, ordered lexicographically. Every event of a run has a position.</td>
+</tr>
+<tr>
+<td><strong>Event</strong></td>
+<td>A timer firing or an input taking effect at a component.</td>
+</tr>
+<tr>
+<td><strong>Item</strong></td>
+<td>A pending input or timer of a component. Each item has a position and a floor.</td>
+</tr>
+<tr>
+<td><strong>Batch</strong></td>
+<td>All of a component's items at one position. A call hands over one batch (4.5.3).</td>
+</tr>
+<tr>
+<td><strong>Floor</strong></td>
+<td>The earliest time at which an item permits an output (4.4.1).</td>
+</tr>
+<tr>
+<td><strong>Stamp</strong></td>
+<td>The logical time of an output: the time at which it was produced. A continuous receiver gets it at that time; a sampled receiver gets it at its effective time.</td>
+</tr>
+<tr>
+<td><strong>Effective position</strong></td>
+<td>The position at which an input takes effect at its receiver: the output's position; for a sampled receiver the next sample point (4.9); for an input held by <code>wake_on</code> its release position (4.5.2); for an input that falls inside a busy call, that component's τ after the call (4.5.4).</td>
+</tr>
+<tr>
+<td><strong>Call</strong></td>
+<td>One framework→component <code>advance</code> call and its result. One call is one execution.</td>
+</tr>
+<tr>
+<td><strong>τ_j</strong></td>
+<td>The position up to which component j's state is valid (4.5.4). It never decreases.</td>
+</tr>
+<tr>
+<td><strong>N_j</strong></td>
+<td>j's next known event: the earliest position among j's items, excluding inputs held by <code>wake_on</code> (4.5.2). It is ∞ if there are none.</td>
+</tr>
+<tr>
+<td><strong>L_j</strong></td>
+<td>j's declared lookahead (4.4).</td>
+</tr>
+<tr>
+<td><strong>S_j</strong></td>
+<td>j's safe time, a position (4.6).</td>
+</tr>
+<tr>
+<td><strong>Bound B</strong></td>
+<td>The position up to which a declared-duration component may advance in a call (4.5.3). Components see its time B.t.</td>
+</tr>
+<tr>
+<td><strong>Declared-duration component</strong></td>
+<td>A component with <code>duration_source: declared</code>, which reports its own <code>t_end</code> (4.4.2).</td>
+</tr>
+<tr>
+<td><strong>Instance with routes</strong></td>
+<td>An instance or dynamic instance whose lock lists at least one network route (<a href="../S9-containment/#962-routes">S9 9.6.2</a>).</td>
+</tr>
+<tr>
+<td><strong>Reported <code>t_end</code></strong> r</td>
+<td>The <code>t_end</code> a declared-duration component returns (4.5.4).</td>
+</tr>
+<tr>
+<td><strong>Charge</strong> C</td>
+<td>The logical time of a call's network requests (4.5.6).</td>
+</tr>
+<tr>
+<td><strong>Charged end</strong> t_e</td>
+<td>The end of a call: r + C for a declared-duration call (r when C = 0), and the end of 4.8 item 3 for a measured call.</td>
+</tr>
+<tr>
+<td><strong>Busy call</strong></td>
+<td>A measured call, or a call with C &gt; 0. Inputs and timers that fall inside it take effect at τ_j after it (4.5.4).</td>
+</tr>
+<tr>
+<td><strong>Run-ending component</strong></td>
+<td>A component that the lock authorizes to end the run (4.12).</td>
+</tr>
+<tr>
+<td><strong>Quiescence</strong></td>
+<td>No call is in flight, N_j = ∞ for every component, and no framework-scheduled event other than the logical end time is pending (4.12.1).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="42-time-representation">4.2 Time representation</h2>
+<ol>
+<li>Logical time is a nonnegative exact rational number of seconds. An implementation MUST NOT use floating-point arithmetic for scheduling, safe time, stamps or timers.</li>
+<li>
+<p>Within a run, times are stored as nonnegative integer ticks over the run's timebase R.</p>
+<ul>
+<li>The default R is 10⁹.</li>
+<li>The lock extends R to the least common multiple of R and the denominators of every logical duration it declares, such as lookaheads, sampling periods and the end time. A run spec MAY set R explicitly instead.</li>
+<li>Unless the run spec gives R explicitly, planning refuses an R whose tick range, 2⁶⁴/R seconds, is shorter than the logical end time, or shorter than 365 days when no end time is set (<code>timebase_range</code>, engineering).</li>
+<li>A logical duration that cannot fit in unsigned 64-bit ticks at the chosen timebase is refused with <code>timebase_overflow</code> (engineering).</li>
+<li>R is fixed for the life of a run and of every run derived from it.</li>
+</ul>
+</li>
+<li>
+<p><strong>Rounding.</strong> Values off the tick grid are rounded up to the next tick, once. Rounding up never moves an event earlier, so it cannot break the guarantees of 4.6.</p>
+<ul>
+<li>The wire carries ticks only (S5). An SDK converts the author's rational durations of runtime values, such as declared durations and timer times, to ticks.</li>
+<li>Durations in the manifest and the lock are rounded at planning, and the lock records both values. Route durations are the exception: the lock keeps them exact, and a call's charge, their sum, is rounded once (4.5.6).</li>
+</ul>
+</li>
+<li>
+<p>Positions order events. Two events at the same logical time are ordered by microstep. Microsteps are framework-internal: components see times, not microsteps. One batch per call (4.5.3) makes this sufficient.</p>
+</li>
+<li>
+<p>Field names distinguish the clocks:</p>
+<ul>
+<li><code>logical</code> is logical time, in ticks;</li>
+<li><code>monotonic</code> is a host-local monotonic clock, used only for durations;</li>
+<li><code>utc</code> is calendar time.</li>
+</ul>
+<p>A field MUST NOT carry monotonic time under a name that suggests calendar time.</p>
+</li>
+</ol>
+<h2 id="43-clock-modes">4.3 Clock modes</h2>
+<p>The lock fixes one clock mode. In <code>logical</code> mode (the default), logical time
+advances through component and route durations. An attempt runs only
+advance-driven components. Planning refuses a live real component with
+<code>real_component_in_logical_run</code> (validity). An advance-driven component can
+represent it using recorded inputs or simulation.</p>
+<p>In 0.9, requests to plan or execute a runnable <code>real_time</code> run are refused
+with <code>real_time_unsupported</code> (engineering). See <a href="#410-real-time-runs">4.10</a>
+for declaration and lock planning.</p>
+<h2 id="44-component-timing-declarations">4.4 Component timing declarations</h2>
+<p>Each component declares the following in its manifest; the values are fixed in the lock (S6).</p>
+<table>
+<thead>
+<tr>
+<th>Declaration</th>
+<th>Values</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>driving</code></td>
+<td><code>advance</code> | <code>real</code></td>
+<td><code>advance</code></td>
+<td>how the component is driven</td>
+</tr>
+<tr>
+<td><code>duration_source</code></td>
+<td><code>declared</code> | <code>measured</code></td>
+<td><code>declared</code></td>
+<td>who determines how far a call advances (4.5, 4.8). The <code>hello</code> of the host protocol spells <code>declared</code> as <code>model</code></td>
+</tr>
+<tr>
+<td><code>lookahead</code></td>
+<td>duration ≥ 0</td>
+<td>0</td>
+<td>the promise of 4.4.1</td>
+</tr>
+</tbody>
+</table>
+<p>The lock declares per instance:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input_acceptance</code></td>
+<td><code>continuous</code> | <code>sampled(p)</code>, p &gt; 0</td>
+<td><code>continuous</code></td>
+</tr>
+<tr>
+<td><code>run_ending</code></td>
+<td>bool</td>
+<td>false</td>
+</tr>
+</tbody>
+</table>
+<p>An instance's <code>duration_source</code> must agree with the manifest
+(<code>duration_source_mismatch</code>, validity).</p>
+<h3 id="441-lookahead-and-floors">4.4.1 Lookahead and floors</h3>
+<ol>
+<li><strong>The promise.</strong> The lookahead L_j is a promise: an output that an input causes is stamped no earlier than the input's effective time plus L_j. The framework enforces it through floors.</li>
+<li>L_j = 0 means that j makes no promise. Zero is the default and is always allowed.</li>
+<li>
+<p><strong>Floors.</strong> Every item has a floor, a time:</p>
+<ul>
+<li>an input that takes effect at j at time t has floor t + L_j;</li>
+<li>a timer at time T has floor max(T, f, t_p), where f is the floor of
+  the call that set it and t_p is its effective time (4.5.4);</li>
+<li>an input moved to τ_j has floor τ_j.t + L_j. A timer moved there keeps
+  the later of its previous floor and τ_j.t.</li>
+</ul>
+<p>The floor of a call is the floor of its batch: the minimum floor over the batch's items. For a call without a batch (eager advance, 4.13) it is the minimum floor over j's items at dispatch, or the timer's own time if there are none. <code>initialize</code> counts as a call with floor t0; for an added dynamic instance, t0 is the add time (<a href="../S3-ports-and-compatibility/#38-dynamic-instances">S3 3.8</a>). Lookahead therefore delays only reactions to inputs. A step that crosses the bound and becomes a completion timer (4.5.3) keeps the floor of the activation that started it, and can emit at its completion time.</p>
+</li>
+<li>
+<p><strong>Lower bound.</strong> For an item or batch x at position (t, m) with floor f:</p>
+<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lb(x) = (t, m + 1)   if f = t
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>        (f, 0)       if f &gt; t
+</code></pre></div>
+<p>A below-bound output is a <code>protocol_violation</code> with detail kind
+<code>output_below_lower_bound</code>. The detail gives the port, output time, lower
+bound, the input-effective-time plus lookahead calculation and the fix to
+give enough output delay or declare a smaller lookahead.</p>
+<p>The outputs of a call are never earlier than lb of its batch (4.5.5). The same function starts the path terms of safe time (4.6.1).</p>
+</li>
+<li>
+<p><strong><code>end</code> ignores lookahead.</strong> A run-ending component MAY end at the activation that decides it (4.12). A monitor's L governs only its messages.</p>
+</li>
+<li>The framework enforces a declared L_j &gt; 0 at the port (4.5.5). An implementation MUST NOT trust it without checking.</li>
+<li>A measured component's L_j is its declared minimum (usually 0). The scheduler additionally uses the elapsed wall time of the call in flight (4.8).</li>
+</ol>
+<h3 id="442-duration-source">4.4.2 Duration source</h3>
+<ul>
+<li><strong><code>declared</code></strong> (spelled <code>model</code> in the host protocol): the component reports <code>t_end</code> in logical time, from its own declared durations. The framework never measures the component. A call of an instance with routes adds the charge of its network requests (4.5.6).</li>
+<li><strong><code>measured</code>:</strong> the component reports no time at all. The framework measures each call (4.8).</li>
+<li>A network route states one of the same two sources for its requests (4.5.6, <a href="../S9-containment/#962-routes">S9 9.6.2</a>). There is no third.</li>
+</ul>
+<h2 id="45-the-advance-call-scheduler-side">4.5 The <code>advance</code> call, scheduler side</h2>
+<p>S5 defines the message encoding and S2 the author-facing contract. This section defines the timing semantics.</p>
+<h3 id="451-rules-on-components">4.5.1 Rules on components</h3>
+<p>The scheduler relies on R1–R3 of
+<a href="../S2-component-model/#25-obligations-during-advance">S2 2.5</a>. It checks
+outputs against their floors and the returned end time (4.5.5). The mediator
+enforces the network restriction on activity outside a batch
+(<a href="../S9-containment/#968-what-the-mediator-does-with-a-request">S9 9.6.8</a>).</p>
+<h3 id="452-when-a-component-is-called">4.5.2 When a component is called</h3>
+<ol>
+<li>Before each scheduling decision the framework computes N_j and S_j (4.6) for every advance-driven component j.</li>
+<li>
+<p><strong>Call condition.</strong> j is called when N_j &lt; S_j. A component whose next event is not before its safe time is not called. Also not called:</p>
+<ul>
+<li>a component with N_j = ∞;</li>
+<li>an ended component.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>wake_on</code>.</strong> A result MAY set <code>wake_on</code>: either replies to given request ids, satisfied by a reply to any one of them, or timers only.</p>
+<ul>
+<li>Inputs that do not satisfy it are <strong>held</strong>. They stay in the framework and do not count for N_j. Timers always count.</li>
+<li>
+<p>Held inputs are released as follows:</p>
+<ol>
+<li>A matching reply releases the held inputs into the reply's batch: their effective position is the reply's position.</li>
+<li>Under <code>wake_on: timers</code>, held inputs are released into the next timer batch.</li>
+</ol>
+<ul>
+<li><strong>A held input never takes effect before its own effective position.</strong> A reply or timer batch releases into itself only the held inputs at or before its position; the others become pending at their own positions.</li>
+</ul>
+<ol start="3">
+<li>While j waits under <code>wake_on: replies</code>, its timers still activate it. Held inputs stay held through such a call if its result sets the same <code>wake_on</code>.</li>
+<li>A call whose result changes or drops <code>wake_on</code> releases every held input that the new <code>wake_on</code> would not hold, at the later of (t_b, m_b + 1) and the input's own effective position, where (t_b, m_b) is that call's batch position. This covers dropping, narrowing and widening.</li>
+</ol>
+</li>
+<li>
+<p>While j holds inputs that the batch does not release, they count for its bound (4.5.3) as one item at (t_b, m_b + 1), so a call cannot advance past the position at which item 4 would release them. When the batch satisfies <code>wake_on</code> (items 1 and 2), the held inputs at or before the batch join it and do not count, and those after it count as items at their own effective positions.</p>
+</li>
+<li>The journal records each released input's stamp and effective position.</li>
+</ul>
+</li>
+<li>
+<p><strong>Measured components</strong> are called when N_j &lt; S_j, without a bound (4.8).</p>
+</li>
+<li><strong>Eager advance</strong> MAY call a component with no event before S_j, but only under the policy of 4.13. The default policy is <code>never</code>. Eager advance never calls a component whose <code>wake_on</code> is unmet, nor an instance with routes.</li>
+</ol>
+<p><strong>Shared recording routes.</strong> For a callable instance j granted a recording route,
+dispatch also requires, for every other live instance i granted that route, that i
+has no call in flight and <code>(min(N_i, S_i), name_i) &gt; (N_j, name_j)</code>. Compare
+positions by tick and microstep and treat an absent position as infinity.
+Use the sampled and measured bounds of 4.6. An initializing instance can first
+run at the microstep after its add. The same lower bound applies to each possible
+virtual instance from its manager's earliest add output in the safe-time graph.
+If a virtual instance's name is still unknown, require its earliest position to
+be strictly later. An instance granted a recording route cannot advance eagerly.</p>
+<p>An instance in flight finishes before another user of the route dispatches.
+If no call is in flight, perform all due framework events and initializations.
+The least pending batch in the graph by position and name can then advance:
+every other input bound lies strictly after that position, because an emission
+from a pending batch advances at least one microstep, sampling never moves it
+earlier, and the framework has settled earlier events. A virtual instance starts
+strictly after its manager's possible batch. Hence no other recording user can
+block this least batch. Any recordable position that competes with j is either
+already known or bounded below by the relevant safe time or virtual add. Thus
+the rule serializes the requests of each route in logical order, with no timer
+or dependency between calls waiting on a reply.</p>
+<h3 id="453-what-a-call-carries">4.5.3 What a call carries</h3>
+<ol>
+<li>
+<p><strong>One batch per call.</strong> A call hands over exactly one batch: every non-held input and every timer of j at the position N_j = (t_b, m_b), and nothing else.</p>
+<ul>
+<li>Inputs and timers handed over are consumed. There is no per-input disposition. A component that wants to act on an input later keeps it in its own state.</li>
+<li>The order of inputs within the batch follows 4.7.2.</li>
+</ul>
+</li>
+<li>
+<p><strong>Bound.</strong> The bound is</p>
+<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>B = min(S_j, the position of j&#39;s next item after the batch)
+</code></pre></div>
+<ul>
+<li>The scheduler MAY pass any B′ with (t_b, m_b + 1) ≤ B′ ≤ B. The bound used is journaled (S7).</li>
+<li>The timers of a batch are handed over in ascending order of their ids.</li>
+<li>A measured component gets no bound. A declared-duration call with S_j = ∞ and no later item also has no bound, except for an instance with routes. "No bound" has an explicit encoding (S5).</li>
+<li><strong>An instance with routes</strong>: every call with a batch of a declared-duration instance with routes has the tightest bound, B = (t_b, m_b + 1), whatever S_j is. The scheduler MUST NOT pass another. Its charged end may pass B; that is sound by the busy rule (4.5.4).</li>
+</ul>
+</li>
+<li>
+<p><strong>The request carries:</strong></p>
+<ul>
+<li><code>t</code>: the time of τ_j;</li>
+<li>the bound time B.t, or "no bound";</li>
+<li>the batch: its timers, each with its id and time, and its inputs, each with its stamp and effective time.</li>
+</ul>
+<p>Microsteps are not sent.</p>
+</li>
+<li>
+<p><strong>Within a call</strong>, a declared-duration component processes the batch at t_b. It then MAY continue with its own activity in time order: internal timers, step completions and outputs delayed by lookahead, at times T &gt; t_b only when T &lt; B.t. Anything at or beyond B.t is returned as a timer. The component returns <code>t_end ≤ B.t</code>.</p>
+</li>
+</ol>
+<h3 id="454-what-a-result-carries">4.5.4 What a result carries</h3>
+<ul>
+<li>
+<p><code>t_end</code>, for declared-duration components (the reported <code>t_end</code> r):</p>
+<ul>
+<li>with t_b ≤ t_end ≤ B.t;</li>
+<li>if the call emitted or ended, the time of the event that produced the outputs or the end (R3);</li>
+<li>otherwise any time in that range. A component with nothing left to do SHOULD return B.t, or t_b when the call has no bound.</li>
+</ul>
+<p>The exact choice does not change results (4.14).</p>
+</li>
+<li>
+<p><code>outputs</code>: all share the reported end before charging. The framework stamps them at the final end.</p>
+</li>
+<li><code>timers</code>: timers to set, each with a component-chosen id and a time, and timer ids to cancel.</li>
+<li><code>wake_on</code>: optional (4.5.2).</li>
+<li><code>end{outcome, reason}</code>: optional (4.12).</li>
+</ul>
+<p><strong>Final positions.</strong> In this table, E is the charged end t_e for a declared
+call (4.5.6) or the measured end (4.8). Let b = (t_b, m_b) be the batch and
+q = (E, m_b + 1) when E = t_b, or (E, 1) otherwise.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outputs and <code>end</code></td>
+<td>q</td>
+</tr>
+<tr>
+<td>τ_j after the call</td>
+<td>q if there are outputs or E = t_b. Otherwise (E, 0), including a call that only ends</td>
+</tr>
+<tr>
+<td>New timer at T &gt; E</td>
+<td>(T, 0)</td>
+</tr>
+<tr>
+<td>New timer at T = E</td>
+<td>τ_j after the call</td>
+</tr>
+<tr>
+<td>New timer at T &lt; E in a busy call</td>
+<td>τ_j after the call</td>
+</tr>
+<tr>
+<td>Pending timer that falls due inside a busy call</td>
+<td>τ_j after the call</td>
+</tr>
+<tr>
+<td>Input whose effective position is before τ_j after a busy call</td>
+<td>τ_j after the call, whether the input arrives during the call or after its result</td>
+</tr>
+</tbody>
+</table>
+<p>A busy call is a measured call or a declared call with positive charge. The
+scheduler records that it was busy. The checks on a new timer's original time
+are in 4.5.5. A delay counts from the batch time in a busy call. Floors follow
+the effective positions (4.4.1). If the result ends the instance, its pending
+inputs are recorded as <code>receiver_ended</code> at their own positions.</p>
+<ul>
+<li>Timers returned by <code>initialize</code> take (T, 0). For an added dynamic instance, the add position is p, the position of the manager's <code>add</code> output (<a href="../S3-ports-and-compatibility/#38-dynamic-instances">S3 3.8</a>); the dynamic instance takes effect at (p.t, p.m + 1), and its initial timers at the add time take that position.</li>
+<li>A call without a batch (4.13) leaves τ_j unchanged if t_end = τ_j.t, and sets τ_j = (t_end, 0) otherwise.</li>
+</ul>
+<p><strong>Timer table.</strong> The component's pending timers are the framework's timer table for j. Timers and pending inputs are framework state.</p>
+<ol>
+<li>Timer ids are strings, unique per instance.</li>
+<li>Setting a timer with the id of a live timer replaces it.</li>
+<li>Cancelling an unknown or already fired id is a journaled no-op.</li>
+<li>Fired timers leave the table.</li>
+<li>Within one result, the cancels apply before the timers set. A result that sets one id twice is refused (4.5.5).</li>
+</ol>
+<h3 id="455-checks-at-return">4.5.5 Checks at return</h3>
+<p>The framework MUST check every result. A violation is a <code>protocol_violation</code> failure (S10), which is a validity failure: the result is not committed.</p>
+<p>For a call with batch b at (t_b, m_b) and bound B, checks 1 to 4 use the
+reported <code>t_end</code> r before the charge (4.5.6). Record the first failure as
+<code>violation</code> in <code>run.rejected</code> (<a href="../S7B-record-formats/#7b3-causal-records">S7B 7B.3</a>).</p>
+<ol>
+<li>t_b ≤ <code>t_end</code> ≤ B.t.</li>
+<li>Every output's stamp equals <code>t_end</code> (R3).</li>
+<li>Every output's position (4.5.4) is at or after lb(b) (4.4.1) and at or before B. An output at <code>t_end</code> ≠ t_b additionally needs <code>t_end</code> &lt; B.t. An <code>end</code> follows the same bound rule (it is at or before B, and needs <code>t_end</code> &lt; B.t when <code>t_end</code> ≠ t_b) but not lb, because <code>end</code> ignores lookahead (4.4.1).</li>
+<li>Every newly set timer has a time ≥ <code>t_end</code>, and no timer id is set twice in one result. For a measured component, which cannot know <code>t_end</code>, a timer needs only a time ≥ s, the batch time. See 4.5.4 for placement.</li>
+<li>A call without a batch (eager advance, 4.13) produces no outputs and no <code>end</code>, and sets no timer before its previous N_j.</li>
+<li>Inputs were consumed only from the batch handed over. The shape of the result guarantees this, because results do not name inputs.</li>
+<li>A request's <code>request_id</code> is unique among the sender's open requests and within the result. A request is open until it is answered and the reply has been handed to the sender in a call (<a href="../S3-ports-and-compatibility/#34-requests-and-replies">S3 3.4</a> item 1); after that its id MAY be reused. The framework state holds the requests whose reply is not yet committed (<code>outstanding</code>, <a href="../S7B-record-formats/#7b5-the-framework-state-awereframework-state-1">S7B 7B.5</a>); a request whose reply is committed stays open while the reply input is pending or held at the sender.</li>
+<li>An output that names a <code>receiver</code> (<a href="../S3-ports-and-compatibility/#33-connections">S3 3.3</a> item 5) is on a plain port, else the result is the violation <code>output_receiver_not_allowed</code>. The receiver has a connection from the sender's port, or has the form <code>&lt;group&gt;-N</code>, with N a positive integer in plain decimal, for a group connected from that port, else the result is the violation <code>output_receiver_unknown</code>. The check reads only the connection graph, so it does not depend on the order of commits: whether a dynamic instance of a connected group exists yet is a fact of delivery, decided as for fan-out.</li>
+</ol>
+<p>Apply the checks in this order:</p>
+<ol>
+<li><code>t_end_unexpected</code> for a measured result with <code>t_end</code>, or <code>t_end_missing</code>
+   for a declared-duration result without it.</li>
+<li><code>t_end_before_batch</code>, then <code>t_end_beyond_bound</code> (check 1).</li>
+<li><code>stamp_not_t_end</code> (check 2, skipped in replay because stamps are absent).</li>
+<li>For a call without a batch, <code>eager_output</code>, then <code>eager_end</code> (check 5).
+   For a call with a batch, <code>output_below_lower_bound</code>, then
+   <code>output_at_bound_time</code> (check 3).</li>
+<li>For each timer in result order, <code>duplicate_timer_id</code>, <code>timer_before_t_end</code>,
+   then <code>eager_timer_before_next_event</code> for an eager call. A missing previous
+   N_j is infinity (checks 4 and 5).</li>
+<li>
+<p>For each output in result order, apply check 8, then the checks for its
+   port kind:</p>
+<ul>
+<li>Request: <code>request_without_id</code>, <code>request_id_reused</code> (check 7), then
+  <code>reply_fields_on_message_port</code> if it supplies <code>reply_to</code>.</li>
+<li>Reply: <code>reply_unknown_request</code> if <code>reply_to</code> is missing, names no
+  delivered request, repeats a reply in this result, or the port has no
+  unique route to the requester. Then <code>reply_fields_on_message_port</code> if
+  it supplies <code>request_id</code>.</li>
+<li>Dynamic-instance request: <code>dynamic_instance_request_invalid</code> unless
+  the value is an object with <code>kind: add</code> and text <code>group</code>, or
+  <code>kind: remove</code> and text <code>instance</code>. Optional <code>name</code> on add, <code>reason</code>
+  on remove and <code>reference</code> on either must be text if present. Other
+  members are checked by the port schema (S5).</li>
+<li>Dynamic-instance reply: <code>output_on_framework_port</code>.</li>
+<li>Plain message: <code>reply_fields_on_message_port</code> if it supplies
+  <code>request_id</code> or <code>reply_to</code>.</li>
+</ul>
+</li>
+</ol>
+<p>The position rules make τ_j non-decreasing for every call that passes these checks.</p>
+<h3 id="456-network-requests-and-the-charge">4.5.6 Network requests and the charge</h3>
+<p>An execution's route durations use the same seconds as logical time. The
+settlement format is in <a href="../S7B-record-formats/#7b4-consequences-control-records-read-by-verification-and-network-settlements">S7B 7B.4</a>
+and replay-list matching is in <a href="../S7-persistence/#7125-replay-lists">S7 7.12.5</a>.</p>
+<ol>
+<li><strong>Bound.</strong> An instance with routes uses the tightest bound on each
+    declared-duration call with a batch (4.5.3), so its reported r = t_b. Its
+    published lower bound remains lb of the batch (4.6.1).</li>
+<li>
+<p><strong>Charge.</strong> After the mediator fence
+    (<a href="../S7-persistence/#771-network-records-and-the-fence">S7 7.7.1</a>), select
+    the <code>settled</code> records for the execution whose <code>charge</code> is present and
+    non-null. Exclude catch-up repetitions as in
+    <a href="../S7-persistence/#784-replay">S7 7.8.4</a>. For a declared-duration call,
+    split the settlements into tagged and untagged exchanges. Compute:</p>
+<ul>
+<li><strong>P</strong>, the tagged critical path. For each task, start a clock at t_b.
+  Process that task's sends and takes in sequence order
+  (<a href="../S5-host-protocol/#575-network-in-an-execution">S5 5.7.5</a>). At a send,
+  its reply's arrival time is the task's clock plus the exact declared
+  duration or measured interval length. At a take, move the clock to the
+  later of its current time and that arrival. P is the latest final
+  task clock or untaken reply arrival, minus t_b. With no tagged
+  exchanges, P is zero. A task may not reuse a sequence number
+  (<code>task_tag_repeated</code>).</li>
+<li><strong>M</strong>, the sum of all untagged declared durations, including concurrent
+  requests.</li>
+<li><strong>T</strong>, the untagged measured time of item 3.</li>
+</ul>
+<p>C = P + M + T, rounded up once to the tick grid. The call's end is
+t_e = r + C. All outputs and the end share that stamp (4.5.4), including
+outputs produced before a later request. Without routes, C = 0.</p>
+</li>
+<li>
+<p><strong>Interval groups.</strong> Group measured intervals by <code>source_execution</code>,
+    with a single live group for intervals with no source execution. Use
+    the original interval for a recorded reply (4.5.7). Sum the lengths of
+    the unions within each group. For a measured component, use this
+    calculation over all its recorded settlements, tagged and untagged,
+    excluding the live group, and round up once to obtain R in 4.8 item 3.
+    A measured component with a declared route is refused at planning
+    (<code>route_time_unprovable</code>, validity): its measured call time already
+    includes live request time.</p>
+</li>
+<li><strong>Which exchanges carry a charge.</strong> A settlement is transient if its
+    outcome is other than <code>ok</code> or its response status is absent or 408, 429,
+    502, 503 or 504. A declared route charges every other delivered reply,
+    including 500. A transient
+    declared settlement carries <code>charge: null</code>, takes zero logical time and
+    invokes no duration source. A measured route still charges its
+    interval, including a timeout. An unrouted name, a <code>deny</code> target and a
+    network package's own requests cost nothing. The package's time is
+    charged on the route that reached it
+    (<a href="../S9-containment/#969-network-packages">S9 9.6.9</a>). Failed executions
+    contribute no charge. Compute a retry's charge from its own settlements,
+    including any recorded exchanges it was served
+    (<a href="../S10-run-control/#105-retries">S10 10.5</a>).</li>
+<li><strong>Scope.</strong> The mediator permits execution requests only during an
+    <code>advance</code> with a batch, and serves <code>restore</code> from its list only
+    (<a href="../S9-containment/#968-what-the-mediator-does-with-a-request">S9 9.6.8</a>,
+    <a href="../S7-persistence/#7125-replay-lists">S7 7.12.5</a>). To use the network
+    at startup, set a timer at t0. Initialization and restore have no charge.</li>
+<li><strong>Busy placement.</strong> Apply the final-position rules of
+    <a href="#454-what-a-result-carries">4.5.4</a>.</li>
+<li><strong>Records.</strong> The framework computes the charge from settlements. It
+    records r and C for a declared-duration commit, and R for a measured
+    commit, with zero charge written as null. The fold uses these values
+    without measuring again. Verification recomputes them from the journal
+    (<a href="../S7-persistence/#784-replay">S7 7.8.4</a>).</li>
+<li><strong>Re-execution.</strong> A measured route does not satisfy the <code>logical_time</code>
+    hypothesis of <a href="../S7-persistence/#79-reproducibility-layers">S7 7.9</a>.</li>
+</ol>
+<p>A declared call with routes has one bound partition. Its charge can only
+move its output stamp later than the checked lower bound. Busy placement
+depends on the final positions and therefore preserves that bound. The
+<a href="#418-test-vectors">conformance vectors</a> cover the bound, window crossings,
+interval groups and task clocks in S4-V13 through S4-V17.</p>
+<h3 id="457-network-time-the-upstream-interval-and-the-critical-path">4.5.7 Network time: the upstream interval and the critical path</h3>
+<ol>
+<li><strong>Measured interval.</strong> Use the live upstream socket's monotonic interval
+    from the first byte written to the last byte read. Intent flush,
+    credential placement, name resolution, connecting and release to the
+    client are outside it. A fresh HTTPS connection starts writing with
+    its TLS handshake. See <a href="../S9-containment/#968-what-the-mediator-does-with-a-request">S9 9.6.8</a>
+    for pooling. A reply served again uses its original interval.</li>
+<li><strong>Tagged requests.</strong> Compute the critical path by
+    <a href="#456-network-requests-and-the-charge">4.5.6 item 2</a>.</li>
+<li>
+<p><strong>Declared duration.</strong> The route supplies an exact constant, takes
+    the duration from the target package (<code>from: "package"</code>) or uses a
+    latency model (<code>model</code>) on any target
+    (<a href="../S9-containment/#969-network-packages">S9 9.6.9</a>). A computed
+    duration is duration text of at most 64 characters, at most one day
+    and a whole number of nanoseconds. Compute it at settlement only for
+    non-transient exchanges and record it with the exchange. A real
+    service's own duration header is never trusted.</p>
+<p>Replay uses the recorded settlement. Catch-up, retry and restore lists,
+recorded sources and recording targets keep a transient exchange void.
+For other replies they reuse a duration from the same package or model
+with the same parameters, and otherwise apply the route's duration
+source (<a href="../S9-containment/#9103-the-record-runnetwork">S9 9.10.3</a>).
+If the duration cannot be computed, the exchange fails
+(<code>duration_invalid</code> or <code>latency_model_failed</code>), records what the client
+saw with no charge and reuses the recorded failure when serving it again.</p>
+</li>
+</ol>
+<h2 id="46-safe-time">4.6 Safe time</h2>
+<h3 id="461-definition">4.6.1 Definition</h3>
+<p>The <strong>start</strong> O_i of a component i is the earliest position at which i can emit. It is the minimum of lb(x) (4.4.1) over:</p>
+<ul>
+<li>i's items, excluding held inputs;</li>
+<li>while a call of i is in flight, that call's batch.</li>
+</ul>
+<p>O_i = ∞ if there are none. Measured components in flight use 4.6.2. A declared-duration call of an instance with routes in flight publishes lb of its batch and never more, however long its network requests take (4.5.6).</p>
+<p>An output at position q reaches its receiver k at k's effective position:</p>
+<ul>
+<li>e_k(q) = q for a continuous receiver;</li>
+<li>e_k(q) = (⌈q.t / p_k⌉ · p_k, 0) for a receiver sampled at period p_k, when q.t is not a sample point, and q itself when it is.</li>
+</ul>
+<p>Use e_k both for delivery and for the path calculation below. The
+journal records the original stamp and the effective time. Sampling is
+enforced at delivery, and the bound still follows 4.5.3. Apply any later
+deferral for <code>wake_on</code> (4.5.2) or a busy call (4.5.4).</p>
+<p>An input that takes effect at k at position a lets k emit no earlier than lb_k(a): lb of an input of k at a, with floor a.t + L_k.</p>
+<p>A <strong>path into j</strong> is a sequence i = k_0 → k_1 → … → k_n = j of connected components with n ≥ 1, where k_0 ≠ j and no k_r with r &lt; n equals j. Its arrival position is:</p>
+<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>a_1     = e_{k_1}( O_{k_0} )
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>a_{r+1} = e_{k_{r+1}}( lb_{k_r}(a_r) )        for r = 1 … n − 1
+</code></pre></div>
+<p>The <strong>safe time</strong> of j is</p>
+<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>S_j = min( min over all paths P into j of a_n(P),
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>           F,
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>           X_j,
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>           R_j )
+</code></pre></div>
+<p>where:</p>
+<ul>
+<li><strong>F</strong> is the earliest framework-scheduled event of the run: the logical end time, the next scheduled checkpoint (4.11), the next planned injection, or a pending end (4.12.3). A planned injection at time <code>at</code> in the lock (S6) takes the position (at, 0);</li>
+<li><strong>X_j</strong> is the implicit run-end term of 4.12.2;</li>
+<li><strong>R_j</strong> is the dynamic-instance removal term of 4.6.3. Once a <code>remove</code> of a dynamic instance m is committed, its removal position r caps S_m as well: S_m ≤ r.</li>
+</ul>
+<p>The minimum over paths is a shortest-path computation over the connection graph, with the e and lb operators as monotone edge functions. Ended and removed components leave the graph. Paths through j itself are excluded. This exclusion is justified by R3: a reaction to j's own output can only arrive in a later call, at or after j's <code>t_end</code>.</p>
+<h3 id="462-measured-components-in-flight">4.6.2 Measured components in flight</h3>
+<p>For a measured call in flight with batch b = (s, m), the call contributes the following position to the minimum defining O_i, with the maximum taken in position order.</p>
+<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>max(after(b), (s + max(w, L_i), 0))
+</code></pre></div>
+<p>Here after(b) = (s, m + 1). Before the request is fully written, w = 0. From then on w is elapsed wall time rounded down to the tick grid. It stops growing when <code>advanced</code> arrives (4.8).</p>
+<p>Both positions are lower bounds. By 4.8 item 3 an output at s lands at after(b), even for d = 0, and any output at a later time follows it. Also w ≤ d and R ≥ 0, so s + max(w, L_i) ≤ s + max(d + R, L_i) = <code>t_end</code>. Live network time is already in w. Recorded intervals can only move the end later.</p>
+<h3 id="463-dynamic-instance-terms">4.6.3 Dynamic-instance terms</h3>
+<p>Removal of a dynamic instance and release of its parked outputs happen only at
+a <code>run.framework_event</code> of kind <code>settle</code>, naming <code>removed</code> instances and
+<code>released</code> input ids. The live scheduler computes those decisions using the
+terms below. Replay applies the lists and checks their consequences; trajectory
+verification checks that no input before a live instance's removal position
+arrived after removal. An already ended instance can be retired immediately.
+Message limits remain computed from the frontier (<a href="../S7-persistence/#781-apply">S7 7.8.1</a>, <a href="../S7B-record-formats/#7b3-causal-records">S7B 7B.3</a>).</p>
+<p>Dynamic instances (<a href="../S3-ports-and-compatibility/#38-dynamic-instances">S3 3.8</a>) add two implicit terms.</p>
+<ol>
+<li><strong>Virtual instances.</strong> For each manager q of a group, a virtual instance v is a node of the graph. v has an edge from q and an edge to every receiver that the group connects dynamic instances to. An <code>add</code> output of q at position p takes effect at (p.t, p.m + 1), where v is activated. v's start is (p.t, p.m + 2): the dynamic instance's initial timers lie at (p.t, p.m + 1) with floor p.t (4.4.1), so its lookahead does not delay them.</li>
+<li><strong>Removal.</strong> A live dynamic instance m cannot advance past the point at which its manager could remove it. R_m is (u.t, u.m + 1), where u is the earliest emission of the group's manager q: the minimum of q's own start O_q and the emission lb_q(a) after every arrival a at q over a path that does not contain m (4.6.1). Unlike X, it starts from emissions, because a <code>remove</code> is an output. R_j = ∞ for components that are not dynamic instances.</li>
+<li><strong>Delivery to dynamic instances.</strong> Each group has exactly one manager (<a href="../S3-ports-and-compatibility/#38-dynamic-instances">S3 3.8</a>). A new dynamic instance receives every output of its group's connections at or after its activation, including outputs committed before its <code>add</code> was committed; outputs positioned before the activation never reach it. A live dynamic instance is removed once S_m reaches its removal position r: it has processed everything before r and no input before r can still reach it; inputs at or after r are journaled as "receiver removed". An instance that already ended is retired when its manager removes it, without another call or a live safe-time node. A later input to any retired id is journaled as <code>receiver_removed</code>, whether or not the instance ended first; the earlier end remains in the journal (<a href="../S7-persistence/#781-apply">S7 7.8.1</a>). The removal also applies to later outputs of the same result. If removal is already pending when a busy call ends, retirement also covers inputs queued during that call; their drop reason is <code>receiver_removed</code>. A busy call of a dynamic instance (4.5.6, 4.8) may end past its removal position r: its outputs after r are kept and not delivered, journaled <code>sender_removed</code>.</li>
+</ol>
+<p>A group whose dynamic instances connect only to the manager adds no path term, because paths back to the manager are excluded (4.6.1).</p>
+<h3 id="464-guarantee">4.6.4 Guarantee</h3>
+<p><strong>Theorem.</strong> If every component obeys R1–R3, no input with an effective position earlier than S_j can reach j after S_j has been computed.</p>
+<p><em>Sketch.</em></p>
+<ul>
+<li>Every future input of j is the end of a causal chain.</li>
+<li>A chain that starts at another component i produces its first output no earlier than O_i. This holds by R1, the floors and the checks of 4.5.5, including for a call in flight.</li>
+<li>Each hop applies at least e_k and lb_k (R2, sampling).</li>
+<li>A chain that starts at j's own output starts at or after j's <code>t_end</code> (R3), and j has not advanced beyond that.</li>
+<li>Held inputs take effect at a release position that no call of j has passed (4.5.2).</li>
+<li>An input that falls inside a busy call takes effect at τ_j after it (4.5.4), which no call of j has passed. Paths through j keep lower bounds: a busy call publishes lb of its batch, or the position of 4.6.2 for a measured call.</li>
+<li>Framework-scheduled events are included through F, and changes of dynamic instances through 4.6.3.</li>
+</ul>
+<h3 id="465-worked-example">4.6.5 Worked example</h3>
+<p><a href="../vectors/scheduling-1-v1.json">S4-V1</a> gives the worked safe-time trace
+for an A→B→C→A cycle with a measured component and a scheduled checkpoint.</p>
+<h2 id="47-progress-and-same-instant-order">4.7 Progress and same-instant order</h2>
+<h3 id="471-progress">4.7.1 Progress</h3>
+<p>When no call is in flight:</p>
+<ul>
+<li>
+<p>If a framework-scheduled event at F is not after any N_j, the framework processes it first, then recomputes:</p>
+<ul>
+<li>for a checkpoint at F, it captures (4.11);</li>
+<li>for the logical end time, it ends the run;</li>
+<li>for a planned injection, it makes the injected input pending at its target;</li>
+<li>for a pending end, it ends the run (4.12.3).</li>
+</ul>
+<p>Several events at one position are processed in the order: pending end, checkpoint, logical end time, planned injection. A checkpoint at the logical end time is therefore taken before the run ends.</p>
+</li>
+<li>
+<p>Otherwise let j<em> be a component whose N is minimal. Then S_{j</em>} &gt; N_{j*}:</p>
+<ul>
+<li>every path term starts at some lb, which is after an N_i ≥ N_{j*};</li>
+<li>X and R lie at least one microstep after an activation at or after N_{j*};</li>
+<li>F is after N_{j*}.</li>
+</ul>
+</li>
+</ul>
+<p>So whenever no call is in flight, either a framework event is processed or at least one component can be called. The scheduler never deadlocks.</p>
+<ol>
+<li><strong>Zero-lookahead cycles are allowed,</strong> including the turn-based World↔Agent runs in which every reaction is instantaneous. Planning reports each zero-lookahead cycle as a notice and does not refuse it.</li>
+<li><strong>Causal depth.</strong> In zero-delay models, inputs that reach one receiver at one instant along different paths are ordered by causal depth, through their microsteps. Authors should model a delay where arrival order matters. Planning gives a notice for reconvergent zero-delay paths (S6).</li>
+<li>
+<p><strong>No progress guard.</strong> An implementation MUST NOT end or fail a run because logical time does not advance. A run whose components keep acting at one instant without end is ended only by:</p>
+<ul>
+<li>a lock end condition (4.12);</li>
+<li>a user stop.</li>
+</ul>
+<p>A call that does not return is a matter for the watchdog (4.15).</p>
+</li>
+</ol>
+<h3 id="472-order-within-a-batch">4.7.2 Order within a batch</h3>
+<p>The inputs of one batch, which reach one receiver at the same effective position, are ordered by the lock setting <code>same_instant_order</code>, which is causal configuration:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Order within a batch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>seeded_shuffle(seed)</code> (default)</td>
+<td>a pseudorandom permutation determined by the seed, the receiver and the position</td>
+</tr>
+<tr>
+<td><code>priority(senders)</code></td>
+<td>inputs from the listed components first, in list order; the rest by <code>seeded_shuffle</code></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>The setting applies run-wide. Per-receiver overrides are allowed. Names
+   in <code>priority</code> and <code>receivers</code> must name static instances of the run
+   (<code>same_instant_order_instance_unknown</code>, validity).</li>
+<li><strong>Shuffle key.</strong> Each sender's key depends only on the seed, receiver, original position and sender name. This keeps the relative order of two senders unchanged when a derived run adds, removes or delays another sender. Instance names are causal (<a href="../S2-component-model/#24-lifecycle">S2 2.4</a> item 6): renaming an instance can change its receivers' order and so the run. Run ids are not causal and do not enter the key.</li>
+<li>
+<p><strong>Permutation.</strong></p>
+<ul>
+<li>A <em>tie group</em> is the set of inputs of one batch that share one original position q = (t, m) (item 5). In a batch that did not collapse, the whole batch is one tie group.</li>
+<li>Let r be the receiver's lock instance name or <code>&lt;group&gt;-N</code>, and s a distinct sender name in the group (an instance name, <code>&lt;group&gt;-N</code> or <code>awere</code>).</li>
+<li>Each sender s gets the key k_s = SHA-256 of the <code>awere-json-1</code> encoding (<a href="../S1-data-model/#14-canonical-encoding-awere-json-1">S1 1.4</a>) of the list <code>[seed, r, t, m, s]</code>. seed, t (in ticks of the run's timebase R) and m are integers; r and s are strings.</li>
+<li>The senders are ordered by ascending k_s, compared as unsigned byte strings. Each sender's inputs then keep that sender's emission order (item 4).</li>
+<li>Under <code>priority(senders)</code>, the listed senders present in the group come first, in list order. The remaining senders are ordered by the rule above, using the run's shuffle seed, which planning chooses and records for <code>priority</code> as for <code>seeded_shuffle</code>.</li>
+<li>Vectors: <code>spec/vectors/scheduling-1-order.json</code>.</li>
+</ul>
+</li>
+<li>
+<p>Inputs from one sender keep that sender's emission order. For the framework sender <code>awere</code>, planned injections come first, then derive injections, then dynamic-instance replies, each in its own emission order.</p>
+</li>
+<li><strong>Collapsed batches.</strong> When inputs from different original positions share one effective position (sampled, released by <code>wake_on</code>, or deferred by a busy call), they are ordered by original position first and shuffled only among ties.</li>
+<li>When several components are callable at the same position, the order in which the framework calls them does not affect results: every input that reaches a receiver at one position is delivered in one batch, and callable components do not exchange inputs within that position. Calls MAY run in parallel.</li>
+</ol>
+<h2 id="48-measured-components">4.8 Measured components</h2>
+<ol>
+<li>A measured component j is called when N_j &lt; S_j, with no bound. The call hands over only the batch at N_j, and its logical start is s = N_j.t. The component performs one atomic step and returns.</li>
+<li>
+<p><strong>Measured duration.</strong> The framework measures d on its own monotonic clock, from the moment the request is fully written to the moment the result is fully received.</p>
+<ul>
+<li>Transport latency is part of d and MUST NOT be subtracted.</li>
+<li>The framework records <code>round_trip</code> as metadata
+  (<a href="../S7B-record-formats/#7b3-causal-records">S7B 7B.3</a>).</li>
+<li>d is rounded up to the tick grid; the in-flight w of 4.6.2 is rounded down.</li>
+</ul>
+</li>
+<li>
+<p><code>t_end = s + max(d + R, L_j)</code>, where R is the measured time of the call's requests served from records, the time T of 4.5.6 without the live group; live requests already lie inside d. A measured component takes <code>measured</code> routes only (4.5.6). All outputs are stamped <code>t_end</code>, at the position of 4.5.4: (t_end, 1), or (t_end, m_b + 1) when <code>t_end</code> = t_b.</p>
+</li>
+<li><strong>While the call is in flight,</strong> its batch b contributes max(after(b), (s + max(w, L_j), 0)) to O_j (4.6.2). w stops growing when <code>advanced</code> arrives, so object transfer before commit does not extend it. When capacity is available, the scheduler can reconsider waiting batches at dispatch completion and as w grows. A wake only prompts a fresh check of N_j &lt; S_j using observed progress. It supplies no input and advances no logical clock. Every w published for a call MUST be at most the d journaled for it. Verification checks it (<a href="../S7-persistence/#784-replay">S7 7.8.4</a>).</li>
+<li>
+<p><strong>Placement.</strong> Apply the busy-call rules of
+   <a href="#454-what-a-result-carries">4.5.4</a>.</p>
+</li>
+<li>
+<p><strong>Journaling.</strong> d is journaled. Replay and catch-up use the journaled d and do not measure it again. Fresh calls in a restored or derived suffix measure their own durations; continuation equality requires <code>logical_time</code>, which measured components do not satisfy (<a href="../S7-persistence/#79-reproducibility-layers">S7 7.9</a>).</p>
+</li>
+<li>
+<p><strong>Experimental conditions.</strong> Placement, hardware and concurrency
+   affect d and are recorded (S6, S7). A candidate with a locked
+   <code>concurrency_limit: n</code> can dispatch only while fewer than n measured
+   calls are in flight. All measured calls count. A candidate with no
+   limit has no check of its own.</p>
+</li>
+<li>
+<p><strong>The component's side.</strong> A measured component omits <code>t_end</code> (<a href="../S5-host-protocol/#572-advance-and-advanced">S5 5.7.2</a>). A delay that it schedules becomes a timer at s plus the delay, placed by 4.5.4. The component conformance tests run a measured component, and an instance with routes, without the bound-partition test (4.14 item 3).</p>
+</li>
+</ol>
+<h2 id="49-sampled-input-acceptance">4.9 Sampled input acceptance</h2>
+<p><a href="#461-definition">4.6.1</a> defines the effective position for sampled input
+acceptance. To act at its own step boundaries, a component can set a
+completion timer and keep the intervening inputs in its own state.</p>
+<h2 id="410-real-time-runs">4.10 Real-time runs</h2>
+<p><a href="#43-clock-modes">4.3</a> gives the refusal for runnable plans and execution.
+<a href="../S6-declarations-and-locks/#64-causal-settings">S6 6.4</a> defines clock
+settings and <a href="../S6-declarations-and-locks/#66-planning-checks">S6 6.6</a>
+defines planning checks. See
+<a href="../S6A-run-spec-format/#a3-objects">S6A A.3</a> for the authored declaration and
+<a href="../S6B-lock-format/#b2-members">S6B B.2</a> for its lock encoding.
+See the <a href="https://github.com/awere-ai/awere/blob/main/notes/DEFERRED.md#s4-time-and-scheduling">deferred real-time design</a>.</p>
+<p>See <a href="../S9-containment/#962-routes">S9 9.6.2</a> for the network declaration check.</p>
+<h2 id="411-checkpoints">4.11 Checkpoints</h2>
+<h3 id="4111-scheduled-checkpoints">4.11.1 Scheduled checkpoints</h3>
+<ol>
+<li>The lock MAY schedule checkpoints at logical times. The next scheduled checkpoint time T enters every safe time through F (4.6.1). No component therefore advances past T before the checkpoint is taken.</li>
+<li>
+<p><strong>When the framework captures.</strong> The framework captures at T when no call is in flight and no component has a pending event at a position before (T, 0). The result is a single-time cut.</p>
+<ul>
+<li>A call that started before T and ended after T, a measured call or a call whose charge crosses T (4.5.6), is recorded as "busy until t_e". Its outputs are channel state at their positions.</li>
+</ul>
+</li>
+<li>
+<p><strong>Capture is always possible.</strong> A component with <code>snapshot</code> MUST be capturable between any two calls. The framework never postpones a checkpoint because a component cannot be captured, and no <code>capturable</code> flag exists. Authoring styles that cannot meet this, such as suspended coroutines, are the SDK's business (S2).</p>
+</li>
+</ol>
+<h3 id="4112-on-demand-checkpoints">4.11.2 On-demand checkpoints</h3>
+<ol>
+<li>A checkpoint that the user requests is an immediate mixed-time consistent cut. The framework stops dispatching new calls, lets the calls in flight complete, and captures.</li>
+<li>Each component is captured at its own τ. Pending and held inputs are channel state. The checkpoint records each component's τ.</li>
+<li>Single-time states come from scheduled checkpoints (4.11.1).</li>
+</ol>
+<h3 id="4113-changes-applied-to-a-checkpoint-state">4.11.3 Changes applied to a checkpoint state</h3>
+<p>A derive (<a href="../S10-run-control/#108-change-sets">S10 10.8</a>) may inject an input, or give a pending input a new position or value with <code>replace_pending</code>. Such a change is checked against the checkpoint's τ values.</p>
+<ol>
+<li><strong>Placement.</strong> The change becomes an item of its target at position q. A change at time t takes q = (t, m + 1), where m is the largest microstep at t among the positions of the state as it is when the change applies (the checkpoint's state with the earlier changes of the set applied, and, for a <code>replace_pending</code>, with the replaced input still at its old position, which therefore counts), or q = (t, 0) when no position lies at t. The positions that count are: every component's τ; every timer's position; the effective and the origin position of every pending and held input; the positions of the <code>unsettled</code> outputs; and the positions of the pending ends. Feed outputs, parked inputs, <code>last_event</code> and <code>latest_end</code> do not count. A <code>replace_pending</code> with a time is placed the same way; the input keeps its id and stamp and takes q as its origin and e(q) as its effective position. A <code>replace_pending</code> without a time keeps the input where it is, and the check of item 2 uses its current effective position: a held input whose effective position lies before τ_target cannot have its value replaced (<code>change_before_tau</code>, <a href="../S10-run-control/#1081-document-form">S10 10.8.1</a>). A value-only replacement moves nothing and leaves <code>last_event</code> unchanged (<a href="../S7B-record-formats/#7b5-the-framework-state-awereframework-state-1">S7B 7B.5</a>). For a sampled target the item lies at its effective position e(q) (4.9), and the check uses that position.</li>
+<li>
+<p><strong>Check.</strong> The change is admissible only if:</p>
+<ol>
+<li>q ≥ τ_target;</li>
+<li>for every component k, every term of S_k that starts from the change is not earlier than τ_k. The change is treated as an item of the target at q, and the terms are the paths of 4.6.1, X_k (4.12.2) and the dynamic-instance terms of 4.6.3. Through X, an effect on a run-ending component r counts as an effect on every sender of r.</li>
+</ol>
+</li>
+<li>
+<p><strong>Refusal.</strong> Otherwise the derive refuses the change with a validity refusal (<a href="../S10-run-control/#1012-refusals">S10 10.12</a>) that names the earliest acceptable time: the least time t ≥ the requested one at which the change, placed by item 1, passes item 2.</p>
+</li>
+<li><strong>An <code>inject</code> without a time</strong> takes τ_target.t when the change placed there passes item 2, and otherwise the earliest acceptable time of item 3. Finding it needs the path terms of item 2.2. The derive therefore records the time it chose in the change set (<a href="../S7B-record-formats/#7b7-origin-awereorigin-1">S7B 7B.7</a>), and a reader applies the recorded change without repeating item 2.</li>
+</ol>
+<p>At a scheduled cut the recorded τ still governs the check for a busy
+instance whose call crossed the cut (4.11.1). A change at the cut time
+can therefore be refused.</p>
+<h2 id="412-end-of-a-run">4.12 End of a run</h2>
+<h3 id="4121-conditions">4.12.1 Conditions</h3>
+<p>A component's <code>end{outcome, reason}</code> ends that component only.</p>
+<ul>
+<li>The framework never calls it again.</li>
+<li>Inputs addressed to it are journaled as "receiver ended" and are not delivered, until a dynamic instance is retired by removal; later inputs to its retired id are journaled as <code>receiver_removed</code> (4.6.3).</li>
+</ul>
+<p>A run ends when the first of the following happens:</p>
+<ol>
+<li>a run-ending component (lock <code>run_ending: true</code>) returns <code>end</code>, which takes effect as a pending end (4.12.3);</li>
+<li>every component has ended;</li>
+<li><strong>quiescence:</strong> no call in flight, N_j = ∞ for every component, and no framework-scheduled event other than the logical end time. Held inputs do not prevent quiescence; they are reported;</li>
+<li>
+<p>a lock end condition is reached:</p>
+<ul>
+<li>a logical end time T_end, which enters F. Component events at or after
+  (T_end, 0) are not processed. The framework event tie order is in 4.7.1;</li>
+<li><code>max_messages</code>, an optional per-component message limit, or an optional maximum number of microsteps within one instant (4.12.4). The microstep cap is like a delta-cycle limit and is off by default, because turn-based runs take many steps per instant;</li>
+</ul>
+</li>
+<li>
+<p>the user stops the run (S10).</p>
+</li>
+</ol>
+<p>Planning refuses a checkpoint after the exact logical end (<code>checkpoint_after_end</code>)
+or an injection at or after it (<code>injection_after_end</code>), both validity. It also
+refuses otherwise earlier injections whose effective ticks reach or pass the
+end after rounding and sampling (<code>injection_after_end</code>). This refusal lists
+the affected destinations and authored times together and identifies the end
+on the chosen time grid.</p>
+<p><strong>Coverage.</strong> Activity that sends no message is ended by the logical end time; same-instant loops by the microstep cap; hangs by the watchdog (4.15); cost by a run-ending budget component or the mediator (S9). When a run has no logical end time, no <code>max_messages</code> and no run-ending component, planning gives the notice "may not terminate" (S6).</p>
+<p><strong>The end record states:</strong></p>
+<ul>
+<li>the condition that ended the run, and its position. For quiescence the position is the latest processed batch, committed output or origin of a timed change (S7B 7B.5); when every component has ended, it is the latest <code>end</code>;</li>
+<li>for an <code>end</code>, the component, its outcome and reason;</li>
+<li>each component's final τ;</li>
+<li>the components tagged under 4.12.3;</li>
+<li>for quiescence, the inputs held by <code>wake_on</code> and the requests that were never answered, so that a deadlock in the model can be seen;</li>
+<li>the protocol violations of the run, counted per component (<a href="../S10-run-control/#107-run-end-and-monitors">S10 10.7</a>).</li>
+</ul>
+<h3 id="4122-the-run-end-term-x">4.12.2 The run-end term X</h3>
+<p>The implicit term X_j bounds every component that sends to a run-ending component r.</p>
+<ul>
+<li>
+<p>For each run-ending r and each component j with a connection j → r, r's earliest possible end is (a.t, a.m + 1), where a is the earliest of:</p>
+<ul>
+<li>N_r;</li>
+<li>the position of r's batch, while a call of r is in flight;</li>
+<li>the arrival at r over every path into r (4.6.1) that does not start at j. A path may pass through j: it reaches j before r, so the path term of j is earlier than the end it gives, and S_j is the same as if such paths were excluded. One shortest-path computation per run-ending r then serves every j.</li>
+</ul>
+</li>
+<li>
+<p>X_j is the minimum of these ends over the run-ending components that j sends to, and ∞ for components that send to none.</p>
+</li>
+<li>Floors do not apply, because <code>end</code> ignores lookahead (4.4.1).</li>
+</ul>
+<p>Consequence: the components that r observes cannot advance past the moment at which r could end the run. Other components may run ahead.</p>
+<h3 id="4123-pending-ends">4.12.3 Pending ends</h3>
+<p>The run end drains to the logically earliest <code>end</code>.</p>
+<ol>
+<li>
+<p>A returned <code>end</code> at position p (4.5.4) becomes a pending end, which enters F. The framework dispatches everything before p, lets the calls in flight complete, and then ends the run at p.</p>
+<ul>
+<li>An earlier pending end supersedes a later one.</li>
+<li>Events at exactly p are not processed: the end wins ties.</li>
+</ul>
+</li>
+<li>
+<p>Outputs at p are committed and part of the trajectory, but their receivers do not process them. Outputs after p are kept, not delivered, and tagged "after run end". A busy call ends at t_e (4.5.6) whatever end is pending; the tag applies only at positions greater than p. An output at (T, 1) follows a logical end at (T, 0).</p>
+</li>
+<li>The run's result is its trajectory up to p: everything processed before p, and the outputs at p. A component that ran past p, because X does not bound it, is tagged: its state past p is not re-executable.</li>
+<li>The final cut is consistent but not single-time. Pending inputs are its channel state, and the end record lists each component's final τ.</li>
+</ol>
+<p>A user who needs a single-time end state schedules a logical end time instead.</p>
+<h3 id="4124-message-limits">4.12.4 Message limits</h3>
+<p><code>max_messages</code> limits the committed outputs of a run or of one component.</p>
+<ol>
+<li><strong>Counting.</strong> It counts committed outputs on the sender side, one per output regardless of fan-out, so one broadcast replaced by N directed outputs counts N (<a href="../S3-ports-and-compatibility/#33-connections">S3 3.3</a> item 5). Every output of a result counts, whatever its port: requests, replies and dynamic-instance requests included. Outputs replayed during catch-up never count. Outputs are ordered by (position, sender name, emission index).</li>
+<li><strong>Reaching the limit.</strong> The limit N is reached at the position q of the N-th output, and q becomes a pending end (4.12.3). All outputs at q count, so the total may exceed N.</li>
+<li><strong>Frontier.</strong> The framework determines q only from outputs below the frontier: the minimum of F and of every component's start O_i (4.6.1). Below it no further output can appear.</li>
+<li><strong>Per-component limits</strong> follow the same rule, counting that component's outputs.</li>
+<li><strong>Microstep cap.</strong> With a cap M, an output at a position (t, m) with m &gt; M makes (t, M + 1) a pending end. Unlike the message limits, it is decided at the commit of that output, without the frontier: the output's position is final when it is committed, and the pending end it makes is the same whichever later outputs come. A commit that emits nothing makes none.</li>
+</ol>
+<p>These limits do not depend on bound partitions or the eager-advance policy.</p>
+<h2 id="413-eager-advance">4.13 Eager advance</h2>
+<p>Eager advance is an engineering setting outside the lock. It preserves
+the trajectory under the conditions of 4.14.</p>
+<ol>
+<li><code>never</code> (default) dispatches no eager calls. <code>threshold(Δ_min)</code> may
+   dispatch j once S_j.t − τ_j.t ≥ Δ_min. Give the call the largest legal
+   bound, min(S_j, N_j), which must be finite and strictly after τ_j.
+   <a href="../S6-declarations-and-locks/#65-engineering-settings-outside-the-lock">S6 6.5</a> gives the
+   planning refusal for the recognized <code>adaptive</code> spelling.</li>
+<li>Dispatch ordinary callable batches before eager calls.</li>
+<li>An eager call has no batch. Its timer floor follows 4.4.1 and its
+   result follows 4.5.5. Do not dispatch it while <code>wake_on</code> is unmet.</li>
+<li>Only declared-duration instances without routes are eligible. The
+   mediator denies network requests during an eager call
+   (<a href="../S9-containment/#968-what-the-mediator-does-with-a-request">S9 9.6.8</a>).</li>
+<li>Journal the bound used. Replay reproduces the call.</li>
+</ol>
+<h2 id="414-bound-invariance">4.14 Bound invariance</h2>
+<ol>
+<li><strong>Invariance.</strong> For a component that obeys R1–R3, the observable trajectory of S4 4.19 is invariant under legal bounds, wall-time call dispatch and eager-advance policy. A library may use intermediate timers or multiple calls to complete the same step. Outputs, delivered inputs and their logical positions obey the trajectory rule. An instance with routes uses the tightest bound and has one partition. Final τ and the tags of 4.12.3 item 3 may depend on wall time as stated there.</li>
+<li>
+<p><strong>What is delivered but not locked.</strong> Bounds are delivered to components but journaled rather than locked, justified by invariance. The <strong>non-causal handles</strong> are also delivered and not locked:</p>
+<ul>
+<li><code>environment</code> (S9), including the directories of <code>AWERE_DATA_MOUNTS</code> (<a href="../S5-host-protocol/#521-launch">S5 5.2.1</a> item 6);</li>
+<li>credentials;</li>
+<li>execution ids;</li>
+<li>input ids;</li>
+<li>the caller's <code>PATH</code> at debug (<a href="../S5-host-protocol/#521-launch">S5 5.2.1</a> item 6), which is neither locked nor recorded. An explicit <code>PATH</code> in the launch environment enters the lock;</li>
+<li>the network variables and the CA file of a sandbox with routes (<a href="../S9-containment/#964-proxy-and-base-routes">S9 9.6.4</a>).</li>
+</ul>
+<p>A component MUST NOT use non-causal handles to choose causal behavior. It MAY use the bound to partition its computation, provided the resulting trajectory obeys item 1. Logical time <code>t</code> is causal.</p>
+</li>
+<li>
+<p><strong>Conformance.</strong> S2 defines tests that rerun a component with a different bound partition, with another eager-advance policy and with varied non-causal handles, and require identical results. The bound-partition test is not run on an instance with routes, which has one partition.</p>
+</li>
+<li><strong>Measured components</strong> and <code>measured</code> routes are excluded: their durations depend on wall time by design.</li>
+</ol>
+<h2 id="415-timeouts">4.15 Timeouts</h2>
+<ol>
+<li>
+<p><strong>Timeouts inside an experiment</strong> are timers of the component that waits.</p>
+<ul>
+<li>A component that waits for a reply sets a timer and treats its firing as a timeout. That is part of the model, and it is journaled like any other event.</li>
+<li>The framework has no in-experiment timeout of its own.</li>
+</ul>
+</li>
+<li>
+<p><strong>AWERE's own time mechanisms</strong> are only two:</p>
+<ul>
+<li>the <strong>watchdog</strong> of this section;</li>
+<li><strong>quiescence detection</strong> (4.12).</li>
+</ul>
+</li>
+<li>
+<p><strong>The watchdog.</strong></p>
+<ul>
+<li>It times each framework→component call separately on the framework's monotonic clock: from the moment the request is fully written until the result is fully received (<a href="../S5-host-protocol/#58-correlation-concurrency-and-flow-control">S5 5.8</a>).</li>
+<li>Queueing before dispatch and idle time between calls are never counted. The only other time excluded is framework-internal latency between "evidence record validated and its objects complete" and "receipt written". Host-controlled transfer time is counted.</li>
+<li>Limits are declared per instance and per call type in the lock (S6). The default for <code>advance</code> is 1 hour.</li>
+<li>A call that exceeds its limit is a <code>watchdog_timeout</code> failure of that component (S10). Components that are waiting are not executing, so their watchdogs do not run, and only the stuck component fails.</li>
+</ul>
+</li>
+<li>
+<p><strong>The launch watchdog</strong> starts when the launcher reports "running". Time spent queued, for example in Slurm, has its own limit, unbounded by default.</p>
+</li>
+<li><strong>Network waits.</strong> The watchdog runs through network waits, so a long network execution needs a longer <code>advance</code> limit. A route's <code>timeout</code> (<a href="../S9-containment/#962-routes">S9 9.6.2</a>) bounds one exchange in wall time. The drain after a result (<a href="../S7-persistence/#771-network-records-and-the-fence">S7 7.7.1</a>) lies after the result and is not counted.</li>
+</ol>
+<h2 id="417-reserved-for-future-versions">4.17 Reserved for future versions</h2>
+<p>The deferred multiple-batch design is recorded under S4 in <code>notes/DEFERRED.md</code>.</p>
+<h2 id="418-test-vectors">4.18 Test vectors</h2>
+<p>The <a href="../vectors/">vector catalogue</a> lists the scheduling vectors
+and their inputs, safe-time and bound results, and trajectories.</p>
+<h2 id="419-the-trajectory">4.19 The trajectory</h2>
+<p>The trajectory of a run is what the run did, without what the scheduler chose.</p>
+<ol>
+<li>
+<p><strong>Document.</strong> The trajectory is an <code>awere.trajectory</code> document, version 1:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Entries</th>
+<th>Order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>outputs</code></td>
+<td><code>{sender, position, emission, port, value, request_id, reply_to}</code>, and <code>receiver</code> when the output names one; <code>value</code> is the digest of the value</td>
+<td>(position, sender, emission)</td>
+</tr>
+<tr>
+<td><code>inputs</code></td>
+<td><code>{id, receiver, effective}</code>: an input handed over in a batch</td>
+<td>(effective, receiver), then the order of 4.7.2</td>
+</tr>
+<tr>
+<td><code>drops</code></td>
+<td><code>{id, receiver, effective, reason}</code></td>
+<td>(effective, id)</td>
+</tr>
+<tr>
+<td><code>component_ends</code></td>
+<td><code>{component, position, outcome, reason}</code></td>
+<td>(position, component)</td>
+</tr>
+<tr>
+<td><code>dynamic_instances</code></td>
+<td><code>{requester, position, emission, kind, group, instance, outcome, reason}</code></td>
+<td>(position, requester, emission)</td>
+</tr>
+<tr>
+<td><code>run_end</code></td>
+<td><code>null</code> while the run has not ended; <code>{ends}</code> for a draining end, otherwise <code>{ends, held, unanswered, violations}</code> of the end record</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>format</code> is <code>awere.trajectory</code>; <code>version</code> is <code>1</code>. The schema document is
+<a href="../schema/awere/schemas/trajectory-1.0.json"><code>trajectory-1.0.json</code></a>.</p>
+</li>
+<li>
+<p><strong>The end position.</strong> When the run ended by a condition that drains to a position p (the draining conditions <code>end</code>, <code>max_messages</code>, <code>component_max_messages</code>, <code>max_microsteps_per_instant</code> and <code>end_time</code>, the logical end time included; 4.12.1, 4.12.3), the trajectory holds the inputs with an effective position before p, and the outputs, drops, component ends and dynamic-instance changes at or before p.
+    A drop due to a receiver ending or being removed counts only if that end or removal also lies at or before p, whether the input was queued or arrived later. The input keeps its delivery position for ordering. The actual worker cut, including held inputs, unanswered requests and violation counts, can reflect calls past p. These maps stay in the end record for diagnosis. At quiescence they remain in the trajectory.</p>
+</li>
+<li>
+<p><strong>Not part of the trajectory:</strong></p>
+<ul>
+<li>the order of journal records, and every execution id;</li>
+<li>bounds, eager calls and the reported <code>t_end</code> of a call that emitted nothing;</li>
+<li>timers: those set, cancelled and fired, and batches that hold only timers;</li>
+<li><code>wake_on</code>, τ values and cuts;</li>
+<li>the final τ values, the components that ran past the end and the "after run end" tags (4.12.3);</li>
+<li>an output after the end position;</li>
+<li>a drop with the reason <code>before_activation</code>, which depends on the order of commits (<a href="../S3-ports-and-compatibility/#38-dynamic-instances">S3 3.8</a>);</li>
+<li>a call that a failure-boundary cut left out (<a href="../S10-run-control/#103-holds">S10 10.3</a>);</li>
+<li>durations and charges as such: they show in positions;</li>
+<li>control records, evidence, views and network records.</li>
+</ul>
+</li>
+<li>
+<p><strong>Attempts.</strong> The trajectory of a run joins its attempts as <a href="../S7-persistence/#733-attempt">S7 7.3.3</a> item 4 says: the latest attempt after its start cut, and before it the attempt it continues, up to that cut.</p>
+</li>
+<li><strong>Lineage.</strong> The lineage trajectory of a derived run is the whole chain of its derivations: the prefix of the farthest source first, then each nearer source's prefix, then the run's own trajectory (item 4), whose end ends it. The prefix of a source S at checkpoint C is S's own trajectory (its attempts joined by item 4) up to C's cut, as a restore from C would continue it; it is empty when C is S's own <code>derived_start</code> checkpoint. A source that is itself derived contributes its own prefix and has its own source as the next level, up to a run that started fresh. Every level's source run is needed: without one of them there is no lineage trajectory (<a href="../S7-persistence/#735-checkpoint-identity-and-origin">S7 7.3.5</a> item 5).</li>
+<li><strong>Digest.</strong> The trajectory digest is the digest (<a href="../S1-data-model/#17-digests">S1 1.7</a>) of the document's <code>awere-json-1</code> encoding. Two runs have the same trajectory when their trajectory digests are equal. It is computed on replay and is not recorded.</li>
+<li>For components that obey R1 to R3, the trajectory does not depend on bounds, on when calls happen or on the eager-advance policy (4.14).</li>
+</ol>
+<p>S4-V18 (<code>trajectory-1.json</code>) pins the document and digest, including attempts joined
+at a checkpoint, digest recording, draining ends and failure-boundary exclusions.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+  <div class="awere-footer">
+    <div class="md-grid">
+      <nav aria-label="Community">
+        <a href="https://github.com/awere-ai/awere">GitHub</a>
+        <a href="https://github.com/awere-ai/awere/blob/main/CONTRIBUTING.md">Contribute</a>
+        <a href="https://github.com/awere-ai/awere/blob/main/CITATION.cff">Cite AWERE</a>
+        <a href="https://github.com/awere-ai/awere/blob/main/LICENSE">Licence</a>
+      </nav>
+      <a class="awere-spec-link" href="../">Implementing the spec? Read the Specification</a>
+    </div>
+  </div>
+  
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+  <dialog id="awere-search" class="awere-search" aria-labelledby="awere-search-title">
+  <form method="dialog" class="awere-search-heading">
+    <strong id="awere-search-title">Search documentation</strong>
+    <button type="submit" aria-label="Close search">Close</button>
+  </form>
+  <label class="md-visually-hidden" for="awere-query">Search query</label>
+  <input type="search" id="awere-query" placeholder="Search AWERE" autocomplete="off">
+  <p class="awere-search-status" role="status"></p>
+  <div class="awere-search-results"></div>
+</dialog>
+
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.tabs.sticky","navigation.indexes","navigation.top","toc.follow","content.action.edit"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      
+      
+        <script src="../../_theme/site.js" type="module"></script>
+      
+        <script src="../../_theme/explorer.js" type="module"></script>
+      
+    
+  </body>
+</html>

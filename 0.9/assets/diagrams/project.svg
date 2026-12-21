@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 352" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="project-title" aria-describedby="project-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S7 §7.4.1 item 5, S11 §§11.2–11.3, S12 §12.1. -->
+  <title id="project-title">An experiment and a component project</title>
+  <desc id="project-desc">The experiment my-study contains drafts, the AWERE store, and the meeting component project. The project holds source code, tests, build configuration and a packed release.</desc>
+  <text x="15" y="30" font-size="17" font-weight="600">Experiment</text>
+  <text x="110" y="30" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="15" fill="var(--diagram-blue)">my-study/</text>
+  <path d="M28 42 V229 M28 62 H55 M28 106 H55 M28 229 H55
+           M82 120 V194 M82 142 H104 M82 168 H104 M82 194 H104
+           M82 243 V325 M82 273 H104 M82 299 H104 M82 325 H104"
+        fill="none" stroke="var(--diagram-blue)" stroke-width="1.6"/>
+  <g font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="15" fill="var(--diagram-blue)">
+    <text x="65" y="67">drafts/</text>
+    <text x="65" y="111">.awere/</text>
+    <text x="112" y="147">specs/   changes/</text>
+    <text x="112" y="173">components/   schemas/   data/</text>
+    <text x="112" y="199">runs/   sources/</text>
+    <text x="65" y="234">meeting/</text>
+    <text x="112" y="278">pyproject.toml</text>
+    <text x="112" y="304">src/   tests/</text>
+    <text x="112" y="330">build/</text>
+  </g>
+  <text x="175" y="67" font-size="17">Editable inputs</text>
+  <text x="175" y="111" font-size="17">Experiment state</text>
+  <text x="175" y="234" font-size="17" font-weight="600">Component project</text>
+  <g font-size="14">
+    <text x="275" y="278">Build configuration</text>
+    <text x="275" y="304">Code and tests</text>
+    <text x="275" y="330">Packed release</text>
+  </g>
+</svg>

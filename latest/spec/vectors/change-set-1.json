@@ -1,0 +1,358 @@
+{
+  "cases": [
+    {
+      "document": {
+        "changes": [
+          {
+            "component": {
+              "component": "publisher.project.worker",
+              "version": "1.2.0"
+            },
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "name"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "digest"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": "./worker",
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "path"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": {
+              "manifest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "package_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "recorded"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": {
+              "component": "publisher.project.worker"
+            },
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "missing-version"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": {
+              "component": "publisher.project.worker",
+              "package_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "version": "1.2.0"
+            },
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "mixed-name-and-digest"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": {
+              "component": "publisher.project.worker",
+              "version": "1.2.0"
+            },
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 0
+      },
+      "expected": "version_unsupported",
+      "name": "unsupported-version"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": {
+              "component": "publisher.project.worker",
+              "version": "^1.2.0"
+            },
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "version-range"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": "sha256:bad",
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "bad-package-digest-string"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": {
+              "package_digest": "sha256:bad"
+            },
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "bad-package-digest-object"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": "bad\u0000path",
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "nul-path"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "instance": "w",
+            "kind": "set_config",
+            "set": {
+              "limits": {
+                "max": 3
+              }
+            }
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "set"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "config": {},
+            "instance": "w",
+            "kind": "set_config",
+            "set": {
+              "max": 3
+            }
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "config-and-set"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "instance": "w",
+            "kind": "set_config"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "neither-config-nor-set"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "instance": "w",
+            "kind": "set_config",
+            "set": [
+              3
+            ]
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "set-not-object"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": {
+              "component": "worker",
+              "name": "publisher.project",
+              "version": "1.2.0"
+            },
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "name": "old-component-reference"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": "components/bot-2",
+            "instance": "bot",
+            "kind": "rebind"
+          },
+          {
+            "instance": "world",
+            "kind": "set_config",
+            "set": {
+              "scale": 3
+            }
+          },
+          {
+            "at": "5/2",
+            "instance": "world",
+            "kind": "inject",
+            "port": "in",
+            "value": {
+              "text": "hello"
+            }
+          },
+          {
+            "at": "4",
+            "input": "input-17",
+            "kind": "replace_pending"
+          },
+          {
+            "failure_preset": "unattended",
+            "hold_timeout": 30,
+            "kind": "settings",
+            "retry": {
+              "bot": "none"
+            },
+            "watchdog": {
+              "bot": {
+                "advance": 7200,
+                "queue": null
+              }
+            }
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "authored-example"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": {
+              "manifest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "package_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "instance": "bot",
+            "kind": "rebind"
+          },
+          {
+            "instance": "world",
+            "kind": "inject",
+            "port": "in",
+            "value": {
+              "text": "hi"
+            }
+          },
+          {
+            "at": "4",
+            "input": "input-17",
+            "kind": "replace_pending",
+            "value": null
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "valid",
+      "name": "recorded-example"
+    }
+  ]
+}

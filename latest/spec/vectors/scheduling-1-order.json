@@ -1,0 +1,305 @@
+{
+  "description": "Test vectors for the same-instant permutation of spec/S4-time-and-scheduling.md 4.7.2 item 3 (T-1).",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "key": "input {op, seed, receiver, position, sender}. expected the hex SHA-256 key k_s of S4 4.7.2 item 3.",
+    "same_instant_order": "input {op, setting: {seeded_shuffle: seed} | {priority: [names], seed}, receiver, position, senders}. expected the senders of the tie group in batch order (S4 4.7.2 item 3)."
+  },
+  "cases": [
+    {
+      "name": "monitor-example-0",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "seeded_shuffle": 7
+        },
+        "receiver": "W",
+        "position": [
+          0,
+          2
+        ],
+        "senders": [
+          "A1",
+          "A2"
+        ]
+      },
+      "expected": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "name": "monitor-example-10",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "seeded_shuffle": 7
+        },
+        "receiver": "W",
+        "position": [
+          10,
+          2
+        ],
+        "senders": [
+          "A1",
+          "A2"
+        ]
+      },
+      "expected": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "name": "seed-0",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "seeded_shuffle": 0
+        },
+        "receiver": "W",
+        "position": [
+          0,
+          2
+        ],
+        "senders": [
+          "A1",
+          "A2"
+        ]
+      },
+      "expected": [
+        "A2",
+        "A1"
+      ]
+    },
+    {
+      "name": "seed-1",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "seeded_shuffle": 1
+        },
+        "receiver": "W",
+        "position": [
+          0,
+          2
+        ],
+        "senders": [
+          "A1",
+          "A2"
+        ]
+      },
+      "expected": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "name": "four-senders",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "seeded_shuffle": 7
+        },
+        "receiver": "W",
+        "position": [
+          0,
+          2
+        ],
+        "senders": [
+          "A1",
+          "A2",
+          "A3",
+          "awere"
+        ]
+      },
+      "expected": [
+        "awere",
+        "A3",
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "name": "instance-receiver",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "seeded_shuffle": 7
+        },
+        "receiver": "agents-3",
+        "position": [
+          5,
+          0
+        ],
+        "senders": [
+          "W",
+          "agents-1",
+          "agents-2"
+        ]
+      },
+      "expected": [
+        "agents-1",
+        "agents-2",
+        "W"
+      ]
+    },
+    {
+      "name": "largest-seed",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "seeded_shuffle": 18446744073709551615
+        },
+        "receiver": "R",
+        "position": [
+          123456789,
+          4
+        ],
+        "senders": [
+          "b",
+          "a",
+          "c"
+        ]
+      },
+      "expected": [
+        "c",
+        "a",
+        "b"
+      ]
+    },
+    {
+      "name": "one-sender",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "seeded_shuffle": 7
+        },
+        "receiver": "W",
+        "position": [
+          0,
+          2
+        ],
+        "senders": [
+          "A"
+        ]
+      },
+      "expected": [
+        "A"
+      ]
+    },
+    {
+      "name": "priority",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "priority": [
+            "A3",
+            "A1"
+          ],
+          "seed": 7
+        },
+        "receiver": "W",
+        "position": [
+          0,
+          2
+        ],
+        "senders": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ]
+      },
+      "expected": [
+        "A3",
+        "A1",
+        "A4",
+        "A2"
+      ]
+    },
+    {
+      "name": "priority-absent-name",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "priority": [
+            "Z",
+            "A2"
+          ],
+          "seed": 7
+        },
+        "receiver": "W",
+        "position": [
+          0,
+          2
+        ],
+        "senders": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      },
+      "expected": [
+        "A2",
+        "A3",
+        "A1"
+      ]
+    },
+    {
+      "name": "priority-empty-is-shuffle",
+      "input": {
+        "kind": "order",
+        "setting": {
+          "priority": [],
+          "seed": 7
+        },
+        "receiver": "W",
+        "position": [
+          0,
+          2
+        ],
+        "senders": [
+          "A1",
+          "A2",
+          "A3",
+          "awere"
+        ]
+      },
+      "expected": [
+        "awere",
+        "A3",
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "name": "key",
+      "input": {
+        "kind": "key",
+        "seed": 7,
+        "receiver": "W",
+        "position": [
+          0,
+          2
+        ],
+        "sender": "A1"
+      },
+      "expected": "76e2ae56fcad90559ea4e10ace13ae2f1b66b4d494750291d85ef743f18c90e5"
+    },
+    {
+      "name": "key-unicode",
+      "input": {
+        "kind": "key",
+        "seed": 0,
+        "receiver": "Wé",
+        "position": [
+          1,
+          0
+        ],
+        "sender": "ä"
+      },
+      "expected": "72aab7c2835f163c897ed27a855f4526bb2125e82dbdfe767b5fdeef166d1bed"
+    }
+  ]
+}

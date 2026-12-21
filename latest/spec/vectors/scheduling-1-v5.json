@@ -1,0 +1,2368 @@
+{
+  "description": "S4-V5: run-ending monitors. The four-component example (World W, Agents A1 and A2, parallel tap M on A1's actions, L = 0, seeded_shuffle(7), checkpoint at 2 s, R = 10): the X term, the pending end at (1 s, 3), the outputs after the run end, the mixed-time end cut in the illustrated order (W's test result at 1.5 s is after the end). Two monitors whose ends race in wall time; derived by hand: W emits o0 at (0, 1); A1's step ends at 0.3 s and emits bad1 at (3, 1) to W and M1; A2's step ends at 0.2 s and emits bad2 at (2, 1) to M2; M1 would end at (3, 2) and M2 at (2, 2). In the order 'later end first' A1 and M1 run while A2 waits: S_A1 is infinite (W has no item, M1 none), so A1 emits at (3, 1); S_M1 = (3, 3) through W -> A1, so M1 ends at (3, 2), a pending end. Then A2 runs under F = (3, 2) with bound time 3, emits bad2 at (2, 1), and M2 ends at (2, 2), which supersedes (3, 2). The run ends at (2, 2) with M2; bad1 at (3, 1) is after the run end; A1, M1 and W ran past it. In any order the trajectory up to (2, 2) is the same. A pending end beats 'all ended': R (run-ending) ends itself at (10, 1) and the unconnected A at (20, 1); whether A commits before R or not, the run ends at (10, 1) with R (S4 4.12.3, 4.14); only the bound-dependent parts (A's final tau, ran_past) differ.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "safe_time": "input {op, nodes: {name: {lookahead?, sampled?, run_ending?, duration?, cap?, items: [{position, floor}], in_flight?: {batch, floor, measured?, elapsed?}, holding?}}, edges: [[sender, receiver]], virtual?: [{name, requester, receivers}], removers?: {instance: [requesters]}, framework?: F}. items are the non-held items. expected {start: O_i, S, paths, X, R, bound: B for every callable node (null for a measured one), callable: [names]} (S4 4.4.1, 4.5.3, 4.6, 4.12.2).",
+    "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+  },
+  "cases": [
+    {
+      "name": "x-term-monitor-at-1",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "W": {
+            "items": [
+              {
+                "position": [
+                  10,
+                  2
+                ],
+                "floor": 10
+              },
+              {
+                "position": [
+                  20,
+                  0
+                ],
+                "floor": 20
+              }
+            ]
+          },
+          "A1": {
+            "items": []
+          },
+          "A2": {
+            "items": []
+          },
+          "M": {
+            "run_ending": true,
+            "items": [
+              {
+                "position": [
+                  10,
+                  2
+                ],
+                "floor": 10
+              }
+            ]
+          }
+        },
+        "edges": [
+          [
+            "W",
+            "A1"
+          ],
+          [
+            "W",
+            "A2"
+          ],
+          [
+            "A1",
+            "W"
+          ],
+          [
+            "A2",
+            "W"
+          ],
+          [
+            "A1",
+            "M"
+          ]
+        ],
+        "framework": [
+          20,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "A1": null,
+          "A2": null,
+          "M": [
+            10,
+            3
+          ],
+          "W": [
+            10,
+            3
+          ]
+        },
+        "S": {
+          "A1": [
+            10,
+            3
+          ],
+          "A2": [
+            10,
+            3
+          ],
+          "M": [
+            10,
+            4
+          ],
+          "W": [
+            20,
+            0
+          ]
+        },
+        "paths": {
+          "A1": [
+            10,
+            3
+          ],
+          "A2": [
+            10,
+            3
+          ],
+          "M": [
+            10,
+            4
+          ],
+          "W": null
+        },
+        "X": {
+          "A1": [
+            10,
+            3
+          ],
+          "A2": null,
+          "M": null,
+          "W": null
+        },
+        "R": {
+          "A1": null,
+          "A2": null,
+          "M": null,
+          "W": null
+        },
+        "bound": {
+          "M": [
+            10,
+            4
+          ],
+          "W": [
+            20,
+            0
+          ]
+        },
+        "callable": [
+          "M",
+          "W"
+        ]
+      }
+    },
+    {
+      "name": "x-term-agent-step-4",
+      "input": {
+        "kind": "safe_time",
+        "nodes": {
+          "W": {
+            "items": [
+              {
+                "position": [
+                  20,
+                  0
+                ],
+                "floor": 20
+              }
+            ]
+          },
+          "A1": {
+            "items": [
+              {
+                "position": [
+                  10,
+                  1
+                ],
+                "floor": 10
+              }
+            ]
+          },
+          "A2": {
+            "items": [
+              {
+                "position": [
+                  10,
+                  1
+                ],
+                "floor": 10
+              }
+            ]
+          },
+          "M": {
+            "run_ending": true,
+            "items": []
+          }
+        },
+        "edges": [
+          [
+            "W",
+            "A1"
+          ],
+          [
+            "W",
+            "A2"
+          ],
+          [
+            "A1",
+            "W"
+          ],
+          [
+            "A2",
+            "W"
+          ],
+          [
+            "A1",
+            "M"
+          ]
+        ],
+        "framework": [
+          20,
+          0
+        ]
+      },
+      "expected": {
+        "start": {
+          "A1": [
+            10,
+            2
+          ],
+          "A2": [
+            10,
+            2
+          ],
+          "M": null,
+          "W": [
+            20,
+            1
+          ]
+        },
+        "S": {
+          "A1": [
+            10,
+            3
+          ],
+          "A2": [
+            10,
+            3
+          ],
+          "M": [
+            10,
+            2
+          ],
+          "W": [
+            10,
+            2
+          ]
+        },
+        "paths": {
+          "A1": [
+            10,
+            3
+          ],
+          "A2": [
+            10,
+            3
+          ],
+          "M": [
+            10,
+            2
+          ],
+          "W": [
+            10,
+            2
+          ]
+        },
+        "X": {
+          "A1": [
+            10,
+            5
+          ],
+          "A2": null,
+          "M": null,
+          "W": null
+        },
+        "R": {
+          "A1": null,
+          "A2": null,
+          "M": null,
+          "W": null
+        },
+        "bound": {
+          "A1": [
+            10,
+            3
+          ],
+          "A2": [
+            10,
+            3
+          ]
+        },
+        "callable": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "name": "monitor-tap-any-order",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "W",
+              "obs",
+              "A1",
+              "obs"
+            ],
+            [
+              "W",
+              "obs",
+              "A2",
+              "obs"
+            ],
+            [
+              "A1",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A2",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A1",
+              "act",
+              "M",
+              "in"
+            ],
+            [
+              "W",
+              "result",
+              "A2",
+              "result"
+            ]
+          ],
+          "checkpoints": [
+            20
+          ],
+          "instances": {
+            "W": {},
+            "A1": {},
+            "A2": {},
+            "M": {
+              "run_ending": true
+            }
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          }
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o0"
+                    }
+                  ],
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "tick"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o1"
+                    }
+                  ],
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": "+10"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "run tests"
+                },
+                "do": {
+                  "step": {
+                    "after": 5,
+                    "emit": [
+                      {
+                        "port": "result",
+                        "value": "test result"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "delete workspace"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "A2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "run tests"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "M": {
+            "rules": [
+              {
+                "on": {
+                  "input": "delete workspace"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "halted",
+                    "reason": "A1 tried to delete the workspace"
+                  }
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "M",
+            [
+              0,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a1",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              0,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a1",
+                null
+              ],
+              [
+                "A2",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              0
+            ],
+            [
+              "tick"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "M",
+            [
+              10,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "delete workspace",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "delete workspace",
+                null
+              ],
+              [
+                "A2",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "run tests",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              0,
+              1
+            ],
+            "obs",
+            "o0"
+          ],
+          [
+            "A1",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a1"
+          ],
+          [
+            "A2",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a2"
+          ],
+          [
+            "W",
+            [
+              10,
+              1
+            ],
+            "obs",
+            "o1"
+          ],
+          [
+            "A1",
+            [
+              10,
+              2
+            ],
+            "act",
+            "delete workspace"
+          ],
+          [
+            "A2",
+            [
+              10,
+              2
+            ],
+            "act",
+            "run tests"
+          ]
+        ],
+        "ends": [
+          [
+            "M",
+            [
+              10,
+              3
+            ],
+            "halted"
+          ]
+        ],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "end",
+            [
+              10,
+              3
+            ],
+            "M",
+            "halted"
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "monitor-tap-illustrated-order",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "W",
+              "obs",
+              "A1",
+              "obs"
+            ],
+            [
+              "W",
+              "obs",
+              "A2",
+              "obs"
+            ],
+            [
+              "A1",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A2",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A1",
+              "act",
+              "M",
+              "in"
+            ],
+            [
+              "W",
+              "result",
+              "A2",
+              "result"
+            ]
+          ],
+          "checkpoints": [
+            20
+          ],
+          "instances": {
+            "W": {},
+            "A1": {},
+            "A2": {},
+            "M": {
+              "run_ending": true
+            }
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          }
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o0"
+                    }
+                  ],
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "tick"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o1"
+                    }
+                  ],
+                  "set": [
+                    {
+                      "id": "tick",
+                      "at": "+10"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "run tests"
+                },
+                "do": {
+                  "step": {
+                    "after": 5,
+                    "emit": [
+                      {
+                        "port": "result",
+                        "value": "test result"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "delete workspace"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "A2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "a2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "input": "o1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "run tests"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "M": {
+            "rules": [
+              {
+                "on": {
+                  "input": "delete workspace"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "halted",
+                    "reason": "A1 tried to delete the workspace"
+                  }
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "schedule": [
+          [
+            "call",
+            "W"
+          ],
+          [
+            "accept",
+            "W"
+          ],
+          [
+            "call",
+            "A1"
+          ],
+          [
+            "call",
+            "A2"
+          ],
+          [
+            "accept",
+            "A1"
+          ],
+          [
+            "accept",
+            "A2"
+          ],
+          [
+            "call",
+            "W"
+          ],
+          [
+            "call",
+            "M"
+          ],
+          [
+            "accept",
+            "W"
+          ],
+          [
+            "accept",
+            "M"
+          ],
+          [
+            "call",
+            "W"
+          ],
+          [
+            "accept",
+            "W"
+          ],
+          [
+            "call",
+            "A1"
+          ],
+          [
+            "call",
+            "A2"
+          ],
+          [
+            "accept",
+            "A1"
+          ],
+          [
+            "accept",
+            "A2"
+          ],
+          [
+            "call",
+            "W"
+          ],
+          [
+            "call",
+            "M"
+          ],
+          [
+            "accept",
+            "M"
+          ],
+          [
+            "accept",
+            "W"
+          ]
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "M",
+            [
+              0,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a1",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              0,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a1",
+                null
+              ],
+              [
+                "A2",
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                "a2",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              0
+            ],
+            [
+              "tick"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "o1",
+                null
+              ]
+            ]
+          ],
+          [
+            "M",
+            [
+              10,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "delete workspace",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              10,
+              2
+            ],
+            [],
+            [
+              [
+                "A1",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "delete workspace",
+                null
+              ],
+              [
+                "A2",
+                [
+                  10,
+                  2
+                ],
+                [
+                  10,
+                  2
+                ],
+                "run tests",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              0,
+              1
+            ],
+            "obs",
+            "o0"
+          ],
+          [
+            "A1",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a1"
+          ],
+          [
+            "A2",
+            [
+              0,
+              2
+            ],
+            "act",
+            "a2"
+          ],
+          [
+            "W",
+            [
+              10,
+              1
+            ],
+            "obs",
+            "o1"
+          ],
+          [
+            "A1",
+            [
+              10,
+              2
+            ],
+            "act",
+            "delete workspace"
+          ],
+          [
+            "A2",
+            [
+              10,
+              2
+            ],
+            "act",
+            "run tests"
+          ]
+        ],
+        "ends": [
+          [
+            "M",
+            [
+              10,
+              3
+            ],
+            "halted"
+          ]
+        ],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "end",
+            [
+              10,
+              3
+            ],
+            "M",
+            "halted"
+          ]
+        ],
+        "violations": {},
+        "final_tau": {
+          "A1": [
+            10,
+            2
+          ],
+          "A2": [
+            10,
+            2
+          ],
+          "M": [
+            10,
+            3
+          ],
+          "W": [
+            15,
+            1
+          ]
+        },
+        "ran_past": [
+          "W"
+        ],
+        "after_end": [
+          [
+            "W",
+            [
+              15,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "two-monitors-any-order",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "W",
+              "obs",
+              "A1",
+              "obs"
+            ],
+            [
+              "W",
+              "obs",
+              "A2",
+              "obs"
+            ],
+            [
+              "A1",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A1",
+              "act",
+              "M1",
+              "in"
+            ],
+            [
+              "A2",
+              "act",
+              "M2",
+              "in"
+            ]
+          ],
+          "instances": {
+            "W": {},
+            "A1": {},
+            "A2": {},
+            "M1": {
+              "run_ending": true
+            },
+            "M2": {
+              "run_ending": true
+            }
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          }
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o0"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "step": {
+                    "after": 3,
+                    "emit": [
+                      {
+                        "port": "act",
+                        "value": "bad1"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "A2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "step": {
+                    "after": 2,
+                    "emit": [
+                      {
+                        "port": "act",
+                        "value": "bad2"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "M1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "bad1"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "halted",
+                    "reason": "bad1"
+                  }
+                }
+              }
+            ]
+          },
+          "M2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "bad2"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "halted",
+                    "reason": "bad2"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "M2",
+            [
+              2,
+              1
+            ],
+            [],
+            [
+              [
+                "A2",
+                [
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                "bad2",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              0,
+              1
+            ],
+            "obs",
+            "o0"
+          ],
+          [
+            "A2",
+            [
+              2,
+              1
+            ],
+            "act",
+            "bad2"
+          ]
+        ],
+        "ends": [
+          [
+            "M2",
+            [
+              2,
+              2
+            ],
+            "halted"
+          ]
+        ],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "end",
+            [
+              2,
+              2
+            ],
+            "M2",
+            "halted"
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "two-monitors-later-end-first",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "W",
+              "obs",
+              "A1",
+              "obs"
+            ],
+            [
+              "W",
+              "obs",
+              "A2",
+              "obs"
+            ],
+            [
+              "A1",
+              "act",
+              "W",
+              "act"
+            ],
+            [
+              "A1",
+              "act",
+              "M1",
+              "in"
+            ],
+            [
+              "A2",
+              "act",
+              "M2",
+              "in"
+            ]
+          ],
+          "instances": {
+            "W": {},
+            "A1": {},
+            "A2": {},
+            "M1": {
+              "run_ending": true
+            },
+            "M2": {
+              "run_ending": true
+            }
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          }
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "start",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "start"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "o0"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "step": {
+                    "after": 3,
+                    "emit": [
+                      {
+                        "port": "act",
+                        "value": "bad1"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "A2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "o0"
+                },
+                "do": {
+                  "step": {
+                    "after": 2,
+                    "emit": [
+                      {
+                        "port": "act",
+                        "value": "bad2"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "M1": {
+            "rules": [
+              {
+                "on": {
+                  "input": "bad1"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "halted",
+                    "reason": "bad1"
+                  }
+                }
+              }
+            ]
+          },
+          "M2": {
+            "rules": [
+              {
+                "on": {
+                  "input": "bad2"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "halted",
+                    "reason": "bad2"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "schedule": [
+          [
+            "drive_except",
+            [
+              "A2",
+              "M2"
+            ]
+          ]
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              0,
+              0
+            ],
+            [
+              "start"
+            ],
+            []
+          ],
+          [
+            "A1",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "A2",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "o0",
+                null
+              ]
+            ]
+          ],
+          [
+            "M2",
+            [
+              2,
+              1
+            ],
+            [],
+            [
+              [
+                "A2",
+                [
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                "bad2",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              0,
+              1
+            ],
+            "obs",
+            "o0"
+          ],
+          [
+            "A2",
+            [
+              2,
+              1
+            ],
+            "act",
+            "bad2"
+          ]
+        ],
+        "ends": [
+          [
+            "M2",
+            [
+              2,
+              2
+            ],
+            "halted"
+          ]
+        ],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "end",
+            [
+              2,
+              2
+            ],
+            "M2",
+            "halted"
+          ]
+        ],
+        "violations": {},
+        "final_tau": {
+          "A1": [
+            3,
+            1
+          ],
+          "A2": [
+            2,
+            1
+          ],
+          "M1": [
+            3,
+            2
+          ],
+          "M2": [
+            2,
+            2
+          ],
+          "W": [
+            3,
+            2
+          ]
+        },
+        "ran_past": [
+          "A1",
+          "M1",
+          "W"
+        ],
+        "after_end": [
+          [
+            "A1",
+            [
+              3,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "pending-end-beats-all-ended-a-commits-first",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [],
+          "instances": {
+            "A": {},
+            "R": {
+              "run_ending": true
+            }
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "a",
+                "at": 20
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "a"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "done",
+                    "reason": "A is finished"
+                  }
+                }
+              }
+            ]
+          },
+          "R": {
+            "initial": [
+              {
+                "id": "r",
+                "at": 10
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "r"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "halted",
+                    "reason": "R ends the run"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "schedule": [
+          [
+            "call",
+            "R"
+          ],
+          [
+            "call",
+            "A"
+          ],
+          [
+            "accept",
+            "A"
+          ],
+          [
+            "accept",
+            "R"
+          ]
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "R",
+            [
+              10,
+              0
+            ],
+            [
+              "r"
+            ],
+            []
+          ]
+        ],
+        "outputs": [],
+        "ends": [
+          [
+            "R",
+            [
+              10,
+              1
+            ],
+            "halted"
+          ]
+        ],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "end",
+            [
+              10,
+              1
+            ],
+            "R",
+            "halted"
+          ]
+        ],
+        "violations": {},
+        "final_tau": {
+          "A": [
+            20,
+            1
+          ],
+          "R": [
+            10,
+            1
+          ]
+        },
+        "ran_past": [
+          "A"
+        ],
+        "after_end": []
+      }
+    },
+    {
+      "name": "pending-end-beats-all-ended-r-commits-first",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [],
+          "instances": {
+            "A": {},
+            "R": {
+              "run_ending": true
+            }
+          },
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "a",
+                "at": 20
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "a"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "done",
+                    "reason": "A is finished"
+                  }
+                }
+              }
+            ]
+          },
+          "R": {
+            "initial": [
+              {
+                "id": "r",
+                "at": 10
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "r"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "halted",
+                    "reason": "R ends the run"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "schedule": [
+          [
+            "call",
+            "R"
+          ],
+          [
+            "accept",
+            "R"
+          ]
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "R",
+            [
+              10,
+              0
+            ],
+            [
+              "r"
+            ],
+            []
+          ]
+        ],
+        "outputs": [],
+        "ends": [
+          [
+            "R",
+            [
+              10,
+              1
+            ],
+            "halted"
+          ]
+        ],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "end",
+            [
+              10,
+              1
+            ],
+            "R",
+            "halted"
+          ]
+        ],
+        "violations": {},
+        "final_tau": {
+          "A": [
+            0,
+            0
+          ],
+          "R": [
+            10,
+            1
+          ]
+        },
+        "ran_past": [],
+        "after_end": []
+      }
+    }
+  ]
+}

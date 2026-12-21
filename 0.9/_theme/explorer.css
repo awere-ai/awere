@@ -1,0 +1,134 @@
+.awere-explorer [hidden] { display: none !important; }
+.awere-explorer { container: explorer / inline-size; }
+.study-player {
+  overflow-anchor: none; /* The split must not scroll the page. */
+  --accent: var(--md-typeset-a-color);
+  --line: var(--awere-border);
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: .5rem 1.3rem;
+  margin-top: .6rem;
+  font-size: .7rem;
+  line-height: 1.35;
+}
+.study-stage {
+  container: stage / inline-size;
+  align-self: start;
+  background: color-mix(in srgb, var(--md-default-bg-color) 96%, var(--awere-agent));
+  padding: .45rem .7rem;
+  border-radius: .3rem;
+}
+.study-heading, .study-controls { display: flex; align-items: center; gap: .45rem; }
+.study-heading { justify-content: space-between; min-height: 1.6rem; }
+.study-heading strong { font: 600 .95rem/1.1 var(--brand-font-display); }
+[data-counter] { font: .65rem var(--brand-font-code); white-space: nowrap; }
+.study-pictures {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: 12.2rem;
+  gap: .55rem;
+  overflow: hidden;
+}
+.study-view {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1.1rem minmax(0, 1fr) 1.2rem;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  text-align: center;
+}
+.study-view svg {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  min-height: 0;
+  transform-origin: center;
+}
+.study-track { font: .62rem/1.2 var(--brand-font-code); color: var(--accent); white-space: nowrap; }
+.study-view[data-quiet] .study-track { color: var(--md-default-fg-color--light); }
+.study-view [data-score] { font-size: .74rem; line-height: 1.15; }
+.study-legend { text-align: center; font-size: .65rem; color: var(--md-default-fg-color--light); }
+.study-rail { position: relative; margin: .15rem 0; min-height: 104px; user-select: none; }
+@media (scripting: enabled) {
+  .study-player:not([data-still]) .study-rail[hidden] { display: block !important; visibility: hidden; }
+  .study-player:not([data-still]) .study-controls[hidden] { display: flex !important; visibility: hidden; }
+  .study-player:not([data-still]):has(.study-rail[hidden]) :is([data-part="1"], [data-result]) { visibility: hidden; }
+}
+.study-rail svg { display: block; width: 100%; height: auto; }
+.study-rail text { font-family: var(--brand-font-text); font-weight: 600; }
+.study-rail [role=slider] { position: absolute; inset: 0 auto 47% 0; cursor: pointer; touch-action: none; }
+.study-rail [role=slider] + [role=slider] { inset: 54% auto 0 0; }
+.study-rail [data-ahead] { visibility: hidden; }
+.study-rail path[data-index] { transform-box: fill-box; transform-origin: left; }
+.study-rail [data-marker] { fill: var(--awere-agent); stroke: var(--md-default-bg-color); }
+.study-rail [data-marker][data-quiet] { fill: var(--md-default-bg-color); stroke: var(--awere-agent); stroke-width: 2; }
+.study-controls { min-height: 2.2rem; }
+.study-controls button {
+  flex: none;
+  font: 600 .72rem/1 var(--brand-font-text);
+  border: 1px solid var(--accent);
+  border-radius: .3rem;
+  cursor: pointer;
+  min-height: 1.8rem;
+  width: 3.3rem;
+  color: var(--accent);
+}
+.study-controls button:hover, .study-controls [data-play] {
+  background: var(--brand-band-blue);
+  color: var(--brand-paper);
+}
+.study-controls button[aria-disabled=true] {
+  background: transparent;
+  color: var(--md-default-fg-color--light);
+  border-color: var(--line);
+  cursor: default;
+}
+.study-player :is(button, [role=slider]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.study-player [data-status] { margin-inline-start: .25rem; font-size: .7rem; }
+.study-tool { display: flex; flex-direction: column; gap: .4rem; padding-top: .5rem; }
+.study-tool p { margin: 0; }
+.study-tool :is(.awere-command, .awere-file) { margin: 0 0 .35rem; }
+.study-tool pre { margin: 0; }
+.study-tool pre > code { font-size: .6rem; line-height: 1.4; padding: .4rem .7rem; }
+.study-tool a { white-space: nowrap; }
+.study-tool code span { white-space: nowrap; }
+.study-tool .filename { padding-block: .2rem; }
+.study-tool mark { background: none; color: var(--accent); font-weight: bold; }
+.study-tool [data-ahead] { visibility: hidden; }
+/* The commands behind the run on show are lit, the others step back. */
+.study-tool [data-part] { border-inline-start: .15rem solid var(--awere-agent); padding-inline-start: .55rem; }
+.study-tool [data-part][data-quiet] { border-color: var(--awere-border); }
+.study-tool [data-part] :is(.filename, code, p) { transition: opacity .3s; }
+.study-tool [data-quiet] :is(.filename, code, p) { opacity: .6; }
+.study-player .study-details { grid-column: 1; font-size: .66rem; margin: 0; border: 1px solid var(--line); border-radius: .3rem; box-shadow: none; }
+.study-player .study-details > summary { padding-inline-start: .7rem; background: transparent; font-weight: 400; }
+.study-player .study-details > summary::before { content: none; }
+.study-details code { overflow-wrap: anywhere; }
+.study-details pre code { white-space: pre-wrap; }
+
+@container explorer (max-width: 820px) {
+  .study-tool [data-part][data-ahead] { display: none; }
+  .study-player { grid-template-columns: minmax(0, 1fr); }
+}
+@container stage (max-width: 500px) {
+  .study-heading { min-height: 2.35rem; }
+  .study-heading strong { font-size: .84rem; }
+  .study-pictures { flex-direction: column; height: clamp(22rem, 134cqw, 26rem); gap: .25rem; }
+  .study-view:has(+ [hidden]) { flex: none; align-self: stretch; align-content: center; grid-template-rows: 1.05rem auto 1.15rem; margin-block: auto; }
+  .study-view:has(+ [hidden]) svg { height: auto; width: 100%; }
+  .study-view svg { max-height: 14rem; }
+  .study-legend { display: grid; min-height: 1.9rem; place-items: center; }
+  .study-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3rem; }
+  .study-controls button { width: 100%; min-height: 44px; }
+  .study-player [data-status] { grid-column: 1 / -1; min-height: 4.1em; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-tool [data-part] :is(.filename, code, p) { transition: none; }
+}

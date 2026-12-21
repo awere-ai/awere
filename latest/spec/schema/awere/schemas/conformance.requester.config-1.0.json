@@ -1,0 +1,16 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.conformance.requester.config",
+  "version": "1.0",
+  "description": "The configuration of the requester that `awere component check` adds for a scenario's requests: empty.",
+  "root": {
+    "type": "Config"
+  },
+  "types": {
+    "Config": {
+      "type": "struct",
+      "fields": {}
+    }
+  }
+}

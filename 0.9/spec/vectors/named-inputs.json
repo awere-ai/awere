@@ -1,0 +1,163 @@
+{
+  "cases": [
+    {
+      "document": {
+        "components": {
+          "worker": {
+            "path": "./worker"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "worker",
+            "config": {},
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "spec_path_reference",
+      "kind": "run_spec",
+      "name": "component-path"
+    },
+    {
+      "document": {
+        "components": {
+          "worker": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "worker",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "path": "./data"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "spec_path_reference",
+      "kind": "run_spec",
+      "name": "data-path"
+    },
+    {
+      "document": {
+        "components": {
+          "worker": {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "worker",
+            "config": {},
+            "data_bindings": {
+              "input": {
+                "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "path": "./data"
+              }
+            },
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "spec_path_reference",
+      "kind": "run_spec",
+      "name": "data-path-and-digest"
+    },
+    {
+      "document": {
+        "changes": [
+          {
+            "component": "./worker",
+            "instance": "w",
+            "kind": "rebind"
+          }
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "spec_path_reference",
+      "kind": "change_set",
+      "name": "rebind-path"
+    },
+    {
+      "document": {
+        "changes": [
+          {}
+        ],
+        "format": "awere.change-set",
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "kind": "change_set",
+      "name": "invalid-change-body"
+    },
+    {
+      "document": {
+        "components": {
+          "worker": {
+            "component": "publisher.project.worker"
+          }
+        },
+        "format": "awere.run-spec",
+        "instances": {
+          "w": {
+            "component": "worker",
+            "config": {},
+            "launch": {
+              "launcher": "local"
+            }
+          }
+        },
+        "options": {
+          "isolation": "debug"
+        },
+        "version": 1
+      },
+      "expected": "valid",
+      "kind": "run_spec",
+      "name": "local-versionless"
+    },
+    {
+      "document": {
+        "format": "awere.run-spec",
+        "instances": [],
+        "version": 1
+      },
+      "expected": "document_invalid",
+      "kind": "run_spec",
+      "name": "invalid-spec-body"
+    }
+  ],
+  "stored_input": {
+    "digest": "sha256:ebdb2819074a93b5a37a12b4379d45107f93a0129d5b0b603b2acb9ee1a006f4",
+    "kind": "change_set",
+    "source": "changes.json",
+    "text": "{ \"format\": \"awere.change-set\", \"version\": 1, \"changes\": [] }\r\n"
+  }
+}

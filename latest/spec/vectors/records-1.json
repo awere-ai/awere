@@ -1,0 +1,5141 @@
+{
+  "description": "Journal payload vectors (S7B 7B.6; types in formats.md, Journal payloads). Accepted and refused payloads and hash-chain cases (7B.2). Format validation does not establish causal legality.",
+  "layout": {
+    "case": "{name, input, expected}",
+    "input": "record: {kind: record, record: {record_type, record_version, payload}}; chain: {kind: chain, stream_id, records}",
+    "expected": "record: {ok: true} or {error: JSON pointer}; chain: {start, links: [{payload_digest, head}], head}. Sequences are 1..N; hashes are SHA-256 of canonical awere-json-1 bytes."
+  },
+  "cases": [
+    {
+      "name": "network-settlement-missing-charge",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.network",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "phase": "settled",
+            "recording_entry": null,
+            "source": "a",
+            "execution": "R:attempt-1:exec:a:0.0",
+            "source_execution": null,
+            "t": 0,
+            "route": "api.test",
+            "authority": "https://api.test:443",
+            "source_mode": "live",
+            "credential": null,
+            "visibility": "full",
+            "request": null,
+            "response": null,
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": false,
+            "address": null,
+            "wall": [
+              100,
+              110
+            ],
+            "bytes": {
+              "request": 0,
+              "response": 0
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/charge"
+      }
+    },
+    {
+      "name": "network-settlement-charge-without-duration",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.network",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "phase": "settled",
+            "recording_entry": null,
+            "source": "a",
+            "execution": "R:attempt-1:exec:a:0.0",
+            "source_execution": null,
+            "t": 0,
+            "route": "api.test",
+            "authority": "https://api.test:443",
+            "source_mode": "live",
+            "credential": null,
+            "visibility": "full",
+            "request": null,
+            "response": null,
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": false,
+            "address": null,
+            "wall": [
+              100,
+              110
+            ],
+            "bytes": {
+              "request": 0,
+              "response": 0
+            },
+            "charge": {
+              "by": "model"
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/charge"
+      }
+    },
+    {
+      "name": "attempt-ended-missing-checkpoint",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_ended",
+          "record_version": 1,
+          "payload": {
+            "condition": "quiescence",
+            "not_deterministic": [],
+            "retried": 0,
+            "state": "succeeded",
+            "tags": [],
+            "violations": {}
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/checkpoint"
+      }
+    },
+    {
+      "name": "recording-selected-partial-cursor",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.recording_selected",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "route": "api.test",
+            "execution": "R:attempt-1:exec:S2:6.0",
+            "entry": 0,
+            "cursor": "api.test"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/cursor"
+      }
+    },
+    {
+      "name": "attempt_ended-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_ended",
+          "record_version": 1,
+          "payload": {
+            "checkpoint": null,
+            "condition": "quiescence",
+            "not_deterministic": [],
+            "retried": 0,
+            "state": "succeeded",
+            "tags": [],
+            "violations": {}
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "attempt_ended-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_ended",
+          "record_version": 1,
+          "payload": {
+            "checkpoint": null,
+            "condition": "quiescence",
+            "not_deterministic": [],
+            "retried": 0,
+            "state": "succeeded",
+            "tags": [],
+            "violations": {},
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "attempt_ended-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_ended",
+          "record_version": 1,
+          "payload": {
+            "checkpoint": null,
+            "condition": false,
+            "not_deterministic": [],
+            "retried": 0,
+            "state": "succeeded",
+            "tags": [],
+            "violations": {}
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/condition"
+      }
+    },
+    {
+      "name": "attempt_ended-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_ended",
+          "record_version": 2,
+          "payload": {
+            "checkpoint": null,
+            "condition": "quiescence",
+            "not_deterministic": [],
+            "retried": 0,
+            "state": "succeeded",
+            "tags": [],
+            "violations": {}
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "attempt_started-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_started",
+          "record_version": 1,
+          "payload": {
+            "acknowledged_effects": [],
+            "attempt": "R:attempt-1",
+            "component_versions": {
+              "c0": {
+                "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+              },
+              "c1": {
+                "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+              }
+            },
+            "containment": {
+              "backends": {},
+              "instances": {
+                "c0": {
+                  "level": "debug"
+                },
+                "c1": {
+                  "level": "debug"
+                }
+              },
+              "network": null,
+              "probes": {},
+              "resources": "none"
+            },
+            "durability": "consistent_prefix",
+            "engineering": {
+              "eager_advance": "never",
+              "workers": 3
+            },
+            "failure_preset": "hold",
+            "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+            "framework_version": "0.9.0",
+            "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+            "recording": {
+              "fidelity": {},
+              "messages": "full"
+            },
+            "run_id": "R",
+            "sources": {
+              "c0": "live",
+              "c1": "live"
+            },
+            "start": {
+              "kind": "fresh"
+            },
+            "substitution_checks": {},
+            "views": "all"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "attempt_started-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_started",
+          "record_version": 1,
+          "payload": {
+            "acknowledged_effects": [],
+            "attempt": "R:attempt-1",
+            "component_versions": {
+              "c0": {
+                "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+              },
+              "c1": {
+                "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+              }
+            },
+            "containment": {
+              "backends": {},
+              "instances": {
+                "c0": {
+                  "level": "debug"
+                },
+                "c1": {
+                  "level": "debug"
+                }
+              },
+              "network": null,
+              "probes": {},
+              "resources": "none"
+            },
+            "durability": "consistent_prefix",
+            "engineering": {
+              "eager_advance": "never",
+              "workers": 3
+            },
+            "failure_preset": "hold",
+            "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+            "framework_version": "0.9.0",
+            "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+            "recording": {
+              "fidelity": {},
+              "messages": "full"
+            },
+            "run_id": "R",
+            "sources": {
+              "c0": "live",
+              "c1": "live"
+            },
+            "start": {
+              "kind": "fresh"
+            },
+            "substitution_checks": {},
+            "views": "all",
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "attempt_started-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_started",
+          "record_version": 1,
+          "payload": {
+            "acknowledged_effects": [],
+            "attempt": false,
+            "component_versions": {
+              "c0": {
+                "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+              },
+              "c1": {
+                "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+              }
+            },
+            "containment": {
+              "backends": {},
+              "instances": {
+                "c0": {
+                  "level": "debug"
+                },
+                "c1": {
+                  "level": "debug"
+                }
+              },
+              "network": null,
+              "probes": {},
+              "resources": "none"
+            },
+            "durability": "consistent_prefix",
+            "engineering": {
+              "eager_advance": "never",
+              "workers": 3
+            },
+            "failure_preset": "hold",
+            "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+            "framework_version": "0.9.0",
+            "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+            "recording": {
+              "fidelity": {},
+              "messages": "full"
+            },
+            "run_id": "R",
+            "sources": {
+              "c0": "live",
+              "c1": "live"
+            },
+            "start": {
+              "kind": "fresh"
+            },
+            "substitution_checks": {},
+            "views": "all"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/attempt"
+      }
+    },
+    {
+      "name": "attempt_started-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_started",
+          "record_version": 2,
+          "payload": {
+            "acknowledged_effects": [],
+            "attempt": "R:attempt-1",
+            "component_versions": {
+              "c0": {
+                "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+              },
+              "c1": {
+                "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+              }
+            },
+            "containment": {
+              "backends": {},
+              "instances": {
+                "c0": {
+                  "level": "debug"
+                },
+                "c1": {
+                  "level": "debug"
+                }
+              },
+              "network": null,
+              "probes": {},
+              "resources": "none"
+            },
+            "durability": "consistent_prefix",
+            "engineering": {
+              "eager_advance": "never",
+              "workers": 3
+            },
+            "failure_preset": "hold",
+            "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+            "framework_version": "0.9.0",
+            "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+            "recording": {
+              "fidelity": {},
+              "messages": "full"
+            },
+            "run_id": "R",
+            "sources": {
+              "c0": "live",
+              "c1": "live"
+            },
+            "start": {
+              "kind": "fresh"
+            },
+            "substitution_checks": {},
+            "views": "all"
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "called-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.called",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "eager": false,
+            "t": 0,
+            "batch": [
+              0,
+              0
+            ],
+            "bound": [
+              150,
+              0
+            ],
+            "timers": [
+              "start"
+            ],
+            "inputs": [],
+            "elapsed": {}
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "called-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.called",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "eager": false,
+            "t": 0,
+            "batch": [
+              0,
+              0
+            ],
+            "bound": [
+              150,
+              0
+            ],
+            "timers": [
+              "start"
+            ],
+            "inputs": [],
+            "elapsed": {},
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "called-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.called",
+          "record_version": 1,
+          "payload": {
+            "execution": false,
+            "instance": "A",
+            "eager": false,
+            "t": 0,
+            "batch": [
+              0,
+              0
+            ],
+            "bound": [
+              150,
+              0
+            ],
+            "timers": [
+              "start"
+            ],
+            "inputs": [],
+            "elapsed": {}
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/execution"
+      }
+    },
+    {
+      "name": "called-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.called",
+          "record_version": 2,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "eager": false,
+            "t": 0,
+            "batch": [
+              0,
+              0
+            ],
+            "bound": [
+              150,
+              0
+            ],
+            "timers": [
+              "start"
+            ],
+            "inputs": [],
+            "elapsed": {}
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "caught_up-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.caught_up",
+          "record_version": 1,
+          "payload": {
+            "phase": "started",
+            "instance": "a",
+            "tag": "caught_up",
+            "snapshot": null,
+            "attempts": [
+              "R:attempt-1"
+            ],
+            "calls": 2
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "caught_up-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.caught_up",
+          "record_version": 1,
+          "payload": {
+            "phase": "started",
+            "instance": "a",
+            "tag": "caught_up",
+            "snapshot": null,
+            "attempts": [
+              "R:attempt-1"
+            ],
+            "calls": 2,
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "caught_up-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.caught_up",
+          "record_version": 1,
+          "payload": {
+            "phase": false,
+            "instance": "a",
+            "tag": "caught_up",
+            "snapshot": null,
+            "attempts": [
+              "R:attempt-1"
+            ],
+            "calls": 2
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/phase"
+      }
+    },
+    {
+      "name": "caught_up-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.caught_up",
+          "record_version": 2,
+          "payload": {
+            "phase": "started",
+            "instance": "a",
+            "tag": "caught_up",
+            "snapshot": null,
+            "attempts": [
+              "R:attempt-1"
+            ],
+            "calls": 2
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "checkpoint_published-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.checkpoint_published",
+          "record_version": 1,
+          "payload": {
+            "checkpoint": {
+              "digest": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+              "locator": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+              "media_type": "application/vnd.awere.checkpoint+json",
+              "scheme": "awere-object",
+              "size": 1716
+            },
+            "content_digest": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+            "cut": {
+              "components": {
+                "c0": {
+                  "busy_until": null,
+                  "status": "live",
+                  "tau": [
+                    5,
+                    0
+                  ]
+                },
+                "c1": {
+                  "busy_until": null,
+                  "status": "live",
+                  "tau": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "kind": "mixed",
+              "time": null
+            },
+            "excluded": [],
+            "kind": "on_demand",
+            "name": "cp-1-1",
+            "state_digest": "sha256:cda984d7a070417485b0483fc18d998015e046a713546df8679bccdbe50253b9"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "checkpoint_published-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.checkpoint_published",
+          "record_version": 1,
+          "payload": {
+            "checkpoint": {
+              "digest": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+              "locator": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+              "media_type": "application/vnd.awere.checkpoint+json",
+              "scheme": "awere-object",
+              "size": 1716
+            },
+            "content_digest": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+            "cut": {
+              "components": {
+                "c0": {
+                  "busy_until": null,
+                  "status": "live",
+                  "tau": [
+                    5,
+                    0
+                  ]
+                },
+                "c1": {
+                  "busy_until": null,
+                  "status": "live",
+                  "tau": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "kind": "mixed",
+              "time": null
+            },
+            "excluded": [],
+            "kind": "on_demand",
+            "name": "cp-1-1",
+            "state_digest": "sha256:cda984d7a070417485b0483fc18d998015e046a713546df8679bccdbe50253b9",
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "checkpoint_published-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.checkpoint_published",
+          "record_version": 1,
+          "payload": {
+            "checkpoint": {
+              "digest": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+              "locator": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+              "media_type": "application/vnd.awere.checkpoint+json",
+              "scheme": "awere-object",
+              "size": 1716
+            },
+            "content_digest": false,
+            "cut": {
+              "components": {
+                "c0": {
+                  "busy_until": null,
+                  "status": "live",
+                  "tau": [
+                    5,
+                    0
+                  ]
+                },
+                "c1": {
+                  "busy_until": null,
+                  "status": "live",
+                  "tau": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "kind": "mixed",
+              "time": null
+            },
+            "excluded": [],
+            "kind": "on_demand",
+            "name": "cp-1-1",
+            "state_digest": "sha256:cda984d7a070417485b0483fc18d998015e046a713546df8679bccdbe50253b9"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/content_digest"
+      }
+    },
+    {
+      "name": "checkpoint_published-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.checkpoint_published",
+          "record_version": 2,
+          "payload": {
+            "checkpoint": {
+              "digest": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+              "locator": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+              "media_type": "application/vnd.awere.checkpoint+json",
+              "scheme": "awere-object",
+              "size": 1716
+            },
+            "content_digest": "sha256:4aa8b40dc59725e20b6030d4ae2010caaddb20a2f8734db626eb542149e742ab",
+            "cut": {
+              "components": {
+                "c0": {
+                  "busy_until": null,
+                  "status": "live",
+                  "tau": [
+                    5,
+                    0
+                  ]
+                },
+                "c1": {
+                  "busy_until": null,
+                  "status": "live",
+                  "tau": [
+                    0,
+                    0
+                  ]
+                }
+              },
+              "kind": "mixed",
+              "time": null
+            },
+            "excluded": [],
+            "kind": "on_demand",
+            "name": "cp-1-1",
+            "state_digest": "sha256:cda984d7a070417485b0483fc18d998015e046a713546df8679bccdbe50253b9"
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "committed-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "committed-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null,
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "committed-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": false,
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/execution"
+      }
+    },
+    {
+      "name": "committed-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 2,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "dropped-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dropped",
+          "record_version": 1,
+          "payload": {
+            "id": "in:2.1:W:1:agents-1:obs",
+            "receiver": "agents-1",
+            "effective": [
+              2,
+              1
+            ],
+            "reason": "receiver_removed"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "dropped-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dropped",
+          "record_version": 1,
+          "payload": {
+            "id": "in:2.1:W:1:agents-1:obs",
+            "receiver": "agents-1",
+            "effective": [
+              2,
+              1
+            ],
+            "reason": "receiver_removed",
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "dropped-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dropped",
+          "record_version": 1,
+          "payload": {
+            "id": false,
+            "receiver": "agents-1",
+            "effective": [
+              2,
+              1
+            ],
+            "reason": "receiver_removed"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/id"
+      }
+    },
+    {
+      "name": "dropped-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dropped",
+          "record_version": 2,
+          "payload": {
+            "id": "in:2.1:W:1:agents-1:obs",
+            "receiver": "agents-1",
+            "effective": [
+              2,
+              1
+            ],
+            "reason": "receiver_removed"
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "dynamic_instance-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dynamic_instance",
+          "record_version": 1,
+          "payload": {
+            "requester": "W",
+            "position": [
+              1,
+              1
+            ],
+            "emission": 0,
+            "kind": "add",
+            "group": "agents",
+            "instance": "agents-1",
+            "outcome": "added",
+            "reason": null
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "dynamic_instance-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dynamic_instance",
+          "record_version": 1,
+          "payload": {
+            "requester": "W",
+            "position": [
+              1,
+              1
+            ],
+            "emission": 0,
+            "kind": "add",
+            "group": "agents",
+            "instance": "agents-1",
+            "outcome": "added",
+            "reason": null,
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "dynamic_instance-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dynamic_instance",
+          "record_version": 1,
+          "payload": {
+            "requester": false,
+            "position": [
+              1,
+              1
+            ],
+            "emission": 0,
+            "kind": "add",
+            "group": "agents",
+            "instance": "agents-1",
+            "outcome": "added",
+            "reason": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/requester"
+      }
+    },
+    {
+      "name": "dynamic_instance-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dynamic_instance",
+          "record_version": 2,
+          "payload": {
+            "requester": "W",
+            "position": [
+              1,
+              1
+            ],
+            "emission": 0,
+            "kind": "add",
+            "group": "agents",
+            "instance": "agents-1",
+            "outcome": "added",
+            "reason": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "ended-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.ended",
+          "record_version": 1,
+          "payload": {
+            "ends": [
+              {
+                "condition": "quiescence",
+                "position": [
+                  105,
+                  1
+                ],
+                "component": null,
+                "outcome": null,
+                "reason": null
+              }
+            ],
+            "held": {},
+            "unanswered": {},
+            "violations": {},
+            "final_tau": {
+              "A": [
+                150,
+                0
+              ],
+              "B": [
+                90,
+                1
+              ],
+              "C": [
+                105,
+                1
+              ]
+            },
+            "ran_past": [],
+            "after_end": [],
+            "pending": {}
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "ended-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.ended",
+          "record_version": 1,
+          "payload": {
+            "ends": [
+              {
+                "condition": "quiescence",
+                "position": [
+                  105,
+                  1
+                ],
+                "component": null,
+                "outcome": null,
+                "reason": null
+              }
+            ],
+            "held": {},
+            "unanswered": {},
+            "violations": {},
+            "final_tau": {
+              "A": [
+                150,
+                0
+              ],
+              "B": [
+                90,
+                1
+              ],
+              "C": [
+                105,
+                1
+              ]
+            },
+            "ran_past": [],
+            "after_end": [],
+            "pending": {},
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "ended-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.ended",
+          "record_version": 1,
+          "payload": {
+            "ends": false,
+            "held": {},
+            "unanswered": {},
+            "violations": {},
+            "final_tau": {
+              "A": [
+                150,
+                0
+              ],
+              "B": [
+                90,
+                1
+              ],
+              "C": [
+                105,
+                1
+              ]
+            },
+            "ran_past": [],
+            "after_end": [],
+            "pending": {}
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/ends"
+      }
+    },
+    {
+      "name": "ended-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.ended",
+          "record_version": 2,
+          "payload": {
+            "ends": [
+              {
+                "condition": "quiescence",
+                "position": [
+                  105,
+                  1
+                ],
+                "component": null,
+                "outcome": null,
+                "reason": null
+              }
+            ],
+            "held": {},
+            "unanswered": {},
+            "violations": {},
+            "final_tau": {
+              "A": [
+                150,
+                0
+              ],
+              "B": [
+                90,
+                1
+              ],
+              "C": [
+                105,
+                1
+              ]
+            },
+            "ran_past": [],
+            "after_end": [],
+            "pending": {}
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "evidence-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.evidence",
+          "record_version": 1,
+          "payload": {
+            "instance": "a",
+            "execution": null,
+            "sequence": 1,
+            "tag": null,
+            "record": {
+              "scheme": "awere-object",
+              "locator": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/vnd.awere.evidence+json",
+              "size": 2
+            },
+            "object_pointers": []
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "evidence-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.evidence",
+          "record_version": 1,
+          "payload": {
+            "instance": "a",
+            "execution": null,
+            "sequence": 1,
+            "tag": null,
+            "record": {
+              "scheme": "awere-object",
+              "locator": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/vnd.awere.evidence+json",
+              "size": 2
+            },
+            "object_pointers": [],
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "evidence-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.evidence",
+          "record_version": 1,
+          "payload": {
+            "instance": false,
+            "execution": null,
+            "sequence": 1,
+            "tag": null,
+            "record": {
+              "scheme": "awere-object",
+              "locator": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/vnd.awere.evidence+json",
+              "size": 2
+            },
+            "object_pointers": []
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/instance"
+      }
+    },
+    {
+      "name": "evidence-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.evidence",
+          "record_version": 2,
+          "payload": {
+            "instance": "a",
+            "execution": null,
+            "sequence": 1,
+            "tag": null,
+            "record": {
+              "scheme": "awere-object",
+              "locator": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "media_type": "application/vnd.awere.evidence+json",
+              "size": 2
+            },
+            "object_pointers": []
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "failed-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.failed",
+          "record_version": 1,
+          "payload": {
+            "failure": "R:attempt-1:failure-1",
+            "instance": "a",
+            "class": "host_lost",
+            "finder": "host",
+            "phase": "call",
+            "validity": false,
+            "uncertain": false,
+            "repeats": false,
+            "code": null,
+            "message": "the host exited",
+            "detail": null,
+            "diagnosis": null,
+            "inputs": [],
+            "position": {
+              "failed_execution": "R:attempt-1:exec:a:0.0",
+              "batch": [
+                0,
+                0
+              ],
+              "last_commit": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "failed-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.failed",
+          "record_version": 1,
+          "payload": {
+            "failure": "R:attempt-1:failure-1",
+            "instance": "a",
+            "class": "host_lost",
+            "finder": "host",
+            "phase": "call",
+            "validity": false,
+            "uncertain": false,
+            "repeats": false,
+            "code": null,
+            "message": "the host exited",
+            "detail": null,
+            "diagnosis": null,
+            "inputs": [],
+            "position": {
+              "failed_execution": "R:attempt-1:exec:a:0.0",
+              "batch": [
+                0,
+                0
+              ],
+              "last_commit": [
+                0,
+                0
+              ]
+            },
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "failed-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.failed",
+          "record_version": 1,
+          "payload": {
+            "failure": false,
+            "instance": "a",
+            "class": "host_lost",
+            "finder": "host",
+            "phase": "call",
+            "validity": false,
+            "uncertain": false,
+            "repeats": false,
+            "code": null,
+            "message": "the host exited",
+            "detail": null,
+            "diagnosis": null,
+            "inputs": [],
+            "position": {
+              "failed_execution": "R:attempt-1:exec:a:0.0",
+              "batch": [
+                0,
+                0
+              ],
+              "last_commit": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/failure"
+      }
+    },
+    {
+      "name": "failed-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.failed",
+          "record_version": 2,
+          "payload": {
+            "failure": "R:attempt-1:failure-1",
+            "instance": "a",
+            "class": "host_lost",
+            "finder": "host",
+            "phase": "call",
+            "validity": false,
+            "uncertain": false,
+            "repeats": false,
+            "code": null,
+            "message": "the host exited",
+            "detail": null,
+            "diagnosis": null,
+            "inputs": [],
+            "position": {
+              "failed_execution": "R:attempt-1:exec:a:0.0",
+              "batch": [
+                0,
+                0
+              ],
+              "last_commit": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "framework_event-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "checkpoint",
+            "position": [
+              150,
+              0
+            ],
+            "elapsed": {},
+            "removed": [],
+            "released": [],
+            "cut": {
+              "time": 150,
+              "components": {
+                "A": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    150,
+                    0
+                  ],
+                  "busy_until": null
+                },
+                "B": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    90,
+                    1
+                  ],
+                  "busy_until": null
+                },
+                "C": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    105,
+                    1
+                  ],
+                  "busy_until": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "framework_event-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "checkpoint",
+            "position": [
+              150,
+              0
+            ],
+            "elapsed": {},
+            "removed": [],
+            "released": [],
+            "cut": {
+              "time": 150,
+              "components": {
+                "A": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    150,
+                    0
+                  ],
+                  "busy_until": null
+                },
+                "B": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    90,
+                    1
+                  ],
+                  "busy_until": null
+                },
+                "C": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    105,
+                    1
+                  ],
+                  "busy_until": null
+                }
+              }
+            },
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "framework_event-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": false,
+            "position": [
+              150,
+              0
+            ],
+            "elapsed": {},
+            "removed": [],
+            "released": [],
+            "cut": {
+              "time": 150,
+              "components": {
+                "A": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    150,
+                    0
+                  ],
+                  "busy_until": null
+                },
+                "B": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    90,
+                    1
+                  ],
+                  "busy_until": null
+                },
+                "C": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    105,
+                    1
+                  ],
+                  "busy_until": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/kind"
+      }
+    },
+    {
+      "name": "framework_event-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 2,
+          "payload": {
+            "kind": "checkpoint",
+            "position": [
+              150,
+              0
+            ],
+            "elapsed": {},
+            "removed": [],
+            "released": [],
+            "cut": {
+              "time": 150,
+              "components": {
+                "A": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    150,
+                    0
+                  ],
+                  "busy_until": null
+                },
+                "B": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    90,
+                    1
+                  ],
+                  "busy_until": null
+                },
+                "C": {
+                  "status": "live",
+                  "timers": [],
+                  "pending": [],
+                  "held": [],
+                  "wake_on": null,
+                  "tau": [
+                    105,
+                    1
+                  ],
+                  "busy_until": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "held-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.held",
+          "record_version": 1,
+          "payload": {
+            "kind": "call",
+            "instance": "a",
+            "failure": "R:attempt-1:failure-1",
+            "reason": {},
+            "resumable": true,
+            "log": null,
+            "while_held": false
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "held-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.held",
+          "record_version": 1,
+          "payload": {
+            "kind": "call",
+            "instance": "a",
+            "failure": "R:attempt-1:failure-1",
+            "reason": {},
+            "resumable": true,
+            "log": null,
+            "while_held": false,
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "held-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.held",
+          "record_version": 1,
+          "payload": {
+            "kind": false,
+            "instance": "a",
+            "failure": "R:attempt-1:failure-1",
+            "reason": {},
+            "resumable": true,
+            "log": null,
+            "while_held": false
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/kind"
+      }
+    },
+    {
+      "name": "held-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.held",
+          "record_version": 2,
+          "payload": {
+            "kind": "call",
+            "instance": "a",
+            "failure": "R:attempt-1:failure-1",
+            "reason": {},
+            "resumable": true,
+            "log": null,
+            "while_held": false
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "initialized-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.initialized",
+          "record_version": 1,
+          "payload": {
+            "timers": {
+              "A": [
+                {
+                  "id": "start",
+                  "at": 0
+                }
+              ],
+              "B": [],
+              "C": []
+            },
+            "state_digest": "sha256:b68ea795def584fed30402a7ef4f3ea1d08391ef0d15bc417bd9b524b3791dec"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "initialized-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.initialized",
+          "record_version": 1,
+          "payload": {
+            "timers": {
+              "A": [
+                {
+                  "id": "start",
+                  "at": 0
+                }
+              ],
+              "B": [],
+              "C": []
+            },
+            "state_digest": "sha256:b68ea795def584fed30402a7ef4f3ea1d08391ef0d15bc417bd9b524b3791dec",
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "initialized-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.initialized",
+          "record_version": 1,
+          "payload": {
+            "timers": {
+              "A": [
+                {
+                  "id": "start",
+                  "at": 0
+                }
+              ],
+              "B": [],
+              "C": []
+            },
+            "state_digest": false
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/state_digest"
+      }
+    },
+    {
+      "name": "initialized-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.initialized",
+          "record_version": 2,
+          "payload": {
+            "timers": {
+              "A": [
+                {
+                  "id": "start",
+                  "at": 0
+                }
+              ],
+              "B": [],
+              "C": []
+            },
+            "state_digest": "sha256:b68ea795def584fed30402a7ef4f3ea1d08391ef0d15bc417bd9b524b3791dec"
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "instance_initialized-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.instance_initialized",
+          "record_version": 1,
+          "payload": {
+            "instance": "agents-1",
+            "group": "agents",
+            "name": "",
+            "config": null,
+            "add_time": 1,
+            "timers": []
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "instance_initialized-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.instance_initialized",
+          "record_version": 1,
+          "payload": {
+            "instance": "agents-1",
+            "group": "agents",
+            "name": "",
+            "config": null,
+            "add_time": 1,
+            "timers": [],
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "instance_initialized-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.instance_initialized",
+          "record_version": 1,
+          "payload": {
+            "instance": false,
+            "group": "agents",
+            "name": "",
+            "config": null,
+            "add_time": 1,
+            "timers": []
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/instance"
+      }
+    },
+    {
+      "name": "instance_initialized-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.instance_initialized",
+          "record_version": 2,
+          "payload": {
+            "instance": "agents-1",
+            "group": "agents",
+            "name": "",
+            "config": null,
+            "add_time": 1,
+            "timers": []
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "network-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.network",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "phase": "settled",
+            "recording_entry": null,
+            "source": "a",
+            "execution": "R:attempt-1:exec:a:0.0",
+            "source_execution": null,
+            "t": 0,
+            "route": "api.test",
+            "authority": "https://api.test:443",
+            "source_mode": "live",
+            "credential": null,
+            "visibility": "full",
+            "request": null,
+            "response": null,
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": false,
+            "address": null,
+            "wall": [
+              100,
+              110
+            ],
+            "bytes": {
+              "request": 0,
+              "response": 0
+            },
+            "charge": null
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "network-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.network",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "phase": "settled",
+            "recording_entry": null,
+            "source": "a",
+            "execution": "R:attempt-1:exec:a:0.0",
+            "source_execution": null,
+            "t": 0,
+            "route": "api.test",
+            "authority": "https://api.test:443",
+            "source_mode": "live",
+            "credential": null,
+            "visibility": "full",
+            "request": null,
+            "response": null,
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": false,
+            "address": null,
+            "wall": [
+              100,
+              110
+            ],
+            "bytes": {
+              "request": 0,
+              "response": 0
+            },
+            "charge": null,
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "network-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.network",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "phase": false,
+            "recording_entry": null,
+            "source": "a",
+            "execution": "R:attempt-1:exec:a:0.0",
+            "source_execution": null,
+            "t": 0,
+            "route": "api.test",
+            "authority": "https://api.test:443",
+            "source_mode": "live",
+            "credential": null,
+            "visibility": "full",
+            "request": null,
+            "response": null,
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": false,
+            "address": null,
+            "wall": [
+              100,
+              110
+            ],
+            "bytes": {
+              "request": 0,
+              "response": 0
+            },
+            "charge": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/phase"
+      }
+    },
+    {
+      "name": "network-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.network",
+          "record_version": 2,
+          "payload": {
+            "network": 1,
+            "phase": "settled",
+            "recording_entry": null,
+            "source": "a",
+            "execution": "R:attempt-1:exec:a:0.0",
+            "source_execution": null,
+            "t": 0,
+            "route": "api.test",
+            "authority": "https://api.test:443",
+            "source_mode": "live",
+            "credential": null,
+            "visibility": "full",
+            "request": null,
+            "response": null,
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": false,
+            "address": null,
+            "wall": [
+              100,
+              110
+            ],
+            "bytes": {
+              "request": 0,
+              "response": 0
+            },
+            "charge": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "pending_end-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.pending_end",
+          "record_version": 1,
+          "payload": {
+            "condition": "end",
+            "position": [
+              3,
+              2
+            ],
+            "component": "M1",
+            "outcome": "halted",
+            "reason": "bad1"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "pending_end-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.pending_end",
+          "record_version": 1,
+          "payload": {
+            "condition": "end",
+            "position": [
+              3,
+              2
+            ],
+            "component": "M1",
+            "outcome": "halted",
+            "reason": "bad1",
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "pending_end-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.pending_end",
+          "record_version": 1,
+          "payload": {
+            "condition": false,
+            "position": [
+              3,
+              2
+            ],
+            "component": "M1",
+            "outcome": "halted",
+            "reason": "bad1"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/condition"
+      }
+    },
+    {
+      "name": "pending_end-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.pending_end",
+          "record_version": 2,
+          "payload": {
+            "condition": "end",
+            "position": [
+              3,
+              2
+            ],
+            "component": "M1",
+            "outcome": "halted",
+            "reason": "bad1"
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "recording_selected-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.recording_selected",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "route": "api.test",
+            "execution": "R:attempt-1:exec:S2:6.0",
+            "entry": 0
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "recording_selected-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.recording_selected",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "route": "api.test",
+            "execution": "R:attempt-1:exec:S2:6.0",
+            "entry": 0,
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "recording_selected-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.recording_selected",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "route": false,
+            "execution": "R:attempt-1:exec:S2:6.0",
+            "entry": 0
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/route"
+      }
+    },
+    {
+      "name": "recording_selected-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.recording_selected",
+          "record_version": 2,
+          "payload": {
+            "network": 1,
+            "route": "api.test",
+            "execution": "R:attempt-1:exec:S2:6.0",
+            "entry": 0
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "rejected-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.rejected",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:eager:0.0:0",
+            "instance": "A",
+            "result": {
+              "t_end": 5,
+              "outputs": [],
+              "timers": {
+                "set": [
+                  {
+                    "id": "future",
+                    "at": 12
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "measured_duration": null,
+            "violation": "eager_timer_before_next_event",
+            "detail": "timer 'future' at Position(t_ticks=12, microstep=0) before N None"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "rejected-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.rejected",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:eager:0.0:0",
+            "instance": "A",
+            "result": {
+              "t_end": 5,
+              "outputs": [],
+              "timers": {
+                "set": [
+                  {
+                    "id": "future",
+                    "at": 12
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "measured_duration": null,
+            "violation": "eager_timer_before_next_event",
+            "detail": "timer 'future' at Position(t_ticks=12, microstep=0) before N None",
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "rejected-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.rejected",
+          "record_version": 1,
+          "payload": {
+            "execution": false,
+            "instance": "A",
+            "result": {
+              "t_end": 5,
+              "outputs": [],
+              "timers": {
+                "set": [
+                  {
+                    "id": "future",
+                    "at": 12
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "measured_duration": null,
+            "violation": "eager_timer_before_next_event",
+            "detail": "timer 'future' at Position(t_ticks=12, microstep=0) before N None"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/execution"
+      }
+    },
+    {
+      "name": "rejected-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.rejected",
+          "record_version": 2,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:eager:0.0:0",
+            "instance": "A",
+            "result": {
+              "t_end": 5,
+              "outputs": [],
+              "timers": {
+                "set": [
+                  {
+                    "id": "future",
+                    "at": 12
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "measured_duration": null,
+            "violation": "eager_timer_before_next_event",
+            "detail": "timer 'future' at Position(t_ticks=12, microstep=0) before N None"
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "resumed-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.resumed",
+          "record_version": 1,
+          "payload": {
+            "from": "hold",
+            "hold": {
+              "kind": "call",
+              "instance": "a",
+              "failure": "R:attempt-1:failure-1",
+              "reason": {},
+              "resumable": true,
+              "log": null,
+              "operator_reissues": []
+            }
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "resumed-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.resumed",
+          "record_version": 1,
+          "payload": {
+            "from": "hold",
+            "hold": {
+              "kind": "call",
+              "instance": "a",
+              "failure": "R:attempt-1:failure-1",
+              "reason": {},
+              "resumable": true,
+              "log": null,
+              "operator_reissues": []
+            },
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "resumed-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.resumed",
+          "record_version": 1,
+          "payload": {
+            "from": false,
+            "hold": {
+              "kind": "call",
+              "instance": "a",
+              "failure": "R:attempt-1:failure-1",
+              "reason": {},
+              "resumable": true,
+              "log": null,
+              "operator_reissues": []
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/from"
+      }
+    },
+    {
+      "name": "resumed-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.resumed",
+          "record_version": 2,
+          "payload": {
+            "from": "hold",
+            "hold": {
+              "kind": "call",
+              "instance": "a",
+              "failure": "R:attempt-1:failure-1",
+              "reason": {},
+              "resumable": true,
+              "log": null,
+              "operator_reissues": []
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "retried-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.retried",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:a:0.0/retry-1",
+            "failed": "R:attempt-1:exec:a:0.0",
+            "retry": 1,
+            "failure": "R:attempt-1:failure-1",
+            "backoff": 0.5
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "retried-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.retried",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:a:0.0/retry-1",
+            "failed": "R:attempt-1:exec:a:0.0",
+            "retry": 1,
+            "failure": "R:attempt-1:failure-1",
+            "backoff": 0.5,
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "retried-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.retried",
+          "record_version": 1,
+          "payload": {
+            "execution": false,
+            "failed": "R:attempt-1:exec:a:0.0",
+            "retry": 1,
+            "failure": "R:attempt-1:failure-1",
+            "backoff": 0.5
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/execution"
+      }
+    },
+    {
+      "name": "retried-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.retried",
+          "record_version": 2,
+          "payload": {
+            "execution": "R:attempt-1:exec:a:0.0/retry-1",
+            "failed": "R:attempt-1:exec:a:0.0",
+            "retry": 1,
+            "failure": "R:attempt-1:failure-1",
+            "backoff": 0.5
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "stopped-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.stopped",
+          "record_version": 1,
+          "payload": {
+            "kind": "user_stop",
+            "excluded": []
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "stopped-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.stopped",
+          "record_version": 1,
+          "payload": {
+            "kind": "user_stop",
+            "excluded": [],
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "stopped-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.stopped",
+          "record_version": 1,
+          "payload": {
+            "kind": false,
+            "excluded": []
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/kind"
+      }
+    },
+    {
+      "name": "stopped-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.stopped",
+          "record_version": 2,
+          "payload": {
+            "kind": "user_stop",
+            "excluded": []
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "violation-accepted",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.violation",
+          "record_version": 1,
+          "payload": {
+            "instance": "a",
+            "execution": null,
+            "kind": "protocol",
+            "detail": "invalid message"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "violation-unknown-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.violation",
+          "record_version": 1,
+          "payload": {
+            "instance": "a",
+            "execution": null,
+            "kind": "protocol",
+            "detail": "invalid message",
+            "unknown_member": true
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/unknown_member"
+      }
+    },
+    {
+      "name": "violation-wrong-type",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.violation",
+          "record_version": 1,
+          "payload": {
+            "instance": false,
+            "execution": null,
+            "kind": "protocol",
+            "detail": "invalid message"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/instance"
+      }
+    },
+    {
+      "name": "violation-unsupported-version",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.violation",
+          "record_version": 2,
+          "payload": {
+            "instance": "a",
+            "execution": null,
+            "kind": "protocol",
+            "detail": "invalid message"
+          }
+        }
+      },
+      "expected": {
+        "error": "/record_version"
+      }
+    },
+    {
+      "name": "committed-ordinary-map",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": {
+                    "awere.digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+                  }
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              []
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "committed-digest-only",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              []
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "committed-both-values",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": null,
+                  "value_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              []
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/result/outputs/0/value"
+      }
+    },
+    {
+      "name": "committed-missing-value",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              []
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/result/outputs/0/value"
+      }
+    },
+    {
+      "name": "committed-invalid-value-digest",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value_digest": "bad"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              []
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/result/outputs/0/value_digest"
+      }
+    },
+    {
+      "name": "network-recording-entry",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.network",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "phase": "settled",
+            "recording_entry": 0,
+            "source": "a",
+            "execution": "R:attempt-1:exec:a:0.0",
+            "source_execution": null,
+            "t": 0,
+            "route": "api.test",
+            "authority": "https://api.test:443",
+            "source_mode": "recorded",
+            "credential": null,
+            "visibility": "full",
+            "request": null,
+            "response": null,
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": false,
+            "address": null,
+            "wall": [
+              100,
+              110
+            ],
+            "bytes": {
+              "request": 0,
+              "response": 0
+            },
+            "charge": null
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "network-negative-recording-entry",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.network",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "phase": "settled",
+            "recording_entry": -1,
+            "source": "a",
+            "execution": "R:attempt-1:exec:a:0.0",
+            "source_execution": null,
+            "t": 0,
+            "route": "api.test",
+            "authority": "https://api.test:443",
+            "source_mode": "recorded",
+            "credential": null,
+            "visibility": "full",
+            "request": null,
+            "response": null,
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": false,
+            "address": null,
+            "wall": [
+              100,
+              110
+            ],
+            "bytes": {
+              "request": 0,
+              "response": 0
+            },
+            "charge": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/recording_entry"
+      }
+    },
+    {
+      "name": "network-missing-recording-entry",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.network",
+          "record_version": 1,
+          "payload": {
+            "network": 1,
+            "phase": "settled",
+            "source": "a",
+            "execution": "R:attempt-1:exec:a:0.0",
+            "source_execution": null,
+            "t": 0,
+            "route": "api.test",
+            "authority": "https://api.test:443",
+            "source_mode": "recorded",
+            "credential": null,
+            "visibility": "full",
+            "request": null,
+            "response": null,
+            "outcome": "denied",
+            "code": "route_limit",
+            "resolved": false,
+            "address": null,
+            "wall": [
+              100,
+              110
+            ],
+            "bytes": {
+              "request": 0,
+              "response": 0
+            },
+            "charge": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/recording_entry"
+      }
+    },
+    {
+      "name": "attempt-started-granted-device",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_started",
+          "record_version": 1,
+          "payload": {
+            "acknowledged_effects": [],
+            "attempt": "R:attempt-1",
+            "component_versions": {
+              "c0": {
+                "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+              },
+              "c1": {
+                "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+              }
+            },
+            "containment": {
+              "backends": {
+                "apptainer": {
+                  "version": "example",
+                  "kernel": "example",
+                  "lsm": []
+                }
+              },
+              "instances": {
+                "c0": {
+                  "level": "L2",
+                  "backend": "apptainer",
+                  "profile": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                  "image": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                  "preset": "offline",
+                  "devices": [
+                    {
+                      "kind": "gpu",
+                      "driver": "nvidia",
+                      "model": "Board A",
+                      "driver_version": "1.2",
+                      "pci": "abcd:0123"
+                    }
+                  ],
+                  "gpu_mounts_digest": "sha256:d7eb689f4eccd26ca4282cba7266f606b3f2f358da7cb581c333b39f8bd42553"
+                },
+                "c1": {
+                  "level": "debug"
+                }
+              },
+              "network": null,
+              "probes": {
+                "suite": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "image": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "profile_results": {
+                  "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": "passed"
+                }
+              },
+              "resources": "rlimit"
+            },
+            "durability": "consistent_prefix",
+            "engineering": {
+              "eager_advance": "never",
+              "workers": 3
+            },
+            "failure_preset": "hold",
+            "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+            "framework_version": "0.9.0",
+            "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+            "recording": {
+              "fidelity": {},
+              "messages": "full"
+            },
+            "run_id": "R",
+            "sources": {
+              "c0": "live",
+              "c1": "live"
+            },
+            "start": {
+              "kind": "fresh"
+            },
+            "substitution_checks": {},
+            "views": "all"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "attempt-started-unknown-device-member",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_started",
+          "record_version": 1,
+          "payload": {
+            "acknowledged_effects": [],
+            "attempt": "R:attempt-1",
+            "component_versions": {
+              "c0": {
+                "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+              },
+              "c1": {
+                "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+              }
+            },
+            "containment": {
+              "backends": {
+                "apptainer": {
+                  "version": "example",
+                  "kernel": "example",
+                  "lsm": []
+                }
+              },
+              "instances": {
+                "c0": {
+                  "level": "L2",
+                  "backend": "apptainer",
+                  "profile": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                  "image": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                  "preset": "offline",
+                  "devices": [
+                    {
+                      "kind": "gpu",
+                      "driver": "nvidia",
+                      "model": "Board A",
+                      "driver_version": "1.2",
+                      "pci": "abcd:0123",
+                      "uuid": "private"
+                    }
+                  ],
+                  "gpu_mounts_digest": "sha256:d7eb689f4eccd26ca4282cba7266f606b3f2f358da7cb581c333b39f8bd42553"
+                },
+                "c1": {
+                  "level": "debug"
+                }
+              },
+              "network": null,
+              "probes": {
+                "suite": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "image": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "profile_results": {
+                  "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": "passed"
+                }
+              },
+              "resources": "rlimit"
+            },
+            "durability": "consistent_prefix",
+            "engineering": {
+              "eager_advance": "never",
+              "workers": 3
+            },
+            "failure_preset": "hold",
+            "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+            "framework_version": "0.9.0",
+            "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+            "recording": {
+              "fidelity": {},
+              "messages": "full"
+            },
+            "run_id": "R",
+            "sources": {
+              "c0": "live",
+              "c1": "live"
+            },
+            "start": {
+              "kind": "fresh"
+            },
+            "substitution_checks": {},
+            "views": "all"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/containment/instances/c0/devices/0/uuid"
+      }
+    },
+    {
+      "name": "attempt-started-proxy-without-trust",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_started",
+          "record_version": 1,
+          "payload": {
+            "acknowledged_effects": [],
+            "attempt": "R:attempt-1",
+            "component_versions": {
+              "c0": {
+                "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+              },
+              "c1": {
+                "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+              }
+            },
+            "containment": {
+              "backends": {},
+              "instances": {
+                "c0": {
+                  "level": "debug"
+                },
+                "c1": {
+                  "level": "debug"
+                }
+              },
+              "network": {
+                "route": "proxy",
+                "upstream_trust": null
+              },
+              "probes": {},
+              "resources": "none"
+            },
+            "durability": "consistent_prefix",
+            "engineering": {
+              "eager_advance": "never",
+              "workers": 3
+            },
+            "failure_preset": "hold",
+            "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+            "framework_version": "0.9.0",
+            "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+            "recording": {
+              "fidelity": {},
+              "messages": "full"
+            },
+            "run_id": "R",
+            "sources": {
+              "c0": "live",
+              "c1": "live"
+            },
+            "start": {
+              "kind": "fresh"
+            },
+            "substitution_checks": {},
+            "views": "all"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "attempt-started-missing-upstream-trust",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.attempt_started",
+          "record_version": 1,
+          "payload": {
+            "acknowledged_effects": [],
+            "attempt": "R:attempt-1",
+            "component_versions": {
+              "c0": {
+                "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+              },
+              "c1": {
+                "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+              }
+            },
+            "containment": {
+              "backends": {},
+              "instances": {
+                "c0": {
+                  "level": "debug"
+                },
+                "c1": {
+                  "level": "debug"
+                }
+              },
+              "network": {
+                "route": "proxy"
+              },
+              "probes": {},
+              "resources": "none"
+            },
+            "durability": "consistent_prefix",
+            "engineering": {
+              "eager_advance": "never",
+              "workers": 3
+            },
+            "failure_preset": "hold",
+            "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+            "framework_version": "0.9.0",
+            "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+            "recording": {
+              "fidelity": {},
+              "messages": "full"
+            },
+            "run_id": "R",
+            "sources": {
+              "c0": "live",
+              "c1": "live"
+            },
+            "start": {
+              "kind": "fresh"
+            },
+            "substitution_checks": {},
+            "views": "all"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/containment/network/upstream_trust"
+      }
+    },
+    {
+      "name": "caught-up-diverged-at-initialization",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.caught_up",
+          "record_version": 1,
+          "payload": {
+            "phase": "diverged",
+            "instance": "a",
+            "tag": "caught_up",
+            "execution": null,
+            "differs": "initialize timers",
+            "executions": []
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "caught-up-unknown-phase",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.caught_up",
+          "record_version": 1,
+          "payload": {
+            "phase": "repeated",
+            "instance": "a",
+            "tag": "caught_up",
+            "execution": null,
+            "differs": "initialize timers",
+            "executions": []
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/phase"
+      }
+    },
+    {
+      "name": "failed-without-failed-execution",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.failed",
+          "record_version": 1,
+          "payload": {
+            "failure": "R:attempt-1:failure-1",
+            "instance": "a",
+            "class": "host_lost",
+            "finder": "host",
+            "phase": "call",
+            "validity": false,
+            "uncertain": false,
+            "repeats": false,
+            "code": null,
+            "message": "the host exited",
+            "detail": null,
+            "diagnosis": null,
+            "inputs": [],
+            "position": {
+              "batch": [
+                0,
+                0
+              ],
+              "last_commit": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/position/failed_execution"
+      }
+    },
+    {
+      "name": "dropped-after-ended-instance-retirement",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dropped",
+          "record_version": 1,
+          "payload": {
+            "id": "in:2.1:W:1:agents-1:obs",
+            "receiver": "agents-1",
+            "effective": [
+              2,
+              1
+            ],
+            "reason": "receiver_removed"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "dropped-unknown-retirement-reason",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.dropped",
+          "record_version": 1,
+          "payload": {
+            "id": "in:2.1:W:1:agents-1:obs",
+            "receiver": "agents-1",
+            "effective": [
+              2,
+              1
+            ],
+            "reason": "receiver_retired"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/reason"
+      }
+    },
+    {
+      "name": "framework-event-settle",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "settle",
+            "position": null,
+            "elapsed": {},
+            "removed": [
+              "agents-1"
+            ],
+            "released": [],
+            "cut": null
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "framework-event-empty-settle",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "settle",
+            "position": null,
+            "elapsed": {},
+            "removed": [],
+            "released": [],
+            "cut": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload"
+      }
+    },
+    {
+      "name": "framework-event-release",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "settle",
+            "position": null,
+            "elapsed": {},
+            "removed": [],
+            "released": [
+              "in:12.1:t-1:0:R:in"
+            ],
+            "cut": null
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "framework-event-wrong-removed",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "settle",
+            "position": null,
+            "elapsed": {},
+            "removed": false,
+            "released": [],
+            "cut": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/removed"
+      }
+    },
+    {
+      "name": "framework-event-missing-removed",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "settle",
+            "position": null,
+            "elapsed": {},
+            "released": [],
+            "cut": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/removed"
+      }
+    },
+    {
+      "name": "framework-event-wrong-released",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "settle",
+            "position": null,
+            "elapsed": {},
+            "removed": [
+              "agents-1"
+            ],
+            "released": false,
+            "cut": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/released"
+      }
+    },
+    {
+      "name": "framework-event-missing-released",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "settle",
+            "position": null,
+            "elapsed": {},
+            "removed": [
+              "agents-1"
+            ],
+            "cut": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/released"
+      }
+    },
+    {
+      "name": "framework-event-missing-cut",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "settle",
+            "position": null,
+            "elapsed": {},
+            "removed": [
+              "agents-1"
+            ],
+            "released": []
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/cut"
+      }
+    },
+    {
+      "name": "framework-event-decisions-wrong-kind",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.framework_event",
+          "record_version": 1,
+          "payload": {
+            "kind": "injection",
+            "position": null,
+            "elapsed": {},
+            "removed": [
+              "agents-1"
+            ],
+            "released": [],
+            "cut": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/removed"
+      }
+    },
+    {
+      "name": "initialized-timer-objects",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.initialized",
+          "record_version": 1,
+          "payload": {
+            "timers": {
+              "a": [
+                {
+                  "id": "go",
+                  "at": 0
+                }
+              ]
+            },
+            "state_digest": "sha256:b68ea795def584fed30402a7ef4f3ea1d08391ef0d15bc417bd9b524b3791dec"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "initialized-timer-pairs",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.initialized",
+          "record_version": 1,
+          "payload": {
+            "timers": {
+              "a": [
+                [
+                  "go",
+                  0
+                ]
+              ]
+            },
+            "state_digest": "sha256:b68ea795def584fed30402a7ef4f3ea1d08391ef0d15bc417bd9b524b3791dec"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/timers/a/0"
+      }
+    },
+    {
+      "name": "instance_initialized-timer-objects",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.instance_initialized",
+          "record_version": 1,
+          "payload": {
+            "instance": "agents-1",
+            "group": "agents",
+            "name": "",
+            "config": null,
+            "add_time": 1,
+            "timers": [
+              {
+                "id": "go",
+                "at": 0
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "instance_initialized-timer-pairs",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.instance_initialized",
+          "record_version": 1,
+          "payload": {
+            "instance": "agents-1",
+            "group": "agents",
+            "name": "",
+            "config": null,
+            "add_time": 1,
+            "timers": [
+              [
+                "go",
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/timers/0"
+      }
+    },
+    {
+      "name": "committed-directed",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": "b",
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "committed-missing-receiver",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "charge": null,
+            "round_trip": null,
+            "task_steps": null
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/result/outputs/0/receiver"
+      }
+    },
+    {
+      "name": "rejected-directed",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.rejected",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:eager:0.0:0",
+            "instance": "A",
+            "result": {
+              "t_end": 5,
+              "outputs": [
+                {
+                  "port": "out",
+                  "value": null,
+                  "receiver": "b"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "future",
+                    "at": 12
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "measured_duration": null,
+            "violation": "eager_timer_before_next_event",
+            "detail": "timer 'future' at Position(t_ticks=12, microstep=0) before N None"
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "rejected-missing-receiver",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.rejected",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:eager:0.0:0",
+            "instance": "A",
+            "result": {
+              "t_end": 5,
+              "outputs": [
+                {
+                  "port": "out",
+                  "value": null
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "future",
+                    "at": 12
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "measured_duration": null,
+            "violation": "eager_timer_before_next_event",
+            "detail": "timer 'future' at Position(t_ticks=12, microstep=0) before N None"
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/result/outputs/0/receiver"
+      }
+    },
+    {
+      "name": "committed-timed-task",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "charge": 1,
+            "round_trip": 0,
+            "task_steps": [
+              "handler"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "name": "committed-missing-charge",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "round_trip": 0,
+            "task_steps": [
+              "handler"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/charge"
+      }
+    },
+    {
+      "name": "committed-missing-round_trip",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "charge": 1,
+            "task_steps": [
+              "handler"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/round_trip"
+      }
+    },
+    {
+      "name": "committed-missing-task_steps",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.committed",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:0.0",
+            "instance": "A",
+            "result": {
+              "t_end": 30,
+              "outputs": [
+                {
+                  "port": "out",
+                  "receiver": null,
+                  "value": "a1"
+                }
+              ],
+              "timers": {
+                "set": [
+                  {
+                    "id": "tick",
+                    "at": 70
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "result_digest": "sha256:85662a3cd8606bcf58ff6a2ba1bedf0e83e3a4c6f6475c2f21653f711ffacf1f",
+            "measured_duration": null,
+            "elapsed": {},
+            "position": [
+              30,
+              1
+            ],
+            "tau": [
+              30,
+              1
+            ],
+            "deliveries": [
+              [
+                "in:30.1:A:0:B:in"
+              ]
+            ],
+            "added": [],
+            "charge": 1,
+            "round_trip": 0
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/task_steps"
+      }
+    },
+    {
+      "name": "rejected-forbids-elapsed",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.rejected",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:eager:0.0:0",
+            "instance": "A",
+            "result": {
+              "t_end": 5,
+              "outputs": [],
+              "timers": {
+                "set": [
+                  {
+                    "id": "future",
+                    "at": 12
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "measured_duration": null,
+            "violation": "eager_timer_before_next_event",
+            "detail": "timer 'future' at Position(t_ticks=12, microstep=0) before N None",
+            "elapsed": {}
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/elapsed"
+      }
+    },
+    {
+      "name": "rejected-forbids-charge",
+      "input": {
+        "kind": "record",
+        "record": {
+          "record_type": "run.rejected",
+          "record_version": 1,
+          "payload": {
+            "execution": "R:attempt-1:exec:A:eager:0.0:0",
+            "instance": "A",
+            "result": {
+              "t_end": 5,
+              "outputs": [],
+              "timers": {
+                "set": [
+                  {
+                    "id": "future",
+                    "at": 12
+                  }
+                ],
+                "cancel": []
+              },
+              "wake_on": null,
+              "end": null
+            },
+            "measured_duration": null,
+            "violation": "eager_timer_before_next_event",
+            "detail": "timer 'future' at Position(t_ticks=12, microstep=0) before N None",
+            "charge": 1
+          }
+        }
+      },
+      "expected": {
+        "error": "/payload/charge"
+      }
+    },
+    {
+      "name": "chain-empty",
+      "input": {
+        "kind": "chain",
+        "stream_id": "journal:R:attempt-1",
+        "records": []
+      },
+      "expected": {
+        "start": "sha256:225cd39196fd618c766cbc79be89d019b5b6d25e95199e5b7b224bcecc74271c",
+        "links": [],
+        "head": "sha256:225cd39196fd618c766cbc79be89d019b5b6d25e95199e5b7b224bcecc74271c"
+      }
+    },
+    {
+      "name": "chain-three-records",
+      "input": {
+        "kind": "chain",
+        "stream_id": "journal:R:attempt-1",
+        "records": [
+          {
+            "record_type": "run.attempt_started",
+            "record_version": 1,
+            "payload": {
+              "acknowledged_effects": [],
+              "attempt": "R:attempt-1",
+              "component_versions": {
+                "c0": {
+                  "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                  "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+                },
+                "c1": {
+                  "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                  "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+                }
+              },
+              "containment": {
+                "backends": {},
+                "instances": {
+                  "c0": {
+                    "level": "debug"
+                  },
+                  "c1": {
+                    "level": "debug"
+                  }
+                },
+                "network": null,
+                "probes": {},
+                "resources": "none"
+              },
+              "durability": "consistent_prefix",
+              "engineering": {
+                "eager_advance": "never",
+                "workers": 3
+              },
+              "failure_preset": "hold",
+              "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+              "framework_version": "0.9.0",
+              "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+              "recording": {
+                "fidelity": {},
+                "messages": "full"
+              },
+              "run_id": "R",
+              "sources": {
+                "c0": "live",
+                "c1": "live"
+              },
+              "start": {
+                "kind": "fresh"
+              },
+              "substitution_checks": {},
+              "views": "all"
+            }
+          },
+          {
+            "record_type": "run.initialized",
+            "record_version": 1,
+            "payload": {
+              "timers": {
+                "A": [
+                  {
+                    "id": "start",
+                    "at": 0
+                  }
+                ],
+                "B": [],
+                "C": []
+              },
+              "state_digest": "sha256:b68ea795def584fed30402a7ef4f3ea1d08391ef0d15bc417bd9b524b3791dec"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:A:0.0",
+              "instance": "A",
+              "eager": false,
+              "t": 0,
+              "batch": [
+                0,
+                0
+              ],
+              "bound": [
+                150,
+                0
+              ],
+              "timers": [
+                "start"
+              ],
+              "inputs": [],
+              "elapsed": {}
+            }
+          }
+        ]
+      },
+      "expected": {
+        "start": "sha256:225cd39196fd618c766cbc79be89d019b5b6d25e95199e5b7b224bcecc74271c",
+        "links": [
+          {
+            "payload_digest": "sha256:989174ab19f478f7df9405cdc17b65473a4bed47c9cf6449a0bee812de4ded81",
+            "head": "sha256:edaefe74c8ff209dde4f94a9ace7d9cd71e2dfacf7947cb5f36bc55de3511010"
+          },
+          {
+            "payload_digest": "sha256:cb05a781313b8759ea653fabc78b2bc13f542dddadd77f756857fd6170de8124",
+            "head": "sha256:e91669d4684272845982d4f3685df2f6d7a181d11d18aa0dd72ad8cd3720c883"
+          },
+          {
+            "payload_digest": "sha256:4586a1ebb275afb9a8f942e250f8d029c21754701399e289e4eee58a8381cb8b",
+            "head": "sha256:41822ce97b08f6a1dcad9e97b24e015419eb6dcff249e92e4611dc50b4e933b9"
+          }
+        ],
+        "head": "sha256:41822ce97b08f6a1dcad9e97b24e015419eb6dcff249e92e4611dc50b4e933b9"
+      }
+    },
+    {
+      "name": "chain-other-stream",
+      "input": {
+        "kind": "chain",
+        "stream_id": "journal:S:attempt-1",
+        "records": [
+          {
+            "record_type": "run.attempt_started",
+            "record_version": 1,
+            "payload": {
+              "acknowledged_effects": [],
+              "attempt": "R:attempt-1",
+              "component_versions": {
+                "c0": {
+                  "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                  "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+                },
+                "c1": {
+                  "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                  "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+                }
+              },
+              "containment": {
+                "backends": {},
+                "instances": {
+                  "c0": {
+                    "level": "debug"
+                  },
+                  "c1": {
+                    "level": "debug"
+                  }
+                },
+                "network": null,
+                "probes": {},
+                "resources": "none"
+              },
+              "durability": "consistent_prefix",
+              "engineering": {
+                "eager_advance": "never",
+                "workers": 3
+              },
+              "failure_preset": "hold",
+              "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+              "framework_version": "0.9.0",
+              "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+              "recording": {
+                "fidelity": {},
+                "messages": "full"
+              },
+              "run_id": "R",
+              "sources": {
+                "c0": "live",
+                "c1": "live"
+              },
+              "start": {
+                "kind": "fresh"
+              },
+              "substitution_checks": {},
+              "views": "all"
+            }
+          },
+          {
+            "record_type": "run.initialized",
+            "record_version": 1,
+            "payload": {
+              "timers": {
+                "A": [
+                  {
+                    "id": "start",
+                    "at": 0
+                  }
+                ],
+                "B": [],
+                "C": []
+              },
+              "state_digest": "sha256:b68ea795def584fed30402a7ef4f3ea1d08391ef0d15bc417bd9b524b3791dec"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:A:0.0",
+              "instance": "A",
+              "eager": false,
+              "t": 0,
+              "batch": [
+                0,
+                0
+              ],
+              "bound": [
+                150,
+                0
+              ],
+              "timers": [
+                "start"
+              ],
+              "inputs": [],
+              "elapsed": {}
+            }
+          }
+        ]
+      },
+      "expected": {
+        "start": "sha256:c77b48a9f582c1608876ea249c42d93e2fc3c3afc626d72d66b5cda05e01a0be",
+        "links": [
+          {
+            "payload_digest": "sha256:989174ab19f478f7df9405cdc17b65473a4bed47c9cf6449a0bee812de4ded81",
+            "head": "sha256:d0ecedce4203d3187222ef0772d20c7b4aa4fc556bd6f0b0e0d4a3ba858fd20e"
+          },
+          {
+            "payload_digest": "sha256:cb05a781313b8759ea653fabc78b2bc13f542dddadd77f756857fd6170de8124",
+            "head": "sha256:2ba6bfb18df427249bda6fce1a00c4e2a00a5c10e7983a06716605f88e98d689"
+          },
+          {
+            "payload_digest": "sha256:4586a1ebb275afb9a8f942e250f8d029c21754701399e289e4eee58a8381cb8b",
+            "head": "sha256:02b5c109b66b45b495f5aacf98e60b0094d96902071c00ff8cd0f9e97f319365"
+          }
+        ],
+        "head": "sha256:02b5c109b66b45b495f5aacf98e60b0094d96902071c00ff8cd0f9e97f319365"
+      }
+    },
+    {
+      "name": "chain-reordered",
+      "input": {
+        "kind": "chain",
+        "stream_id": "journal:R:attempt-1",
+        "records": [
+          {
+            "record_type": "run.attempt_started",
+            "record_version": 1,
+            "payload": {
+              "acknowledged_effects": [],
+              "attempt": "R:attempt-1",
+              "component_versions": {
+                "c0": {
+                  "manifest": "sha256:b3a8b970742f1699e2bf3454ab5b7773019cc56a6afe68e54f69f85f66a49055",
+                  "package_digest": "sha256:5b1a61f7fd6657385930eb67261ffdecc1745bad850ededc952c6a23f3b8bfda"
+                },
+                "c1": {
+                  "manifest": "sha256:ea86e77105d21f0cbf1c1d2ead22114a02e0da39a33eebb2dbc0ac5393272497",
+                  "package_digest": "sha256:99281a4d88cce14844ed030726d4b86a0590e689dda5a267eeb1a6eccb3a5470"
+                }
+              },
+              "containment": {
+                "backends": {},
+                "instances": {
+                  "c0": {
+                    "level": "debug"
+                  },
+                  "c1": {
+                    "level": "debug"
+                  }
+                },
+                "network": null,
+                "probes": {},
+                "resources": "none"
+              },
+              "durability": "consistent_prefix",
+              "engineering": {
+                "eager_advance": "never",
+                "workers": 3
+              },
+              "failure_preset": "hold",
+              "framework_digest": "sha256:78af8db5f6cdbaf2017a2e4f16189d70b133515bd91172e87c0722d42f2c45c4",
+              "framework_version": "0.9.0",
+              "lock_digest": "sha256:1d28373b42cdd7b2520be59cdae56550fd93c804feadcae85bc4cc76dea1a144",
+              "recording": {
+                "fidelity": {},
+                "messages": "full"
+              },
+              "run_id": "R",
+              "sources": {
+                "c0": "live",
+                "c1": "live"
+              },
+              "start": {
+                "kind": "fresh"
+              },
+              "substitution_checks": {},
+              "views": "all"
+            }
+          },
+          {
+            "record_type": "run.called",
+            "record_version": 1,
+            "payload": {
+              "execution": "R:attempt-1:exec:A:0.0",
+              "instance": "A",
+              "eager": false,
+              "t": 0,
+              "batch": [
+                0,
+                0
+              ],
+              "bound": [
+                150,
+                0
+              ],
+              "timers": [
+                "start"
+              ],
+              "inputs": [],
+              "elapsed": {}
+            }
+          },
+          {
+            "record_type": "run.initialized",
+            "record_version": 1,
+            "payload": {
+              "timers": {
+                "A": [
+                  {
+                    "id": "start",
+                    "at": 0
+                  }
+                ],
+                "B": [],
+                "C": []
+              },
+              "state_digest": "sha256:b68ea795def584fed30402a7ef4f3ea1d08391ef0d15bc417bd9b524b3791dec"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "start": "sha256:225cd39196fd618c766cbc79be89d019b5b6d25e95199e5b7b224bcecc74271c",
+        "links": [
+          {
+            "payload_digest": "sha256:989174ab19f478f7df9405cdc17b65473a4bed47c9cf6449a0bee812de4ded81",
+            "head": "sha256:edaefe74c8ff209dde4f94a9ace7d9cd71e2dfacf7947cb5f36bc55de3511010"
+          },
+          {
+            "payload_digest": "sha256:4586a1ebb275afb9a8f942e250f8d029c21754701399e289e4eee58a8381cb8b",
+            "head": "sha256:a423504eed0100be74a4b010226a7b80acd7d2ee67d9e20c6ef68c3c76be7a7c"
+          },
+          {
+            "payload_digest": "sha256:cb05a781313b8759ea653fabc78b2bc13f542dddadd77f756857fd6170de8124",
+            "head": "sha256:14826e3b8fdc47b3526f8aeb44a3dae74676c464524acec6aca7652443ffee21"
+          }
+        ],
+        "head": "sha256:14826e3b8fdc47b3526f8aeb44a3dae74676c464524acec6aca7652443ffee21"
+      }
+    }
+  ]
+}

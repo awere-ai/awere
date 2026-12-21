@@ -1,0 +1,27 @@
+{
+  "description": "Experiment descriptor and nearest-marker discovery (S7 7.4.1 and S11 11.2).",
+  "layout": "Each input describes entries in a child project and optionally a parent. An entry is a JSON descriptor, a symbolic link, a directory, a regular file or malformed JSON. Discovery starts from the child unless explicit is true, in which case it examines only the child. Expected names the selected project or the refusal code and applicable JSON pointer.",
+  "cases": [
+    {"name": "fresh-clone", "input": {"child": {".awere/experiment.json": {"format": "awere.experiment", "version": 1, "name": "study"}}}, "expected": {"project": "child", "protect_data": false}},
+    {"name": "nested-current", "input": {"parent": {"experiment.json": {"format": "awere.experiment", "version": 1}}, "child": {".awere/experiment.json": {"format": "awere.experiment", "version": 1}}}, "expected": {"project": "child"}},
+    {"name": "nested-root-marker", "input": {"parent": {".awere/experiment.json": {"format": "awere.experiment", "version": 1}}, "child": {"experiment.json": {"format": "awere.experiment", "version": 1}}}, "expected": {"code": "experiment_invalid"}},
+    {"name": "user-json", "input": {"parent": {".awere/experiment.json": {"format": "awere.experiment", "version": 1}}, "child": {"experiment.json": {"version": 1}}}, "expected": {"project": "parent"}},
+    {"name": "explicit-no-fallback", "input": {"explicit": true, "parent": {".awere/experiment.json": {"format": "awere.experiment", "version": 1}}, "child": {"experiment.json": {"version": 1}}}, "expected": {"code": "experiment_not_found"}},
+    {"name": "no-marker", "input": {"child": {"experiment.json": {"version": 1}}}, "expected": {"code": "experiment_not_found"}},
+    {"name": "marker-file", "input": {"child": {".awere": "file", "experiment.json": {"format": "awere.experiment", "version": 1}}}, "expected": {"code": "experiment_invalid", "fix": "remove or rename"}},
+    {"name": "marker-link", "input": {"child": {".awere": "link"}}, "expected": {"code": "experiment_invalid", "fix": "remove or rename"}},
+    {"name": "missing", "input": {"child": {".awere": "directory"}}, "expected": {"code": "experiment_invalid", "fix": "awere init"}},
+    {"name": "descriptor-link", "input": {"child": {".awere/experiment.json": "link"}}, "expected": {"code": "experiment_invalid", "fix": "replace"}},
+    {"name": "malformed", "input": {"child": {".awere/experiment.json": "malformed"}}, "expected": {"code": "experiment_invalid", "fix": "replace"}},
+    {"name": "other-format", "input": {"child": {".awere/experiment.json": {"format": "user", "version": 1}}}, "expected": {"code": "experiment_invalid", "pointer": "/format"}},
+    {"name": "missing-version", "input": {"child": {".awere/experiment.json": {"format": "awere.experiment"}}}, "expected": {"code": "experiment_invalid", "pointer": "/version"}},
+    {"name": "legacy-missing-version", "input": {"child": {"experiment.json": {"format": "awere.experiment"}}}, "expected": {"code": "experiment_invalid", "pointer": "/version"}},
+    {"name": "root-marker-unsupported-version", "input": {"child": {"experiment.json": {"format": "awere.experiment", "version": 0}}}, "expected": {"code": "version_unsupported", "fix": "write awere.experiment version 1 as described in S7 7.4.1"}},
+    {"name": "unsupported-version", "input": {"child": {".awere/experiment.json": {"format": "awere.experiment", "version": 0}}}, "expected": {"code": "version_unsupported", "fix": "write awere.experiment version 1 as described in S7 7.4.1"}},
+    {"name": "future", "input": {"child": {".awere/experiment.json": {"format": "awere.experiment", "version": 17}}}, "expected": {"code": "version_unsupported", "fix": "write awere.experiment version 1 as described in S7 7.4.1"}},
+    {"name": "protection-enabled", "input": {"child": {".awere/experiment.json": {"format": "awere.experiment", "version": 1, "protect_data": true}}}, "expected": {"project": "child", "protect_data": true}},
+    {"name": "protection-wrong-type", "input": {"child": {".awere/experiment.json": {"format": "awere.experiment", "version": 1, "protect_data": "true"}}}, "expected": {"code": "experiment_invalid", "pointer": "/protect_data"}},
+    {"name": "wrong-type", "input": {"child": {".awere/experiment.json": {"format": "awere.experiment", "version": 1, "description": null}}}, "expected": {"code": "experiment_invalid", "pointer": "/description"}},
+    {"name": "unknown-member", "input": {"child": {".awere/experiment.json": {"format": "awere.experiment", "version": 1, "carry": []}}}, "expected": {"code": "experiment_invalid", "pointer": "/carry"}}
+  ]
+}

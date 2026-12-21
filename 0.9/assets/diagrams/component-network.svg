@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 328" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="component-network-title" aria-describedby="component-network-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S2 §§2.1–2.5, S4 §4.5, S7 §§7.4.4, 7.5.1 and 7.9. -->
+  <title id="component-network-title">Components and the scheduler</title>
+  <desc id="component-network-desc">Three example components, a simulator, an agent and a service, each run in a separate process. The AWERE scheduler passes typed messages between them on a logical clock. It records the run for export and independent verification.</desc>
+  <g text-anchor="middle">
+    <text x="230" y="22" font-size="16">Components · one process each</text>
+    <g font-size="16" font-weight="600">
+      <g transform="translate(78 60)">
+        <path d="M-54-21h-12v42h12 M54-21h12v42H54" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text y="7">Simulator</text>
+        <path d="M-7 22v49m-5-7 5 7 5-7M7 72V23m-5 7 5-7 5 7" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(230 60)">
+        <path d="M-54-21h-12v42h12 M54-21h12v42H54" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text y="7">Agent</text>
+        <path d="M-7 22v49m-5-7 5 7 5-7M7 72V23m-5 7 5-7 5 7" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+      </g>
+      <g transform="translate(382 60)">
+        <path d="M-54-21h-12v42h12 M54-21h12v42H54" fill="none" stroke="currentColor" stroke-width="2"/>
+        <text y="7">Service</text>
+        <path d="M-7 22v49m-5-7 5 7 5-7M7 72V23m-5 7 5-7 5 7" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+      </g>
+    </g>
+  </g>
+  <g>
+    <rect x="22" y="134" width="416" height="75" fill="var(--diagram-blue)" opacity="0.055"/>
+    <path d="M34 134 h-12 v75 h12 M426 134 h12 v75 h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <circle cx="64" cy="170" r="20" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <path d="M64 156 V170 L75 176" fill="none" stroke="var(--diagram-blue)" stroke-width="2.4"/>
+    <text x="104" y="166" font-size="17" font-weight="600">AWERE scheduler</text>
+    <text x="104" y="191" font-size="17">Typed messages on the logical clock</text>
+  </g>
+  <path d="M91 209 V243" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <path d="M91 243 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <g>
+    <text x="17" y="272" font-size="16" font-weight="600">Run record</text>
+    <text x="17" y="295" font-size="14">Journal + evidence</text>
+    <path d="M159 265 H175" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M175 265 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="225" y="272" text-anchor="middle" font-size="16" font-weight="600">Export</text>
+    <text x="224" y="295" text-anchor="middle" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="14">.awere-run</text>
+    <path d="M267 265 H308" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M308 265 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="327" y="272" font-size="17" font-weight="600">Verify</text>
+    <text x="327" y="295" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="14">awere-verify</text>
+  </g>
+</svg>

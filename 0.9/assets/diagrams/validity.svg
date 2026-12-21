@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 188" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="validity-title" aria-describedby="validity-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S6 §6.6 (planning checks), S10 §§10.3–10.5 and 10.12 (holds, policies and refusals). -->
+  <title id="validity-title">How a failure affects the attempt</title>
+  <desc id="validity-desc">A validity failure leads to a hold or ends the attempt. It can never be retried. An engineering failure can lead to a retry, a hold or the end of the attempt, depending on the policy.</desc>
+  <g>
+    <text x="231" y="32" text-anchor="middle" font-size="17" font-weight="600">Failure</text>
+    <path d="M230 44 V61 M109 61 H349" fill="none" stroke="var(--diagram-blue)" stroke-width="1.6"/>
+    <path d="M109 61 V85" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M109 85 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M349 61 V85" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M349 85 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  </g>
+  <g>
+    <rect x="14" y="88" width="193" height="85" fill="var(--diagram-blue)" opacity="0.055"/>
+    <path d="M26 88 h-12 v85 h12 M195 88 h12 v85 h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <text x="27" y="117" font-size="17" font-weight="600">Validity</text>
+    <text x="27" y="142" font-size="15">Hold or end.</text>
+    <text x="27" y="161" font-size="15">Never retry the call.</text>
+  </g>
+  <g>
+    <path d="M258 88 h-12 v85 h12 M433 88 h12 v85 h-12" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="260" y="117" font-size="17" font-weight="600">Engineering</text>
+    <text x="260" y="142" font-size="15">Retry, hold or end</text>
+    <text x="260" y="161" font-size="15">the attempt.</text>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 244" class="awere-drawing" role="img"
+     aria-labelledby="message-handler-title" aria-describedby="message-handler-desc"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" font-size="17" fill="currentColor"
+     style="color: var(--md-default-fg-color); --diagram-blue: var(--md-typeset-a-color);">
+  <title id="message-handler-title">One input, four possible actions</title>
+  <desc id="message-handler-desc">A message calls a handler. The handler can update state, send a reply, set a timer or write evidence.</desc>
+  <g fill="none" stroke="var(--diagram-blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M92 121h47m-7-5 7 5-7 5M224 121h37M261 33v177"/>
+    <path d="M261 33h34m-7-5 7 5-7 5M261 92h34m-7-5 7 5-7 5M261 151h34m-7-5 7 5-7 5M261 210h34m-7-5 7 5-7 5"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="26" y="106" width="46" height="31" rx="4"/>
+    <path d="m27 109 22 15 22-15m-43 26 14-15m28 15-14-15M162 92h-10v58h10m40-58h10v58h-10"/>
+    <path stroke="var(--diagram-blue)" d="m173 113-8 8 8 8m18-16 8 8-8 8m-6-20-6 24"/>
+    <path d="M311 21h31v17h-31zm4 22h31V26m-27 22h31V31"/>
+    <path stroke="var(--diagram-blue)" d="M318 27h17m-17 5h10M311 91l36-14-10 30-10-12-7 7 1-10zM321 92l26-15"/>
+    <circle cx="329" cy="152" r="16"/>
+    <path d="M325 131h8m-4 0v5m11 4 4-4"/>
+    <path stroke="var(--diagram-blue)" d="M329 142v10l8 5"/>
+    <path d="M315 193h19l9 9v25h-28zM334 193v10h9"/>
+    <path stroke="var(--diagram-blue)" d="m321 214 5 5 10-11"/>
+  </g>
+  <rect x="256" y="116" width="10" height="10" fill="var(--diagram-blue)" transform="rotate(15 261 121)"/>
+  <g text-anchor="middle" font-weight="600">
+    <text x="49" y="171">Message</text><text x="182" y="171">Handler</text>
+  </g>
+  <text x="363" y="39">State</text><text x="363" y="98">Send</text>
+  <text x="363" y="157">Timer</text><text x="363" y="216">Evidence</text>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.probe.answer",
+  "version": "1.0",
+  "description": "The reply to the probe's request.",
+  "root": {
+    "type": "Answer"
+  },
+  "types": {
+    "Answer": {
+      "type": "struct",
+      "fields": {
+        "answer": {
+          "type": "any",
+          "optional": true
+        }
+      }
+    }
+  }
+}

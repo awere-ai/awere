@@ -1,0 +1,100 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.containment-report",
+  "version": "1.0",
+  "description": "The result of `awere containment check`: the probe suite and its results (S9).",
+  "root": {
+    "type": "ContainmentReport"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "Probe": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "result": {
+          "type": "Result"
+        },
+        "detail": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    },
+    "ContainmentReport": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.containment-report"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "suite": {
+          "type": "Digest"
+        },
+        "level": {
+          "type": "enum",
+          "values": [
+            "L2",
+            "L3",
+            "L4"
+          ]
+        },
+        "backend": {
+          "type": "string",
+          "min_length": 1
+        },
+        "backends": {
+          "type": "any",
+          "description": "Version, kernel and LSM of each backend."
+        },
+        "image": {
+          "type": "Digest",
+          "optional": true,
+          "description": "Digest of the probe root for a profile check. Absent for a package check."
+        },
+        "profiles": {
+          "type": "map",
+          "of": {
+            "type": "Result"
+          },
+          "description": "Preflight profile digests and their overall results. Empty for a package check."
+        },
+        "gpu_mounts": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "pattern": "/.*"
+          },
+          "description": "Sorted reachable mount paths added by --nv. Empty without a GPU comparison."
+        },
+        "probes": {
+          "type": "list",
+          "of": {
+            "type": "Probe"
+          }
+        }
+      }
+    },
+    "Result": {
+      "type": "enum",
+      "values": [
+        "failed",
+        "passed"
+      ]
+    }
+  }
+}

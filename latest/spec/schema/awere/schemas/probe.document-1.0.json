@@ -1,0 +1,26 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.probe.document",
+  "version": "1.0",
+  "description": "A document with an object inside it.",
+  "root": {
+    "type": "Document"
+  },
+  "types": {
+    "Document": {
+      "type": "struct",
+      "fields": {
+        "caption": {
+          "type": "string"
+        },
+        "image": {
+          "type": "object",
+          "media_types": [
+            "image/png"
+          ]
+        }
+      }
+    }
+  }
+}

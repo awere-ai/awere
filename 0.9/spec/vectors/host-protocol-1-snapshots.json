@@ -1,0 +1,367 @@
+{
+  "description": "Snapshot entries, entry ids and baselines of host protocol 1 (S5 5.7.4). A snapshot is a set of named entries, each json or binary; the framework stores and returns them and parses none.",
+  "layout": "input is {entry} (a SnapshotEntry) or {snapshot, baseline?, allow_unchanged?}. baseline maps keys to the entries of the host's baseline. expected is {entry_id} or {entry_ids: {key: entry id}} after unchanged entries are resolved, or {error: code}: unchanged (no baseline entry for the key, or another entry id: a protocol_violation) and snapshot (an unchanged entry where none is allowed, as in restore). An entry id is the S1 digest of the canonical encoding of the entry, kind included: {\"kind\": \"json\", \"value\": v} or {\"kind\": \"binary\", \"object\": {\"digest\", \"media_type\", \"size\"}}. There is no bound on the binary entries together; all entries together fit one frame.",
+  "cases": [
+    {
+      "name": "json_entry_id_is_the_digest_of_the_canonical_entry",
+      "input": {
+        "entry": {
+          "kind": "json",
+          "value": {
+            "n": 1
+          }
+        }
+      },
+      "expected": {
+        "entry_id": "sha256:8bd576b627a3ef348c85b686d0d07ea86628747af652a88aa816a892ab6fb6c9"
+      }
+    },
+    {
+      "name": "json_entry_id_ignores_key_order",
+      "input": {
+        "entry": {
+          "kind": "json",
+          "value": {
+            "b": 1,
+            "a": 2
+          }
+        }
+      },
+      "expected": {
+        "entry_id": "sha256:fd3fb98e3255f64b3b9c49b7b58ac77588cf37e581eb825864dae8a4ca4cbeec"
+      }
+    },
+    {
+      "name": "binary_entry_id_covers_digest_size_and_media_type",
+      "input": {
+        "entry": {
+          "kind": "binary",
+          "object": {
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "media_type": "application/octet-stream",
+            "size": 5
+          }
+        }
+      },
+      "expected": {
+        "entry_id": "sha256:f269c81ef5186a6f8c3fc464d80eafdfb5ed8a2cb9b6597b9b55ff6ea93d47be"
+      }
+    },
+    {
+      "name": "a_binary_entry_with_another_media_type_has_another_id",
+      "input": {
+        "entry": {
+          "kind": "binary",
+          "object": {
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "media_type": "image/png",
+            "size": 5
+          }
+        }
+      },
+      "expected": {
+        "entry_id": "sha256:5930820dc8ac009d49c3eb0e6ab7fa0418a8c81a95fb2d7970567276cd7ed22f"
+      }
+    },
+    {
+      "name": "a_json_value_shaped_like_a_reference_is_not_a_binary_entry",
+      "input": {
+        "entry": {
+          "kind": "json",
+          "value": {
+            "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+            "media_type": "application/octet-stream",
+            "size": 5
+          }
+        }
+      },
+      "expected": {
+        "entry_id": "sha256:ce14a4f831bfaf4070120098777f183f36a8f7495168020aaf59c0a588c59656"
+      }
+    },
+    {
+      "name": "unchanged_entries_resolve_against_the_baseline",
+      "input": {
+        "baseline": {
+          "a": {
+            "kind": "json",
+            "value": {
+              "n": 1
+            }
+          },
+          "b": {
+            "kind": "binary",
+            "object": {
+              "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+              "media_type": "application/octet-stream",
+              "size": 5
+            }
+          }
+        },
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "unchanged",
+              "entry_id": "sha256:8bd576b627a3ef348c85b686d0d07ea86628747af652a88aa816a892ab6fb6c9"
+            },
+            "b": {
+              "kind": "unchanged",
+              "entry_id": "sha256:f269c81ef5186a6f8c3fc464d80eafdfb5ed8a2cb9b6597b9b55ff6ea93d47be"
+            }
+          }
+        }
+      },
+      "expected": {
+        "entry_ids": {
+          "a": "sha256:8bd576b627a3ef348c85b686d0d07ea86628747af652a88aa816a892ab6fb6c9",
+          "b": "sha256:f269c81ef5186a6f8c3fc464d80eafdfb5ed8a2cb9b6597b9b55ff6ea93d47be"
+        }
+      }
+    },
+    {
+      "name": "changed_and_new_entries_are_sent_whole",
+      "input": {
+        "baseline": {
+          "a": {
+            "kind": "json",
+            "value": {
+              "n": 1
+            }
+          }
+        },
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "json",
+              "value": {
+                "n": 2
+              }
+            },
+            "z": {
+              "kind": "binary",
+              "object": {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 5
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "entry_ids": {
+          "a": "sha256:f1d3c38317c02e112f58418bd795114cc81ddf2aeac0bf00406144d8043ea856",
+          "z": "sha256:f269c81ef5186a6f8c3fc464d80eafdfb5ed8a2cb9b6597b9b55ff6ea93d47be"
+        }
+      }
+    },
+    {
+      "name": "keys_missing_from_a_snapshot_leave_the_baseline",
+      "input": {
+        "baseline": {
+          "a": {
+            "kind": "json",
+            "value": {
+              "n": 1
+            }
+          },
+          "b": {
+            "kind": "binary",
+            "object": {
+              "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+              "media_type": "application/octet-stream",
+              "size": 5
+            }
+          }
+        },
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "unchanged",
+              "entry_id": "sha256:8bd576b627a3ef348c85b686d0d07ea86628747af652a88aa816a892ab6fb6c9"
+            }
+          }
+        }
+      },
+      "expected": {
+        "entry_ids": {
+          "a": "sha256:8bd576b627a3ef348c85b686d0d07ea86628747af652a88aa816a892ab6fb6c9"
+        }
+      }
+    },
+    {
+      "name": "unchanged_without_a_baseline",
+      "input": {
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "unchanged",
+              "entry_id": "sha256:8bd576b627a3ef348c85b686d0d07ea86628747af652a88aa816a892ab6fb6c9"
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "unchanged_invalid"
+      }
+    },
+    {
+      "name": "unchanged_for_a_key_the_baseline_lacks",
+      "input": {
+        "baseline": {
+          "b": {
+            "kind": "binary",
+            "object": {
+              "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+              "media_type": "application/octet-stream",
+              "size": 5
+            }
+          }
+        },
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "unchanged",
+              "entry_id": "sha256:8bd576b627a3ef348c85b686d0d07ea86628747af652a88aa816a892ab6fb6c9"
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "unchanged_invalid"
+      }
+    },
+    {
+      "name": "unchanged_with_another_entry_id",
+      "input": {
+        "baseline": {
+          "a": {
+            "kind": "json",
+            "value": {
+              "n": 1
+            }
+          }
+        },
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "unchanged",
+              "entry_id": "sha256:f269c81ef5186a6f8c3fc464d80eafdfb5ed8a2cb9b6597b9b55ff6ea93d47be"
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "unchanged_invalid"
+      }
+    },
+    {
+      "name": "a_json_entry_is_not_the_binary_entry_of_its_reference",
+      "input": {
+        "baseline": {
+          "a": {
+            "kind": "binary",
+            "object": {
+              "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+              "media_type": "application/octet-stream",
+              "size": 5
+            }
+          }
+        },
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "unchanged",
+              "entry_id": "sha256:ce14a4f831bfaf4070120098777f183f36a8f7495168020aaf59c0a588c59656"
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "unchanged_invalid"
+      }
+    },
+    {
+      "name": "a_binary_entry_with_another_media_type_is_another_entry",
+      "input": {
+        "baseline": {
+          "a": {
+            "kind": "binary",
+            "object": {
+              "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+              "media_type": "application/octet-stream",
+              "size": 5
+            }
+          }
+        },
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "unchanged",
+              "entry_id": "sha256:97b2f7fcc51333f0b61f9a0738e18a56fed6e4b707990ccd7836bb8ca50f276d"
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "unchanged_invalid"
+      }
+    },
+    {
+      "name": "restore_snapshots_have_no_unchanged_entries",
+      "input": {
+        "allow_unchanged": false,
+        "baseline": {
+          "a": {
+            "kind": "json",
+            "value": {
+              "n": 1
+            }
+          }
+        },
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "unchanged",
+              "entry_id": "sha256:8bd576b627a3ef348c85b686d0d07ea86628747af652a88aa816a892ab6fb6c9"
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": "snapshot_invalid"
+      }
+    },
+    {
+      "name": "binary_entries_have_no_total_bound",
+      "input": {
+        "snapshot": {
+          "entries": {
+            "a": {
+              "kind": "binary",
+              "object": {
+                "digest": "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                "media_type": "application/octet-stream",
+                "size": 137438953472
+              }
+            },
+            "b": {
+              "kind": "binary",
+              "object": {
+                "digest": "sha256:84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+                "media_type": "application/octet-stream",
+                "size": 137438953472
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "entry_ids": {
+          "a": "sha256:b906b38e3d041f87db3a43ef96018fb7128b9658918bf47d8f6c9f7ff0f16930",
+          "b": "sha256:bab34b5145ffcc3c826e3905a520f992dc2993a3fb635c9c8304c8f80fe81239"
+        }
+      }
+    }
+  ]
+}

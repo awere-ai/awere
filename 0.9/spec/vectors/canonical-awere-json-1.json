@@ -1,0 +1,1298 @@
+{
+  "description": "Test vectors for the canonical encoding awere-json-1 of spec/S1-data-model.md (sections 1.1-1.7). tests/unit/test_canonical_vectors.py runs every vector against the reference implementation.",
+  "encoding": "awere-json-1",
+  "layout": {
+    "value": "A portable value as a tagged tree. Each node is an object with exactly one member: {\"null\": null}; {\"boolean\": true|false}; {\"integer\": \"<decimal digits>\"} (an integer, S1 section 1.1); {\"float\": \"<16 hex digits>\"} (the big-endian IEEE 754 binary64 bit pattern of a float, so the value is exact); {\"string\": \"<text>\"}; {\"list\": [<node>, ...]}; {\"map\": [[\"<key>\", <node>], ...]} (members in the order given, which need not be canonical order).",
+    "valid": "Portable values. 'canonical' is the canonical text; its UTF-8 bytes are the canonical encoding. 'sha256' is the digest of those bytes in the S1 section 1.7 text form. An implementation encodes 'value' to exactly these bytes, decodes the bytes back to 'value' with every number's type and float bit pattern preserved, and passes the canonical check on them.",
+    "invalid": "Inputs a decoder must refuse (S1 section 1.6). 'input' is the input as text when its bytes are valid UTF-8, otherwise 'input_hex' gives the exact bytes. 'reason' is one of: integer-range, float-overflow, nonfinite-token, duplicate-key, surrogate, utf-8, syntax.",
+    "noncanonical": "Inputs that decode to a portable value but fail the canonical check (S1 section 1.6). 'canonical' is the canonical text of the decoded value.",
+    "note": "Optional human-readable remark on any vector."
+  },
+  "valid": [
+    {
+      "id": "null",
+      "value": {
+        "null": null
+      },
+      "canonical": "null",
+      "sha256": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "id": "true",
+      "value": {
+        "boolean": true
+      },
+      "canonical": "true",
+      "sha256": "sha256:b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    },
+    {
+      "id": "false",
+      "value": {
+        "boolean": false
+      },
+      "canonical": "false",
+      "sha256": "sha256:fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+    },
+    {
+      "id": "integer/zero",
+      "value": {
+        "integer": "0"
+      },
+      "canonical": "0",
+      "sha256": "sha256:5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "id": "integer/one",
+      "value": {
+        "integer": "1"
+      },
+      "canonical": "1",
+      "sha256": "sha256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "id": "integer/minus-one",
+      "value": {
+        "integer": "-1"
+      },
+      "canonical": "-1",
+      "sha256": "sha256:1bad6b8cf97131fceab8543e81f7757195fbb1d36b376ee994ad1cf17699c464"
+    },
+    {
+      "id": "integer/2^53",
+      "value": {
+        "integer": "9007199254740992"
+      },
+      "canonical": "9007199254740992",
+      "sha256": "sha256:c681da39d7273a6a24c15c9cac3a75526ff2ecf8ba4ee60346a0c70c8163bdb2"
+    },
+    {
+      "id": "integer/2^53+1",
+      "value": {
+        "integer": "9007199254740993"
+      },
+      "canonical": "9007199254740993",
+      "sha256": "sha256:a1c367c29158357e62a3ff5d3e800fb7698a22396439dbc0a9d4929322afd35d"
+    },
+    {
+      "id": "integer/2^63-1",
+      "value": {
+        "integer": "9223372036854775807"
+      },
+      "canonical": "9223372036854775807",
+      "sha256": "sha256:b34a1c30a715f6bf8b7243afa7fab883ce3612b7231716bdcbbdc1982e1aed29"
+    },
+    {
+      "id": "integer/2^63",
+      "value": {
+        "integer": "9223372036854775808"
+      },
+      "canonical": "9223372036854775808",
+      "sha256": "sha256:c5c29af0c2b1ba23907ca40686689919361601e7740335050476b290f2f87ee8"
+    },
+    {
+      "id": "integer/-(2^63-1)",
+      "value": {
+        "integer": "-9223372036854775807"
+      },
+      "canonical": "-9223372036854775807",
+      "sha256": "sha256:b7ae81320053f61245ed2d36e72e1d05ad4235d8c784e60285f1eb1f06da7845"
+    },
+    {
+      "id": "integer/-2^63",
+      "value": {
+        "integer": "-9223372036854775808"
+      },
+      "canonical": "-9223372036854775808",
+      "sha256": "sha256:85386477f3af47e4a0b308ee3b3a688df16e8b2228105dd7d4dcd42a9807cb78"
+    },
+    {
+      "id": "integer/2^64-1",
+      "value": {
+        "integer": "18446744073709551615"
+      },
+      "canonical": "18446744073709551615",
+      "sha256": "sha256:2cdb26265b4dc65e3b44d694f121fd6de99b9e4b8ae7f08d84bfa9537635ae43"
+    },
+    {
+      "id": "float/s1-example/1.0",
+      "value": {
+        "float": "3ff0000000000000"
+      },
+      "canonical": "1.0",
+      "sha256": "sha256:d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/-0.0",
+      "value": {
+        "float": "8000000000000000"
+      },
+      "canonical": "-0.0",
+      "sha256": "sha256:c26617c7ccbcaa6631b45d851b8cf56e21d2ca624bdb1193afdbd4b560702cec",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/0.1",
+      "value": {
+        "float": "3fb999999999999a"
+      },
+      "canonical": "0.1",
+      "sha256": "sha256:14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/100.0",
+      "value": {
+        "float": "4059000000000000"
+      },
+      "canonical": "100.0",
+      "sha256": "sha256:43b87f618caab482ebe4976c92bcd6ad308b48055f1c27b4c574f3e31d7683e0",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/1234567890123456.0",
+      "value": {
+        "float": "43118b54f22aeb00"
+      },
+      "canonical": "1234567890123456.0",
+      "sha256": "sha256:0edd098b1ceb5bce524d070e86a286d257282b5d3e97035bc20bf54135af0fe7",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/1e16",
+      "value": {
+        "float": "4341c37937e08000"
+      },
+      "canonical": "1e+16",
+      "sha256": "sha256:a144838520595009e7daf5aff8472573f9ce6a4bcd8c30673675618883464ab0",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/1.5e300",
+      "value": {
+        "float": "7e41eb2d66005835"
+      },
+      "canonical": "1.5e+300",
+      "sha256": "sha256:ba5b9d007ed3bac3aed4e53fff4395ec6e034ab008e90969287e3b8860c31b12",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/0.0001",
+      "value": {
+        "float": "3f1a36e2eb1c432d"
+      },
+      "canonical": "0.0001",
+      "sha256": "sha256:e539aebac7fd2ed8aba8854fedeaa65436962f8ee1c82341b394698f085b6496",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/0.00001",
+      "value": {
+        "float": "3ee4f8b588e368f1"
+      },
+      "canonical": "1e-05",
+      "sha256": "sha256:5a9530d3c6d5faad6ba8afe16fb8e438df23865128370b2ec14ef622bb5f2ec9",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/2.5e-7",
+      "value": {
+        "float": "3e90c6f7a0b5ed8d"
+      },
+      "canonical": "2.5e-07",
+      "sha256": "sha256:22b2b0a48dbb6178537f9032c116875008706016a336420a7ca1cc615667495e",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/s1-example/5e-324",
+      "value": {
+        "float": "0000000000000001"
+      },
+      "canonical": "5e-324",
+      "sha256": "sha256:c46e7ca1be4c8734f373a56530787288fa2058d73d07855e9247e949f811a42a",
+      "note": "S1 section 1.5 example table"
+    },
+    {
+      "id": "float/zero",
+      "value": {
+        "float": "0000000000000000"
+      },
+      "canonical": "0.0",
+      "sha256": "sha256:8aed642bf5118b9d3c859bd4be35ecac75b6e873cce34e7b6f554b06f75550d7"
+    },
+    {
+      "id": "float/negative",
+      "value": {
+        "float": "bff8000000000000"
+      },
+      "canonical": "-1.5",
+      "sha256": "sha256:37c2b212b94e5372b33df924ea2a91182d90c237d0bf942c1768e794ebef2376",
+      "note": "sign"
+    },
+    {
+      "id": "float/half",
+      "value": {
+        "float": "3fe0000000000000"
+      },
+      "canonical": "0.5",
+      "sha256": "sha256:d2cbad71ff333de67d07ec676e352ab7f38248eb69c942950157220607c55e84"
+    },
+    {
+      "id": "float/fraction",
+      "value": {
+        "float": "405edd2f1a9fbe77"
+      },
+      "canonical": "123.456",
+      "sha256": "sha256:52dad41684065ccf8dd86bc21e739e57c750e4e1305f759956b7373308023eae"
+    },
+    {
+      "id": "float/one-third",
+      "value": {
+        "float": "3fd5555555555555"
+      },
+      "canonical": "0.3333333333333333",
+      "sha256": "sha256:e965f1b975608cb0d1dad8c30d17e0fe1bdea42df938c0bdc29d75c97b45c44b",
+      "note": "17 significant digits"
+    },
+    {
+      "id": "float/0.1+0.2",
+      "value": {
+        "float": "3fd3333333333334"
+      },
+      "canonical": "0.30000000000000004",
+      "sha256": "sha256:06bad31060c1212ae832de4c031f7b31e3b48aed57858294478cb19450cf34ca"
+    },
+    {
+      "id": "float/e-5/1.2345e-05",
+      "value": {
+        "float": "3ee9e3abe16fc70d"
+      },
+      "canonical": "1.2345e-05",
+      "sha256": "sha256:f5443890bb95d0a8c1cd19e3cd74a66e460d56565c635ed6b662be9c0572e383",
+      "note": "e = -5: exponent notation"
+    },
+    {
+      "id": "float/e-5/max",
+      "value": {
+        "float": "3f1a36e2eb1c432c"
+      },
+      "canonical": "9.999999999999999e-05",
+      "sha256": "sha256:839ed603a51826cf761fcf3aaed87a644e84059f3de4d3ba698ba5b05e7d0e54",
+      "note": "largest double below 1e-4"
+    },
+    {
+      "id": "float/e-4/0.00012345",
+      "value": {
+        "float": "3f202e4b6ce5dc68"
+      },
+      "canonical": "0.00012345",
+      "sha256": "sha256:bde3625c13afb1f52f3ec6758b0ecc110e327a86b44fe1ce5b83fdb6ceb2a5e3",
+      "note": "e = -4: fixed notation"
+    },
+    {
+      "id": "float/e-4/negative",
+      "value": {
+        "float": "bf1a36e2eb1c432d"
+      },
+      "canonical": "-0.0001",
+      "sha256": "sha256:222a078a380d8532bb6bc925fb6370a707675b6aeb10fb139893049534656886"
+    },
+    {
+      "id": "float/e15/1e15",
+      "value": {
+        "float": "430c6bf526340000"
+      },
+      "canonical": "1000000000000000.0",
+      "sha256": "sha256:c02731631f61648f06ba5501a9c68e2b0a9186a934ff45f40ab28eb6f3673021",
+      "note": "e = 15: fixed notation"
+    },
+    {
+      "id": "float/e15/max",
+      "value": {
+        "float": "4341c37937e07fff"
+      },
+      "canonical": "9999999999999998.0",
+      "sha256": "sha256:46a1ec5321afd7b3c041a32f7014c90bda1be47f1ff7ff2be5790809e5303659",
+      "note": "largest double below 1e16"
+    },
+    {
+      "id": "float/e15/1.2345e15",
+      "value": {
+        "float": "43118b15b7e6a000"
+      },
+      "canonical": "1234500000000000.0",
+      "sha256": "sha256:43a7a36c8bca6959bd8f5434a87b7ef13fc37872dbe7b4314a0927d6ac51b948"
+    },
+    {
+      "id": "float/e16/1.2345e16",
+      "value": {
+        "float": "4345eddb25e04800"
+      },
+      "canonical": "1.2345e+16",
+      "sha256": "sha256:bd6341aaf177c2e57f270799d6218e94033e0fb48f022b11aba84e134c599c55",
+      "note": "e = 16: exponent notation"
+    },
+    {
+      "id": "float/e16/17-digits",
+      "value": {
+        "float": "4345ee2a2eb5a5c4"
+      },
+      "canonical": "1.2345678901234568e+16",
+      "sha256": "sha256:a7db90fc19a7e4c2a683f3424886e3ab88bb93460fb6f9dc0b9c0206392e05d6"
+    },
+    {
+      "id": "float/e16/negative",
+      "value": {
+        "float": "c341c37937e08000"
+      },
+      "canonical": "-1e+16",
+      "sha256": "sha256:43a83d98b0070d7bd25d29a10e1246967dba431ddf6ce8b31bcbf0578df00d2d"
+    },
+    {
+      "id": "float/exp3/1e100",
+      "value": {
+        "float": "54b249ad2594c37d"
+      },
+      "canonical": "1e+100",
+      "sha256": "sha256:33d5997bb6b66e3ae3b8e79fff5fe0954bc7b2a38a9d95d83f437d0e57b68f82",
+      "note": "three-digit exponent"
+    },
+    {
+      "id": "float/exp3/1e-100",
+      "value": {
+        "float": "2b2bff2ee48e0530"
+      },
+      "canonical": "1e-100",
+      "sha256": "sha256:b8b3215845a6813c22e2875e1d0b002c947e17cca7391d6bd4d677c116f20aee",
+      "note": "three-digit exponent"
+    },
+    {
+      "id": "float/max",
+      "value": {
+        "float": "7fefffffffffffff"
+      },
+      "canonical": "1.7976931348623157e+308",
+      "sha256": "sha256:c2784e1abd6317452708f3fbf9641c16b959561bc621a1d408c23a20aa2cb585",
+      "note": "largest finite binary64"
+    },
+    {
+      "id": "float/max-negative",
+      "value": {
+        "float": "ffefffffffffffff"
+      },
+      "canonical": "-1.7976931348623157e+308",
+      "sha256": "sha256:f0347276b171ff0c36491c912285a2833de7313d1a103a4b1be0274bfe7c021f"
+    },
+    {
+      "id": "float/min-normal",
+      "value": {
+        "float": "0010000000000000"
+      },
+      "canonical": "2.2250738585072014e-308",
+      "sha256": "sha256:8d51a73768cb59d15302f6b0a4c7147a04b0cce9df743b5bf50e31ab87b2d807"
+    },
+    {
+      "id": "float/max-subnormal",
+      "value": {
+        "float": "000fffffffffffff"
+      },
+      "canonical": "2.225073858507201e-308",
+      "sha256": "sha256:e702bc3dff32cd2ddd22840752621268554b94aecfdb6f6234a0138bb59447d4"
+    },
+    {
+      "id": "float/subnormal/1e-310",
+      "value": {
+        "float": "000012688b70e62b"
+      },
+      "canonical": "1e-310",
+      "sha256": "sha256:f58daf3fe456b5cd2eefea8277b1df0f5a47cca72d3741506413b9d81ed584d2"
+    },
+    {
+      "id": "float/min-subnormal-negative",
+      "value": {
+        "float": "8000000000000001"
+      },
+      "canonical": "-5e-324",
+      "sha256": "sha256:046f4049d09944fcb2efbf2ddb0ea8f05e0204591d6d02c9106efc88190fa7f9"
+    },
+    {
+      "id": "float/2^53",
+      "value": {
+        "float": "4340000000000000"
+      },
+      "canonical": "9007199254740992.0",
+      "sha256": "sha256:0ad10bbdda8db20784fb3edc08722b255b8da67f2a12bb58ec32994ba4a3596e"
+    },
+    {
+      "id": "float/2^63",
+      "value": {
+        "float": "43e0000000000000"
+      },
+      "canonical": "9.223372036854776e+18",
+      "sha256": "sha256:d2d168243809b195852be61bc5abf31b81f9b0e83ed581e6812600c1d4bc3cc3",
+      "note": "integral float equal to 2^63; stays a float"
+    },
+    {
+      "id": "float/2^64",
+      "value": {
+        "float": "43f0000000000000"
+      },
+      "canonical": "1.8446744073709552e+19",
+      "sha256": "sha256:7e7e9a94b89d2f5e1a317a4896bacf04ce3e6fb1cf2417fcacbd840113196b2f",
+      "note": "integral float equal to 2^64, beyond the integer range; stays a float"
+    },
+    {
+      "id": "float/1e22",
+      "value": {
+        "float": "4480f0cf064dd592"
+      },
+      "canonical": "1e+22",
+      "sha256": "sha256:814a97daeb45416e24befc0ae9a6414ac2f41f269a9f2f019fc65a0d03725f34"
+    },
+    {
+      "id": "float/1e21",
+      "value": {
+        "float": "444b1ae4d6e2ef50"
+      },
+      "canonical": "1e+21",
+      "sha256": "sha256:241c4643fa70b1dcde1205b71be4e3bebb17e9f880c8e1a33d0ead6c27271d3c"
+    },
+    {
+      "id": "float/5e-05",
+      "value": {
+        "float": "3f0a36e2eb1c432d"
+      },
+      "canonical": "5e-05",
+      "sha256": "sha256:8ea0c6aafd6fd41a50de08772adba420014bd42f7ec5bfa36e6dbb27eda22165"
+    },
+    {
+      "id": "float/1e-07",
+      "value": {
+        "float": "3e7ad7f29abcaf48"
+      },
+      "canonical": "1e-07",
+      "sha256": "sha256:e485fac25775a7da830698e7daac582737fc8b43ba4b351467a16cf8ed83122a"
+    },
+    {
+      "id": "float/integral",
+      "value": {
+        "float": "419d6f3454000000"
+      },
+      "canonical": "123456789.0",
+      "sha256": "sha256:c72c3e29ddb7acae6bd25a98a4c61c5910b3d65198078c8fa8881218049064f9"
+    },
+    {
+      "id": "type/integer-one",
+      "value": {
+        "integer": "1"
+      },
+      "canonical": "1",
+      "sha256": "sha256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "note": "integer 1"
+    },
+    {
+      "id": "type/float-one",
+      "value": {
+        "float": "3ff0000000000000"
+      },
+      "canonical": "1.0",
+      "sha256": "sha256:d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+      "note": "float 1.0: a different value with different bytes"
+    },
+    {
+      "id": "type/list-integer-and-float",
+      "value": {
+        "list": [
+          {
+            "integer": "1"
+          },
+          {
+            "float": "3ff0000000000000"
+          },
+          {
+            "integer": "0"
+          },
+          {
+            "float": "0000000000000000"
+          },
+          {
+            "float": "8000000000000000"
+          }
+        ]
+      },
+      "canonical": "[1,1.0,0,0.0,-0.0]",
+      "sha256": "sha256:c5d8f9f2f1b2e2ee64723225eca1b7e1763863a2eb7a8bce1ee8fbb46e0d243f"
+    },
+    {
+      "id": "type/map-integer-and-float",
+      "value": {
+        "map": [
+          [
+            "f",
+            {
+              "float": "4000000000000000"
+            }
+          ],
+          [
+            "i",
+            {
+              "integer": "2"
+            }
+          ]
+        ]
+      },
+      "canonical": "{\"f\":2.0,\"i\":2}",
+      "sha256": "sha256:cbb5963da0c47b02569738428fe6b82817c63b3796f3a9feae3f8b2ad77c6554"
+    },
+    {
+      "id": "string/empty",
+      "value": {
+        "string": ""
+      },
+      "canonical": "\"\"",
+      "sha256": "sha256:12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+    },
+    {
+      "id": "string/ascii",
+      "value": {
+        "string": "hello"
+      },
+      "canonical": "\"hello\"",
+      "sha256": "sha256:5aa762ae383fbb727af3c7a36d4940a5b8c40a989452d2304fc958ff3f354e7a"
+    },
+    {
+      "id": "string/quote-and-backslash",
+      "value": {
+        "string": "\"\\"
+      },
+      "canonical": "\"\\\"\\\\\"",
+      "sha256": "sha256:c7061f0fe2692c517003ff6f2a463fc36aab70e30ea6a45f97fcf7b5611aec74"
+    },
+    {
+      "id": "string/short-escapes",
+      "value": {
+        "string": "\b\t\n\f\r"
+      },
+      "canonical": "\"\\b\\t\\n\\f\\r\"",
+      "sha256": "sha256:6e62a535b04fecef3e63e0a67bc2a0657383132fed040cbe7fcb725ed72bae27"
+    },
+    {
+      "id": "string/all-c0-controls",
+      "value": {
+        "string": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f"
+      },
+      "canonical": "\"\\u0000\\u0001\\u0002\\u0003\\u0004\\u0005\\u0006\\u0007\\b\\t\\n\\u000b\\f\\r\\u000e\\u000f\\u0010\\u0011\\u0012\\u0013\\u0014\\u0015\\u0016\\u0017\\u0018\\u0019\\u001a\\u001b\\u001c\\u001d\\u001e\\u001f\"",
+      "sha256": "sha256:f144bcffbdbaea0a670956fb0a3edd44ce6bc4dedc77c30cfc14f40034044739"
+    },
+    {
+      "id": "string/slash-unescaped",
+      "value": {
+        "string": "/"
+      },
+      "canonical": "\"/\"",
+      "sha256": "sha256:df7e940f72aa93cbcb6d70cc35124b0767c7a0e353043c7c24b660ea9be7b952"
+    },
+    {
+      "id": "string/del",
+      "value": {
+        "string": "\u007f"
+      },
+      "canonical": "\"\u007f\"",
+      "sha256": "sha256:6fe76740e12a93d5598fe685cb6ad3d3c94e44609065a56866b69647772026ec",
+      "note": "U+007F is written directly"
+    },
+    {
+      "id": "string/latin1",
+      "value": {
+        "string": "\u00e9\u00ff"
+      },
+      "canonical": "\"\u00e9\u00ff\"",
+      "sha256": "sha256:c5e7f6e74b8d377b9ba0233b354e10c6114142cd23e71ff18cba9add19e54660"
+    },
+    {
+      "id": "string/line-separators",
+      "value": {
+        "string": "\u2028\u2029"
+      },
+      "canonical": "\"\u2028\u2029\"",
+      "sha256": "sha256:e3a0e2262ac7790f4df36b522a8fbdd4ee3370d568eb15dc25c5f1775f14ed6c",
+      "note": "U+2028 and U+2029 are written directly"
+    },
+    {
+      "id": "string/bmp-private-use",
+      "value": {
+        "string": "\ue000\uffff"
+      },
+      "canonical": "\"\ue000\uffff\"",
+      "sha256": "sha256:a665d892421e74132673574371f78e499150919f1b1e81e197a36e2dcc231c07"
+    },
+    {
+      "id": "string/non-bmp",
+      "value": {
+        "string": "\ud83d\ude00\ud800\udc00\udbff\udfff"
+      },
+      "canonical": "\"\ud83d\ude00\ud800\udc00\udbff\udfff\"",
+      "sha256": "sha256:420699a42763808ab0381ef890abe64cf851448536b6dc7d08d60d111f71104d"
+    },
+    {
+      "id": "string/mixed",
+      "value": {
+        "string": "a\u0000b\"c\\d\u001fe\u007ff\u20ac\ud834\udd1e"
+      },
+      "canonical": "\"a\\u0000b\\\"c\\\\d\\u001fe\u007ff\u20ac\ud834\udd1e\"",
+      "sha256": "sha256:4354f967533d7c67b84470dc414a82d71341f77cba41d92fe7db19cb76d96fa8"
+    },
+    {
+      "id": "map/order/ascii",
+      "value": {
+        "map": [
+          [
+            "b",
+            {
+              "integer": "1"
+            }
+          ],
+          [
+            "a",
+            {
+              "integer": "2"
+            }
+          ],
+          [
+            "B",
+            {
+              "integer": "3"
+            }
+          ],
+          [
+            "",
+            {
+              "integer": "4"
+            }
+          ],
+          [
+            "aa",
+            {
+              "integer": "5"
+            }
+          ],
+          [
+            "ab",
+            {
+              "integer": "6"
+            }
+          ]
+        ]
+      },
+      "canonical": "{\"\":4,\"B\":3,\"a\":2,\"aa\":5,\"ab\":6,\"b\":1}",
+      "sha256": "sha256:295dce566c0d5cdeb5c0d3871196b171369e1ad1fd6233f33477c930ba8e1ec1"
+    },
+    {
+      "id": "map/order/codepoint-vs-utf16",
+      "value": {
+        "map": [
+          [
+            "\ud83d\ude00",
+            {
+              "integer": "1"
+            }
+          ],
+          [
+            "\ue000",
+            {
+              "integer": "2"
+            }
+          ],
+          [
+            "\uffff",
+            {
+              "integer": "3"
+            }
+          ],
+          [
+            "\ud800\udc00",
+            {
+              "integer": "4"
+            }
+          ],
+          [
+            "z",
+            {
+              "integer": "5"
+            }
+          ]
+        ]
+      },
+      "canonical": "{\"z\":5,\"\ue000\":2,\"\uffff\":3,\"\ud800\udc00\":4,\"\ud83d\ude00\":1}",
+      "sha256": "sha256:05a10fb8e4ca87f6016f9c5d22407b692e4725afdd6f3aad3c72ee04ce8e1013",
+      "note": "code-point order: U+E000 < U+FFFF < U+10000 < U+1F600; UTF-16 (JCS) order would put the non-BMP keys first"
+    },
+    {
+      "id": "map/order/prefix",
+      "value": {
+        "map": [
+          [
+            "ab",
+            {
+              "integer": "1"
+            }
+          ],
+          [
+            "a",
+            {
+              "integer": "2"
+            }
+          ],
+          [
+            "a\u0000",
+            {
+              "integer": "3"
+            }
+          ]
+        ]
+      },
+      "canonical": "{\"a\":2,\"a\\u0000\":3,\"ab\":1}",
+      "sha256": "sha256:e6cdbd88556d7bae59cbd1c3aa8dd6cb41348aaefd9345bca8ddaebb5ce120e4"
+    },
+    {
+      "id": "map/order/escaped-keys",
+      "value": {
+        "map": [
+          [
+            "\n",
+            {
+              "integer": "1"
+            }
+          ],
+          [
+            "\"",
+            {
+              "integer": "2"
+            }
+          ],
+          [
+            "\\",
+            {
+              "integer": "3"
+            }
+          ]
+        ]
+      },
+      "canonical": "{\"\\n\":1,\"\\\"\":2,\"\\\\\":3}",
+      "sha256": "sha256:ca3b97bdda9b160c758c6eddc8df0999aa928cf0aaf949b78ced541f547fae04"
+    },
+    {
+      "id": "list/empty",
+      "value": {
+        "list": []
+      },
+      "canonical": "[]",
+      "sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "id": "map/empty",
+      "value": {
+        "map": []
+      },
+      "canonical": "{}",
+      "sha256": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "list/nested-empty",
+      "value": {
+        "list": [
+          {
+            "list": []
+          },
+          {
+            "map": []
+          },
+          {
+            "list": [
+              {
+                "list": []
+              }
+            ]
+          }
+        ]
+      },
+      "canonical": "[[],{},[[]]]",
+      "sha256": "sha256:a9c1f87b1b742a7539c2ddd8c17a39a6d9af99106b0fc5f726590bb00782fcb9"
+    },
+    {
+      "id": "map/nested",
+      "value": {
+        "map": [
+          [
+            "outer",
+            {
+              "map": [
+                [
+                  "inner",
+                  {
+                    "map": [
+                      [
+                        "leaf",
+                        {
+                          "list": [
+                            {
+                              "null": null
+                            },
+                            {
+                              "boolean": true
+                            },
+                            {
+                              "integer": "-3"
+                            },
+                            {
+                              "float": "3ff8000000000000"
+                            },
+                            {
+                              "string": "x"
+                            }
+                          ]
+                        }
+                      ]
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          [
+            "empty",
+            {
+              "map": []
+            }
+          ]
+        ]
+      },
+      "canonical": "{\"empty\":{},\"outer\":{\"inner\":{\"leaf\":[null,true,-3,1.5,\"x\"]}}}",
+      "sha256": "sha256:8090791ccfad900320900413e15451ea20f1c656efb63d6528011a9bd19e19d9"
+    },
+    {
+      "id": "list/deep",
+      "value": {
+        "list": [
+          {
+            "list": [
+              {
+                "list": [
+                  {
+                    "list": [
+                      {
+                        "list": [
+                          {
+                            "list": [
+                              {
+                                "list": [
+                                  {
+                                    "list": [
+                                      {
+                                        "integer": "8"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "canonical": "[[[[[[[[8]]]]]]]]",
+      "sha256": "sha256:2b21f22af4bf3502917dd624cb92809a61dbf7fe361b5fe62ee5bcbab2fb1880"
+    },
+    {
+      "id": "map/mixed-values",
+      "value": {
+        "map": [
+          [
+            "n",
+            {
+              "null": null
+            }
+          ],
+          [
+            "b",
+            {
+              "boolean": false
+            }
+          ],
+          [
+            "i",
+            {
+              "integer": "42"
+            }
+          ],
+          [
+            "f",
+            {
+              "float": "be5ad7f29abcaf48"
+            }
+          ],
+          [
+            "s",
+            {
+              "string": "\u00e9"
+            }
+          ],
+          [
+            "l",
+            {
+              "list": [
+                {
+                  "integer": "1"
+                },
+                {
+                  "string": "2"
+                }
+              ]
+            }
+          ],
+          [
+            "m",
+            {
+              "map": [
+                [
+                  "k",
+                  {
+                    "string": "v"
+                  }
+                ]
+              ]
+            }
+          ]
+        ]
+      },
+      "canonical": "{\"b\":false,\"f\":-2.5e-08,\"i\":42,\"l\":[1,\"2\"],\"m\":{\"k\":\"v\"},\"n\":null,\"s\":\"\u00e9\"}",
+      "sha256": "sha256:6f0aff17c6c5e5412ffb7dc028ca6cc61c9949e37c28713811c6a7daf4289fdb"
+    }
+  ],
+  "invalid": [
+    {
+      "id": "integer/2^64",
+      "input": "18446744073709551616",
+      "reason": "integer-range"
+    },
+    {
+      "id": "integer/-2^63-1",
+      "input": "-9223372036854775809",
+      "reason": "integer-range"
+    },
+    {
+      "id": "integer/30-digits",
+      "input": "123456789012345678901234567890",
+      "reason": "integer-range"
+    },
+    {
+      "id": "integer/nested",
+      "input": "{\"a\":[18446744073709551616]}",
+      "reason": "integer-range"
+    },
+    {
+      "id": "float/overflow",
+      "input": "1e309",
+      "reason": "float-overflow"
+    },
+    {
+      "id": "float/overflow-negative",
+      "input": "-1e309",
+      "reason": "float-overflow"
+    },
+    {
+      "id": "float/overflow-rounding",
+      "input": "1.7976931348623159e308",
+      "reason": "float-overflow",
+      "note": "rounds to infinity"
+    },
+    {
+      "id": "float/overflow-nested",
+      "input": "[1e400]",
+      "reason": "float-overflow"
+    },
+    {
+      "id": "token/nan",
+      "input": "NaN",
+      "reason": "nonfinite-token"
+    },
+    {
+      "id": "token/infinity",
+      "input": "Infinity",
+      "reason": "nonfinite-token"
+    },
+    {
+      "id": "token/minus-infinity",
+      "input": "-Infinity",
+      "reason": "nonfinite-token"
+    },
+    {
+      "id": "token/nan-nested",
+      "input": "{\"a\":NaN}",
+      "reason": "nonfinite-token"
+    },
+    {
+      "id": "map/duplicate-key",
+      "input": "{\"a\":1,\"a\":2}",
+      "reason": "duplicate-key"
+    },
+    {
+      "id": "map/duplicate-key-nested",
+      "input": "{\"x\":{\"a\":1,\"a\":1}}",
+      "reason": "duplicate-key"
+    },
+    {
+      "id": "map/duplicate-key-escaped",
+      "input": "{\"a\":1,\"\\u0061\":2}",
+      "reason": "duplicate-key",
+      "note": "keys are compared after unescaping"
+    },
+    {
+      "id": "string/lone-high-surrogate",
+      "input": "\"\\ud800\"",
+      "reason": "surrogate"
+    },
+    {
+      "id": "string/lone-low-surrogate",
+      "input": "\"\\udfff\"",
+      "reason": "surrogate"
+    },
+    {
+      "id": "string/reversed-pair",
+      "input": "\"\\ude00\\ud83d\"",
+      "reason": "surrogate"
+    },
+    {
+      "id": "string/surrogate-in-key",
+      "input": "{\"\\udc00\":1}",
+      "reason": "surrogate"
+    },
+    {
+      "id": "string/surrogate-uppercase-escape",
+      "input": "[\"\\uD800\"]",
+      "reason": "surrogate"
+    },
+    {
+      "id": "string/raw-surrogate",
+      "input_hex": "22eda08022",
+      "reason": "surrogate",
+      "note": "UTF-8 bytes of U+D800; not valid UTF-8"
+    },
+    {
+      "id": "utf8/invalid-byte",
+      "input_hex": "22ff22",
+      "reason": "utf-8"
+    },
+    {
+      "id": "utf8/overlong",
+      "input_hex": "22c0af22",
+      "reason": "utf-8"
+    },
+    {
+      "id": "utf8/truncated",
+      "input_hex": "22e28222",
+      "reason": "utf-8"
+    },
+    {
+      "id": "utf8/latin1",
+      "input_hex": "22e922",
+      "reason": "utf-8"
+    },
+    {
+      "id": "syntax/empty",
+      "input": "",
+      "reason": "syntax"
+    },
+    {
+      "id": "syntax/trailing-comma",
+      "input": "[1,]",
+      "reason": "syntax"
+    },
+    {
+      "id": "syntax/single-quotes",
+      "input": "{'a':1}",
+      "reason": "syntax"
+    },
+    {
+      "id": "syntax/leading-zero",
+      "input": "01",
+      "reason": "syntax"
+    },
+    {
+      "id": "syntax/plus-sign",
+      "input": "+1",
+      "reason": "syntax"
+    },
+    {
+      "id": "syntax/bare-fraction",
+      "input": ".5",
+      "reason": "syntax"
+    },
+    {
+      "id": "syntax/trailing-dot",
+      "input": "1.",
+      "reason": "syntax"
+    },
+    {
+      "id": "syntax/trailing-data",
+      "input": "1 2",
+      "reason": "syntax"
+    },
+    {
+      "id": "syntax/unterminated-string",
+      "input": "\"abc",
+      "reason": "syntax"
+    },
+    {
+      "id": "syntax/raw-control-character",
+      "input": "\"a\u0001b\"",
+      "reason": "syntax",
+      "note": "control characters inside strings must be escaped (RFC 8259)"
+    },
+    {
+      "id": "syntax/byte-order-mark",
+      "input": "\ufeffnull",
+      "reason": "syntax",
+      "note": "the reference decoder refuses a leading byte order mark"
+    }
+  ],
+  "noncanonical": [
+    {
+      "id": "whitespace/around",
+      "input": " null ",
+      "canonical": "null"
+    },
+    {
+      "id": "whitespace/inside",
+      "input": "{ \"a\" : [ 1 , 2 ] }",
+      "canonical": "{\"a\":[1,2]}"
+    },
+    {
+      "id": "whitespace/newline",
+      "input": "[1,\n2]",
+      "canonical": "[1,2]"
+    },
+    {
+      "id": "order/unsorted",
+      "input": "{\"b\":1,\"a\":2}",
+      "canonical": "{\"a\":2,\"b\":1}"
+    },
+    {
+      "id": "order/utf16",
+      "input": "{\"\ud83d\ude00\":1,\"\ue000\":2}",
+      "canonical": "{\"\ue000\":2,\"\ud83d\ude00\":1}",
+      "note": "UTF-16 order; awere-json-1 sorts by code point"
+    },
+    {
+      "id": "integer/negative-zero",
+      "input": "-0",
+      "canonical": "0",
+      "note": "reads as the integer 0"
+    },
+    {
+      "id": "float/trailing-zero",
+      "input": "1.00",
+      "canonical": "1.0"
+    },
+    {
+      "id": "float/exponent-lowercase",
+      "input": "1e5",
+      "canonical": "100000.0",
+      "note": "reads as the float 100000.0"
+    },
+    {
+      "id": "float/exponent-uppercase",
+      "input": "1E5",
+      "canonical": "100000.0"
+    },
+    {
+      "id": "float/exponent-plus-missing",
+      "input": "1e16",
+      "canonical": "1e+16"
+    },
+    {
+      "id": "float/exponent-one-digit",
+      "input": "1e-5",
+      "canonical": "1e-05"
+    },
+    {
+      "id": "float/fixed-instead-of-exponent",
+      "input": "0.00001",
+      "canonical": "1e-05"
+    },
+    {
+      "id": "float/exponent-instead-of-fixed",
+      "input": "1e+15",
+      "canonical": "1000000000000000.0"
+    },
+    {
+      "id": "float/leading-fraction-zero",
+      "input": "0.10",
+      "canonical": "0.1"
+    },
+    {
+      "id": "float/mantissa-exponent",
+      "input": "1.0e+16",
+      "canonical": "1e+16"
+    },
+    {
+      "id": "float/rounded-on-decode",
+      "input": "9007199254740993.0",
+      "canonical": "9007199254740992.0",
+      "note": "rounds to 9007199254740992.0 when decoded (S1 section 1.6)"
+    },
+    {
+      "id": "float/long-digits",
+      "input": "0.30000000000000004441",
+      "canonical": "0.30000000000000004"
+    },
+    {
+      "id": "float/negative-zero-exponent",
+      "input": "-0e0",
+      "canonical": "-0.0"
+    },
+    {
+      "id": "string/escaped-letter",
+      "input": "\"\\u0061\"",
+      "canonical": "\"a\""
+    },
+    {
+      "id": "string/escaped-slash",
+      "input": "\"\\/\"",
+      "canonical": "\"/\""
+    },
+    {
+      "id": "string/uppercase-hex-escape",
+      "input": "\"\\u001F\"",
+      "canonical": "\"\\u001f\""
+    },
+    {
+      "id": "string/escaped-del",
+      "input": "\"\\u007f\"",
+      "canonical": "\"\u007f\""
+    },
+    {
+      "id": "string/escaped-line-separator",
+      "input": "\"\\u2028\"",
+      "canonical": "\"\u2028\""
+    },
+    {
+      "id": "string/escaped-surrogate-pair",
+      "input": "\"\\ud83d\\ude00\"",
+      "canonical": "\"\ud83d\ude00\"",
+      "note": "a valid pair decodes to U+1F600, written directly"
+    },
+    {
+      "id": "string/escaped-non-ascii",
+      "input": "\"\\u00e9\"",
+      "canonical": "\"\u00e9\""
+    }
+  ]
+}

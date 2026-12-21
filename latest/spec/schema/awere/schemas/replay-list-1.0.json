@@ -1,0 +1,220 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.replay-list",
+  "version": "1.0",
+  "description": "The network exchanges a restore serves to an instance: for each open task, in order (S7).",
+  "root": {
+    "type": "ReplayList"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "ObjectRef": {
+      "type": "struct",
+      "description": "A direct object reference.",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "size": {
+          "type": "int",
+          "min": 0
+        },
+        "media_type": {
+          "type": "string",
+          "min_length": 1
+        }
+      }
+    },
+    "Request": {
+      "type": "struct",
+      "description": "The effective request, as in the settlement of `run.network` (S9 9.10.3): headers inline, the body as an object.",
+      "fields": {
+        "digest": {
+          "type": "Digest",
+          "description": "The digest of the effective-request document."
+        },
+        "match": {
+          "type": "Digest",
+          "optional": true,
+          "description": "On a cached reply list with match_ignore, the effective request digest after omissions."
+        },
+        "method": {
+          "type": "string",
+          "min_length": 1
+        },
+        "target": {
+          "type": "string",
+          "min_length": 1
+        },
+        "headers": {
+          "type": "list",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "string"
+            },
+            "min_length": 2,
+            "max_length": 2
+          }
+        },
+        "body": {
+          "type": "any",
+          "description": "An ObjectRef, or null for an empty body."
+        }
+      }
+    },
+    "Response": {
+      "type": "struct",
+      "description": "The sanitised response, as in the settlement of `run.network`.",
+      "fields": {
+        "status": {
+          "type": "int",
+          "min": 100,
+          "max": 999
+        },
+        "headers": {
+          "type": "list",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "string"
+            },
+            "min_length": 2,
+            "max_length": 2
+          }
+        },
+        "body": {
+          "type": "any",
+          "description": "An ObjectRef, or null for an empty body."
+        },
+        "segments": {
+          "type": "list",
+          "of": {
+            "type": "int",
+            "min": 0
+          },
+          "optional": true,
+          "description": "For a streamed reply, the offsets in the body at which its segments begin, rising from 0 (S9 9.6.8 step 15)."
+        }
+      }
+    },
+    "Exchange": {
+      "type": "struct",
+      "description": "One exchange in the shape of its `run.network` settlement (S9 9.10.3).",
+      "fields": {
+        "network": {
+          "type": "string",
+          "min_length": 1,
+          "description": "The record it comes from: `ATTEMPT/N`, the attempt and the record's `network` id."
+        },
+        "source": {
+          "type": "string",
+          "min_length": 1
+        },
+        "source_execution": {
+          "type": "any",
+          "description": "The execution that first received the reply (text), or null for a package's own request."
+        },
+        "route": {
+          "type": "string",
+          "min_length": 1
+        },
+        "authority": {
+          "type": "string",
+          "min_length": 1,
+          "description": "The canonical authority, `scheme://host:port`."
+        },
+        "request": {
+          "type": "Request"
+        },
+        "response": {
+          "type": "any",
+          "description": "A Response, or null for an answer AWERE gave (a denial, 502 or 504)."
+        },
+        "outcome": {
+          "type": "string",
+          "min_length": 1
+        },
+        "code": {
+          "type": "any",
+          "description": "The denial or failure code (text), or null."
+        },
+        "condition_resolved": {
+          "type": "bool",
+          "optional": true,
+          "description": "Resolution in the original condition. When absent, use true."
+        },
+        "interval": {
+          "type": "any",
+          "description": "The original interval [start, end] (on the upstream socket for a live request), or null."
+        },
+        "order_interval": {
+          "type": "list",
+          "of": {"type": "int", "min": 0},
+          "min_length": 2,
+          "max_length": 2,
+          "optional": true,
+          "description": "Arrival and reply release in the source exchange, in monotonic nanoseconds."
+        },
+        "task": {
+          "type": "any",
+          "optional": true,
+          "description": "The tag of the request, {id, sent}: its task and the sequence number of its send (S5 5.7.5)."
+        },
+        "duration": {
+          "type": "any",
+          "optional": true,
+          "description": "A duration a package or latency model gave, {value, by}, recorded with the reply (S4 4.5.7); value null when that source failed to give one."
+        }
+      }
+    },
+    "Task": {
+      "type": "struct",
+      "fields": {
+        "task": {
+          "type": "string",
+          "min_length": 1
+        },
+        "exchanges": {
+          "type": "list",
+          "of": {
+            "type": "Exchange"
+          }
+        },
+        "unattributed": {
+          "type": "list",
+          "of": {
+            "type": "string",
+            "min_length": 1
+          },
+          "optional": true,
+          "default": [],
+          "description": "The executions of the task whose exchanges cannot be attributed to it, since another task or a plain handler ran in them too; a list that names one does not restore (`network_restore_ambiguous`, S7 7.12.5)."
+        }
+      }
+    },
+    "ReplayList": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "string"
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "tasks": {
+          "type": "list",
+          "of": {
+            "type": "Task"
+          }
+        }
+      }
+    }
+  }
+}

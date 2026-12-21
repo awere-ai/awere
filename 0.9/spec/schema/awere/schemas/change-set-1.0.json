@@ -1,0 +1,217 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.change-set",
+  "version": "1.0",
+  "description": "The authored change set with versioned component names for rebind (S10 10.8.1).",
+  "root": {
+    "type": "ChangeSet"
+  },
+  "types": {
+    "Seconds": {
+      "type": "any",
+      "description": "A positive integer number of seconds, or null for unbounded. The schema language has no null: the type is any, and the reader refuses any other value."
+    },
+    "Watchdog": {
+      "type": "struct",
+      "fields": {
+        "launch": {
+          "type": "Seconds",
+          "optional": true
+        },
+        "queue": {
+          "type": "Seconds",
+          "optional": true
+        },
+        "initialize": {
+          "type": "Seconds",
+          "optional": true
+        },
+        "restore": {
+          "type": "Seconds",
+          "optional": true
+        },
+        "advance": {
+          "type": "Seconds",
+          "optional": true
+        },
+        "capture": {
+          "type": "Seconds",
+          "optional": true
+        },
+        "close": {
+          "type": "Seconds",
+          "optional": true
+        },
+        "transfer_progress": {
+          "type": "Seconds",
+          "optional": true
+        }
+      },
+      "description": "Limits per call type, in wall-clock seconds; an absent member is the default of S6 6.3.2."
+    },
+    "Time": {
+      "type": "string",
+      "pattern": "[0-9]+(/[0-9]*[1-9][0-9]*)?",
+      "description": "A time in seconds, written as text 'n' or 'n/d' (d > 0), as the Duration of the run spec (S6A); never a number. Absent means the earliest acceptable time (inject) or no new time (replace_pending); the framework never writes null."
+    },
+    "Component": {
+      "type": "any",
+      "description": "A package directory (text; relative to the change set file's directory when read from a file), a package digest 'sha256:...' of a pool package (text), or the recorded object {package_digest, manifest?}; the reader refuses any other value. A named component is a NamedComponent object, with an explicit version."
+    },
+    "Change": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "rebind": {
+          "fields": {
+            "instance": {
+              "type": "string",
+              "min_length": 1
+            },
+            "component": {
+              "type": "Component"
+            }
+          }
+        },
+        "set_config": {
+          "fields": {
+            "instance": {
+              "type": "string",
+              "min_length": 1
+            },
+            "config": {
+              "type": "any",
+              "optional": true,
+              "description": "The whole configuration. Exactly one of config and set is given; the schema language cannot say so, and the reader refuses both or neither."
+            },
+            "set": {
+              "type": "map",
+              "of": {
+                "type": "any"
+              },
+              "optional": true,
+              "description": "Members merged into the instance's configuration in the lock the change set applies to: objects member by member, every other value replaces. A run records the merged whole configuration in config."
+            }
+          }
+        },
+        "inject": {
+          "fields": {
+            "instance": {
+              "type": "string",
+              "min_length": 1
+            },
+            "port": {
+              "type": "string",
+              "min_length": 1
+            },
+            "value": {
+              "type": "any"
+            },
+            "at": {
+              "type": "Time",
+              "optional": true
+            }
+          }
+        },
+        "replace_pending": {
+          "fields": {
+            "input": {
+              "type": "string",
+              "min_length": 1
+            },
+            "at": {
+              "type": "Time",
+              "optional": true
+            },
+            "value": {
+              "type": "any",
+              "optional": true
+            }
+          }
+        },
+        "settings": {
+          "fields": {
+            "failure_preset": {
+              "type": "string",
+              "optional": true,
+              "description": "Absent keeps the setting; null is refused (leave the member out)."
+            },
+            "recording": {
+              "type": "string",
+              "optional": true,
+              "description": "Absent keeps the setting; null is refused (leave the member out)."
+            },
+            "durability": {
+              "type": "string",
+              "optional": true,
+              "description": "Absent keeps the setting; null is refused (leave the member out)."
+            },
+            "hold_timeout": {
+              "type": "number",
+              "min": 0,
+              "optional": true,
+              "description": "Absent keeps the setting; null is refused (leave the member out)."
+            },
+            "watchdog": {
+              "type": "map",
+              "of": {
+                "type": "Watchdog"
+              },
+              "optional": true,
+              "description": "Instance name to limits."
+            },
+            "retry": {
+              "type": "map",
+              "of": {
+                "type": "string"
+              },
+              "optional": true,
+              "description": "Instance name to retry."
+            }
+          }
+        }
+      }
+    },
+    "ChangeSet": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.change-set"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "changes": {
+          "type": "ChangeList"
+        }
+      },
+      "description": "The change set document of -c/--changes FILE."
+    },
+    "ChangeList": {
+      "type": "list",
+      "of": {
+        "type": "Change"
+      },
+      "description": "The typed changes in order. A run records this list in the change_set of its origin and attempt records (S7 7.3.5), which version it."
+    },
+    "NamedComponent": {
+      "type": "struct",
+      "fields": {
+        "component": {
+          "type": "string",
+          "pattern": "[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)*\\.[a-z][a-z0-9-]*"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?"
+        }
+      }
+    }
+  }
+}

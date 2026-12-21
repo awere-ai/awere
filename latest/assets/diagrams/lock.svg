@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 217" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="lock-title" aria-describedby="lock-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S6 §§6.2–6.6 and S6B §B.1. S7 §7.3.1. -->
+  <title id="lock-title">Planning fixes the inputs of a run</title>
+  <desc id="lock-desc">An authored run spec and the project’s installed inputs feed planning. Planning checks the declarations and resolves names to digests. A successful plan produces the immutable lock used for execution.</desc>
+  <g>
+    <rect x="14" y="14" width="166" height="60" fill="var(--diagram-blue)" opacity="0.055"/>
+    <path d="M26 14 h-12 v60 h12 M168 14 h12 v60 h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <text x="28" y="42" font-size="17" font-weight="600">Run spec</text>
+    <text x="28" y="62" font-size="14">Names and settings</text>
+  </g>
+  <g>
+    <rect x="261" y="14" width="185" height="60" fill="var(--diagram-blue)" opacity="0.055"/>
+    <path d="M273 14 h-12 v60 h12 M434 14 h12 v60 h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <text x="275" y="42" font-size="17" font-weight="600">Project pools</text>
+    <text x="275" y="62" font-size="14">Installed inputs</text>
+  </g>
+  <g>
+    <path d="M97 74 V103 H180" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M180 103 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M356 74 V103 H281" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M281 103 m6 -4 -6 4 6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="231" y="110" text-anchor="middle" font-size="17" font-weight="600">Plan</text>
+    <text x="231" y="131" text-anchor="middle" font-size="14">resolve + check</text>
+  </g>
+  <path d="M230 138 V157 H125 V174" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <path d="M125 174 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <g>
+    <path d="M30 175 h-12 v36 h12 M230 175 h12 v36 h-12" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="37" y="199" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)" font-size="15" fill="var(--diagram-blue)">Lock</text>
+    <text x="91" y="199" font-size="15">Pinned digests</text>
+    <path d="M244 193 H309" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M309 193 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <text x="327" y="201" font-size="17" font-weight="600">Run</text>
+  </g>
+</svg>

@@ -1,0 +1,242 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.schedule-spec",
+  "version": "1.0",
+  "description": "The scheduling spec of S7B 7B.8, awere.schedule-spec version 1: the fold's input beside the journal, a function of the attempt's lock (S7B 7B.8.2). The member table of S7B 7B.8 is normative; this document describes the forms the schema language can state.",
+  "root": {
+    "type": "ScheduleSpec"
+  },
+  "types": {
+    "Connection": {
+      "type": "list",
+      "of": {
+        "type": "string",
+        "min_length": 1
+      },
+      "min_length": 4,
+      "max_length": 4,
+      "description": "[sender, output port, receiver, input port]; in a group's connections the new dynamic instance is $instance."
+    },
+    "Order": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "seeded_shuffle": {
+          "fields": {
+            "seed": {
+              "type": "int",
+              "min": 0
+            }
+          }
+        },
+        "priority": {
+          "fields": {
+            "senders": {
+              "type": "list",
+              "of": {
+                "type": "string"
+              }
+            },
+            "seed": {
+              "type": "int",
+              "min": 0
+            }
+          }
+        }
+      }
+    },
+    "NullableOrder": {
+      "type": "any",
+      "description": "An Order, or null."
+    },
+    "NullableInteger": {
+      "type": "any",
+      "description": "A nonnegative integer, or null."
+    },
+    "Declaration": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string",
+          "min_length": 1,
+          "description": "The instance name; $instance in a dynamic group."
+        },
+        "lookahead": {
+          "type": "int",
+          "min": 0,
+          "description": "L_j in ticks."
+        },
+        "duration": {
+          "type": "enum",
+          "values": [
+            "declared",
+            "measured"
+          ]
+        },
+        "sampled": {
+          "type": "NullableInteger",
+          "description": "The sampling period in ticks (above 0), or null for continuous acceptance."
+        },
+        "run_ending": {
+          "type": "bool"
+        },
+        "routes": {
+          "type": "bool",
+          "description": "Whether the instance has network routes (S4 4.5.6)."
+        },
+        "concurrency_limit": {
+          "type": "int",
+          "min": 1,
+          "optional": true,
+          "description": "Written only when set, and only for a measured instance."
+        },
+        "ports": {
+          "type": "map",
+          "of": {
+            "type": "enum",
+            "values": [
+              "dynamic_instance_reply",
+              "dynamic_instance_request",
+              "reply",
+              "request"
+            ]
+          },
+          "description": "The ports that are not plain message ports, by kind."
+        },
+        "max_messages": {
+          "type": "NullableInteger",
+          "description": "The per-instance message limit, at least 1, or null."
+        },
+        "same_instant_order": {
+          "type": "NullableOrder",
+          "description": "The per-receiver order, or null for the run's."
+        },
+        "recording_routes": {
+          "type": "set",
+          "of": {
+            "type": "string"
+          },
+          "min_length": 1,
+          "optional": true
+        }
+      }
+    },
+    "Group": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string",
+          "min_length": 1
+        },
+        "instance": {
+          "type": "Declaration"
+        },
+        "connections": {
+          "type": "list",
+          "of": {
+            "type": "Connection"
+          }
+        },
+        "max_instances": {
+          "type": "int",
+          "min": 1
+        },
+        "managers": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Injection": {
+      "type": "struct",
+      "fields": {
+        "position": {
+          "type": "list",
+          "of": {
+            "type": "int",
+            "min": 0
+          },
+          "min_length": 2,
+          "max_length": 2
+        },
+        "instance": {
+          "type": "string"
+        },
+        "port": {
+          "type": "string"
+        },
+        "value": {
+          "type": "any"
+        }
+      }
+    },
+    "ScheduleSpec": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.schedule-spec"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "instances": {
+          "type": "list",
+          "of": {
+            "type": "Declaration"
+          }
+        },
+        "connections": {
+          "type": "list",
+          "of": {
+            "type": "Connection"
+          }
+        },
+        "dynamic_instances": {
+          "type": "list",
+          "of": {
+            "type": "Group"
+          }
+        },
+        "same_instant_order": {
+          "type": "Order"
+        },
+        "end_time": {
+          "type": "NullableInteger",
+          "description": "The logical end in ticks, or null."
+        },
+        "checkpoints": {
+          "type": "list",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        },
+        "injections": {
+          "type": "list",
+          "of": {
+            "type": "Injection"
+          }
+        },
+        "max_messages": {
+          "type": "NullableInteger",
+          "description": "The run's message limit, at least 1, or null."
+        },
+        "max_microsteps_per_instant": {
+          "type": "NullableInteger"
+        },
+        "start_time": {
+          "type": "int",
+          "min": 0
+        }
+      }
+    }
+  }
+}

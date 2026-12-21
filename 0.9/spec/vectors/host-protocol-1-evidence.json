@@ -1,0 +1,252 @@
+{
+  "description": "The evidence window and sequence of host protocol 1 (S5 5.7.3), seen by the framework.",
+  "layout": "input is {window, events}. window is the negotiated number of unacknowledged evidence messages. An event is [\"evidence\", execution, sequence] (an evidence message arrives) or [\"ack\"] (the framework queues a receipt, which opens one place). expected is {events: [...]} with {unacknowledged: n} per event, or {error: code} for a refused message (evidence_sequence, evidence_window_exceeded); after a refusal the connection ends and the cases stop. A message that arrives when `window` messages are unacknowledged is refused. The framework counts a message as acknowledged when it queues the receipt, so its count never exceeds the host's.",
+  "cases": [
+    {
+      "name": "window_of_one",
+      "input": {
+        "events": [
+          [
+            "evidence",
+            "e1",
+            1
+          ],
+          [
+            "evidence",
+            "e1",
+            2
+          ],
+          [
+            "ack"
+          ],
+          [
+            "evidence",
+            "e1",
+            2
+          ]
+        ],
+        "window": 1
+      },
+      "expected": {
+        "events": [
+          {
+            "unacknowledged": 1
+          },
+          {
+            "error": "evidence_window_exceeded"
+          },
+          {
+            "unacknowledged": 0
+          },
+          {
+            "unacknowledged": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "window_of_three_fills_and_drains",
+      "input": {
+        "events": [
+          [
+            "evidence",
+            "e",
+            1
+          ],
+          [
+            "evidence",
+            "e",
+            2
+          ],
+          [
+            "evidence",
+            "e",
+            3
+          ],
+          [
+            "evidence",
+            "e",
+            4
+          ],
+          [
+            "ack"
+          ],
+          [
+            "evidence",
+            "e",
+            4
+          ],
+          [
+            "ack"
+          ],
+          [
+            "ack"
+          ],
+          [
+            "ack"
+          ]
+        ],
+        "window": 3
+      },
+      "expected": {
+        "events": [
+          {
+            "unacknowledged": 1
+          },
+          {
+            "unacknowledged": 2
+          },
+          {
+            "unacknowledged": 3
+          },
+          {
+            "error": "evidence_window_exceeded"
+          },
+          {
+            "unacknowledged": 2
+          },
+          {
+            "unacknowledged": 3
+          },
+          {
+            "unacknowledged": 2
+          },
+          {
+            "unacknowledged": 1
+          },
+          {
+            "unacknowledged": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "sequence_starts_at_one",
+      "input": {
+        "events": [
+          [
+            "evidence",
+            "e",
+            2
+          ]
+        ],
+        "window": 2
+      },
+      "expected": {
+        "events": [
+          {
+            "error": "evidence_sequence"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sequence_has_no_gaps",
+      "input": {
+        "events": [
+          [
+            "evidence",
+            "e",
+            1
+          ],
+          [
+            "evidence",
+            "e",
+            3
+          ]
+        ],
+        "window": 2
+      },
+      "expected": {
+        "events": [
+          {
+            "unacknowledged": 1
+          },
+          {
+            "error": "evidence_sequence"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sequence_does_not_repeat",
+      "input": {
+        "events": [
+          [
+            "evidence",
+            "e",
+            1
+          ],
+          [
+            "evidence",
+            "e",
+            1
+          ]
+        ],
+        "window": 2
+      },
+      "expected": {
+        "events": [
+          {
+            "unacknowledged": 1
+          },
+          {
+            "error": "evidence_sequence"
+          }
+        ]
+      }
+    },
+    {
+      "name": "each_execution_counts_from_one",
+      "input": {
+        "events": [
+          [
+            "evidence",
+            "e1",
+            1
+          ],
+          [
+            "evidence",
+            "e1",
+            2
+          ],
+          [
+            "evidence",
+            "e2",
+            1
+          ],
+          [
+            "evidence",
+            "e2",
+            2
+          ],
+          [
+            "evidence",
+            "e1",
+            3
+          ]
+        ],
+        "window": 8
+      },
+      "expected": {
+        "events": [
+          {
+            "unacknowledged": 1
+          },
+          {
+            "unacknowledged": 2
+          },
+          {
+            "unacknowledged": 3
+          },
+          {
+            "unacknowledged": 4
+          },
+          {
+            "unacknowledged": 5
+          }
+        ]
+      }
+    }
+  ]
+}

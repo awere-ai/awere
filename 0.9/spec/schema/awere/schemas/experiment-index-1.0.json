@@ -1,0 +1,78 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.experiment-index",
+  "version": "1.0",
+  "description": "Experiment component and data names (S7 7.4.1). The reader checks sorting and uniqueness. Component rows use Unicode code-point string order by (name, version).",
+  "root": {
+    "type": "Index"
+  },
+  "types": {
+    "Index": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.experiment-index"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "components": {
+          "type": "list",
+          "of": {
+            "type": "ComponentName"
+          }
+        },
+        "data": {
+          "type": "list",
+          "of": {
+            "type": "Data"
+          }
+        }
+      }
+    },
+    "ComponentName": {
+      "type": "struct",
+      "fields": {
+        "name": {
+          "type": "string",
+          "pattern": "[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)*\\.[a-z][a-z0-9-]*"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?"
+        },
+        "digest": {
+          "type": "Digest"
+        }
+      }
+    },
+    "Data": {
+      "type": "struct",
+      "fields": {
+        "digest": {
+          "type": "Digest"
+        },
+        "names": {
+          "type": "list",
+          "of": {
+            "type": "DataName"
+          }
+        }
+      }
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "DataName": {
+      "type": "string",
+      "pattern": "[a-z][a-z0-9-]*"
+    }
+  }
+}

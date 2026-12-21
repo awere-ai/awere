@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 257" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" fill="currentColor"
+     class="awere-drawing" aria-labelledby="network-path-title" aria-describedby="network-path-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S9 §§9.6.1–9.6.2, 9.7–9.8; S7 §§7.12.1–7.12.3. -->
+  <title id="network-path-title">A request follows the bound route</title>
+  <desc id="network-path-desc">The component’s declared network name is bound to a route. The mediator checks the destination and grants. A real target calls the provider and a matching recording supplies a stored reply.</desc>
+  <g>
+    <path d="M27 15 h-12 v64 h12 M168 15 h12 v64 h-12" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text x="27" y="44" font-size="17" font-weight="600">Component</text>
+    <text x="27" y="66" font-size="15">Declared name</text>
+  </g>
+  <path d="M182 47 H245" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <path d="M245 47 m-6 -4 6 4 -6 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <g>
+    <rect x="251" y="15" width="192" height="64" fill="var(--diagram-blue)" opacity="0.055"/>
+    <path d="M263 15 h-12 v64 h12 M431 15 h12 v64 h-12" fill="none" stroke="var(--diagram-blue)" stroke-width="2"/>
+    <text x="265" y="44" font-size="17" font-weight="600">Mediator</text>
+    <text x="265" y="66" font-size="15">Checks the request</text>
+  </g>
+  <path d="M346 79 V107 H232 V128" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <path d="M232 128 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  <g>
+    <text x="230" y="154" text-anchor="middle" font-size="17" font-weight="600">Bound route</text>
+    <path d="M231 163 V179 M105 179 H352" fill="none" stroke="var(--diagram-blue)" stroke-width="1.6"/>
+    <path d="M105 179 V204" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M105 204 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M352 179 V204" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+    <path d="M352 204 m-4 -6 4 6 4 -6" fill="none" stroke="var(--diagram-blue)" stroke-width="1.8"/>
+  </g>
+  <g>
+    <text x="105" y="230" text-anchor="middle" font-size="17" font-weight="600">Live provider</text>
+    <text x="105" y="251" text-anchor="middle" font-size="14">HTTP(S) exchange</text>
+    <text x="352" y="230" text-anchor="middle" font-size="17" font-weight="600">Recording</text>
+    <text x="352" y="251" text-anchor="middle" font-size="14">Matching stored reply</text>
+  </g>
+</svg>

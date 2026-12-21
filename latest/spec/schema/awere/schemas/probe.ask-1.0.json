@@ -1,0 +1,20 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.probe.ask",
+  "version": "1.0",
+  "description": "The probe's request.",
+  "root": {
+    "type": "Ask"
+  },
+  "types": {
+    "Ask": {
+      "type": "struct",
+      "fields": {
+        "query": {
+          "type": "any"
+        }
+      }
+    }
+  }
+}

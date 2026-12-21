@@ -1,0 +1,182 @@
+{
+  "description": "Test vectors for the awere-seal/1 cryptographic construction in awere.sealed-export (envelope encryption of run exports and checkpoint files, spec/S7A-export-formats.md section 7A.5). tests/unit/test_sealed_export_vectors.py recomputes every vector with the reference implementation. All byte strings are lowercase hexadecimal; text is UTF-8.",
+  "format": "awere.sealed-export",
+  "version": 1,
+  "layout": {
+    "constants": "chunk_bytes is the plaintext size of every chunk but the last; tag_bytes and nonce_bytes are those of every suite. Domain separators are ASCII; 0x00 is one zero byte; + is concatenation.",
+    "hkdf": "HKDF-SHA256 of RFC 5869. An empty salt is 32 zero bytes. The RFC 5869 test case 1 is repeated as a check of the primitive.",
+    "key_id": "HKDF-SHA256(ikm = master_key, salt = empty, info = 'awere-seal/1 key-id', 16 bytes). Recorded as the option's key_id.",
+    "key_wrapping_key": "HKDF-SHA256(ikm = master_key, salt = salt, info = 'awere-seal/1 key-wrap ' + suite, 32 bytes).",
+    "wrapped_key": "AEAD-Encrypt(key_wrapping_key, nonce = 12 zero bytes, plaintext = data_key, associated data = 'awere-seal/1 data-key'): ciphertext followed by the 16-byte tag. The key-wrapping key is used once, because the salt is random per export.",
+    "option": "The encryption option of the protection document and the envelope: kind, suite, key_id, salt, wrapped_key.",
+    "object_name_key": "HKDF-SHA256(ikm = data_key, salt = salt, info = 'awere-seal/1 object-name', 32 bytes).",
+    "objects": "stored_name = 'objects/hmac-sha256/' + hex(HMAC-SHA256(object_name_key, the ASCII digest text 'sha256:<hex>' of path 'objects/sha256-<hex>')).",
+    "members": "member_key = HKDF-SHA256(ikm = data_key, salt = salt, info = 'awere-seal/1 member' + 0x00 + path, 32 bytes). associated_data = 'awere-seal/1 chunk' + 0x00 + salt + path. The plaintext is cut into chunks of chunk_bytes, the last possibly shorter; an empty plaintext is one empty chunk. Chunk i is AEAD-Encrypt(member_key, nonce = i as 11 big-endian bytes + (0x01 for the last chunk, else 0x00), chunk, associated_data), and the stored member is the concatenation. 'plaintext' and 'sealed' give short members whole. For long members the plaintext is the pattern byte(i) = i mod 251 for i < plaintext_pattern_length; 'chunks' gives each nonce and tag and 'sealed_sha256' the digest of the stored member."
+  },
+  "constants": {
+    "chunk_bytes": 65536,
+    "tag_bytes": 16,
+    "nonce_bytes": 12
+  },
+  "hkdf": [
+    {
+      "ikm": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "salt": "000102030405060708090a0b0c",
+      "info": "f0f1f2f3f4f5f6f7f8f9",
+      "length": 42,
+      "okm": "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
+    }
+  ],
+  "suites": [
+    {
+      "suite": "aes-256-gcm+hkdf-sha256",
+      "master_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "data_key": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+      "key_id": "1e09ce4ca92ce7827fdf7127160ed208",
+      "key_wrapping_key": "10d1f0278614ae855fea98f0081ced4ba49648c6f701a9ac10bdc90d89772527",
+      "wrapped_key": "b81edf21c40c4d9cc28bd348a2c0184b33880a84403080dfbd83e0219ba1e903d59b94baa246db55cb589eb10b62c914",
+      "option": {
+        "key_id": "1e09ce4ca92ce7827fdf7127160ed208",
+        "kind": "aead",
+        "salt": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+        "suite": "aes-256-gcm+hkdf-sha256",
+        "wrapped_key": "b81edf21c40c4d9cc28bd348a2c0184b33880a84403080dfbd83e0219ba1e903d59b94baa246db55cb589eb10b62c914"
+      },
+      "object_name_key": "f767f1a44b2cadb9abc59be77b782ad433f6bed48ddccf198e8609ff703a00fd",
+      "objects": [
+        {
+          "path": "objects/sha256-64e9c584ebdede8b5d06ee15fef88b38159c39e2b2f9b22a576aebfcc54af8ee",
+          "stored_name": "objects/hmac-sha256/67ffe94d01af91514f9cac632d45d231dca7b2272ce8fc49bdbc50ea1e3f2227"
+        }
+      ],
+      "members": [
+        {
+          "path": "run-export.json",
+          "member_key": "9e11f7ac00ed67e082683e4b1dbf69db9fe0bb239b72c2376e3a06b6d074867e",
+          "associated_data": "61776572652d7365616c2f31206368756e6b00404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f72756e2d6578706f72742e6a736f6e",
+          "plaintext": "7b22666f726d6174223a2261776572652e72756e2d6578706f7274222c2276657273696f6e223a317d",
+          "sealed": "5acfa4a87fad9d0a2a74ceb20b5d0e40ea5092509b9e8d4126646dfcce21c3437d33b177f2725a52764d360732742da326c276fcf1b3257391"
+        },
+        {
+          "path": "objects/sha256-64e9c584ebdede8b5d06ee15fef88b38159c39e2b2f9b22a576aebfcc54af8ee",
+          "member_key": "e19ce5b02c3c71e198234871d4d7a2e27e5d7a1f6160549268a6b8796a535279",
+          "associated_data": "61776572652d7365616c2f31206368756e6b00404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6f626a656374732f7368613235362d36346539633538346562646564653862356430366565313566656638386233383135396333396532623266396232326135373661656266636335346166386565",
+          "plaintext": "",
+          "sealed": "61a378353a5a51a229e004f033e6597e"
+        },
+        {
+          "path": "runs/000001/journals/000001.jsonl",
+          "member_key": "3a50571f4c479aae33bd8a88708a49eec9e6197b2cde839046528d02686611b8",
+          "associated_data": "61776572652d7365616c2f31206368756e6b00404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f72756e732f3030303030312f6a6f75726e616c732f3030303030312e6a736f6e6c",
+          "plaintext_pattern_length": 65536,
+          "sealed_size": 65552,
+          "chunks": [
+            {
+              "nonce": "000000000000000000000001",
+              "tag": "d38b1e491ae3320aa31718f297e350e9"
+            }
+          ],
+          "sealed_sha256": "sha256:58e9f8aab675d83f71d116be2a147befa618439524d0cc9c23925ad075bfd8ff"
+        },
+        {
+          "path": "runs/000001/journals/000001.jsonl",
+          "member_key": "3a50571f4c479aae33bd8a88708a49eec9e6197b2cde839046528d02686611b8",
+          "associated_data": "61776572652d7365616c2f31206368756e6b00404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f72756e732f3030303030312f6a6f75726e616c732f3030303030312e6a736f6e6c",
+          "plaintext_pattern_length": 131077,
+          "sealed_size": 131125,
+          "chunks": [
+            {
+              "nonce": "000000000000000000000000",
+              "tag": "5b16f3ca2a18b7132d84785bd149d172"
+            },
+            {
+              "nonce": "000000000000000000000100",
+              "tag": "99d482c2192c2ccbbbb868d348137d98"
+            },
+            {
+              "nonce": "000000000000000000000201",
+              "tag": "b0e7e806b83cff44201767e07afbb474"
+            }
+          ],
+          "sealed_sha256": "sha256:4b50e2ad3b77c21177c01750aea4ca1d585f35486798e9f8535a1f32e85224a2"
+        }
+      ]
+    },
+    {
+      "suite": "chacha20-poly1305+hkdf-sha256",
+      "master_key": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "salt": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+      "data_key": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf",
+      "key_id": "10521b9d46ab4e6d426698c3f3d29617",
+      "key_wrapping_key": "5c88b39974d460781e4ca22ffaace9424ce05c977eb232fa54878c1cd407873a",
+      "wrapped_key": "48e0c3e4c10d4ca0dcf37183b6b378e5a3b2aec8c20e15f20660abba7b14e8a4c4619f3b57d51856b8b32f64cc48a885",
+      "option": {
+        "key_id": "10521b9d46ab4e6d426698c3f3d29617",
+        "kind": "aead",
+        "salt": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+        "suite": "chacha20-poly1305+hkdf-sha256",
+        "wrapped_key": "48e0c3e4c10d4ca0dcf37183b6b378e5a3b2aec8c20e15f20660abba7b14e8a4c4619f3b57d51856b8b32f64cc48a885"
+      },
+      "object_name_key": "76d431d19100904f29122f5998aa866e2973c2443bf436c96bc921e94681f1ea",
+      "objects": [
+        {
+          "path": "objects/sha256-64e9c584ebdede8b5d06ee15fef88b38159c39e2b2f9b22a576aebfcc54af8ee",
+          "stored_name": "objects/hmac-sha256/0fcfcdb53483c9b3b5fac2be3e8e7149696d7ba704f2cedb77261798b00a86dd"
+        }
+      ],
+      "members": [
+        {
+          "path": "run-export.json",
+          "member_key": "0cd796d8d63618e3423b0c1f4b4cb234365516a749e7d54cc9b994a4f5c112ed",
+          "associated_data": "61776572652d7365616c2f31206368756e6b00606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f72756e2d6578706f72742e6a736f6e",
+          "plaintext": "7b22666f726d6174223a2261776572652e72756e2d6578706f7274222c2276657273696f6e223a317d",
+          "sealed": "9f8526f03abb3dcbeeaed0e0ba2851d9b1f086e010b7c2a7750b38a9f419728be7e8d67142fb386e7508e31b973f5fd3037743c44ea5654fdb"
+        },
+        {
+          "path": "objects/sha256-64e9c584ebdede8b5d06ee15fef88b38159c39e2b2f9b22a576aebfcc54af8ee",
+          "member_key": "47c54d4db575baa63e799d54188d8647e52ecd2381ff8b8d534af34d3e9f9e15",
+          "associated_data": "61776572652d7365616c2f31206368756e6b00606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f6f626a656374732f7368613235362d36346539633538346562646564653862356430366565313566656638386233383135396333396532623266396232326135373661656266636335346166386565",
+          "plaintext": "",
+          "sealed": "ed10c58b05228beb5de9208e2effa04e"
+        },
+        {
+          "path": "runs/000001/journals/000001.jsonl",
+          "member_key": "1a1cf7ffb08e1ef3117f3cfada10a24b91c711b49bbdf696da2b30cf52c694c3",
+          "associated_data": "61776572652d7365616c2f31206368756e6b00606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f72756e732f3030303030312f6a6f75726e616c732f3030303030312e6a736f6e6c",
+          "plaintext_pattern_length": 65536,
+          "sealed_size": 65552,
+          "chunks": [
+            {
+              "nonce": "000000000000000000000001",
+              "tag": "6f35d80ec82fa01099297e7baca70048"
+            }
+          ],
+          "sealed_sha256": "sha256:9ce8784606972cffaaaa2fdc578388e9b914c385696134a23fcef5767493b37d"
+        },
+        {
+          "path": "runs/000001/journals/000001.jsonl",
+          "member_key": "1a1cf7ffb08e1ef3117f3cfada10a24b91c711b49bbdf696da2b30cf52c694c3",
+          "associated_data": "61776572652d7365616c2f31206368756e6b00606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f72756e732f3030303030312f6a6f75726e616c732f3030303030312e6a736f6e6c",
+          "plaintext_pattern_length": 131077,
+          "sealed_size": 131125,
+          "chunks": [
+            {
+              "nonce": "000000000000000000000000",
+              "tag": "b3ddaa6544374bd418565a744cc5616f"
+            },
+            {
+              "nonce": "000000000000000000000100",
+              "tag": "a0928a10043b68eaa58128f2f6285d9d"
+            },
+            {
+              "nonce": "000000000000000000000201",
+              "tag": "4b0ada87664f17bc3c17cfb46ea7c0b0"
+            }
+          ],
+          "sealed_sha256": "sha256:f65179b7340a01a91572197975b08969caf6e2aeda615cdcd50707a6d311229a"
+        }
+      ]
+    }
+  ]
+}

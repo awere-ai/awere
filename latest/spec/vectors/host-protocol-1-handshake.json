@@ -1,0 +1,3415 @@
+{
+  "description": "Version, feature and limit negotiation of host protocol 1 (S5 5.6), and the refusals.",
+  "layout": "input is {profile, hello}. hello is a HelloBody. profile is the framework's side: instance (the instance it expects), versions (major in decimal -> [minor_min, minor_max]), features (offered), required_features (the lock's), frame_limit, chunk_size, evidence_window, max_digests, max_requests, max_timers, heartbeat? and staging? (offered when real_component and shared_object_store are in use), token? (the expected bootstrap token; its check is a hook) and manifest_declarations? (the Declarations of the lock's manifest; the comparison is a hook, equality of the filled-in values). expected is {welcome: WelcomeBody with defaults filled in; a field without a default stays absent} or {refused: code, failure_class?}: codes version_unsupported, protocol_versions_invalid (malformed hello versions), bootstrap_token_invalid, instance_invalid, declarations_invalid (with failure_class_invalid launch_failure, which is not retried) and protocol_feature_unsupported. The order of the checks is: version, token, instance, declarations, features. Limits are the minimum of both sides but at least 1 MiB (frame), 64 KiB (chunk), 1 (window); the chunk size never exceeds the frame limit less the 41 bytes in front of a chunk (kind byte, digest, offset).",
+  "cases": [
+    {
+      "name": "same_version",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "future_minor_highest_common_minor",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 2,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              3
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "future_minor_framework_newer_than_host",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 1,
+              "minor_min": 1
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              5
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "highest_common_major",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "major_in_common_is_used_when_the_newest_is_not",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "no_common_major",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "11": {
+              "minor_max": 12,
+              "minor_min": 12
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "refused": "version_unsupported"
+      }
+    },
+    {
+      "name": "future_minor_minor_ranges_do_not_meet",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 1,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              2,
+              3
+            ]
+          }
+        }
+      },
+      "expected": {
+        "refused": "version_unsupported"
+      }
+    },
+    {
+      "name": "version_key_not_decimal",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "11.0": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "refused": "protocol_versions_invalid"
+      }
+    },
+    {
+      "name": "version_key_with_leading_zero",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "011": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "refused": "protocol_versions_invalid"
+      }
+    },
+    {
+      "name": "version_range_inverted",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 2
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "refused": "protocol_versions_invalid"
+      }
+    },
+    {
+      "name": "features_are_the_intersection",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "shared_object_store",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "host_without_features",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "required_feature_present",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "required_features": [
+            "wake_on"
+          ]
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "required_feature_missing_on_the_host",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "required_features": [
+            "wake_on"
+          ]
+        }
+      },
+      "expected": {
+        "refused": "features_unsupported"
+      }
+    },
+    {
+      "name": "required_feature_missing_on_the_framework",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "shared_object_store"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "required_features": [
+            "shared_object_store"
+          ]
+        }
+      },
+      "expected": {
+        "refused": "features_unsupported"
+      }
+    },
+    {
+      "name": "limits_are_the_minimum",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 131072,
+          "evidence_window": 4,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 4194304,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 131072,
+            "evidence_window": 4,
+            "frame_limit": 4194304,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "host_limits_below_the_floors_are_raised",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1024,
+            "evidence_window": 0,
+            "frame_limit": 4096
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 65536,
+            "evidence_window": 1,
+            "frame_limit": 1048576,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "framework_limits_below_the_floors_are_raised",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1,
+          "evidence_window": 0,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 1,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 65536,
+            "evidence_window": 1,
+            "frame_limit": 1048576,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "chunk_never_exceeds_the_frame",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 4194304,
+            "evidence_window": 8,
+            "frame_limit": 1048576
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 4194304,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 1048576,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048535,
+            "evidence_window": 8,
+            "frame_limit": 1048576,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "bounds_come_from_the_framework",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 7,
+          "max_requests": 8,
+          "max_timers": 9,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 7,
+            "max_requests": 8,
+            "max_timers": 9
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "heartbeat_with_real_component",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "real_component"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "heartbeat": {
+            "interval_ms": 1000,
+            "tolerance_ms": 500
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "real_component"
+          ],
+          "heartbeat": {
+            "interval_ms": 1000,
+            "tolerance_ms": 500
+          },
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "heartbeat_is_absent_without_real_component",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "heartbeat": {
+            "interval_ms": 1000,
+            "tolerance_ms": 500
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "staging_with_shared_object_store",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "shared_object_store"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "shared_object_store",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "staging": "/stage"
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "shared_object_store"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "staging": "/stage",
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "staging_is_absent_without_the_feature",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "staging": "/stage"
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "token_accepted",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          },
+          "token": "t-1"
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "token": "t-1"
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "token_wrong",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          },
+          "token": "t-2"
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "token": "t-1"
+        }
+      },
+      "expected": {
+        "refused": "token_invalid"
+      }
+    },
+    {
+      "name": "token_missing",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "token": "t-1"
+        }
+      },
+      "expected": {
+        "refused": "token_invalid"
+      }
+    },
+    {
+      "name": "instance_mismatch",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "other",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "refused": "instance_invalid"
+      }
+    },
+    {
+      "name": "declarations_equal_the_manifest",
+      "input": {
+        "hello": {
+          "declarations": {
+            "deterministic": true,
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "manifest_declarations": {
+            "category": "causal",
+            "driving": "advance",
+            "duration_source": "model",
+            "lookahead": 0,
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "role": "data",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "role": "data",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "deterministic": true,
+            "retry": "single_step",
+            "snapshot": true
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "declarations_without_deterministic_equal_a_manifest_without_it",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "none",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "manifest_declarations": {
+            "category": "causal",
+            "driving": "advance",
+            "duration_source": "model",
+            "lookahead": 0,
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "role": "data",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "role": "data",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "deterministic": false,
+            "retry": "none",
+            "snapshot": true
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "declarations_without_deterministic_differ_from_a_deterministic_manifest",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "manifest_declarations": {
+            "category": "causal",
+            "driving": "advance",
+            "duration_source": "model",
+            "lookahead": 0,
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "role": "data",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "role": "data",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "deterministic": true,
+            "retry": "single_step",
+            "snapshot": true
+          }
+        }
+      },
+      "expected": {
+        "refused": "declarations_invalid",
+        "failure_class": "launch_failure"
+      }
+    },
+    {
+      "name": "declarations_differ_from_the_manifest",
+      "input": {
+        "hello": {
+          "declarations": {
+            "deterministic": true,
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "manifest_declarations": {
+            "category": "causal",
+            "driving": "advance",
+            "duration_source": "model",
+            "lookahead": 0,
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "role": "data",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "role": "data",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "deterministic": true,
+            "retry": "single_step",
+            "snapshot": false
+          }
+        }
+      },
+      "expected": {
+        "refused": "declarations_invalid",
+        "failure_class": "launch_failure"
+      }
+    },
+    {
+      "name": "version_is_checked_before_the_token",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "11": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          },
+          "token": "t-2"
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "token": "t-1"
+        }
+      },
+      "expected": {
+        "refused": "version_unsupported"
+      }
+    },
+    {
+      "name": "declarations_are_checked_before_the_features",
+      "input": {
+        "hello": {
+          "declarations": {
+            "deterministic": true,
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_max": 0,
+              "minor_min": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          },
+          "required_features": [
+            "shared_object_store"
+          ],
+          "manifest_declarations": {
+            "category": "causal",
+            "driving": "advance",
+            "duration_source": "model",
+            "lookahead": 0,
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "role": "data",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "role": "data",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "deterministic": true,
+            "retry": "single_step",
+            "snapshot": false
+          }
+        }
+      },
+      "expected": {
+        "refused": "declarations_invalid",
+        "failure_class": "launch_failure"
+      }
+    },
+    {
+      "name": "directed_delivery_in_the_intersection",
+      "input": {
+        "hello": {
+          "declarations": {
+            "ports": [
+              {
+                "direction": "in",
+                "name": "obs",
+                "schema": {
+                  "id": "obs",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "act",
+                "schema": {
+                  "id": "act",
+                  "version": "1.0"
+                }
+              },
+              {
+                "direction": "out",
+                "name": "ask",
+                "role": "request",
+                "schema": {
+                  "id": "ask",
+                  "version": "1.0"
+                }
+              }
+            ],
+            "retry": "single_step",
+            "snapshot": true
+          },
+          "features": [
+            "directed_delivery",
+            "measured",
+            "wake_on"
+          ],
+          "implementation": {
+            "name": "example-host",
+            "version": "0.5.0"
+          },
+          "instance": "pilot",
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216
+          },
+          "versions": {
+            "1": {
+              "minor_min": 0,
+              "minor_max": 0
+            }
+          }
+        },
+        "profile": {
+          "chunk_size": 1048576,
+          "evidence_window": 8,
+          "features": [
+            "directed_delivery",
+            "measured",
+            "real_component",
+            "wake_on"
+          ],
+          "frame_limit": 16777216,
+          "instance": "pilot",
+          "max_digests": 1024,
+          "max_requests": 1024,
+          "max_timers": 4096,
+          "versions": {
+            "1": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "expected": {
+        "welcome": {
+          "features": [
+            "directed_delivery",
+            "measured",
+            "wake_on"
+          ],
+          "limits": {
+            "chunk_size": 1048576,
+            "evidence_window": 8,
+            "frame_limit": 16777216,
+            "max_digests": 1024,
+            "max_requests": 1024,
+            "max_timers": 4096
+          },
+          "version": {
+            "major": 1,
+            "minor": 0
+          }
+        }
+      }
+    }
+  ]
+}

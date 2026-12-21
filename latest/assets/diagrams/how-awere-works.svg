@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 230" role="img"
+     font-family="var(--brand-font-text, 'IBM Plex Sans', sans-serif)" font-size="13" fill="currentColor"
+     class="awere-drawing" aria-labelledby="how-awere-works-title" aria-describedby="how-awere-works-desc"
+     style="color-scheme: light dark; color: var(--md-default-fg-color, light-dark(#12151C, #F6F4EF)); --diagram-blue: var(--md-typeset-a-color, light-dark(#0B6DA6, #5BC2E7));">
+  <!-- S2 §§2.1–2.5, S4 §4.5, S7 §§7.4.4, 7.5.1 and 7.9. -->
+  <title id="how-awere-works-title">How AWERE works</title>
+  <desc id="how-awere-works-desc">Two components, a world and an agent, exchange messages through AWERE. Each runs in its own process. AWERE schedules deliveries on the logical clock and records events and evidence. A run export can be checked independently.</desc>
+  <path d="M9 1H1V45H9M119 1H127V45H119M241 1H233V45H241M351 1H359V45H351" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <rect x="26" y="17" width="12" height="12"/>
+  <text x="48" y="30" font-size="15" font-weight="600">World</text>
+  <rect x="258" y="17" width="12" height="12" transform="rotate(15 264 23)" fill="var(--awere-agent, #1E9FE3)"/>
+  <text x="280" y="30" font-size="15" font-weight="600">Agent</text>
+  <g fill="none" stroke="var(--diagram-blue)" stroke-width="1.5">
+    <path d="M54 51V83M72 84V52M288 84V52M306 51V83"/>
+    <path d="M50 78l4 5 4-5M68 57l4-5 4 5M284 57l4-5 4 5M302 78l4 5 4-5"/>
+  </g>
+  <text x="180" y="72" text-anchor="middle">Typed messages</text>
+  <rect y="84" width="360" height="72" fill="var(--awere-panel, light-dark(#12151C, #14273A))"/>
+  <g fill="#F6F4EF">
+    <path d="M16.5 99h3M34.5 99h3M52.5 99h3M70.5 99h3M88.5 99h3M106.5 99h3M124.5 99h3M142.5 99h3M160.5 99h3M178.5 99h3M196.5 99h3M214.5 99h3M232.5 99h3M250.5 99h3M268.5 99h3M286.5 99h3M304.5 99h3M322.5 99h3M340.5 99h3" stroke="#F6F4EF" stroke-width="3" opacity=".4"/>
+    <circle cx="28" cy="131" r="12" fill="none" stroke="#5BC2E7" stroke-width="1.5"/>
+    <path d="M28 123V131L34 135" fill="none" stroke="#5BC2E7" stroke-width="1.5"/>
+    <text x="52" y="128" font-size="15" font-weight="600">AWERE scheduler</text>
+    <text x="52" y="145">Batches on the logical clock</text>
+  </g>
+  <path d="M4 158V183H264" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5" opacity=".65"/>
+  <path d="M66 179l5 4-5 4M196 179l5 4-5 4" fill="none" stroke="var(--diagram-blue)" stroke-width="1.5"/>
+  <path d="M0 179h8v8H0ZM132 179h8v8H132Z"/>
+  <path d="M262 182l5 5 9-11" fill="none" stroke="var(--diagram-blue)" stroke-width="2.5"/>
+  <text y="209" font-size="15" font-weight="600">Run record</text>
+  <text y="226">Journal + evidence</text>
+  <text x="132" y="209" font-size="15" font-weight="600">Export</text>
+  <text x="132" y="226" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)">.awere-run</text>
+  <text x="262" y="209" font-size="15" font-weight="600">Verify</text>
+  <text x="262" y="226" font-family="var(--brand-font-code, 'IBM Plex Mono', monospace)">awere-verify</text>
+  <rect class="awere-message" x="-4.5" y="-4.5" width="9" height="9" transform="translate(180 99)" fill="var(--awere-agent, #1E9FE3)"/>
+</svg>

@@ -1,0 +1,1302 @@
+{
+  "description": "S4-V8: protocol violations found by the return checks of 4.5.5: an output stamp other than t_end, t_end beyond the bound, an output below lb, a backdated timer, an output at the bound time t_end before the batch and a request id that is still open (and results that pass, among them a request id reused after its answer, S3 3.4 item 1). A violating result is not committed; here the run then ends as a failure and the end record counts the violation.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+  },
+  "cases": [
+    {
+      "name": "stamp-not-t-end",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [],
+          "end_time": 20,
+          "instances": {
+            "A": {}
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "s",
+                "at": 0
+              }
+            ],
+            "raw": [
+              {
+                "t_end": 0,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "value": 1,
+                    "stamp": 5
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "s"
+            ],
+            []
+          ]
+        ],
+        "outputs": [],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "failure",
+            null,
+            "A",
+            "stamp_not_t_end"
+          ]
+        ],
+        "violations": {
+          "A": 1
+        }
+      }
+    },
+    {
+      "name": "t-end-beyond-bound",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [],
+          "end_time": 20,
+          "instances": {
+            "A": {}
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "s",
+                "at": 0
+              }
+            ],
+            "raw": [
+              {
+                "t_end": 25
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "s"
+            ],
+            []
+          ]
+        ],
+        "outputs": [],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "failure",
+            null,
+            "A",
+            "t_end_beyond_bound"
+          ]
+        ],
+        "violations": {
+          "A": 1
+        }
+      }
+    },
+    {
+      "name": "output-below-lower-bound",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "S",
+              "out",
+              "V",
+              "in"
+            ]
+          ],
+          "end_time": 20,
+          "instances": {
+            "S": {},
+            "V": {
+              "lookahead": 5
+            }
+          }
+        },
+        "behaviours": {
+          "S": {
+            "initial": [
+              {
+                "id": "s",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "s"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "V": {
+            "raw": [
+              {
+                "t_end": 2,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "value": "too early"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "S",
+            [
+              0,
+              0
+            ],
+            [
+              "s"
+            ],
+            []
+          ],
+          [
+            "V",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "S",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "x",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "S",
+            [
+              0,
+              1
+            ],
+            "out",
+            "x"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "failure",
+            null,
+            "V",
+            "output_below_lower_bound"
+          ]
+        ],
+        "violations": {
+          "V": 1
+        }
+      }
+    },
+    {
+      "name": "output-at-lower-bound",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "S",
+              "out",
+              "V",
+              "in"
+            ]
+          ],
+          "end_time": 20,
+          "instances": {
+            "S": {},
+            "V": {
+              "lookahead": 5
+            }
+          }
+        },
+        "behaviours": {
+          "S": {
+            "initial": [
+              {
+                "id": "s",
+                "at": 0
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "s"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "V": {
+            "raw": [
+              {
+                "t_end": 5,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "value": "in time"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "S",
+            [
+              0,
+              0
+            ],
+            [
+              "s"
+            ],
+            []
+          ],
+          [
+            "V",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "S",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "x",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "S",
+            [
+              0,
+              1
+            ],
+            "out",
+            "x"
+          ],
+          [
+            "V",
+            [
+              5,
+              1
+            ],
+            "out",
+            "in time"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              5,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "backdated-timer",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [],
+          "end_time": 20,
+          "instances": {
+            "A": {}
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "s",
+                "at": 0
+              }
+            ],
+            "raw": [
+              {
+                "t_end": 3,
+                "set": [
+                  {
+                    "id": "late",
+                    "at": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "s"
+            ],
+            []
+          ]
+        ],
+        "outputs": [],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "failure",
+            null,
+            "A",
+            "timer_before_t_end"
+          ]
+        ],
+        "violations": {
+          "A": 1
+        }
+      }
+    },
+    {
+      "name": "output-at-bound-time",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [],
+          "end_time": 20,
+          "instances": {
+            "A": {}
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "s",
+                "at": 0
+              }
+            ],
+            "raw": [
+              {
+                "t_end": 20,
+                "outputs": [
+                  {
+                    "port": "out",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "s"
+            ],
+            []
+          ]
+        ],
+        "outputs": [],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "failure",
+            null,
+            "A",
+            "output_at_bound_time"
+          ]
+        ],
+        "violations": {
+          "A": 1
+        }
+      }
+    },
+    {
+      "name": "t-end-before-batch",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [],
+          "end_time": 20,
+          "instances": {
+            "A": {}
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "s",
+                "at": 4
+              }
+            ],
+            "raw": [
+              {
+                "t_end": 3
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              4,
+              0
+            ],
+            [
+              "s"
+            ],
+            []
+          ]
+        ],
+        "outputs": [],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "failure",
+            null,
+            "A",
+            "t_end_before_batch"
+          ]
+        ],
+        "violations": {
+          "A": 1
+        }
+      }
+    },
+    {
+      "name": "request-id-open-refused",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "A",
+              "ask",
+              "S",
+              "req"
+            ],
+            [
+              "S",
+              "answer",
+              "A",
+              "reply"
+            ]
+          ],
+          "end_time": 30,
+          "instances": {
+            "A": {
+              "ports": {
+                "ask": "request"
+              }
+            },
+            "S": {
+              "ports": {
+                "answer": "reply"
+              }
+            }
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "first",
+                "at": 0
+              },
+              {
+                "id": "second",
+                "at": 2
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "first"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "ask",
+                      "value": "q1",
+                      "request_id": "q1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "second"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "ask",
+                      "value": "q1 again",
+                      "request_id": "q1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "rules": [
+              {
+                "on": {
+                  "port": "req"
+                },
+                "do": {
+                  "step": {
+                    "after": 5,
+                    "emit": [
+                      {
+                        "port": "answer",
+                        "value": "r",
+                        "reply_to": "$input"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "first"
+            ],
+            []
+          ],
+          [
+            "S",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "A",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "q1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A",
+            [
+              2,
+              0
+            ],
+            [
+              "second"
+            ],
+            []
+          ]
+        ],
+        "outputs": [
+          [
+            "A",
+            [
+              0,
+              1
+            ],
+            "ask",
+            "q1"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "failure",
+            null,
+            "A",
+            "request_id_reused"
+          ]
+        ],
+        "violations": {
+          "A": 1
+        }
+      }
+    },
+    {
+      "name": "request-id-reused-after-answer",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "connections": [
+            [
+              "A",
+              "ask",
+              "S",
+              "req"
+            ],
+            [
+              "S",
+              "answer",
+              "A",
+              "reply"
+            ]
+          ],
+          "end_time": 30,
+          "instances": {
+            "A": {
+              "ports": {
+                "ask": "request"
+              }
+            },
+            "S": {
+              "ports": {
+                "answer": "reply"
+              }
+            }
+          }
+        },
+        "behaviours": {
+          "A": {
+            "initial": [
+              {
+                "id": "first",
+                "at": 0
+              },
+              {
+                "id": "second",
+                "at": 10
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "first"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "ask",
+                      "value": "q1",
+                      "request_id": "q1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "second"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "ask",
+                      "value": "q1 again",
+                      "request_id": "q1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "rules": [
+              {
+                "on": {
+                  "port": "req"
+                },
+                "do": {
+                  "step": {
+                    "after": 5,
+                    "emit": [
+                      {
+                        "port": "answer",
+                        "value": "r",
+                        "reply_to": "$input"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "A",
+            [
+              0,
+              0
+            ],
+            [
+              "first"
+            ],
+            []
+          ],
+          [
+            "S",
+            [
+              0,
+              1
+            ],
+            [],
+            [
+              [
+                "A",
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                "q1",
+                null
+              ]
+            ]
+          ],
+          [
+            "A",
+            [
+              5,
+              1
+            ],
+            [],
+            [
+              [
+                "S",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "r",
+                "q1"
+              ]
+            ]
+          ],
+          [
+            "A",
+            [
+              10,
+              0
+            ],
+            [
+              "second"
+            ],
+            []
+          ],
+          [
+            "S",
+            [
+              10,
+              1
+            ],
+            [],
+            [
+              [
+                "A",
+                [
+                  10,
+                  1
+                ],
+                [
+                  10,
+                  1
+                ],
+                "q1 again",
+                null
+              ]
+            ]
+          ],
+          [
+            "A",
+            [
+              15,
+              1
+            ],
+            [],
+            [
+              [
+                "S",
+                [
+                  15,
+                  1
+                ],
+                [
+                  15,
+                  1
+                ],
+                "r",
+                "q1"
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "A",
+            [
+              0,
+              1
+            ],
+            "ask",
+            "q1"
+          ],
+          [
+            "S",
+            [
+              5,
+              1
+            ],
+            "answer",
+            "r"
+          ],
+          [
+            "A",
+            [
+              10,
+              1
+            ],
+            "ask",
+            "q1 again"
+          ],
+          [
+            "S",
+            [
+              15,
+              1
+            ],
+            "answer",
+            "r"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              15,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "output-receiver-unknown",
+      "note": "A receiver with no connection from the port (check 8).",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "P": {},
+            "Q": {},
+            "A": {},
+            "B": {}
+          },
+          "connections": [
+            [
+              "P",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "P",
+              "out",
+              "B",
+              "in"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "x"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "y"
+            ],
+            [
+              "Q",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "Q",
+              "out",
+              "B",
+              "in"
+            ]
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "P": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "two",
+                      "value": "x",
+                      "receiver": "B"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "Q": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "B": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "P",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ]
+        ],
+        "outputs": [],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "failure",
+            null,
+            "P",
+            "output_receiver_unknown"
+          ]
+        ],
+        "violations": {
+          "P": 1
+        }
+      }
+    },
+    {
+      "name": "output-receiver-not-allowed",
+      "note": "A receiver on a request port (check 8).",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "P": {
+              "ports": {
+                "ask": "request"
+              }
+            },
+            "A": {
+              "ports": {
+                "back": "reply"
+              }
+            }
+          },
+          "connections": [
+            [
+              "P",
+              "ask",
+              "A",
+              "in"
+            ],
+            [
+              "A",
+              "back",
+              "P",
+              "in"
+            ]
+          ],
+          "end_time": 30
+        },
+        "behaviours": {
+          "P": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "ask",
+                      "value": "x",
+                      "request_id": "q",
+                      "receiver": "A"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "batches": [
+          [
+            "P",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ]
+        ],
+        "outputs": [],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "failure",
+            null,
+            "P",
+            "output_receiver_not_allowed"
+          ]
+        ],
+        "violations": {
+          "P": 1
+        }
+      }
+    }
+  ]
+}

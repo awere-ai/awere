@@ -1,0 +1,416 @@
+{
+  "format": "awere.schema",
+  "format_version": 1,
+  "id": "awere.framework-state",
+  "version": "1.0",
+  "description": "The framework state of S7B 7B.5, version 1. Scheduling and ordering rules remain in S4 and S7B.",
+  "root": {
+    "type": "FrameworkState"
+  },
+  "types": {
+    "Digest": {
+      "type": "string",
+      "pattern": "sha256:[0-9a-f]{64}"
+    },
+    "Position": {
+      "type": "list",
+      "of": {
+        "type": "int"
+      },
+      "min_length": 2,
+      "max_length": 2
+    },
+    "NullablePosition": {
+      "type": "any",
+      "description": "A Position [integer ticks, integer microstep], or null."
+    },
+    "NullableText": {
+      "type": "any",
+      "description": "Text, or null. The schema language has no nullable constructor."
+    },
+    "NullableInteger": {
+      "type": "any",
+      "description": "An integer, or null."
+    },
+    "Pointers": {
+      "type": "set",
+      "of": {
+        "type": "string",
+        "pattern": "(/([^~]|~[01])*)*"
+      },
+      "min_length": 1
+    },
+    "WakeOn": {
+      "type": "union",
+      "by": "kind",
+      "variants": {
+        "timers": {
+          "fields": {}
+        },
+        "replies": {
+          "fields": {
+            "ids": {
+              "type": "set",
+              "of": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "NullableWakeOn": {
+      "type": "any",
+      "description": "A WakeOn, or null."
+    },
+    "PendingEnd": {
+      "type": "struct",
+      "fields": {
+        "condition": {
+          "type": "string"
+        },
+        "position": {
+          "type": "NullablePosition"
+        },
+        "component": {
+          "type": "NullableText"
+        },
+        "outcome": {
+          "type": "NullableText"
+        },
+        "reason": {
+          "type": "NullableText"
+        }
+      }
+    },
+    "Timer": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "at": {
+          "type": "int"
+        },
+        "position": {
+          "type": "Position"
+        },
+        "floor": {
+          "type": "int"
+        }
+      }
+    },
+    "Input": {
+      "type": "struct",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "receiver": {
+          "type": "string"
+        },
+        "port": {
+          "type": "string"
+        },
+        "sender": {
+          "type": "string"
+        },
+        "emission": {
+          "type": "list",
+          "of": {
+            "type": "int"
+          },
+          "min_length": 2,
+          "max_length": 2
+        },
+        "origin": {
+          "type": "Position"
+        },
+        "stamp": {
+          "type": "int"
+        },
+        "effective": {
+          "type": "Position"
+        },
+        "value": {
+          "type": "any",
+          "optional": true
+        },
+        "value_digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "object_pointers": {
+          "type": "Pointers",
+          "optional": true
+        },
+        "reply_to": {
+          "type": "NullableText"
+        },
+        "request_id": {
+          "type": "NullableText"
+        }
+      }
+    },
+    "FeedOutput": {
+      "type": "struct",
+      "fields": {
+        "sender": {
+          "type": "string"
+        },
+        "port": {
+          "type": "string"
+        },
+        "position": {
+          "type": "Position"
+        },
+        "emission": {
+          "type": "int",
+          "min": 0
+        },
+        "value": {
+          "type": "any",
+          "optional": true
+        },
+        "value_digest": {
+          "type": "Digest",
+          "optional": true
+        },
+        "object_pointers": {
+          "type": "Pointers",
+          "optional": true
+        },
+        "request_id": {
+          "type": "NullableText"
+        },
+        "receiver": {
+          "type": "string",
+          "optional": true
+        }
+      }
+    },
+    "Component": {
+      "type": "struct",
+      "fields": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "ended",
+            "initializing",
+            "live",
+            "removed"
+          ]
+        },
+        "tau": {
+          "type": "Position"
+        },
+        "timers": {
+          "type": "list",
+          "of": {
+            "type": "Timer"
+          }
+        },
+        "pending": {
+          "type": "list",
+          "of": {
+            "type": "Input"
+          }
+        },
+        "held": {
+          "type": "list",
+          "of": {
+            "type": "Input"
+          }
+        },
+        "parked": {
+          "type": "list",
+          "of": {
+            "type": "Input"
+          },
+          "min_length": 1,
+          "optional": true
+        },
+        "wake_on": {
+          "type": "NullableWakeOn"
+        },
+        "delivered_requests": {
+          "type": "map",
+          "of": {
+            "type": "list",
+            "of": {
+              "type": "string"
+            },
+            "min_length": 2,
+            "max_length": 2
+          }
+        },
+        "outstanding": {
+          "type": "map",
+          "of": {
+            "type": "Position"
+          }
+        },
+        "group": {
+          "type": "NullableText"
+        },
+        "added_at": {
+          "type": "NullablePosition"
+        },
+        "removal_at": {
+          "type": "NullablePosition"
+        },
+        "violations": {
+          "type": "int",
+          "min": 0
+        },
+        "eager_from": {
+          "type": "any",
+          "description": "Null, or [Position, nonnegative integer eager call count]."
+        }
+      }
+    },
+    "Flight": {
+      "type": "struct",
+      "fields": {
+        "execution": {
+          "type": "string"
+        },
+        "batch": {
+          "type": "NullablePosition"
+        },
+        "floor": {
+          "type": "NullableInteger"
+        },
+        "bound": {
+          "type": "NullablePosition"
+        },
+        "start": {
+          "type": "int"
+        },
+        "previous_next": {
+          "type": "NullablePosition"
+        },
+        "timers": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "inputs": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "UnsettledOutput": {
+      "type": "list",
+      "of": {
+        "type": "any"
+      },
+      "min_length": 3,
+      "max_length": 3,
+      "description": "[Position, sender text, nonnegative emission index], ascending by that tuple."
+    },
+    "FrameworkState": {
+      "type": "struct",
+      "fields": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "awere.framework-state"
+          ]
+        },
+        "version": {
+          "type": "int",
+          "min": 1,
+          "max": 1
+        },
+        "components": {
+          "type": "map",
+          "of": {
+            "type": "Component"
+          }
+        },
+        "checkpoints": {
+          "type": "list",
+          "of": {
+            "type": "int"
+          }
+        },
+        "injections": {
+          "type": "list",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        },
+        "changes": {
+          "type": "int",
+          "min": 0
+        },
+        "pending_ends": {
+          "type": "list",
+          "of": {
+            "type": "PendingEnd"
+          }
+        },
+        "limit_counts": {
+          "type": "map",
+          "of": {
+            "type": "int",
+            "min": -1
+          }
+        },
+        "unsettled": {
+          "type": "list",
+          "of": {
+            "type": "UnsettledOutput"
+          }
+        },
+        "feed": {
+          "type": "list",
+          "of": {
+            "type": "FeedOutput"
+          }
+        },
+        "last_event": {
+          "type": "NullablePosition"
+        },
+        "latest_end": {
+          "type": "NullablePosition"
+        },
+        "flights": {
+          "type": "map",
+          "of": {
+            "type": "Flight"
+          },
+          "optional": true
+        },
+        "dynamic_instances": {
+          "type": "list",
+          "of": {
+            "type": "string"
+          }
+        },
+        "dynamic_instance_counts": {
+          "type": "map",
+          "of": {
+            "type": "int",
+            "min": 0
+          }
+        },
+        "recording_positions": {
+          "type": "map",
+          "of": {
+            "type": "any"
+          },
+          "optional": true,
+          "description": "Consumed prefix length, or a list containing that length followed by the served indices beyond it. Cache positions are integers."
+        }
+      },
+      "description": "Version 1 state (S7B 7B.5). Pending and held are sorted by (effective position, id). Removed instances with no parked outputs are absent; mint counters retain their ids implicitly. Optional flights are diagnostic only."
+    }
+  }
+}

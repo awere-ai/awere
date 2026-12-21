@@ -1,0 +1,3618 @@
+{
+  "description": "S4-V12: directed delivery (S3 3.3 item 5). Delivery over the receiver's connections only, the order of fan-out, ended and removed receivers, and dynamic instances predicted by a sender that runs ahead of the requester: every order of calls and commits and every legal bound gives one trajectory. An output line has a fifth element, its receiver, when it names one.",
+  "layout": {
+    "case": "{name, input, expected}. input.op selects the operation. Times are integer ticks of the run's timebase; the scenarios use R = 10 (one tick is 0.1 s). Positions are [t, m]; null is infinity or 'no bound'.",
+    "run": "input {op, lock, behaviours, dynamic_instances?, durations?, schedule?, bounds?}. lock: {components: {name: {lookahead, duration, sampled, run_ending, ports, max_messages}}, connections: [[sender, port, receiver, port]], dynamic_instances?, order, end_time?, checkpoints?, injections?, max_messages?, max_microsteps_per_instant?}. behaviours: per component {initial: [{id, at}], rules: [...]} or {raw: [results]} (see [Rule-table vector inputs](README.md#rule-table-vector-inputs)). durations: recorded measured durations per call. expected: the position-ordered trajectory: batches [component, position, timer ids, inputs [from, origin, effective, value, reply_to]], outputs [from, position, port, value], ends, drops [receiver, effective, reason], dynamic_instances, cuts [time, {component: {timers, pending, held}}], end [[condition, position, component, outcome]] and violations. Without a schedule the trajectory is the same for every order of calls and completions (and, with bounds, for every legal bound); with a schedule (call, accept, drive_except, init) it is the result of that order, and also pins final_tau, ran_past and after_end."
+  },
+  "cases": [
+    {
+      "name": "static-receiver",
+      "note": "A directed output reaches one receiver of the port; the other has no batch.",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "P": {},
+            "Q": {},
+            "A": {},
+            "B": {}
+          },
+          "connections": [
+            [
+              "P",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "P",
+              "out",
+              "B",
+              "in"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "x"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "y"
+            ],
+            [
+              "Q",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "Q",
+              "out",
+              "B",
+              "in"
+            ]
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "P": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "x",
+                      "receiver": "A"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "Q": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "B": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "P",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              1,
+              1
+            ],
+            [],
+            [
+              [
+                "P",
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                "x",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "P",
+            [
+              1,
+              1
+            ],
+            "out",
+            "x",
+            "A"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              1,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "two-connections",
+      "note": "Two connections from the port to the receiver make two inputs, as fan-out does.",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "P": {},
+            "Q": {},
+            "A": {},
+            "B": {}
+          },
+          "connections": [
+            [
+              "P",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "P",
+              "out",
+              "B",
+              "in"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "x"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "y"
+            ],
+            [
+              "Q",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "Q",
+              "out",
+              "B",
+              "in"
+            ]
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "P": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "two",
+                      "value": "x",
+                      "receiver": "A"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "Q": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "B": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "P",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              1,
+              1
+            ],
+            [],
+            [
+              [
+                "P",
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                "x",
+                null
+              ],
+              [
+                "P",
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                "x",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "P",
+            [
+              1,
+              1
+            ],
+            "two",
+            "x",
+            "A"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              1,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "emission-order",
+      "note": "Directed outputs of one call to one receiver keep emission order (4.7.2 item 4).",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "P": {},
+            "Q": {},
+            "A": {},
+            "B": {}
+          },
+          "connections": [
+            [
+              "P",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "P",
+              "out",
+              "B",
+              "in"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "x"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "y"
+            ],
+            [
+              "Q",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "Q",
+              "out",
+              "B",
+              "in"
+            ]
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "P": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": 1,
+                      "receiver": "A"
+                    },
+                    {
+                      "port": "out",
+                      "value": 2,
+                      "receiver": "A"
+                    },
+                    {
+                      "port": "out",
+                      "value": 3,
+                      "receiver": "A"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "Q": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "B": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "P",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              1,
+              1
+            ],
+            [],
+            [
+              [
+                "P",
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                1,
+                null
+              ],
+              [
+                "P",
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                2,
+                null
+              ],
+              [
+                "P",
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                3,
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "P",
+            [
+              1,
+              1
+            ],
+            "out",
+            1,
+            "A"
+          ],
+          [
+            "P",
+            [
+              1,
+              1
+            ],
+            "out",
+            2,
+            "A"
+          ],
+          [
+            "P",
+            [
+              1,
+              1
+            ],
+            "out",
+            3,
+            "A"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              1,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "same-order-as-fan-out",
+      "note": "Two senders at one position: the batch has the order of the same outputs under fan-out, with the same shuffle key (4.7.2).",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "P": {},
+            "Q": {},
+            "A": {},
+            "B": {}
+          },
+          "connections": [
+            [
+              "P",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "P",
+              "out",
+              "B",
+              "in"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "x"
+            ],
+            [
+              "P",
+              "two",
+              "A",
+              "y"
+            ],
+            [
+              "Q",
+              "out",
+              "A",
+              "in"
+            ],
+            [
+              "Q",
+              "out",
+              "B",
+              "in"
+            ]
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "P": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "p",
+                      "receiver": "A"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "Q": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "out",
+                      "value": "q",
+                      "receiver": "A"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "A": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "B": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "P",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "Q",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "A",
+            [
+              1,
+              1
+            ],
+            [],
+            [
+              [
+                "Q",
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                "q",
+                null
+              ],
+              [
+                "P",
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                "p",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "P",
+            [
+              1,
+              1
+            ],
+            "out",
+            "p",
+            "A"
+          ],
+          [
+            "Q",
+            [
+              1,
+              1
+            ],
+            "out",
+            "q",
+            "A"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              1,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "instance-receiver-and-sender",
+      "note": "A dynamic instance receives an output directed to it; another one does not. Its answer, directed to R, does not reach W, which is connected too.",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "W": {
+              "ports": {
+                "pop": "dynamic_instance_request",
+                "pop-reply": "dynamic_instance_reply"
+              }
+            },
+            "S": {},
+            "R": {}
+          },
+          "connections": [
+            [
+              "W",
+              "obs",
+              "R",
+              "in"
+            ]
+          ],
+          "dynamic_instances": [
+            {
+              "id": "t",
+              "instance": {},
+              "connections": [
+                [
+                  "W",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "W",
+                  "act"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "R",
+                  "in"
+                ],
+                [
+                  "S",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ]
+              ],
+              "max_instances": 9,
+              "managers": [
+                "W"
+              ]
+            }
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              },
+              {
+                "id": "at2",
+                "at": 2
+              },
+              {
+                "id": "at5",
+                "at": 5
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at5"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "two",
+                      "receiver": "t-2"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "R": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "dynamic_instances": {
+          "t": {
+            "rules": [
+              {
+                "on": {
+                  "port": "obs"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "act",
+                      "value": "back",
+                      "receiver": "R"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              1,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-1",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              2,
+              0
+            ],
+            [
+              "at2"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              2,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-2",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              5,
+              0
+            ],
+            [
+              "at5"
+            ],
+            []
+          ],
+          [
+            "t-2",
+            [
+              5,
+              1
+            ],
+            [],
+            [
+              [
+                "W",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "two",
+                null
+              ]
+            ]
+          ],
+          [
+            "R",
+            [
+              5,
+              2
+            ],
+            [],
+            [
+              [
+                "t-2",
+                [
+                  5,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ],
+                "back",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ],
+          [
+            "W",
+            [
+              2,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ],
+          [
+            "W",
+            [
+              5,
+              1
+            ],
+            "obs",
+            "two",
+            "t-2"
+          ],
+          [
+            "t-2",
+            [
+              5,
+              2
+            ],
+            "act",
+            "back",
+            "R"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "add",
+            "t-1",
+            "added"
+          ],
+          [
+            "W",
+            [
+              2,
+              1
+            ],
+            "add",
+            "t-2",
+            "added"
+          ]
+        ],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              5,
+              2
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "ended-receiver",
+      "note": "An output directed to a dynamic instance that ended is dropped as receiver_ended.",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "W": {
+              "ports": {
+                "pop": "dynamic_instance_request",
+                "pop-reply": "dynamic_instance_reply"
+              }
+            },
+            "S": {},
+            "R": {}
+          },
+          "connections": [
+            [
+              "W",
+              "obs",
+              "R",
+              "in"
+            ]
+          ],
+          "dynamic_instances": [
+            {
+              "id": "t",
+              "instance": {},
+              "connections": [
+                [
+                  "W",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "W",
+                  "act"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "R",
+                  "in"
+                ],
+                [
+                  "S",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ]
+              ],
+              "max_instances": 9,
+              "managers": [
+                "W"
+              ]
+            }
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              },
+              {
+                "id": "at6",
+                "at": 6
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at6"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "late",
+                      "receiver": "t-1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "R": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "dynamic_instances": {
+          "t": {
+            "initial": [
+              {
+                "id": "stop",
+                "at": 3
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "stop"
+                },
+                "do": {
+                  "end": {
+                    "outcome": "done",
+                    "reason": ""
+                  }
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              1,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-1",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "t-1",
+            [
+              4,
+              0
+            ],
+            [
+              "stop"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              6,
+              0
+            ],
+            [
+              "at6"
+            ],
+            []
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ],
+          [
+            "W",
+            [
+              6,
+              1
+            ],
+            "obs",
+            "late",
+            "t-1"
+          ]
+        ],
+        "ends": [
+          [
+            "t-1",
+            [
+              4,
+              1
+            ],
+            "done"
+          ]
+        ],
+        "drops": [
+          [
+            "t-1",
+            [
+              6,
+              1
+            ],
+            "receiver_ended"
+          ]
+        ],
+        "dynamic_instances": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "add",
+            "t-1",
+            "added"
+          ]
+        ],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              6,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "removed-receiver",
+      "note": "An output directed to a removed dynamic instance is dropped as receiver_removed.",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "W": {
+              "ports": {
+                "pop": "dynamic_instance_request",
+                "pop-reply": "dynamic_instance_reply"
+              }
+            },
+            "S": {},
+            "R": {}
+          },
+          "connections": [
+            [
+              "W",
+              "obs",
+              "R",
+              "in"
+            ]
+          ],
+          "dynamic_instances": [
+            {
+              "id": "t",
+              "instance": {},
+              "connections": [
+                [
+                  "W",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "W",
+                  "act"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "R",
+                  "in"
+                ],
+                [
+                  "S",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ]
+              ],
+              "max_instances": 9,
+              "managers": [
+                "W"
+              ]
+            }
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              },
+              {
+                "id": "at2",
+                "at": 2
+              },
+              {
+                "id": "at6",
+                "at": 6
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at2"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "remove",
+                        "instance": "t-1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at6"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "late",
+                      "receiver": "t-1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "R": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "dynamic_instances": {
+          "t": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              1,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-1",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              2,
+              0
+            ],
+            [
+              "at2"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              2,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  2,
+                  2
+                ],
+                [
+                  2,
+                  2
+                ],
+                {
+                  "kind": "removed",
+                  "instance": "t-1"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              6,
+              0
+            ],
+            [
+              "at6"
+            ],
+            []
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ],
+          [
+            "W",
+            [
+              2,
+              1
+            ],
+            "pop",
+            {
+              "kind": "remove",
+              "instance": "t-1"
+            }
+          ],
+          [
+            "W",
+            [
+              6,
+              1
+            ],
+            "obs",
+            "late",
+            "t-1"
+          ]
+        ],
+        "ends": [],
+        "drops": [
+          [
+            "t-1",
+            [
+              6,
+              1
+            ],
+            "receiver_removed"
+          ]
+        ],
+        "dynamic_instances": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "add",
+            "t-1",
+            "added"
+          ],
+          [
+            "W",
+            [
+              2,
+              1
+            ],
+            "remove",
+            "t-1",
+            "removed"
+          ]
+        ],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              6,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "removal-between-commit-and-effect",
+      "note": "S, with no path from W, directs an output to a dynamic instance at 5; W removes it at 3. Whatever the order of the two commits it is dropped as receiver_removed.",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "W": {
+              "ports": {
+                "pop": "dynamic_instance_request",
+                "pop-reply": "dynamic_instance_reply"
+              }
+            },
+            "S": {},
+            "R": {}
+          },
+          "connections": [
+            [
+              "W",
+              "obs",
+              "R",
+              "in"
+            ]
+          ],
+          "dynamic_instances": [
+            {
+              "id": "t",
+              "instance": {},
+              "connections": [
+                [
+                  "W",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "W",
+                  "act"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "R",
+                  "in"
+                ],
+                [
+                  "S",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ]
+              ],
+              "max_instances": 9,
+              "managers": [
+                "W"
+              ]
+            }
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              },
+              {
+                "id": "at3",
+                "at": 3
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at3"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "remove",
+                        "instance": "t-1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "initial": [
+              {
+                "id": "at5",
+                "at": 5
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at5"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ahead",
+                      "receiver": "t-1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "R": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "dynamic_instances": {
+          "t": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              1,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-1",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              3,
+              0
+            ],
+            [
+              "at3"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              3,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  3,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                {
+                  "kind": "removed",
+                  "instance": "t-1"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "S",
+            [
+              5,
+              0
+            ],
+            [
+              "at5"
+            ],
+            []
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ],
+          [
+            "W",
+            [
+              3,
+              1
+            ],
+            "pop",
+            {
+              "kind": "remove",
+              "instance": "t-1"
+            }
+          ],
+          [
+            "S",
+            [
+              5,
+              1
+            ],
+            "obs",
+            "ahead",
+            "t-1"
+          ]
+        ],
+        "ends": [],
+        "drops": [
+          [
+            "t-1",
+            [
+              5,
+              1
+            ],
+            "receiver_removed"
+          ]
+        ],
+        "dynamic_instances": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "add",
+            "t-1",
+            "added"
+          ],
+          [
+            "W",
+            [
+              3,
+              1
+            ],
+            "remove",
+            "t-1",
+            "removed"
+          ]
+        ],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              5,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "predicted-instance",
+      "note": "S predicts t-1 at 5, after the activation of the dynamic instance: delivered, whether S commits before or after the add (3.8).",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "W": {
+              "ports": {
+                "pop": "dynamic_instance_request",
+                "pop-reply": "dynamic_instance_reply"
+              }
+            },
+            "S": {},
+            "R": {}
+          },
+          "connections": [
+            [
+              "W",
+              "obs",
+              "R",
+              "in"
+            ]
+          ],
+          "dynamic_instances": [
+            {
+              "id": "t",
+              "instance": {},
+              "connections": [
+                [
+                  "W",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "W",
+                  "act"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "R",
+                  "in"
+                ],
+                [
+                  "S",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ]
+              ],
+              "max_instances": 9,
+              "managers": [
+                "W"
+              ]
+            }
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "initial": [
+              {
+                "id": "at5",
+                "at": 5
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at5"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "ahead",
+                      "receiver": "t-1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "R": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "dynamic_instances": {
+          "t": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              1,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-1",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "S",
+            [
+              5,
+              0
+            ],
+            [
+              "at5"
+            ],
+            []
+          ],
+          [
+            "t-1",
+            [
+              5,
+              1
+            ],
+            [],
+            [
+              [
+                "S",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "ahead",
+                null
+              ]
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ],
+          [
+            "S",
+            [
+              5,
+              1
+            ],
+            "obs",
+            "ahead",
+            "t-1"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "add",
+            "t-1",
+            "added"
+          ]
+        ],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              5,
+              1
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "predicted-before-activation",
+      "note": "S names t-1 at 1, before the activation at 5: not delivered, in every order of commits, with no drop in the trajectory.",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "W": {
+              "ports": {
+                "pop": "dynamic_instance_request",
+                "pop-reply": "dynamic_instance_reply"
+              }
+            },
+            "S": {},
+            "R": {}
+          },
+          "connections": [
+            [
+              "W",
+              "obs",
+              "R",
+              "in"
+            ]
+          ],
+          "dynamic_instances": [
+            {
+              "id": "t",
+              "instance": {},
+              "connections": [
+                [
+                  "W",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "W",
+                  "act"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "R",
+                  "in"
+                ],
+                [
+                  "S",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ]
+              ],
+              "max_instances": 9,
+              "managers": [
+                "W"
+              ]
+            }
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "at5",
+                "at": 5
+              },
+              {
+                "id": "at9",
+                "at": 9
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at5"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at9"
+                },
+                "do": {
+                  "emit": []
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "early",
+                      "receiver": "t-1"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "R": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "dynamic_instances": {
+          "t": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "S",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              5,
+              0
+            ],
+            [
+              "at5"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              5,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  5,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-1",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              9,
+              0
+            ],
+            [
+              "at9"
+            ],
+            []
+          ]
+        ],
+        "outputs": [
+          [
+            "S",
+            [
+              1,
+              1
+            ],
+            "obs",
+            "early",
+            "t-1"
+          ],
+          [
+            "W",
+            [
+              5,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [
+          [
+            "W",
+            [
+              5,
+              1
+            ],
+            "add",
+            "t-1",
+            "added"
+          ]
+        ],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              9,
+              0
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "id-that-never-exists",
+      "note": "A dynamic instance of a connected group that is never minted: no delivery, no violation, no drop; the output record keeps its receiver.",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "W": {
+              "ports": {
+                "pop": "dynamic_instance_request",
+                "pop-reply": "dynamic_instance_reply"
+              }
+            },
+            "S": {},
+            "R": {}
+          },
+          "connections": [
+            [
+              "W",
+              "obs",
+              "R",
+              "in"
+            ]
+          ],
+          "dynamic_instances": [
+            {
+              "id": "t",
+              "instance": {},
+              "connections": [
+                [
+                  "W",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "W",
+                  "act"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "R",
+                  "in"
+                ],
+                [
+                  "S",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ]
+              ],
+              "max_instances": 9,
+              "managers": [
+                "W"
+              ]
+            }
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "at1",
+                "at": 1
+              },
+              {
+                "id": "at9",
+                "at": 9
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at1"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at9"
+                },
+                "do": {
+                  "emit": []
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "initial": [
+              {
+                "id": "at5",
+                "at": 5
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at5"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "lost",
+                      "receiver": "t-7"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "R": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "dynamic_instances": {
+          "t": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              1,
+              0
+            ],
+            [
+              "at1"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              1,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-1",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "S",
+            [
+              5,
+              0
+            ],
+            [
+              "at5"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              9,
+              0
+            ],
+            [
+              "at9"
+            ],
+            []
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ],
+          [
+            "S",
+            [
+              5,
+              1
+            ],
+            "obs",
+            "lost",
+            "t-7"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [
+          [
+            "W",
+            [
+              1,
+              1
+            ],
+            "add",
+            "t-1",
+            "added"
+          ]
+        ],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              9,
+              0
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    },
+    {
+      "name": "no-other-instances-output",
+      "note": "A new dynamic instance receives no output directed to another one, while undirected outputs still reach it.",
+      "input": {
+        "kind": "run",
+        "lock": {
+          "instances": {
+            "W": {
+              "ports": {
+                "pop": "dynamic_instance_request",
+                "pop-reply": "dynamic_instance_reply"
+              }
+            },
+            "S": {},
+            "R": {}
+          },
+          "connections": [
+            [
+              "W",
+              "obs",
+              "R",
+              "in"
+            ]
+          ],
+          "dynamic_instances": [
+            {
+              "id": "t",
+              "instance": {},
+              "connections": [
+                [
+                  "W",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "W",
+                  "act"
+                ],
+                [
+                  "$instance",
+                  "act",
+                  "R",
+                  "in"
+                ],
+                [
+                  "S",
+                  "obs",
+                  "$instance",
+                  "obs"
+                ]
+              ],
+              "max_instances": 9,
+              "managers": [
+                "W"
+              ]
+            }
+          ],
+          "same_instant_order": {
+            "seeded_shuffle": 7
+          },
+          "end_time": 30
+        },
+        "behaviours": {
+          "W": {
+            "initial": [
+              {
+                "id": "at3",
+                "at": 3
+              },
+              {
+                "id": "at4",
+                "at": 4
+              },
+              {
+                "id": "at8",
+                "at": 8
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at3"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at4"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "pop",
+                      "value": {
+                        "kind": "add",
+                        "group": "t",
+                        "name": "a"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "timer": "at8"
+                },
+                "do": {
+                  "emit": []
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "S": {
+            "initial": [
+              {
+                "id": "at5",
+                "at": 5
+              }
+            ],
+            "rules": [
+              {
+                "on": {
+                  "timer": "at5"
+                },
+                "do": {
+                  "emit": [
+                    {
+                      "port": "obs",
+                      "value": "two",
+                      "receiver": "t-2"
+                    },
+                    {
+                      "port": "obs",
+                      "value": "all"
+                    }
+                  ]
+                }
+              },
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          },
+          "R": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "dynamic_instances": {
+          "t": {
+            "rules": [
+              {
+                "on": {
+                  "any": true
+                },
+                "do": {}
+              }
+            ]
+          }
+        },
+        "bounds_modes": [
+          "max",
+          "min",
+          "random"
+        ]
+      },
+      "expected": {
+        "batches": [
+          [
+            "W",
+            [
+              3,
+              0
+            ],
+            [
+              "at3"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              3,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  3,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-1",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              4,
+              0
+            ],
+            [
+              "at4"
+            ],
+            []
+          ],
+          [
+            "W",
+            [
+              4,
+              2
+            ],
+            [],
+            [
+              [
+                "awere",
+                [
+                  4,
+                  2
+                ],
+                [
+                  4,
+                  2
+                ],
+                {
+                  "kind": "added",
+                  "instance": "t-2",
+                  "name": "a"
+                },
+                null
+              ]
+            ]
+          ],
+          [
+            "S",
+            [
+              5,
+              0
+            ],
+            [
+              "at5"
+            ],
+            []
+          ],
+          [
+            "t-1",
+            [
+              5,
+              1
+            ],
+            [],
+            [
+              [
+                "S",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "all",
+                null
+              ]
+            ]
+          ],
+          [
+            "t-2",
+            [
+              5,
+              1
+            ],
+            [],
+            [
+              [
+                "S",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "two",
+                null
+              ],
+              [
+                "S",
+                [
+                  5,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ],
+                "all",
+                null
+              ]
+            ]
+          ],
+          [
+            "W",
+            [
+              8,
+              0
+            ],
+            [
+              "at8"
+            ],
+            []
+          ]
+        ],
+        "outputs": [
+          [
+            "W",
+            [
+              3,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ],
+          [
+            "W",
+            [
+              4,
+              1
+            ],
+            "pop",
+            {
+              "kind": "add",
+              "group": "t",
+              "name": "a"
+            }
+          ],
+          [
+            "S",
+            [
+              5,
+              1
+            ],
+            "obs",
+            "two",
+            "t-2"
+          ],
+          [
+            "S",
+            [
+              5,
+              1
+            ],
+            "obs",
+            "all"
+          ]
+        ],
+        "ends": [],
+        "drops": [],
+        "dynamic_instances": [
+          [
+            "W",
+            [
+              3,
+              1
+            ],
+            "add",
+            "t-1",
+            "added"
+          ],
+          [
+            "W",
+            [
+              4,
+              1
+            ],
+            "add",
+            "t-2",
+            "added"
+          ]
+        ],
+        "cuts": [],
+        "end": [
+          [
+            "quiescence",
+            [
+              8,
+              0
+            ],
+            null,
+            null
+          ]
+        ],
+        "violations": {}
+      }
+    }
+  ]
+}
