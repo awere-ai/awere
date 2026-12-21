@@ -624,3 +624,21 @@ def test_image_tar_index_counts_all_entries(tmp_path):
     with pytest.raises(Refused) as refused:
         TarArchive(path, Budget(1 << 20, 2))
     assert refused.value.refusal.code == "image_too_large"
+
+
+def test_the_registry_client_refuses_tls_below_1_2() -> None:
+    import socket
+    import ssl
+
+    from awere.image import registry
+
+    def dial() -> socket.socket:
+        raise AssertionError("the test opens no connection")
+
+    connection = registry._RegistryConnection(
+        "registry.test", "registry.test", True, dial, None
+    )
+    context = connection._tls_context
+    assert context is not None
+    assert context.minimum_version is ssl.TLSVersion.TLSv1_2
+    assert context.verify_mode is ssl.CERT_REQUIRED and context.check_hostname

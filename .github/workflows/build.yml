@@ -28,7 +28,7 @@ jobs:
       - name: Smoke test installed wheels outside the checkout
         run: |
           scratch=$(mktemp -d)
-          uv init --bare --vcs none --python 3.12 "$scratch/smoke"
+          uv init --bare --vcs none --python '>=3.12.3' "$scratch/smoke"
           uv add --directory "$scratch/smoke" "$GITHUB_WORKSPACE"/dist/*.whl
           cd "$scratch/smoke"
           export UV_FIND_LINKS="$GITHUB_WORKSPACE/dist"

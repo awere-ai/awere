@@ -161,6 +161,8 @@ class _RegistryConnection(http.client.HTTPConnection):
         self._tls_host = host
         if https and context is None:
             context = ssl.create_default_context()
+            # Some distributions leave the lowest version to the system's OpenSSL settings.
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
             context.set_alpn_protocols(["http/1.1"])
             context.post_handshake_auth = True
         self._tls_context = context if https else None

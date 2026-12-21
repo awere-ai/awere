@@ -410,14 +410,11 @@ def test_suffix_recording_uses_only_committed_requests_after_the_cut() -> None:
 
 
 def test_deep_json_request_uses_exact_bytes_in_replay_matching() -> None:
-    import pytest
-
-    from awere.base.canonical import parse_json_bytes
     from awere.network.replay import NO_IGNORE, content, difference
 
+    # Whether a value this deep parses depends on the interpreter and, from Python 3.14,
+    # on the stack limit of the process. The matching must hold either way.
     deep = b"[" * 100_000 + b"]" * 100_000
-    with pytest.raises(ValueError):
-        parse_json_bytes(deep)
     authority = ("https", "api.test", 443)
     ignore = (frozenset(), ("/a",))
     assert content(authority, "POST", "/", (), deep, ignore) == content(

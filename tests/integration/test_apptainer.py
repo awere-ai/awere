@@ -220,6 +220,8 @@ def ungranted_devices() -> list[str]:
 def test_a_profile_with_a_gpu_passes_the_suite(
     executable: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    if REAL and not GPUS:
+        pytest.skip("no GPU on this host")
     root = probe_root()
     if not REAL:
         monkeypatch.setenv("CUDA_VISIBLE_DEVICES", STAND_IN_GPUS[0].uuid)
@@ -259,6 +261,8 @@ def test_a_missing_gpu_cover_fails_its_probe(
     target: str,
     probe: str,
 ) -> None:
+    if REAL and not GPUS:
+        pytest.skip("no GPU on this host")
     if not REAL:
         monkeypatch.setenv("CUDA_VISIBLE_DEVICES", STAND_IN_GPUS[0].uuid)
     if target == "/dev/nvidiaN":

@@ -10,15 +10,18 @@ is `0.9.0`.
   Keep the original history in the private archive and create the public tag
   from the public history.
 
-- In the GitHub repository `awere-ai/awere`, create the Actions environment
-  `pypi`. Restrict it to `v*` tags and require a reviewer. This step is mandatory:
-  GitHub creates a missing environment without protection, and a tag would then publish
-  to PyPI with no approval. The GitHub release waits for the same approval.
+- In the GitHub repository `awere-ai/awere`, create the Actions environments
+  `pypi`, `pypi-sdk` and `pypi-verify`, one for each package. Restrict each to `v*`
+  tags and require a reviewer. This step is mandatory: GitHub creates a missing
+  environment without protection, and a tag would then publish to PyPI with no
+  approval. The GitHub release waits for the same approvals.
 - For each of `awere`, `awere-sdk` and `awere-verify`, configure a PyPI
   [Trusted Publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/).
   Use the pending-publisher form before the project exists. Enter owner
-  `awere-ai`, repository `awere`, workflow `release.yml` and environment
-  `pypi` for each project. The workflow obtains short-lived OIDC credentials.
+  `awere-ai`, repository `awere`, workflow `release.yml` and the package's
+  environment: `pypi` for `awere`, `pypi-sdk` for `awere-sdk` and `pypi-verify` for
+  `awere-verify`. PyPI accepts only one pending publisher for a configuration, which
+  is why the environments differ. The workflow obtains short-lived OIDC credentials.
 - In GitHub settings, enable private vulnerability reporting and Discussions.
   Confirm that the link in [SECURITY.md](SECURITY.md) opens the private form.
 - Set the GitHub Pages source to GitHub Actions. In the `github-pages` environment, allow
@@ -169,7 +172,7 @@ kernel versions and complete probe results.
 - [ ] Push the tag when ready to publish. The release workflow checks the tag
   and changelog, builds all three wheels and source distributions, runs strict
   metadata and wheel smoke checks and attests the artifacts. It then waits for
-  approval in the `pypi` environment before it publishes to PyPI, and creates the
+  approval in the three `pypi` environments before it publishes to PyPI, and creates the
   GitHub release from the root changelog after publication succeeds. Candidate
   tags create prereleases.
   After publication the same workflow builds stable documentation from the tagged revision
