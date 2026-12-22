@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/evidence/evidence-and-views/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/evidence/evidence-and-views/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Write evidence and views - AWERE</title>
-      
-    
+  <title>Write evidence and views - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Write evidence and views - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5898,7 +5900,7 @@ has <code>sync=True</code>, so a viewer can draw it independently after joining 
 an update. For a larger display, you can send patches with <code>sync=False</code> between
 complete frames. See the <a href="../../../reference/evidence-records/#view-formats">format and validation rules</a>.</p>
 <p>Keep views light and leave out objects and credentials. The component builds
-frames even when nobody watches or when <code>--views off</code> discards them. Keep run
+frames even when nobody watches or when <code><span class="awere-option">--views</span> off</code> discards them. Keep run
 decisions independent of who is watching. With measured time, record the view
 setting as part of the experiment. Protect exported views like other component
 data. See <a href="../../../reference/evidence-records/#view-retention">retention and gaps</a>.</p>

@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/tutorial/test-and-check/">
+        <link rel="canonical" href="https://awere.dev/latest/tutorial/test-and-check/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>2.2 Test and check it - AWERE</title>
-      
-    
+  <title>2.2 Test and check it - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="2.2 Test and check it - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6046,7 +6048,7 @@ to keep 3 Deterministic: rerun check after component changes
 </code></pre></div>
 <p><code>MinLength(1)</code> wants at least one line and <code>Min(1)</code> a start of 1 or more. Each rule looks
 at one field. <code>awere-sdk pack</code> writes them into a schema file and <code>awere install</code> puts it into
-<code>.awere/schemas/</code>, so <code>awere run --plan</code> can check them without running your code.</p>
+<code>.awere/schemas/</code>, so <code>awere run <span class="awere-option">--plan</span></code> can check them without running your code.</p>
 <p>“The start must be one of the lines” needs two fields at once. That takes
 a method on the user component.</p>
 <div class="awere-file copy highlight"><span class="filename">src/memory_bot/user.py</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">check_config</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">Config</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -6081,7 +6083,7 @@ run invalid-start: <span class="awere-sgr-red">failed</span>
 <p><code>check_config</code> finds a three-line script, so the run stops with
 <code>config_check_failed</code> at <code>/start</code>.</p>
 <p>Put <code>start</code> back to 1 before you go on. A field rule is checked earlier, as in
-step 1.2. <code>awere run --plan</code> refuses invalid fields with <code>config_invalid</code> and
+step 1.2. <code>awere run <span class="awere-option">--plan</span></code> refuses invalid fields with <code>config_invalid</code> and
 starts no program.</p>
 <h2 id="go-further">Go further</h2>
 <ul>

@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/S11-command-line/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/S11-command-line/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>S11 Command line - AWERE</title>
-      
-    
+  <title>S11 Command line - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="S11 Command line - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6145,7 +6147,7 @@ its versioned documents and check the framework version before calling it. See
 <h2 id="112-conventions">11.2 Conventions</h2>
 <ol>
 <li>
-<p><strong>Discovery.</strong> With <code>-e/--experiment DIR</code>, check only DIR. Otherwise walk from the current
+<p><strong>Discovery.</strong> With <code><span class="awere-option">-e</span>/--experiment DIR</code>, check only DIR. Otherwise walk from the current
    directory through its parents and stop at the first marker. Any <code>.awere</code> entry marks its
    directory. Use a real <code>.awere/</code> containing a valid regular version 1 descriptor at
    <code>.awere/experiment.json</code>. See <a href="../S7-persistence/#741-working-store">S7 7.4.1</a> for the store.
@@ -6172,18 +6174,18 @@ its versioned documents and check the framework version before calling it. See
    for the id form. An optional run name matches <code>[a-z0-9][a-z0-9._-]{0,63}</code>.</p>
 </li>
 <li>
-<p><strong>Read paths.</strong> Readers other than <code>read lineage</code> accept <code>--path</code> as an alternative to
-   RUN. Combining it with RUN or <code>-e</code> is a usage error. <code>read trajectory --lineage</code>
+<p><strong>Read paths.</strong> Readers other than <code>read lineage</code> accept <code><span class="awere-option">--path</span></code> as an alternative to
+   RUN. Combining it with RUN or <code><span class="awere-option">-e</span></code> is a usage error. <code>read trajectory <span class="awere-option">--lineage</span></code>
    requires RUN and an experiment. See 11.3.2 for target restrictions.</p>
 </li>
 <li>
 <p><strong>Checkpoints.</strong> Checkpoint selectors are names or digests. <code>derive</code> may omit the
    selector only when its source is a single checkpoint file. <code>read checkpoints</code> with a
-   selector shows that checkpoint and without one lists the checkpoints. With <code>--path</code>,
+   selector shows that checkpoint and without one lists the checkpoints. With <code><span class="awere-option">--path</span></code>,
    omit RUN and use the checkpoint selector in the same way.</p>
 </li>
 <li>
-<p><strong>Paths and names.</strong> <code>SPEC</code> of <code>run</code> and the value of <code>--changes</code> select a path if they
+<p><strong>Paths and names.</strong> <code>SPEC</code> of <code>run</code> and the value of <code><span class="awere-option">--changes</span></code> select a path if they
    contain <code>/</code> or end in <code>.json</code>. Otherwise they select a name in <code>.awere/specs/</code> or
    <code>.awere/changes/</code>, respectively. Decide by spelling before any filesystem lookup.
    An unknown name gives <code>spec_not_found</code>. Resolve document-relative paths against the
@@ -6191,14 +6193,14 @@ its versioned documents and check the framework version before calling it. See
    <a href="../vectors/named-inputs.json">named-input vectors</a>.</p>
 </li>
 <li>
-<p><strong>Options.</strong> Options are never abbreviated. <code>awere --version</code> prints the framework
+<p><strong>Options.</strong> Options are never abbreviated. <code>awere <span class="awere-option">--version</span></code> prints the framework
    version as text and takes no command. <code>list</code> alone selects <code>list runs</code>. Its group-level
-   <code>-e</code> and <code>--json</code> may come before or after the subcommand.</p>
+   <code><span class="awere-option">-e</span></code> and <code><span class="awere-option">--json</span></code> may come before or after the subcommand.</p>
 </li>
 <li>
-<p><strong>Keys and credentials.</strong> <code>--key ENV</code> and <code>--source-key ENV</code> read export keys as 64
+<p><strong>Keys and credentials.</strong> <code><span class="awere-option">--key</span> ENV</code> and <code><span class="awere-option">--source-key</span> ENV</code> read export keys as 64
    hexadecimal digits from the named variables. Run starts bind credential ids explicitly
-   through <code>--credential ID=ENV</code>. Planning checks grants and reads the explicitly bound
+   through <code><span class="awere-option">--credential</span> ID=ENV</code>. Planning checks grants and reads the explicitly bound
    values it needs and can read. A plan reports required values it could not check.
    Missing or empty required values refuse before hosts start, naming the binding for the
    missing id. Values are never printed or recorded. Duplicate overrides are usage errors.
@@ -6209,7 +6211,7 @@ its versioned documents and check the framework version before calling it. See
    <code>component check</code> bindings by need name.</p>
 </li>
 <li>
-<p><strong>Output.</strong> <code>--json</code> writes one document and <code>--jsonl</code> writes one document per line.
+<p><strong>Output.</strong> <code><span class="awere-option">--json</span></code> writes one document and <code><span class="awere-option">--jsonl</span></code> writes one document per line.
    Command output and structured refusals go to standard output. Usage errors, internal
    errors and invocation notices go to standard error. JSON modes use no colour on either
    stream. Text may use ANSI SGR. A nonempty <code>FORCE_COLOR</code> enables colour when redirected
@@ -6223,9 +6225,9 @@ its versioned documents and check the framework version before calling it. See
 </li>
 </ol>
 <h2 id="113-commands-and-options">11.3 Commands and options</h2>
-<p><strong>Planning.</strong> <code>run</code>, <code>rerun</code>, <code>restore</code> and <code>derive</code> with <code>--plan</code> MUST perform the same
+<p><strong>Planning.</strong> <code>run</code>, <code>rerun</code>, <code>restore</code> and <code>derive</code> with <code><span class="awere-option">--plan</span></code> MUST perform the same
 read-only preparation as a start, with the same refusals, and stop before beginning the attempt. Accept and check
-the start's options where possible. Combining <code>--plan</code> and <code>--jsonl</code> is a usage error.
+the start's options where possible. Combining <code><span class="awere-option">--plan</span></code> and <code><span class="awere-option">--jsonl</span></code> is a usage error.
 A plan MUST start no process, make no network connection and import or execute no study
 code. Leave persistent AWERE data byte-identical, including records, databases and their
 write-ahead logs, objects, pools, the experiment index and the image store.
@@ -6244,13 +6246,13 @@ applicable. List deferred checks in <code>not_checked</code>, including applicab
 probes, unavailable credential values and component startup. Report images deferred
 to start as downloads with their image-dependent checks. See
 <a href="../S9-containment/#949-component-environments-at-l2">S9 9.4.9</a> for image refusals.</p>
-<p><strong>Starting attempts.</strong> <code>--seed</code> supplies the run seed when <code>options.seed</code> is absent.
-A new run defaults to the name saved by <code>run --save</code>, the named input, or the lowercased
+<p><strong>Starting attempts.</strong> <code><span class="awere-option">--seed</span></code> supplies the run seed when <code>options.seed</code> is absent.
+A new run defaults to the name saved by <code>run <span class="awere-option">--save</span></code>, the named input, or the lowercased
 file stem if it is a valid run name. Use the run spec for <code>run</code> and the change set for
-<code>derive</code>. A rerun or derive without changes has no default name. <code>--name</code> overrides the
-default. With <code>--in-memory-input</code>, omit the stored input's source name and use only an
+<code>derive</code>. A rerun or derive without changes has no default name. <code><span class="awere-option">--name</span></code> overrides the
+default. With <code><span class="awere-option">--in-memory-input</span></code>, omit the stored input's source name and use only an
 explicitly supplied run name.</p>
-<p><code>run --save</code> requires a spec file (<code>spec_file_required</code>). Save its exact bytes under
+<p><code>run <span class="awere-option">--save</span></code> requires a spec file (<code>spec_file_required</code>). Save its exact bytes under
 the exclusive experiment hold after preparation and any image download and checks,
 before launch. A refusal or failure after the save keeps the name and emits
 <code>spec_saved_run_failed</code>. A refusal in preparation saves nothing, leaves pools unchanged
@@ -6263,24 +6265,24 @@ for an imported source. Derive starts a new run from a checkpoint. Preserve ever
 isolation level when rerunning, restoring or deriving
 (<a href="../S10-run-control/#102-commands">S10 10.2</a>). Verify source pool packages first
 (<code>package_modified</code> on modification).</p>
-<p><code>--views</code> applies to the attempt, defaults to <code>all</code> and is never inherited.
+<p><code><span class="awere-option">--views</span></code> applies to the attempt, defaults to <code>all</code> and is never inherited.
 <a href="../S8-observation/#827-the-setting">S8 8.2.7</a> defines sampling and recording.
 The containment options act on the invocation. See <a href="../S9-containment/#944-backends">S9 9.4.4</a>
 for backend selection, <a href="../S9-containment/#949-component-environments-at-l2">S9 9.4.9</a> for
 images and data mounts and <a href="../S9-containment/#916-probes-effective-containment-and-tags">S9 9.16</a>
 for probe acceptance, effects and tags. Accept failed probes by exact id, one per
-<code>--accept-probe-failure</code>. A start writes <code>bundle_modified</code> to standard error if the attempt
+<code><span class="awere-option">--accept-probe-failure</span></code>. A start writes <code>bundle_modified</code> to standard error if the attempt
 reports changed code (<a href="../S5-host-protocol/#521-launch">S5 5.2.1</a>).</p>
 <p><a id="118-reserved-for-future-versions"></a></p>
 <h3 id="1131-live-control-and-events">11.3.1 Live control and events</h3>
 <p>The four starts run in the foreground. Apply the console's lines in order from standard
-input or, when specified, from <code>--commands FILE</code>. Read the file as UTF-8 before starting.
+input or, when specified, from <code><span class="awere-option">--commands</span> FILE</code>. Read the file as UTF-8 before starting.
 An unreadable file gives <code>commands_unreadable</code>. Trim each line and ignore blank lines and lines
-beginning with <code>#</code>. The console takes <code>pause</code>, <code>resume</code>, <code>checkpoint</code>, <code>stop</code> and <code>stop --now</code>.
+beginning with <code>#</code>. The console takes <code>pause</code>, <code>resume</code>, <code>checkpoint</code>, <code>stop</code> and <code>stop <span class="awere-option">--now</span></code>.
 Control belongs to the foreground process. End of console input while paused stops the
 attempt. See <a href="../S10-run-control/#102-commands">S10 10.2–3</a> for command effects and hold
 handling, including the failure-boundary checkpoint for an abandoned hold.</p>
-<p>In <code>--jsonl</code>, write <code>started</code> before processing console commands, then events as they occur.</p>
+<p>In <code><span class="awere-option">--jsonl</span></code>, write <code>started</code> before processing console commands, then events as they occur.</p>
 <table>
 <thead>
 <tr>
@@ -6320,9 +6322,9 @@ handling, including the failure-boundary checkpoint for an abandoned hold.</p>
 </tbody>
 </table>
 <p>An invocation refused before starting writes <code>awere.cli.refusal</code> in place of the event stream.
-With <code>--json</code>, report only the result as <code>awere.cli.run</code>.</p>
+With <code><span class="awere-option">--json</span></code>, report only the result as <code>awere.cli.run</code>.</p>
 <h3 id="1132-readers">11.3.2 Readers</h3>
-<p>Readers are read-only. RUN and <code>--path</code> can select a directory, run export or checkpoint
+<p>Readers are read-only. RUN and <code><span class="awere-option">--path</span></code> can select a directory, run export or checkpoint
 file, subject to the following rules. The result types are mapped in 11.4.</p>
 <table>
 <thead>
@@ -6346,7 +6348,7 @@ file, subject to the following rules. The result types are mapped in 11.4.</p>
 </tr>
 <tr>
 <td><code>read trajectory</code></td>
-<td>Stream the trajectory and include batches with <code>--batches</code>. With <code>--digest</code> return one document in either JSON mode, computing the digest and end state by replay (<a href="../S4-time-and-scheduling/#419-the-trajectory">S4 4.19</a>). <code>--json</code> requires <code>--digest</code>. <code>--batches</code> and <code>--follow</code> cannot be combined with <code>--digest</code>.</td>
+<td>Stream the trajectory and include batches with <code><span class="awere-option">--batches</span></code>. With <code><span class="awere-option">--digest</span></code> return one document in either JSON mode, computing the digest and end state by replay (<a href="../S4-time-and-scheduling/#419-the-trajectory">S4 4.19</a>). <code><span class="awere-option">--json</span></code> requires <code><span class="awere-option">--digest</span></code>. <code><span class="awere-option">--batches</span></code> and <code><span class="awere-option">--follow</span></code> cannot be combined with <code><span class="awere-option">--digest</span></code>.</td>
 </tr>
 <tr>
 <td><code>read views</code></td>
@@ -6358,7 +6360,7 @@ file, subject to the following rules. The result types are mapped in 11.4.</p>
 </tr>
 <tr>
 <td><code>read network</code></td>
-<td>Stream every attempt's network records in journal order, including attempt and logical time (0 outside an execution). <code>--instance</code> filters by instance.</td>
+<td>Stream every attempt's network records in journal order, including attempt and logical time (0 outside an execution). <code><span class="awere-option">--instance</span></code> filters by instance.</td>
 </tr>
 <tr>
 <td><code>read progress</code></td>
@@ -6366,15 +6368,15 @@ file, subject to the following rules. The result types are mapped in 11.4.</p>
 </tr>
 </tbody>
 </table>
-<p>Every reader except <code>lineage</code> accepts <code>--expect-root</code>. A run export or checkpoint file
+<p>Every reader except <code>lineage</code> accepts <code><span class="awere-option">--expect-root</span></code>. A run export or checkpoint file
 must match the requested content root. A run directory and a different root give
-<code>export_root_mismatch</code>. With <code>--lineage</code>, verify the root of RUN before following its
+<code>export_root_mismatch</code>. With <code><span class="awere-option">--lineage</span></code>, verify the root of RUN before following its
 sources. Join source trajectories at derivation checkpoints. Missing sources give
 <code>source_not_found</code>, unreadable sources give <code>source_unreadable</code>, and a differing
 <code>source_export_root</code> gives <code>source_export_root_mismatch</code> as in
 <a href="../S7-persistence/#735-checkpoint-identity-and-origin">S7 7.3.5</a>.</p>
-<p><code>--follow</code> is for run directories and accepts <code>--jsonl</code> for machine output. With
-<code>trajectory</code> it cannot be combined with <code>--lineage</code>. It waits for the attempt to end before
+<p><code><span class="awere-option">--follow</span></code> is for run directories and accepts <code><span class="awere-option">--jsonl</span></code> for machine output. With
+<code>trajectory</code> it cannot be combined with <code><span class="awere-option">--lineage</span></code>. It waits for the attempt to end before
 emitting trajectory lines. Followed reads observe the end before polling once more for all
 earlier output. They write the <code>awere.cli.ended</code> line last in JSONL and exit 0 when they
 reach it. See <a href="../S8-observation/#833-follow">S8 8.3.3–4</a> for sampling, ordering and end
@@ -6390,10 +6392,10 @@ conditions, and 11.5 item 9 for target refusals.</p>
 <tbody>
 <tr>
 <td><code>awere init</code></td>
-<td>Default to the current directory. The destination may contain user files. Set descriptor text from <code>--name</code> and <code>--description</code> and protection from <code>--protect-data</code>. Publish a new store without replacement. Return <code>repaired</code> when initialization repairs a store under <a href="../S7-persistence/#741-working-store">S7 7.4.1</a>.</td>
+<td>Default to the current directory. The destination may contain user files. Set descriptor text from <code><span class="awere-option">--name</span></code> and <code><span class="awere-option">--description</span></code> and protection from <code><span class="awere-option">--protect-data</span></code>. Publish a new store without replacement. Return <code>repaired</code> when initialization repairs a store under <a href="../S7-persistence/#741-working-store">S7 7.4.1</a>.</td>
 </tr>
 <tr>
-<td><code>init --from</code></td>
+<td><code>init <span class="awere-option">--from</span></code></td>
 <td>Load into a new or real empty directory with a writable parent on the same filesystem, following <a href="../S7-persistence/#749-experiment-export">S7 7.4.9</a>. Keep the exported name and description. A protected export enables project protection.</td>
 </tr>
 <tr>
@@ -6406,21 +6408,21 @@ conditions, and 11.5 item 9 for target refusals.</p>
 </tr>
 <tr>
 <td><code>export checkpoint</code></td>
-<td>Select a local run or imported run export. Use <code>--source-key</code> to open a sealed source.</td>
+<td>Select a local run or imported run export. Use <code><span class="awere-option">--source-key</span></code> to open a sealed source.</td>
 </tr>
 <tr>
 <td><code>export experiment</code></td>
-<td>Apply the <a href="../S7A-export-formats/#7a4-experiment-export-awereexperiment-export">inventory, attachment, data and protection rules of S7A 7A.4</a>. Include each named document's authored references and pointers in the report. A reference is portable when its bytes are carried. <code>--complete</code> requests data and checks the full inventory. <code>--source-key</code> defaults to <code>--key</code>.</td>
+<td>Apply the <a href="../S7A-export-formats/#7a4-experiment-export-awereexperiment-export">inventory, attachment, data and protection rules of S7A 7A.4</a>. Include each named document's authored references and pointers in the report. A reference is portable when its bytes are carried. <code><span class="awere-option">--complete</span></code> requests data and checks the full inventory. <code><span class="awere-option">--source-key</span></code> defaults to <code><span class="awere-option">--key</span></code>.</td>
 </tr>
 </tbody>
 </table>
-<p>For <code>import</code> and <code>init --from</code>, <code>--expect-root</code> pins the content root
-(<code>export_root_mismatch</code>). For both and for package installation, <code>--max-size</code> sets the
+<p>For <code>import</code> and <code>init <span class="awere-option">--from</span></code>, <code><span class="awere-option">--expect-root</span></code> pins the content root
+(<code>export_root_mismatch</code>). For both and for package installation, <code><span class="awere-option">--max-size</span></code> sets the
 decoded-byte allowance of <a href="../S7A-export-formats/#7a4-experiment-export-awereexperiment-export">S7A 7A.4</a>.
-<code>--trusted</code> requires <code>init --from</code> and omits the imported marker. By default the load
+<code><span class="awere-option">--trusted</span></code> requires <code>init <span class="awere-option">--from</span></code> and omits the imported marker. By default the load
 writes <code>.awere/imported</code> outside tracking and exports. Starts and plans apply the
 <a href="../S9-containment/#949-component-environments-at-l2">imported-setup consent rules of S9 9.4.9</a>.
-Without <code>--allow-no-sandbox</code> for an imported setup requiring it, <code>sandbox_required</code>
+Without <code><span class="awere-option">--allow-no-sandbox</span></code> for an imported setup requiring it, <code>sandbox_required</code>
 warns that the code can read or change the user's files and access the network.</p>
 <p>An invalid experiment container gives <code>experiment_export_unreadable</code> (validity).
 Unsupported versions use the shared version refusal. Loading with a missing usable
@@ -6435,17 +6437,17 @@ L2. Starting from a saved spec requires resolving its references and meeting the
 start requirements.</p>
 <p>An existing export destination gives <code>output_exists</code>. Invalid experiment attachments
 give <code>attachment_invalid</code>. With protection, plaintext packages, saved specs and
-changes, attachments and plaintext sources require <code>--accept-carriers</code>. Otherwise
+changes, attachments and plaintext sources require <code><span class="awere-option">--accept-carriers</span></code>. Otherwise
 <code>export_carriers_unreviewed</code> lists the carriers by kind, count and size. If run exports
 also require protection, report <code>protection_required</code> in the same response, with a
-shared fix. The acceptance never permits protected tree bytes. <code>--complete</code> refuses
+shared fix. The acceptance never permits protected tree bytes. <code><span class="awere-option">--complete</span></code> refuses
 with <code>export_incomplete</code> and lists missing packages and schemas, non-carried trees,
 external path sources, images without a pull reference, and unreadable evidence.
 Registry access and named document portability are separate checks.</p>
 <p>A plain <code>export run</code> of a derived run emits
-<code>lineage_source_needed</code> with the source run as subject. With <code>--with-source</code>, export the
+<code>lineage_source_needed</code> with the source run as subject. With <code><span class="awere-option">--with-source</span></code>, export the
 local ancestors beside the primary output, each as <code>&lt;name&gt;.awere-run</code> (full id when unnamed),
-with the same key, protection and <code>--views</code>. Refuse existing files or collisions between
+with the same key, protection and <code><span class="awere-option">--views</span></code>. Refuse existing files or collisions between
 planned output paths with <code>output_exists</code> before writing. Emit <code>source_not_exported</code> with
 each skipped ancestor outside <code>runs/</code> as subject, and list written ancestors in <code>sources</code>.
 This mode emits no <code>lineage_source_needed</code>. See <a href="../S7A-export-formats/#7a2-run-export-awererun-export-1">S7A 7A.2</a>
@@ -6510,8 +6512,8 @@ See its <a href="https://awere.dev/reference/cli/awere-verify/#input-and-exit-st
 <code>spec_path_reference</code>, an invalid or reserved name <code>spec_name_invalid</code>, and an
 inaccessible named document directory <code>spec_unavailable</code>. A replacement emits
 <code>spec_replaced</code> with the old and new digests. <code>show spec</code> and <code>show change</code> return
-the original text. With <code>--from-run</code>, use the first attempt for <code>add spec</code> and the latest
-for <code>add change</code>, unless <code>add change --attempt</code> selects a specific attempt. A stored
+the original text. With <code><span class="awere-option">--from-run</span></code>, use the first attempt for <code>add spec</code> and the latest
+for <code>add change</code>, unless <code>add change <span class="awere-option">--attempt</span></code> selects a specific attempt. A stored
 input of the wrong kind gives <code>input_kind_mismatch</code>.
 <code>read spec</code> uses the first attempt with a stored input by default. For either reader of
 stored inputs, an unknown explicit attempt gives <code>attempt_unknown</code> and a missing input
@@ -6526,12 +6528,20 @@ Data names are sorted. Component rows are ordered by name then SemVer precedence
 with unnamed packages last. Unnamed packages omit the name and version.</p>
 <p><code>install</code> accepts a packed release or component package. On the package path, refuse
 a non-directory, a development directory or a directory with neither manifest nor
-release marker with <code>package_not_installable</code>. Use the checks in
+release marker with <code>package_not_installable</code>. An existing path takes precedence
+over a link. Refuse a link with the same code, showing it as supplied without
+fetching it. Ask the reader to download and unpack the release, compare its
+digest with <code>awere release check DIR</code>, and install the directory. Use the same
+code for a tar file with a release marker or component manifest at the
+root or one directory below it. Read within the limits for image files, without
+extracting members, and ask the reader to unpack the file before installing.
+For a release, include the digest check. Recognized image layouts and
+<code>docker save</code> files follow the image install rules below. Use the checks in
 <a href="../S2-component-model/#23-declarations">S2 2.3</a> and <a href="../S6-declarations-and-locks/#62-resolution">S6 6.2</a>.
 Identical installations return <code>added: false</code>. A release reports <code>unchanged</code> if
 neither the pool nor index needs updating, <code>completed</code> if an update is needed and a
 selected component row already exists, or <code>installed</code> for any other update.</p>
-<p><code>install --data</code> copies a directory into the experiment data pool
+<p><code>install <span class="awere-option">--data</span></code> copies a directory into the experiment data pool
 for use by digest in <code>data_bindings</code>. See <a href="../S7-persistence/#741-working-store">S7 7.4.1</a>
 for tree identity and installation. An optional name selects the tree by digest and cannot be
 assigned to a different digest (<code>data_name_conflict</code>). For <code>data_source_overlap</code>, select
@@ -6539,7 +6549,7 @@ a source directory that does not contain the staging directory. See the removal 
 for installed trees.</p>
 <p>Check every requested selection and dependency before removing anything. Experiment
 removals hold the exclusive experiment lock, with a shared hold for run and source
-previews. <code>--key</code> opens sealed sources for dependency checks. A dependency refusal
+previews. <code><span class="awere-option">--key</span></code> opens sealed sources for dependency checks. A dependency refusal
 (<code>remove_in_use</code>) lists full dependants in JSON. Removing a local run removes all its
 attempts. A live attempt gives <code>attempt_running</code>.
 See <a href="../S7-persistence/#748-retention">S7 7.4.8</a> for reachability.</p>
@@ -6553,7 +6563,7 @@ See <a href="../S7-persistence/#748-retention">S7 7.4.8</a> for reachability.</p
 <tbody>
 <tr>
 <td><code>remove run</code>, <code>remove source</code></td>
-<td>Resolve within the pool of 11.2 item 2. Preview selected entries and sizes until <code>--confirm</code>.</td>
+<td>Resolve within the pool of 11.2 item 2. Preview selected entries and sizes until <code><span class="awere-option">--confirm</span></code>.</td>
 </tr>
 <tr>
 <td><code>remove views</code></td>
@@ -6581,17 +6591,17 @@ See <a href="../S7-persistence/#748-retention">S7 7.4.8</a> for reachability.</p
 </tr>
 </tbody>
 </table>
-<p><code>gc --confirm</code> can remove an unreferenced data tree. Preview without confirmation.
+<p><code>gc <span class="awere-option">--confirm</span></code> can remove an unreferenced data tree. Preview without confirmation.
 Sweep by the rules of <a href="../S7-persistence/#748-retention">S7 7.4.8</a>.
-<code>gc --reconcile-journal</code> is a separate mode, under the exclusive lock, and reports journal,
+<code>gc <span class="awere-option">--reconcile-journal</span></code> is a separate mode, under the exclusive lock, and reports journal,
 prepared entries, pending index and abandoned staging actions in <code>recovery</code>. It can clean
 abandoned staging even without a journal (<a href="../S7-persistence/#741-working-store">S7 7.4.1</a>).</p>
 <h3 id="1135-images">11.3.5 Images</h3>
-<p>Image commands use the shared store and need no experiment. Giving <code>-e</code>, <code>--component</code>
-or <code>--name</code> to an image install, or <code>-e</code> to <code>list images</code>, is a usage error. An
+<p>Image commands use the shared store and need no experiment. Giving <code><span class="awere-option">-e</span></code>, <code><span class="awere-option">--component</span></code>
+or <code><span class="awere-option">--name</span></code> to an image install, or <code><span class="awere-option">-e</span></code> to <code>list images</code>, is a usage error. An
 existing path takes precedence over a registry reference. Use the image source
 rules in <a href="../S9-containment/#949-component-environments-at-l2">S9 §9.4.9</a>.
-Conflicting markers give a usage error. Use <code>--digest</code> to select
+Conflicting markers give a usage error. Use <code><span class="awere-option">--digest</span></code> to select
 one local manifest when the source holds several (<code>image_index_digest</code> otherwise).
 Registry references require a digest (<code>image_digest_invalid</code>) of one platform manifest
 (<code>image_index_digest</code> for a registry index, with available platforms in the fix).
@@ -6601,7 +6611,7 @@ oversized layers with <code>image_layer_unsafe</code>, <code>image_layer_malform
 <code>image_too_large</code>, respectively. Already installed images return <code>added: false</code>
 without fetching or unpacking again.</p>
 <p>For SIF conversion and environment processing, see
-<a href="../S9-containment/#949-component-environments-at-l2">S9 9.4.9</a>. <code>--digest</code> with SIF, environment flags on other sources
+<a href="../S9-containment/#949-component-environments-at-l2">S9 9.4.9</a>. <code><span class="awere-option">--digest</span></code> with SIF, environment flags on other sources
 and malformed environment assignments are usage errors.</p>
 <h3 id="1136-authoring-and-checks">11.3.6 Authoring and checks</h3>
 <table>
@@ -6622,7 +6632,7 @@ and malformed environment assignments are usage errors.</p>
 </tr>
 <tr>
 <td><code>containment check</code></td>
-<td>Run general L2 probes or select the network package check. No experiment state is needed, even with <code>-e</code>. <code>debug</code> is a usage error. An unsupported level or backend gives <code>isolation_unavailable</code>. The reference profile requests no device by default. Repeat <code>--resource NAME=VALUE</code> once per requested resource. Apply the names, integer bounds and defaults of <code>launch.resources</code> (S6A). Require <code>cpu</code> and <code>memory_mib</code> of at least 1 and <code>gpu</code> of at least 0. Unknown or repeated names, invalid values and use with <code>--network-package</code> are usage errors. An unavailable grant gives <code>isolation_unavailable</code> with the backend reason. The report lists the mount paths added by <code>--nv</code> in <code>gpu_mounts</code>. The network package report includes readiness and package probes, without a profile or image. See <a href="../S9-containment/#969-network-packages">S9 9.6.9</a> and <a href="../S9-containment/#9161-probes">S9 9.16.1</a>.</td>
+<td>Run general L2 probes or select the network package check. No experiment state is needed, even with <code><span class="awere-option">-e</span></code>. <code>debug</code> is a usage error. An unsupported level or backend gives <code>isolation_unavailable</code>. The reference profile requests no device by default. Repeat <code><span class="awere-option">--resource</span> NAME=VALUE</code> once per requested resource. Apply the names, integer bounds and defaults of <code>launch.resources</code> (S6A). Require <code>cpu</code> and <code>memory_mib</code> of at least 1 and <code>gpu</code> of at least 0. Unknown or repeated names, invalid values and use with <code><span class="awere-option">--network-package</span></code> are usage errors. An unavailable grant gives <code>isolation_unavailable</code> with the backend reason. The report lists the mount paths added by <code><span class="awere-option">--nv</span></code> in <code>gpu_mounts</code>. The network package report includes readiness and package probes, without a profile or image. See <a href="../S9-containment/#969-network-packages">S9 9.6.9</a> and <a href="../S9-containment/#9161-probes">S9 9.16.1</a>.</td>
 </tr>
 <tr>
 <td><code>release check</code></td>
@@ -6640,7 +6650,7 @@ and malformed environment assignments are usage errors.</p>
 </table>
 <p><code>component init</code> creates a development directory with a working template and a scenario.
 It creates a sibling schema release source or adds the template schemas to the source named
-by <code>--schemas</code>. An occupied schema path or a packed release is refused.
+by <code><span class="awere-option">--schemas</span></code>. An occupied schema path or a packed release is refused.
 <code>component pack</code> preserves manifest bytes and package digest, ignores dot entries and
 writes bundle and data tars (gzip when requested) and the packed scenario. Refuse a
 linked, non-directory or nonempty destination with <code>destination_not_empty</code>. Clean up
@@ -6651,7 +6661,7 @@ and <a href="../S6-declarations-and-locks/#62-resolution">S6 6.2</a>.</p>
 and the selected or discovered experiment. Conflicting documents give <code>schema_conflict</code>.
 Name the sources used besides built-ins. See <a href="../S2-component-model/#213-sdks-and-conformance">S2 2.13</a>
 for the work directory, execution defaults and sampling.</p>
-<p><code>--pin</code> and <code>--test-ca</code> on <code>component check</code> follow
+<p><code><span class="awere-option">--pin</span></code> and <code><span class="awere-option">--test-ca</span></code> on <code>component check</code> follow
 <a href="../S9-containment/#9162-effective-containment-record">S9 9.16.2</a>.
 Malformed pins and duplicate overrides are usage errors.</p>
 <p>For scenario refusals, see <a href="../S2-component-model/#213-sdks-and-conformance">S2 §2.13</a>.
@@ -6675,7 +6685,7 @@ on the command line. The script's query interface is private.</p>
    changes when members are added, removed or change meaning, or event kinds change.
    These versions are independent. Changing an existing member's type also requires a
    new major version of <code>awere.cli</code> (<a href="../S3-ports-and-compatibility/#35-compatibility">S3 3.5</a>).
-   Publish only the current CLI schema. <code>containment check --json</code> writes
+   Publish only the current CLI schema. <code>containment check <span class="awere-option">--json</span></code> writes
    <code>awere.containment-report</code> under its own schema.</li>
 <li>Omit members with no value. Preserve embedded records and stored documents as written,
    including nulls. Also preserve embedded report values verbatim, including export
@@ -6724,7 +6734,7 @@ on the command line. The script's query interface is private.</p>
 <tr>
 <td><code>awere.cli.plan</code></td>
 <td>1</td>
-<td><code>run</code>, <code>derive</code>, <code>restore</code>, <code>rerun</code> with <code>--plan --json</code></td>
+<td><code>run</code>, <code>derive</code>, <code>restore</code>, <code>rerun</code> with <code><span class="awere-option">--plan</span> <span class="awere-option">--json</span></code></td>
 <td><code>Plan</code></td>
 </tr>
 <tr>
@@ -6742,13 +6752,13 @@ on the command line. The script's query interface is private.</p>
 <tr>
 <td><code>awere.cli.run</code></td>
 <td>1</td>
-<td><code>run</code>, <code>rerun</code>, <code>restore</code>, <code>derive</code> with <code>--json</code></td>
+<td><code>run</code>, <code>rerun</code>, <code>restore</code>, <code>derive</code> with <code><span class="awere-option">--json</span></code></td>
 <td><code>RunResult</code></td>
 </tr>
 <tr>
 <td><code>awere.cli.event</code></td>
 <td>1</td>
-<td><code>run</code>, <code>rerun</code>, <code>restore</code>, <code>derive</code> with <code>--jsonl</code>, one per line</td>
+<td><code>run</code>, <code>rerun</code>, <code>restore</code>, <code>derive</code> with <code><span class="awere-option">--jsonl</span></code>, one per line</td>
 <td><code>Event</code></td>
 </tr>
 <tr>
@@ -6814,13 +6824,13 @@ on the command line. The script's query interface is private.</p>
 <tr>
 <td><code>awere.cli.trajectory</code></td>
 <td>1</td>
-<td><code>read trajectory</code> (including <code>--lineage</code>), one per line</td>
+<td><code>read trajectory</code> (including <code><span class="awere-option">--lineage</span></code>), one per line</td>
 <td><code>TrajectoryLine</code></td>
 </tr>
 <tr>
 <td><code>awere.cli.trajectory-digest</code></td>
 <td>1</td>
-<td><code>read trajectory --digest</code> (including <code>--lineage</code>), one document</td>
+<td><code>read trajectory <span class="awere-option">--digest</span></code> (including <code><span class="awere-option">--lineage</span></code>), one document</td>
 <td><code>TrajectoryDigest</code></td>
 </tr>
 <tr>
@@ -6856,7 +6866,7 @@ on the command line. The script's query interface is private.</p>
 <tr>
 <td><code>awere.cli.ended</code></td>
 <td>1</td>
-<td>the last line of a <code>--follow</code> read</td>
+<td>the last line of a <code><span class="awere-option">--follow</span></code> read</td>
 <td><code>EndedLine</code></td>
 </tr>
 <tr>
@@ -6916,13 +6926,13 @@ on the command line. The script's query interface is private.</p>
 <tr>
 <td><code>awere.cli.component-checks</code></td>
 <td>1</td>
-<td><code>component check --list</code></td>
+<td><code>component check <span class="awere-option">--list</span></code></td>
 <td><code>ComponentChecks</code></td>
 </tr>
 <tr>
 <td><code>awere.cli.protocol-cases</code></td>
 <td>1</td>
-<td><code>protocol check --list</code></td>
+<td><code>protocol check <span class="awere-option">--list</span></code></td>
 <td><code>ProtocolCases</code></td>
 </tr>
 <tr>
@@ -6940,13 +6950,13 @@ on the command line. The script's query interface is private.</p>
 <tr>
 <td><code>awere.cli.notice</code></td>
 <td>1</td>
-<td>a notice about the invocation, on standard error with <code>--json</code> or <code>--jsonl</code>; also <code>bundle_modified</code> when an attempt ends with changed code</td>
+<td>a notice about the invocation, on standard error with <code><span class="awere-option">--json</span></code> or <code><span class="awere-option">--jsonl</span></code>; also <code>bundle_modified</code> when an attempt ends with changed code</td>
 <td><code>Notices</code></td>
 </tr>
 <tr>
 <td><code>awere.containment-report</code></td>
 <td>1</td>
-<td><code>containment check --json</code>, with or without a network package</td>
+<td><code>containment check <span class="awere-option">--json</span></code>, with or without a network package</td>
 <td><a href="../schema/awere/schemas/containment-report-1.0.json">Own schema</a></td>
 </tr>
 </tbody>
@@ -6965,7 +6975,7 @@ on the command line. The script's query interface is private.</p>
 <li><strong>Renamed entries.</strong> A run directory's name is its recorded run id. If they differ,
    refuse use with <code>run_renamed</code> and the fix to rename it back to the id. List the directory
    in <code>list runs</code>. A filename in sources that disagrees with its recorded id gives
-   <code>source_renamed</code>. <code>init --from</code> refuses an experiment export containing such an entry.</li>
+   <code>source_renamed</code>. <code>init <span class="awere-option">--from</span></code> refuses an experiment export containing such an entry.</li>
 <li>Refuse an invalid run name before anything is created (<code>run_name_invalid</code>, validity).
    A refused start leaves no run directory behind.</li>
 <li>For imports, see <a href="../S7-persistence/#742-immutability-and-loading">S7 7.4.2</a>. For package
@@ -6975,7 +6985,7 @@ on the command line. The script's query interface is private.</p>
    and a malformed component selector gives <code>component_reference_invalid</code>.
    See 11.3.4 for removal refusals.</li>
 <li>Completed schema checks and validations with an invalid result exit 1. In a completed
-   <code>schema check --json</code>, report an unsupported document version as an item with
+   <code>schema check <span class="awere-option">--json</span></code>, report an unsupported document version as an item with
    <code>version_unsupported</code> and the diagnostic of <a href="../S0-versioning/#04-reader-policy">S0 0.4</a>.
    Unreadable or malformed value files, unavailable schemas and unknown types are
    refusals (exit 2).</li>
@@ -6986,12 +6996,12 @@ on the command line. The script's query interface is private.</p>
    <a href="../S9-containment/#949-component-environments-at-l2">S9 9.4.9</a>.</li>
 <li>The start checks machine-dependent containment before creating an attempt. The lock
    fixes the requested level. An L2 instance or group whose component has no image is
-   refused even in the <code>--plan</code> form (<code>image_unavailable</code>).</li>
+   refused even in the <code><span class="awere-option">--plan</span></code> form (<code>image_unavailable</code>).</li>
 <li>An invalid view setting gives <code>views_invalid</code>. A malformed view line gives
    <code>views_unreadable</code> with the fix to remove the view files or export again. Damaged
-   export view inventories give <code>run_export_unreadable</code>. Using <code>--confirm</code> with
-   <code>remove views</code> is a usage error. <code>--follow</code> refuses an export or a checkpoint file
-   with <code>follow_unavailable</code>, with the fix to read it without <code>--follow</code>.</li>
+   export view inventories give <code>run_export_unreadable</code>. Using <code><span class="awere-option">--confirm</span></code> with
+   <code>remove views</code> is a usage error. <code><span class="awere-option">--follow</span></code> refuses an export or a checkpoint file
+   with <code>follow_unavailable</code>, with the fix to read it without <code><span class="awere-option">--follow</span></code>.</li>
 <li>A TLS-terminated route with no resolvable upstream trust root gives
     <code>network_trust_empty</code> before hosts start. See <a href="../S9-containment/#976-tls">S9 9.7.6</a>
     for trust roots.</li>

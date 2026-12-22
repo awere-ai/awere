@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/guarantees-and-status/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/guarantees-and-status/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Guarantees and status - AWERE</title>
-      
-    
+  <title>Guarantees and status - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Guarantees and status - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6091,7 +6093,7 @@ specified in <a href="../../spec/S9-containment/">S9 9.4.1</a>.</p>
 <tbody>
 <tr>
 <td>Experimenters: plan, run, control, restore, derive, import, export, read</td>
-<td>the <code>awere</code> command (<a href="../cli/awere/">command line</a>); programs drive it as a child process with <code>--json</code> and <code>--jsonl</code></td>
+<td>the <code>awere</code> command (<a href="../cli/awere/">command line</a>); programs drive it as a child process with <code><span class="awere-option">--json</span></code> and <code><span class="awere-option">--jsonl</span></code></td>
 </tr>
 <tr>
 <td>Python component implementation and authoring</td>
@@ -6107,7 +6109,7 @@ specified in <a href="../../spec/S9-containment/">S9 9.4.1</a>.</p>
 </tr>
 <tr>
 <td>Independent verification</td>
-<td><code>awere-verify FILE</code>, <code>awere-verify --vectors DIR</code>: a separate distribution in <code>packages/awere-verify</code>, released at the framework's version (it checks the specification of that release) and outside the frozen surface</td>
+<td><code>awere-verify FILE</code>, <code>awere-verify <span class="awere-option">--vectors</span> DIR</code>: a separate distribution in <code>packages/awere-verify</code>, released at the framework's version (it checks the specification of that release) and outside the frozen surface</td>
 </tr>
 <tr>
 <td>Canonical JSON</td>
@@ -6123,7 +6125,7 @@ specified in <a href="../../spec/S9-containment/">S9 9.4.1</a>.</p>
 </tr>
 <tr>
 <td>Versions</td>
-<td><code>awere --version</code>, <code>awere-sdk --version</code>, <code>awere-verify --version</code> and <code>awere_sdk.__version__</code></td>
+<td><code>awere <span class="awere-option">--version</span></code>, <code>awere-sdk <span class="awere-option">--version</span></code>, <code>awere-verify <span class="awere-option">--version</span></code> and <code>awere_sdk.__version__</code></td>
 </tr>
 </tbody>
 </table>
@@ -6157,7 +6159,7 @@ runs is in its bundle, so its package digest covers it, and the host's <code>hel
 <code>sdk.Component[Config, State]</code>, with the config schema, lookahead, determinism
 and retry. <code>restorable</code> controls snapshot support. <code>awere-sdk pack</code> generates the manifest, the launcher and the bundle. Credentials
 are value-free identities and grants in run specs and locks; invocation supplies values
-only through explicit <code>--credential ID=ENV</code> bindings or the SDK's <code>credentials</code> mapping.
+only through explicit <code><span class="awere-option">--credential</span> ID=ENV</code> bindings or the SDK's <code>credentials</code> mapping.
 Plan and launch show each live key id and destination. Recorded-only routes require no key. <code>sdk.Need</code> and <code>sdk.Mediated</code>
 declare mediated credential positions and placeholder delivery. The real value stays in the
 mediator's credential process. <code>insecure_plaintext</code> remains available only with the required
@@ -6172,16 +6174,16 @@ inventory and closure in memory.</p>
 <p>Imported setups
 require per-command permission for debug execution and for each data path
 outside the experiment. They require explicit installation of missing images.
-The import marker for experiments loaded with <code>init --from</code> is local, untracked
-and excluded from exports. <code>init --from --trusted</code> treats the experiment as your own.</p>
+The import marker for experiments loaded with <code>init <span class="awere-option">--from</span></code> is local, untracked
+and excluded from exports. <code>init <span class="awere-option">--from</span> <span class="awere-option">--trusted</span></code> treats the experiment as your own.</p>
 <p>The CLI provides <code>init DIR [--from FILE]</code>, <code>rerun RUN</code>, positional checkpoints and
-<code>read trajectory --lineage</code> and <code>--digest</code>. It discovers the nearest experiment descriptor under <code>.awere/</code>;
-<code>-e DIR</code> overrides discovery. Run selectors accept full ids, exact name suffixes or
+<code>read trajectory <span class="awere-option">--lineage</span></code> and <code><span class="awere-option">--digest</span></code>. It discovers the nearest experiment descriptor under <code>.awere/</code>;
+<code><span class="awere-option">-e</span> DIR</code> overrides discovery. Run selectors accept full ids, exact name suffixes or
 unique id prefixes. Planning checks all grants without needing credential values
 and starts no host.</p>
 <h2 id="not-supported-in-this-release">Not supported in this release</h2>
 <ul>
-<li>A hosted viewer or control UI. Views and <code>read ... --follow</code> are built; viewers run as
+<li>A hosted viewer or control UI. Views and <code>read ... <span class="awere-option">--follow</span></code> are built; viewers run as
   separate user programs.</li>
 <li>Live evaluators: evaluators run on run exports and checkpoints after the run, and
   an analysis reads run data through the <code>awere</code> command.</li>
@@ -6259,7 +6261,7 @@ and starts no host.</p>
 <td>Computed</td>
 <td>Re-execution, continuation</td>
 <td>Route external calls.</td>
-<td>There are no live intents, including intents without a settlement. Every settlement has <code>source_mode: recorded</code> or <code>source_mode: cached</code>. Use a recording target or select a recorded source with <code>--source</code>. A live run that records interactions produces inputs for a later run.</td>
+<td>There are no live intents, including intents without a settlement. Every settlement has <code>source_mode: recorded</code> or <code>source_mode: cached</code>. Use a recording target or select a recorded source with <code><span class="awere-option">--source</span></code>. A live run that records interactions produces inputs for a later run.</td>
 </tr>
 <tr>
 <td><code>ordered_replies</code></td>

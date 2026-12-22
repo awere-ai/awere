@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/sandbox/images/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/sandbox/images/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Images - AWERE</title>
-      
-    
+  <title>Images - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Images - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5927,12 +5929,12 @@ tells AWERE where to fetch a missing image.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="p">)</span>
 </code></pre></div>
 <p>Set the digest on the class, in <code>[tool.awere-sdk]</code> or with
-<code>awere-sdk pack --image DIGEST</code>. Keep the declarations consistent.
+<code>awere-sdk pack <span class="awere-option">--image</span> DIGEST</code>. Keep the declarations consistent.
 Changing the digest changes the package. Include <code>/bin/sh</code> and put Python
 3.12.3 or later on the image's <code>PATH</code> as <code>python3</code>. Install the component's
 third-party dependencies for that interpreter. The bundle supplies <code>awere_sdk</code>.</p>
-<p>Check the environment with <code>awere-sdk check chess.agent:Agent --isolation L2</code>
-or <code>awere component check PACKAGE --isolation L2</code>. Write under
+<p>Check the environment with <code>awere-sdk check chess.agent:Agent <span class="awere-option">--isolation</span> L2</code>
+or <code>awere component check PACKAGE <span class="awere-option">--isolation</span> L2</code>. Write under
 <code>/awere/work</code> or a writable mount. Declare <a href="../../state/snapshot-and-output-directories/">snapshot directories</a>
 for files needed after restore. See <a href="../../../reference/cli/awere/#image-requirements">image requirements and debug overrides</a>.</p>
 <p>Fetch an existing image by digest or import a local OCI layout, a tar of
@@ -5954,7 +5956,7 @@ implements the following recipe.</p>
 <li>Copy the shared libraries that the interpreter and the wheels link (<code>ldd</code> lists them) to the same
    paths, and check that every one was found; a library that <code>ldd</code> misses fails only at the run.</li>
 <li>Install the component's third-party dependencies into the interpreter's <code>site-packages</code>
-   (<code>uv pip install --target</code>, offline from a wheel cache), but not <code>awere_sdk</code>. Leave out
+   (<code>uv pip install <span class="awere-option">--target</span></code>, offline from a wheel cache), but not <code>awere_sdk</code>. Leave out
    leftovers such as <code>pip</code>.</li>
 <li>Make <code>tmp</code> (mode 1777) and <code>var/tmp</code>. <code>awere</code> adds the mount points it needs to the unpacked
    root, but an image that has them is clear about what it holds.</li>

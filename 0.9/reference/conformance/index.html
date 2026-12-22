@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/conformance/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/conformance/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Overview - AWERE</title>
-      
-    
+  <title>Overview - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Overview - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5968,10 +5970,10 @@ scenario <code>conformance.json</code>. The host's first line, <code>#!/usr/bin/
 <code>python3</code> on <code>PATH</code>. The declared data entry mounts at <code>data/example</code>. To omit the
 entry, remove that directory and the manifest's <code>data</code> member.</p>
 <p>The template's schemas go in a sibling <code>DIR-schemas</code> release source at version
-<code>0.1.0</code>. The release name comes from <code>--release-name</code> or the kebab form of
-the directory name. With <code>--schemas RELEASE_DIR</code>, the templates use that
+<code>0.1.0</code>. The release name comes from <code><span class="awere-option">--release-name</span></code> or the kebab form of
+the directory name. With <code><span class="awere-option">--schemas</span> RELEASE_DIR</code>, the templates use that
 source's namespace and leave its manifest alone. Check the template with
-<code>awere component check DIR --schemas RELEASE_DIR</code>, using the source that holds
+<code>awere component check DIR <span class="awere-option">--schemas</span> RELEASE_DIR</code>, using the source that holds
 the schemas.</p>
 <h2 id="scenario-documents">Scenario documents</h2>
 <p><code>awere component check</code> accepts a scenario path or a package with an embedded scenario. A scenario has <code>format: "awere.conformance-scenario"</code> and an integer version. It selects a package or run spec and supplies inputs for the checks.</p>
@@ -5989,7 +5991,7 @@ the schemas.</p>
 </tr>
 <tr>
 <td>Run spec</td>
-<td><code>run_spec</code> points to the experiment setup. Use it for real connections, required data, and test network routes. Select the subject with <code>--subject</code> when needed.</td>
+<td><code>run_spec</code> points to the experiment setup. Use it for real connections, required data, and test network routes. Select the subject with <code><span class="awere-option">--subject</span></code> when needed.</td>
 </tr>
 <tr>
 <td>Both</td>
@@ -5998,7 +6000,7 @@ the schemas.</p>
 </tbody>
 </table>
 <p><code>awere component check</code> reports a <a href="../conformance-checks/#grades">grade</a> and next
-step for each subject. In <code>--json</code> output, <code>report</code> is an
+step for each subject. In <code><span class="awere-option">--json</span></code> output, <code>report</code> is an
 <code>awere.component-conformance-report</code> version 1 document. Its <code>grades</code> map is
 keyed by instance name. Each entry gives the grade name, the number if awarded,
 and any incomplete checks with their reasons. The <code>next_step</code> field gives the
@@ -6022,7 +6024,7 @@ the JSON pointer. For example, <code>/requests/1/port</code> identifies the port
 <tbody>
 <tr>
 <td><code>conformance_unusable</code></td>
-<td>the target does not exist; <code>--subject</code> with a package scenario</td>
+<td>the target does not exist; <code><span class="awere-option">--subject</span></code> with a package scenario</td>
 </tr>
 <tr>
 <td><code>scenario_unreadable</code></td>
@@ -6062,11 +6064,11 @@ the JSON pointer. For example, <code>/requests/1/port</code> identifies the port
 </tr>
 <tr>
 <td><code>schema_conflict</code> (validity)</td>
-<td>two schema sources (<code>--schemas</code> releases and the experiment's pool) give different documents for one <code>(id, version)</code></td>
+<td>two schema sources (<code><span class="awere-option">--schemas</span></code> releases and the experiment's pool) give different documents for one <code>(id, version)</code></td>
 </tr>
 <tr>
 <td><code>release_invalid</code>, <code>release_name_reserved</code>, <code>release_version_invalid</code>, <code>release_entry_unknown</code>, <code>release_index_mismatch</code>, <code>manifest_invalid</code>, <code>schema_invalid</code>, <code>schema_file_name_invalid</code>, <code>schema_id_outside_release</code>, <code>schema_duplicate</code>, <code>schema_minor_invalid</code>, <code>schema_vector_failed</code>, <code>schema_id_builtin</code></td>
-<td>a <code>--schemas</code> release has an invalid manifest, index or schema. Run <code>awere schema check DIR</code> for details</td>
+<td>a <code><span class="awere-option">--schemas</span></code> release has an invalid manifest, index or schema. Run <code>awere schema check DIR</code> for details</td>
 </tr>
 </tbody>
 </table>
@@ -6088,15 +6090,15 @@ line (a relative launcher path is read from the directory you run <code>awere</c
 </code></pre></div>
 <p>The suite advertises protocol 1.0 in the bootstrap file and negotiates the
 highest common minor. A host with no common version is refused with <code>version_unsupported</code>.</p>
-<p><code>--case ID</code> runs only the cases whose id contains <code>ID</code>. The vectors ship with the package.
-An explicit <code>--vectors DIR</code> must contain the protocol message, frame and snapshot vector files. A
-program reads the result with <code>--json</code> (the document <code>awere.cli.conformance</code>; <code>--list</code> writes
+<p><code><span class="awere-option">--case</span> ID</code> runs only the cases whose id contains <code>ID</code>. The vectors ship with the package.
+An explicit <code><span class="awere-option">--vectors</span> DIR</code> must contain the protocol message, frame and snapshot vector files. A
+program reads the result with <code><span class="awere-option">--json</span></code> (the document <code>awere.cli.conformance</code>; <code><span class="awere-option">--list</span></code> writes
 <code>awere.cli.protocol-cases</code>). Exit 0 means no case failed. SHOULD warnings and
 skips permit exit 0. Exit 1 means a case failed. Input refusals use exit 2,
 and command-line usage errors use exit 64.
-The other options are <code>--entry</code>, <code>--environment NAME=VALUE</code>, <code>--vectors</code>, <code>--jobs</code>,
-<code>--patience</code> and <code>--verbose</code>. The suite passes the caller's <code>PATH</code> to the host.
-Use <code>--environment PATH=...</code> to select another environment for the host.</p>
+The other options are <code><span class="awere-option">--entry</span></code>, <code><span class="awere-option">--environment</span> NAME=VALUE</code>, <code><span class="awere-option">--vectors</span></code>, <code><span class="awere-option">--jobs</span></code>,
+<code><span class="awere-option">--patience</span></code> and <code><span class="awere-option">--verbose</span></code>. The suite passes the caller's <code>PATH</code> to the host.
+Use <code><span class="awere-option">--environment</span> PATH=...</code> to select another environment for the host.</p>
 
 
 

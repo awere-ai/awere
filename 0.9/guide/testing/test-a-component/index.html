@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="Drive a component in process and assert on the messages and state produced by your test inputs.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/testing/test-a-component/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/testing/test-a-component/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Test a component - AWERE</title>
-      
-    
+  <title>Test a component - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Test a component - AWERE">
+  <meta property="og:description" content="Drive a component in process and assert on the messages and state produced by your test inputs.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5861,6 +5863,9 @@
 <h1 id="test-a-component">Test a component</h1>
 <p>Test one program at a time in Python. Give it messages, check its replies and see what it remembers after a restart.</p>
 <h2 id="the-test-driver">The test driver</h2>
+<p>Install pytest in the project's environment with <code>uv add <span class="awere-option">--dev</span> pytest</code>.
+In an activated pip environment, use <code>python <span class="awere-option">-m</span> pip install pytest</code>.
+The AWERE packages leave pytest as a separate test dependency.</p>
 <p>Put this test in <code>tests/</code> of a <code>chess</code> project using the <a href="../../components/schemas-and-config/#schema-classes">chess schemas</a>,
 <a href="../../components/requests-and-replies/">agent and oracle</a> and
 <a href="../../state/packaged-data/#declare-the-entry">World with packaged data</a>.
@@ -5920,6 +5925,9 @@ and <a href="../../../reference/conformance-checks/">run conformance checks</a>.
 
 
 
+
+  
+  
 
 
 

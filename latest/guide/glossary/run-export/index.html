@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="A run export is a shareable file containing the records for one run within its declared coverage.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/glossary/run-export/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/glossary/run-export/">
       
       
       
@@ -31,10 +34,8 @@
     
 
     
-      
-        <title>Run export - AWERE</title>
-      
-    
+  <title>Run export - AWERE</title>
+
     
       
         
@@ -80,14 +81,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Run export - AWERE">
+  <meta property="og:description" content="A run export is a shareable file containing the records for one run within its declared coverage.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5791,7 +5793,7 @@
 
 <h1 id="run-export">Run export</h1>
 <p>A run export is a shareable file containing the records for one run within its declared coverage.</p>
-<p>Write it with <code>awere export run RUN -o FILE</code> and read it with <code>awere read summary --path FILE</code>
+<p>Write it with <code>awere export run RUN <span class="awere-option">-o</span> FILE</code> and read it with <code>awere read summary <span class="awere-option">--path</span> FILE</code>
 or check it with <code>awere-verify</code>. It carries the lock, journals and checkpoints in scope, and
 names component packages and images by digest. A recipient who wants to start another execution
 needs those dependencies separately.</p>

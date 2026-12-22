@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/network-errors/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/network-errors/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Network errors - AWERE</title>
-      
-    
+  <title>Network errors - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Network errors - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5859,7 +5861,7 @@
 
 
 <h1 id="network-errors">Network errors</h1>
-<p>Background: <a href="../../guide/sandbox/">Sandbox and network</a></p>
+<p>Background: <a href="../../guide/sandbox/#the-mediator">Sandbox and network</a></p>
 <p>Find out why a request to an external service was denied, failed, timed out or closed without an answer.</p>
 <h2 id="denials-and-failures">Denials and failures</h2>
 <p><code>ctx.fetch</code> marks every request with the reserved header <code>awere-mark: 1</code>. Only marked
@@ -5867,9 +5869,31 @@ requests see AWERE's <code>x-awere-network</code> response header and JSON condi
 a denial, 502 for a failure and 504 for a timeout. The SDK raises <code>sdk.NetworkError</code>, a
 <code>ConnectionError</code> with <code>code</code>, <code>status</code> and <code>network</code> (the settlement's network number,
 or <code>None</code> when unavailable), and <code>resolved</code>. Use <code>sdk.network_error(exc)</code> to find a
-wrapped condition. Its <code>outcome</code> is <code>denied</code> for policy denials, <code>failed</code> for resolved
-502 or 504 conditions, and <code>uncertain</code> for other conditions. <code>sdk.httpx_sync_transport(ctx)</code> and
-<code>sdk.httpx_transport(ctx)</code> raise an <code>httpx.ProxyError</code> caused by that <code>NetworkError</code>.
+wrapped condition.</p>
+<table>
+<thead>
+<tr>
+<th><code>outcome</code></th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>denied</code></td>
+<td>AWERE refused the request before sending it (403).</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>AWERE returned a resolved 502 or 504. The request was unsent or a complete upstream reply arrived. Repeating the request may still have effects.</td>
+</tr>
+<tr>
+<td><code>uncertain</code></td>
+<td>Treat the request as possibly sent. This includes a 502 or 504 without <code>resolved: true</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>sdk.httpx_sync_transport(ctx)</code> and <code>sdk.httpx_transport(ctx)</code> raise an
+<code>httpx.ProxyError</code> caused by that <code>NetworkError</code>.
 <code>ctx.fetch</code> refuses author-supplied <code>awere-mark</code> and
 <code>awere-task</code> headers; the SDK adds its own marker. The marker counts toward the parser's header count and head size limits and is
 stripped before policy, forwarding, matching and recording. The TAKE that takes a
@@ -5924,8 +5948,10 @@ closed connection, which retry policies treat as a read-phase fault.</p>
 <p>A program that does not know AWERE sees a closed connection when AWERE denies or fails
 its request, including at <code>CONNECT</code> and inside TLS. No AWERE HTTP response is sent;
 inside TLS the mediator sends <code>close_notify</code> and closes. A timeout closes after the
-route's timeout. A destination's own HTTP errors still pass through normally. Closing
-an unmarked client's reused keep-alive connection may make it retry an idempotent request;
+route's timeout. AWERE passes through a destination's HTTP 429 or 5xx reply
+without retrying it. Keep any handler retry and wall-clock backoff within the
+<a href="../../spec/S4-time-and-scheduling/#415-timeouts">call watchdog</a>.
+Closing an unmarked client's reused keep-alive connection may make it retry an idempotent request;
 each attempt is recorded, and denials cost nothing.</p>
 <p>If your component uses marked requests while serving an AWERE-unaware component, keep
 AWERE condition details inside your component. Translate the condition into the behavior

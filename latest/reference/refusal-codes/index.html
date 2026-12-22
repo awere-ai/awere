@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="Find the cause of an AWERE refusal code and what to change before trying again.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/refusal-codes/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/refusal-codes/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Refusal codes - AWERE</title>
-      
-    
+  <title>Refusal codes - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Refusal codes - AWERE">
+  <meta property="og:description" content="Find the cause of an AWERE refusal code and what to change before trying again.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6433,7 +6435,7 @@
 <li>No <code>awere</code> executable is available beside the interpreter or on <code>PATH</code>.</li>
 <li>The executable cannot be run.</li>
 </ul>
-<p><strong>Fix</strong> Install <code>awere</code> with <code>uv add awere</code> or activate its environment. Specify the executable with <code>--awere CMD</code> on the command line or <code>awere=</code> in Python.</p>
+<p><strong>Fix</strong> Install <code>awere</code> with <code>uv add awere</code> or activate its environment. Specify the executable with <code><span class="awere-option">--awere</span> CMD</code> on the command line or <code>awere=</code> in Python.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The command given in Python is empty. <strong>Fix</strong> Supply a command such as <code>[sys.executable, "-m", "awere"]</code>.</p>
@@ -6455,7 +6457,7 @@
 
 <div class="awere-diagnosis">
 <ul>
-<li><code>awere --version</code> did not print <code>awere</code> followed by a version.</li>
+<li><code>awere <span class="awere-option">--version</span></code> did not print <code>awere</code> followed by a version.</li>
 <li>The versions of <code>awere</code> and <code>awere-sdk</code> differ.</li>
 </ul>
 <p><strong>Fix</strong> Install matching versions of <code>awere</code> and <code>awere-sdk</code> in the active environment.</p>
@@ -6647,7 +6649,7 @@
 <h3 class="awere-refusal" id="checkpoint_file_unreadable"><a href="#checkpoint_file_unreadable"><code>checkpoint_file_unreadable</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>AWERE cannot open the checkpoint file. <strong>Fix</strong> Check the file and supply its key with <code>--key</code> if it is encrypted.</p>
+<p>AWERE cannot open the checkpoint file. <strong>Fix</strong> Check the file and supply its key with <code><span class="awere-option">--key</span></code> if it is encrypted.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/runs/running.py">Runtime</a></p>
 <h3 class="awere-refusal" id="checkpoint_integrity_invalid"><a href="#checkpoint_integrity_invalid"><code>checkpoint_integrity_invalid</code></a></h3>
@@ -6758,10 +6760,10 @@
 <h3 class="awere-refusal" id="component_declaration_invalid"><a href="#component_declaration_invalid"><code>component_declaration_invalid</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>Two classes would have the same package name. <strong>Fix</strong> Rename one or pack each separately with its own <code>-o DIR</code>.</p>
+<p>Two classes would have the same package name. <strong>Fix</strong> Rename one or pack each separately with its own <code><span class="awere-option">-o</span> DIR</code>.</p>
 </div>
 <div class="awere-diagnosis">
-<p>The project gives an image reference without a digest. <strong>Fix</strong> Supply the digest with <code>image</code> in <code>[tool.awere-sdk]</code> or with <code>--image</code>, or declare the image on the class.</p>
+<p>The project gives an image reference without a digest. <strong>Fix</strong> Supply the digest with <code>image</code> in <code>[tool.awere-sdk]</code> or with <code><span class="awere-option">--image</span></code>, or declare the image on the class.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The class and the project declare different images. <strong>Fix</strong> Declare the image in one place or make the declarations agree.</p>
@@ -6807,7 +6809,7 @@
 <li>The experiment lacks a required component or network package.</li>
 <li>A rebind needs the package of the version the instance currently runs.</li>
 </ul>
-<p><strong>Fix</strong> Install each missing version with <code>awere install PACKAGE -e DIR</code>.</p>
+<p><strong>Fix</strong> Install each missing version with <code>awere install PACKAGE <span class="awere-option">-e</span> DIR</code>.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The rebind destination has no readable <code>manifest.json</code>. <strong>Fix</strong> Name a package directory or the digest of an installed package.</p>
@@ -6825,13 +6827,13 @@
 <h3 class="awere-refusal" id="component_schema_present"><a href="#component_schema_present"><code>component_schema_present</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>A component package contains schema documents in its files or bundle. <strong>Fix</strong> Move the schemas into a release with <code>awere-release.json</code>. Keep only <code>{id, version}</code> references in the component. For a check use <code>awere component check --schemas DIR</code>.</p>
+<p>A component package contains schema documents in its files or bundle. <strong>Fix</strong> Move the schemas into a release with <code>awere-release.json</code>. Keep only <code>{id, version}</code> references in the component. For a check use <code>awere component check <span class="awere-option">--schemas</span> DIR</code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/component_conformance/scenario.py">Runtime</a></p>
 <h3 class="awere-refusal" id="component_unknown"><a href="#component_unknown"><code>component_unknown</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The index has no matching component name and version. <strong>Fix</strong> Install the component with <code>awere install DIR --component NAME</code> or choose a name and version from <code>awere list components</code>.</p>
+<p>The index has no matching component name and version. <strong>Fix</strong> Install the component with <code>awere install DIR <span class="awere-option">--component</span> NAME</code> or choose a name and version from <code>awere list components</code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/base/lock/selectors.py">Runtime</a></p>
 <h3 class="awere-refusal" id="component_version_ambiguous"><a href="#component_version_ambiguous"><code>component_version_ambiguous</code></a></h3>
@@ -6861,13 +6863,13 @@
 <h3 class="awere-refusal" id="conformance_unusable"><a href="#conformance_unusable"><code>conformance_unusable</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>Several <code>--credential</code> bindings set the same credential identity. <strong>Fix</strong> Bind only one of those needs.</p>
+<p>Several <code><span class="awere-option">--credential</span></code> bindings set the same credential identity. <strong>Fix</strong> Bind only one of those needs.</p>
 </div>
 <div class="awere-diagnosis">
-<p>The network test options cannot be used with this scenario. <strong>Fix</strong> Use <code>--pin ROUTE=ADDRESS:PORT</code> on a live route of a run-spec scenario, with a loopback address and unused port. Give <code>--test-ca</code> a PEM certificate file.</p>
+<p>The network test options cannot be used with this scenario. <strong>Fix</strong> Use <code><span class="awere-option">--pin</span> ROUTE=ADDRESS:PORT</code> on a live route of a run-spec scenario, with a loopback address and unused port. Give <code><span class="awere-option">--test-ca</span></code> a PEM certificate file.</p>
 </div>
 <div class="awere-diagnosis">
-<p>A package scenario already has a single subject. <strong>Fix</strong> Omit <code>--subject</code> or choose a scenario whose <code>run_spec</code> wires the instances.</p>
+<p>A package scenario already has a single subject. <strong>Fix</strong> Omit <code><span class="awere-option">--subject</span></code> or choose a scenario whose <code>run_spec</code> wires the instances.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The check cannot use the supplied component or scenario. <strong>Fix</strong> Correct the input identified in the check's diagnosis.</p>
@@ -6932,7 +6934,7 @@
 <h3 class="awere-refusal" id="credential_need_not_declared"><a href="#credential_need_not_declared"><code>credential_need_not_declared</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>A <code>--credential</code> binding names a need that none of the components under test declares. <strong>Fix</strong> Use <code>--credential NEED=ENV</code> with one of the needs listed in the refusal.</p>
+<p>A <code><span class="awere-option">--credential</span></code> binding names a need that none of the components under test declares. <strong>Fix</strong> Use <code><span class="awere-option">--credential</span> NEED=ENV</code> with one of the needs listed in the refusal.</p>
 </div>
 <div class="awere-diagnosis">
 <p>A grant names an undeclared need or a network name the instance does not route. <strong>Fix</strong> Grant only declared needs on routed names, or ask the component's author to declare the need.</p>
@@ -6978,7 +6980,7 @@
 <h3 class="awere-refusal" id="credential_unavailable"><a href="#credential_unavailable"><code>credential_unavailable</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>A credential has no nonempty value for this invocation. <strong>Fix</strong> Set the environment variable and pass <code>--credential ID=ENV</code>.</p>
+<p>A credential has no nonempty value for this invocation. <strong>Fix</strong> Set the environment variable and pass <code><span class="awere-option">--credential</span> ID=ENV</code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/cli/args.py">Runtime</a></p>
 <h3 class="awere-refusal" id="credential_use_unsupported"><a href="#credential_use_unsupported"><code>credential_use_unsupported</code></a></h3>
@@ -7075,7 +7077,7 @@
 <h3 class="awere-refusal" id="data_name_unknown"><a href="#data_name_unknown"><code>data_name_unknown</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>No installed data tree has the requested name. <strong>Fix</strong> Choose a name from <code>awere list data</code> or install the tree with <code>awere install --data DIR --name NAME</code>.</p>
+<p>No installed data tree has the requested name. <strong>Fix</strong> Choose a name from <code>awere list data</code> or install the tree with <code>awere install <span class="awere-option">--data</span> DIR <span class="awere-option">--name</span> NAME</code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/base/lock/selectors.py">Runtime</a></p>
 <h3 class="awere-refusal" id="data_part_empty"><a href="#data_part_empty"><code>data_part_empty</code></a></h3>
@@ -7114,7 +7116,10 @@
 <h3 class="awere-refusal" id="data_unavailable"><a href="#data_unavailable"><code>data_unavailable</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The data digest is absent from the experiment's pool. <strong>Fix</strong> Install the directory with <code>awere install --data DIR</code>.</p>
+<p>The data digest is absent from the experiment's pool. <strong>Fix</strong> Install the directory with <code>awere install <span class="awere-option">--data</span> DIR</code>.</p>
+</div>
+<div class="awere-diagnosis">
+<p>Other users can change the named directory, so it cannot protect a private copy of installed data. <strong>Fix</strong> Set <code>TMPDIR</code> to a directory you own and only you can write. Protect every directory above it too (a sticky directory such as <code>/tmp</code> is accepted).</p>
 </div>
 <div class="awere-diagnosis">
 <ul>
@@ -7405,7 +7410,7 @@
 <h3 class="awere-refusal" id="experiment_export_needs_init"><a href="#experiment_export_needs_init"><code>experiment_export_needs_init</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The file is an experiment export: it holds the runs, component pool and sources of a whole experiment, not one run. <strong>Fix</strong> Create an experiment directory from it with <code>awere init DIR --from FILE</code>.</p>
+<p>The file is an experiment export: it holds the runs, component pool and sources of a whole experiment, not one run. <strong>Fix</strong> Create an experiment directory from it with <code>awere init DIR <span class="awere-option">--from</span> FILE</code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/runs/support.py">Runtime</a></p>
 <h3 class="awere-refusal" id="experiment_export_unreadable"><a href="#experiment_export_unreadable"><code>experiment_export_unreadable</code></a></h3>
@@ -7450,7 +7455,7 @@
 <h3 class="awere-refusal" id="experiment_not_found"><a href="#experiment_not_found"><code>experiment_not_found</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The directory has no experiment descriptor. <strong>Fix</strong> Give <code>-e DIR</code> or run inside an experiment directory. Create one with <code>awere init DIR</code>.</p>
+<p>The directory has no experiment descriptor. <strong>Fix</strong> Give <code><span class="awere-option">-e</span> DIR</code> or run inside an experiment directory. Create one with <code>awere init DIR</code>.</p>
 </div>
 <div class="awere-diagnosis">
 <p>Planning a saved run spec by name requires an experiment. <strong>Fix</strong> Supply the experiment or plan a run-spec file.</p>
@@ -7489,7 +7494,7 @@
 <h3 class="awere-refusal" id="export_too_large"><a href="#export_too_large"><code>export_too_large</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The decoded or materialized bytes exceed the load limit. <strong>Fix</strong> Raise the limit with <code>--max-size BYTES</code> for trusted input.</p>
+<p>The decoded or materialized bytes exceed the load limit. <strong>Fix</strong> Raise the limit with <code><span class="awere-option">--max-size</span> BYTES</code> for trusted input.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The export or one of its members exceeded another reader or writer limit. <strong>Fix</strong> Use a smaller export or a reader with a larger limit.</p>
@@ -7498,7 +7503,7 @@
 <h3 class="awere-refusal" id="external_effects_unacknowledged"><a href="#external_effects_unacknowledged"><code>external_effects_unacknowledged</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>Requests on routes with <code>side_effects: true</code> followed the checkpoint. Continuing could repeat or lose an effect, including one whose outcome is uncertain (S7 7.13.5). <strong>Fix</strong> Review the requests and acknowledge them with <code>--acknowledge-effects</code>. AWERE records the acknowledgement in the attempt.</p>
+<p>Requests on routes with <code>side_effects: true</code> followed the checkpoint. Continuing could repeat or lose an effect, including one whose outcome is uncertain (S7 7.13.5). <strong>Fix</strong> Review the requests and acknowledge them with <code><span class="awere-option">--acknowledge-effects</span></code>. AWERE records the acknowledgement in the attempt.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/attempt/netrecovery.py">Runtime</a></p>
 <h2 id="f">F</h2>
@@ -7721,13 +7726,13 @@
 <li>The image uses a script other than Docker ENV, <code>%environment</code> or an Apptainer runtime script.</li>
 <li>An environment line is not a supported plain export.</li>
 </ul>
-<p><strong>Fix</strong> Put plain exports in <code>%environment</code> and rebuild, or pass <code>--env KEY=VALUE</code>. To skip the scripts use <code>--no-image-environment</code> with <code>--env</code>.</p>
+<p><strong>Fix</strong> Put plain exports in <code>%environment</code> and rebuild, or pass <code><span class="awere-option">--env</span> KEY=VALUE</code>. To skip the scripts use <code><span class="awere-option">--no-image-environment</span></code> with <code><span class="awere-option">--env</span></code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/image/sif.py">Runtime</a></p>
 <h3 class="awere-refusal" id="image_index_digest"><a href="#image_index_digest"><code>image_index_digest</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The file contains images for several platforms. <strong>Fix</strong> Select one with <code>--digest sha256:&lt;hex&gt;</code>.</p>
+<p>The file contains images for several platforms. <strong>Fix</strong> Select one with <code><span class="awere-option">--digest</span> sha256:&lt;hex&gt;</code>.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The digest names a multi-platform index. <strong>Fix</strong> Use the digest of one platform's manifest listed in the refusal.</p>
@@ -7822,7 +7827,7 @@
 <li>The Squashfs output exceeds the import limit.</li>
 <li>The compressed or decompressed layers exceed the size limit.</li>
 </ul>
-<p><strong>Fix</strong> Raise <code>--max-size BYTES</code> only for a trusted image.</p>
+<p><strong>Fix</strong> Raise <code><span class="awere-option">--max-size</span> BYTES</code> only for a trusted image.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The layers contain too many entries. <strong>Fix</strong> Use a smaller image.</p>
@@ -7867,7 +7872,7 @@
 <h3 class="awere-refusal" id="image_without_sandbox"><a href="#image_without_sandbox"><code>image_without_sandbox</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The component declares an image, but <code>debug</code> has no sandbox to run it in. <strong>Fix</strong> Run it at L2, or accept the machine's environment with <code>--allow-environment-mismatch</code>.</p>
+<p>The component declares an image, but <code>debug</code> has no sandbox to run it in. <strong>Fix</strong> Run it at L2, or accept the machine's environment with <code><span class="awere-option">--allow-environment-mismatch</span></code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/sandbox/planning.py">Runtime</a></p>
 <h3 class="awere-refusal" id="injection_after_end"><a href="#injection_after_end"><code>injection_after_end</code></a></h3>
@@ -7990,7 +7995,7 @@
 <h3 class="awere-refusal" id="key_invalid"><a href="#key_invalid"><code>key_invalid</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>A key is a 256-bit value written as 64 hexadecimal digits. <strong>Fix</strong> Give the key as 64 hexadecimal digits (on the command line, <code>--key ENV</code> reads them from the environment variable ENV).</p>
+<p>A key is a 256-bit value written as 64 hexadecimal digits. <strong>Fix</strong> Give the key as 64 hexadecimal digits (on the command line, <code><span class="awere-option">--key</span> ENV</code> reads them from the environment variable ENV).</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/export_key.py">Runtime</a></p>
 <h3 class="awere-refusal" id="key_unavailable"><a href="#key_unavailable"><code>key_unavailable</code></a></h3>
@@ -8287,7 +8292,7 @@
 <h3 class="awere-refusal" id="object_unknown"><a href="#object_unknown"><code>object_unknown</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The run has no readable object with this digest. <strong>Fix</strong> Use the digest of an object from this run, for example one in <code>OutputRecord.objects</code>. For a checkpoint entry use <code>components.&lt;instance&gt;.entries.&lt;entry&gt;.digest</code> from <code>awere read checkpoints RUN CKPT --json</code>.</p>
+<p>The run has no readable object with this digest. <strong>Fix</strong> Use the digest of an object from this run, for example one in <code>OutputRecord.objects</code>. For a checkpoint entry use <code>components.&lt;instance&gt;.entries.&lt;entry&gt;.digest</code> from <code>awere read checkpoints RUN CKPT <span class="awere-option">--json</span></code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/cli/read.py">Runtime</a></p>
 <h3 class="awere-refusal" id="obsolete_folding"><a href="#obsolete_folding"><code>obsolete_folding</code></a></h3>
@@ -8471,7 +8476,7 @@
 <h3 class="awere-refusal" id="package_modified"><a href="#package_modified"><code>package_modified</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The installed package contents no longer match their digest. <strong>Fix</strong> Remove the modified copy and reinstall the exact package with <code>awere install PACKAGE -e DIR</code>.</p>
+<p>The installed package contents no longer match their digest. <strong>Fix</strong> Remove the modified copy and reinstall the exact package with <code>awere install PACKAGE <span class="awere-option">-e</span> DIR</code>.</p>
 </div>
 <div class="awere-diagnosis">
 <p>AWERE cannot verify the component pool. <strong>Fix</strong> Repair the component pool before retrying.</p>
@@ -8480,7 +8485,16 @@
 <h3 class="awere-refusal" id="package_not_installable"><a href="#package_not_installable"><code>package_not_installable</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The source is a development directory. <strong>Fix</strong> Pack it with <code>awere component pack DIR -o OUT</code> and install the package.</p>
+<p>The source is a link. <strong>Fix</strong> Download and unpack the release, compare its digest with <code>awere release check DIR</code>, then install the directory with <code>awere install DIR</code>.</p>
+</div>
+<div class="awere-diagnosis">
+<p>The tar file holds a packed release. <strong>Fix</strong> Unpack the release, compare its digest with <code>awere release check DIR</code>, then install the directory with <code>awere install DIR</code>.</p>
+</div>
+<div class="awere-diagnosis">
+<p>The tar file holds a component package. <strong>Fix</strong> Unpack the component package, then install the directory with <code>awere install DIR</code>.</p>
+</div>
+<div class="awere-diagnosis">
+<p>The source is a development directory. <strong>Fix</strong> Pack it with <code>awere component pack DIR <span class="awere-option">-o</span> OUT</code> and install the package.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The release or package path is not a directory. <strong>Fix</strong> Supply the directory or import a run with <code>awere import FILE</code>.</p>
@@ -8491,7 +8505,7 @@
 <div class="awere-diagnosis">
 <p>The directory lacks both <code>awere-release.json</code> and <code>manifest.json</code>. <strong>Fix</strong> Install a release or component package directory.</p>
 </div>
-<p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/experiment/installing.py">Runtime</a></p>
+<p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/cli/image_commands.py">Runtime</a></p>
 <h3 class="awere-refusal" id="package_not_ready"><a href="#package_not_ready"><code>package_not_ready</code></a></h3>
 
 <div class="awere-diagnosis">
@@ -8507,7 +8521,7 @@
 <h3 class="awere-refusal" id="package_too_large"><a href="#package_too_large"><code>package_too_large</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The decoded package or tar stream exceeds its byte limit. <strong>Fix</strong> Raise the limit with <code>--max-size BYTES</code> for trusted input.</p>
+<p>The decoded package or tar stream exceeds its byte limit. <strong>Fix</strong> Raise the limit with <code><span class="awere-option">--max-size</span> BYTES</code> for trusted input.</p>
 </div>
 <div class="awere-diagnosis">
 <ul>
@@ -8530,7 +8544,7 @@
 <h3 class="awere-refusal" id="path_consent_required"><a href="#path_consent_required"><code>path_consent_required</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>An imported setup requests data paths outside the experiment. <strong>Fix</strong> Pass <code>--allow-path PATH</code> for each requested outside path you trust.</p>
+<p>An imported setup requests data paths outside the experiment. <strong>Fix</strong> Pass <code><span class="awere-option">--allow-path</span> PATH</code> for each requested outside path you trust.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/sandbox/planning.py">Runtime</a></p>
 <h3 class="awere-refusal" id="path_invalid"><a href="#path_invalid"><code>path_invalid</code></a></h3>
@@ -8597,7 +8611,7 @@
 <h3 class="awere-refusal" id="probe_failed"><a href="#probe_failed"><code>probe_failed</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The probes could not run. <strong>Fix</strong> Check the reported cause. Use <code>--backend</code> to select another backend.</p>
+<p>The probes could not run. <strong>Fix</strong> Check the reported cause. Use <code><span class="awere-option">--backend</span></code> to select another backend.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The process's hard <code>RLIMIT_CORE</code> is too low for the profile. <strong>Fix</strong> Start the framework with a hard limit of at least 1 or unlimited. Set it in the parent, for example in <code>limits.conf</code> or with <code>LimitCORE=infinity</code> for a service.</p>
@@ -8609,7 +8623,7 @@
 <p>The probe suite is incomplete. <strong>Fix</strong> Repair the probe setup and run again.</p>
 </div>
 <div class="awere-diagnosis">
-<p>One or more probes failed for this profile. <strong>Fix</strong> Run <code>awere containment check</code> to see each probe. Use <code>--backend</code> to select another backend.</p>
+<p>One or more probes failed for this profile. <strong>Fix</strong> Run <code>awere containment check</code> to see each probe. Use <code><span class="awere-option">--backend</span></code> to select another backend.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/sandbox/check.py">Runtime</a></p>
 <h3 class="awere-refusal" id="project_name_invalid"><a href="#project_name_invalid"><code>project_name_invalid</code></a></h3>
@@ -8664,7 +8678,7 @@
 <p>Protected run data or stored host logs require an encrypted run export. <strong>Fix</strong> Use an experiment with protect_data enabled.</p>
 </div>
 <div class="awere-diagnosis">
-<p>Protected run data or stored host logs require an encrypted run export. <strong>Fix</strong> Encrypt the export (<code>--key ENV</code>), or accept the weaker unencrypted export with <code>--allow-unencrypted</code>.</p>
+<p>Protected run data or stored host logs require an encrypted run export. <strong>Fix</strong> Encrypt the export (<code><span class="awere-option">--key</span> ENV</code>), or accept the weaker unencrypted export with <code><span class="awere-option">--allow-unencrypted</span></code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/experiment/operations.py">Runtime</a></p>
 <h3 class="awere-refusal" id="protocol_feature_unsupported"><a href="#protocol_feature_unsupported"><code>protocol_feature_unsupported</code></a></h3>
@@ -8776,7 +8790,7 @@
 <h3 class="awere-refusal" id="release_index_mismatch"><a href="#release_index_mismatch"><code>release_index_mismatch</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The index differs from the release contents. <strong>Fix</strong> Rebuild the release with <code>awere release pack DIR -o OUT</code>.</p>
+<p>The index differs from the release contents. <strong>Fix</strong> Rebuild the release with <code>awere release pack DIR <span class="awere-option">-o</span> OUT</code>.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The release changed while being copied. <strong>Fix</strong> Leave the input unchanged during packing.</p>
@@ -8788,7 +8802,7 @@
 <p>The release being edited already has a published index. <strong>Fix</strong> Edit the release source and pack it again.</p>
 </div>
 <div class="awere-diagnosis">
-<p><code>--schemas</code> already supplies the release name. <strong>Fix</strong> Omit <code>--release-name</code>.</p>
+<p><code><span class="awere-option">--schemas</span></code> already supplies the release name. <strong>Fix</strong> Omit <code><span class="awere-option">--release-name</span></code>.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The SDK project name is not a release name. <strong>Fix</strong> Write <code>name = "publisher.project"</code> under <code>[tool.awere-sdk]</code>.</p>
@@ -8824,7 +8838,7 @@
 <h3 class="awere-refusal" id="release_version_invalid"><a href="#release_version_invalid"><code>release_version_invalid</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The release version is missing or invalid. <strong>Fix</strong> Set <code>version</code> in <code>[tool.awere-sdk]</code> to <code>MAJOR.MINOR.PATCH</code> or pass <code>--release-version</code> when packing.</p>
+<p>The release version is missing or invalid. <strong>Fix</strong> Set <code>version</code> in <code>[tool.awere-sdk]</code> to <code>MAJOR.MINOR.PATCH</code> or pass <code><span class="awere-option">--release-version</span></code> when packing.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/release/manifest.py">Runtime</a> · <a href="https://github.com/awere-ai/awere/blob/main/packages/awere-sdk/src/awere_sdk/_authoring/build.py">SDK</a></p>
 <h3 class="awere-refusal" id="remove_failed"><a href="#remove_failed"><code>remove_failed</code></a></h3>
@@ -8839,7 +8853,7 @@
 <h3 class="awere-refusal" id="remove_in_use"><a href="#remove_in_use"><code>remove_in_use</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>An item still has dependants, or a run or source could not be checked. <strong>Fix</strong> Check the dependants listed in the refusal. Open sealed sources with <code>--key ENV</code>.</p>
+<p>An item still has dependants, or a run or source could not be checked. <strong>Fix</strong> Check the dependants listed in the refusal. Open sealed sources with <code><span class="awere-option">--key</span> ENV</code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/base/refusing.py">Runtime</a></p>
 <h3 class="awere-refusal" id="repeated_length"><a href="#repeated_length"><code>repeated_length</code></a></h3>
@@ -9071,7 +9085,7 @@
 <h3 class="awere-refusal" id="run_export_unreadable"><a href="#run_export_unreadable"><code>run_export_unreadable</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>AWERE cannot open the run export. <strong>Fix</strong> Check the file and supply its key with <code>--key</code> if encrypted.</p>
+<p>AWERE cannot open the run export. <strong>Fix</strong> Check the file and supply its key with <code><span class="awere-option">--key</span></code> if encrypted.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/experiment/directory.py">Runtime</a></p>
 <h3 class="awere-refusal" id="run_id_invalid"><a href="#run_id_invalid"><code>run_id_invalid</code></a></h3>
@@ -9146,7 +9160,7 @@
 <p>The checkpoint file, directory or export holds a different run. <strong>Fix</strong> Omit <code>run_id</code> or give the ID of the run it holds.</p>
 </div>
 <div class="awere-diagnosis">
-<p>The experiment has no run with the requested ID. <strong>Fix</strong> Choose a run from <code>awere list</code> or import it with <code>awere import FILE -e DIR</code>.</p>
+<p>The experiment has no run with the requested ID. <strong>Fix</strong> Choose a run from <code>awere list</code> or import it with <code>awere import FILE <span class="awere-option">-e</span> DIR</code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/experiment/directory.py">Runtime</a></p>
 <h2 id="s">S</h2>
@@ -9168,13 +9182,13 @@
 <p>The network package did not hand over its sockets. <strong>Fix</strong> Read the package's standard error output.</p>
 </div>
 <div class="awere-diagnosis">
-<p>The selected backend could not launch the sandbox. <strong>Fix</strong> Check the launch error or select another backend with <code>--backend</code>.</p>
+<p>The selected backend could not launch the sandbox. <strong>Fix</strong> Check the launch error or select another backend with <code><span class="awere-option">--backend</span></code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/launch/local.py">Runtime</a></p>
 <h3 class="awere-refusal" id="sandbox_required"><a href="#sandbox_required"><code>sandbox_required</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The imported setup can read and change your files and access the network as you. <strong>Fix</strong> Pass <code>--allow-no-sandbox</code> for this invocation if you trust the code.</p>
+<p>The imported setup can read and change your files and access the network as you. <strong>Fix</strong> Pass <code><span class="awere-option">--allow-no-sandbox</span></code> for this invocation if you trust the code.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/localrun/run.py">Runtime</a></p>
 <h3 class="awere-refusal" id="scenario_ambiguous"><a href="#scenario_ambiguous"><code>scenario_ambiguous</code></a></h3>
@@ -9387,7 +9401,7 @@
 <h3 class="awere-refusal" id="schema_not_cached"><a href="#schema_not_cached"><code>schema_not_cached</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The required schema is missing from the cache or cannot be read there. <strong>Fix</strong> Import its release with <code>awere-sdk schema sync --from RELEASE_DIR</code>.</p>
+<p>The required schema is missing from the cache or cannot be read there. <strong>Fix</strong> Import its release with <code>awere-sdk schema sync <span class="awere-option">--from</span> RELEASE_DIR</code>.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The schema selection is not an ID and version. <strong>Fix</strong> Use <code>ID@MAJOR.MINOR</code>, for example <code>bob.chess.move@1.0</code>.</p>
@@ -9456,7 +9470,7 @@
 <h3 class="awere-refusal" id="seed_ignored"><a href="#seed_ignored"><code>seed_ignored</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The run spec sets <code>options.seed</code>, which would override <code>--seed</code>. <strong>Fix</strong> Leave out <code>--seed</code>, or remove <code>options.seed</code> from the run spec.</p>
+<p>The run spec sets <code>options.seed</code>, which would override <code><span class="awere-option">--seed</span></code>. <strong>Fix</strong> Leave out <code><span class="awere-option">--seed</span></code>, or remove <code>options.seed</code> from the run spec.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/runs/running.py">Runtime</a></p>
 <h3 class="awere-refusal" id="setting_unknown"><a href="#setting_unknown"><code>setting_unknown</code></a></h3>
@@ -9517,7 +9531,7 @@
 <h3 class="awere-refusal" id="source_conflict"><a href="#source_conflict"><code>source_conflict</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The experiment already holds another export of this run or another file for the same checkpoint. <strong>Fix</strong> Preview with <code>awere remove source RUN</code>, then repeat with <code>--confirm</code> before importing the replacement.</p>
+<p>The experiment already holds another export of this run or another file for the same checkpoint. <strong>Fix</strong> Preview with <code>awere remove source RUN</code>, then repeat with <code><span class="awere-option">--confirm</span></code> before importing the replacement.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/experiment/directory.py">Runtime</a></p>
 <h3 class="awere-refusal" id="source_connections"><a href="#source_connections"><code>source_connections</code></a></h3>
@@ -9535,7 +9549,7 @@
 <h3 class="awere-refusal" id="source_identity_mismatch"><a href="#source_identity_mismatch"><code>source_identity_mismatch</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The imported source does not match its recorded identity. <strong>Fix</strong> Preview with <code>awere remove source RUN</code>, then repeat with <code>--confirm</code> before importing the replacement.</p>
+<p>The imported source does not match its recorded identity. <strong>Fix</strong> Preview with <code>awere remove source RUN</code>, then repeat with <code><span class="awere-option">--confirm</span></code> before importing the replacement.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/experiment/exchange.py">Runtime</a></p>
 <h3 class="awere-refusal" id="source_invalid"><a href="#source_invalid"><code>source_invalid</code></a></h3>
@@ -9560,7 +9574,7 @@
 <li>The route or requested mode is ineligible.</li>
 <li>A network package uses the route and has no logical position for a strict recording.</li>
 </ul>
-<p><strong>Fix</strong> Use <code>--source ROUTE=live|recorded|cached</code> on an eligible real route.</p>
+<p><strong>Fix</strong> Use <code><span class="awere-option">--source</span> ROUTE=live|recorded|cached</code> on an eligible real route.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/attempt/netrecovery.py">Runtime</a></p>
 <h3 class="awere-refusal" id="source_not_found"><a href="#source_not_found"><code>source_not_found</code></a></h3>
@@ -9569,7 +9583,7 @@
 <p>A source run in the lineage is missing from this experiment. <strong>Fix</strong> Plan or start the run in an experiment containing that run or its imported export.</p>
 </div>
 <div class="awere-diagnosis">
-<p>A source run in the lineage is missing from this experiment. <strong>Fix</strong> Import its run export into the experiment: <code>awere import FILE -e DIR</code>.</p>
+<p>A source run in the lineage is missing from this experiment. <strong>Fix</strong> Import its run export into the experiment: <code>awere import FILE <span class="awere-option">-e</span> DIR</code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/attempt/recordings.py">Runtime</a></p>
 <h3 class="awere-refusal" id="source_not_importable"><a href="#source_not_importable"><code>source_not_importable</code></a></h3>
@@ -9581,7 +9595,7 @@
 <h3 class="awere-refusal" id="source_not_recorded"><a href="#source_not_recorded"><code>source_not_recorded</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The source kept only message digests, so reply bodies are unavailable. <strong>Fix</strong> Choose a source recorded in full. For a real route on rerun, derive or restore, use <code>--source ROUTE=live</code> if live access is intended.</p>
+<p>The source kept only message digests, so reply bodies are unavailable. <strong>Fix</strong> Choose a source recorded in full. For a real route on rerun, derive or restore, use <code><span class="awere-option">--source</span> ROUTE=live</code> if live access is intended.</p>
 </div>
 <div class="awere-diagnosis">
 <p>The selected source cannot supply recorded replies. <strong>Fix</strong> For a fresh run, choose a full recording or change the run spec to use a real route. For a recording target, choose a usable recording or change the target in the run spec.</p>
@@ -9602,7 +9616,7 @@
 <h3 class="awere-refusal" id="source_renamed"><a href="#source_renamed"><code>source_renamed</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The file name identifies a different run from the contents. <strong>Fix</strong> Preview with <code>awere remove source RUN</code>, repeat with <code>--confirm</code>, then import the correct export.</p>
+<p>The file name identifies a different run from the contents. <strong>Fix</strong> Preview with <code>awere remove source RUN</code>, repeat with <code><span class="awere-option">--confirm</span></code>, then import the correct export.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/experiment/history.py">Runtime</a></p>
 <h3 class="awere-refusal" id="source_reserved_name"><a href="#source_reserved_name"><code>source_reserved_name</code></a></h3>
@@ -9639,7 +9653,7 @@
 <h3 class="awere-refusal" id="source_unreadable"><a href="#source_unreadable"><code>source_unreadable</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The experiment contains a source run that AWERE cannot read. <strong>Fix</strong> Open it with <code>--key</code>, or verify or re-import it (<code>awere import FILE -e DIR</code>).</p>
+<p>The experiment contains a source run that AWERE cannot read. <strong>Fix</strong> Open it with <code><span class="awere-option">--key</span></code>, or verify or re-import it (<code>awere import FILE <span class="awere-option">-e</span> DIR</code>).</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/runs/history.py">Runtime</a></p>
 <h3 class="awere-refusal" id="spec_file_required"><a href="#spec_file_required"><code>spec_file_required</code></a></h3>
@@ -9741,13 +9755,13 @@
 <h3 class="awere-refusal" id="substitution_key_missing"><a href="#substitution_key_missing"><code>substitution_key_missing</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>A route that can go live needs a key to derive placeholders. <strong>Fix</strong> Supply the key with <code>--credential ID=ENV</code>. Recorded routes work without it.</p>
+<p>A route that can go live needs a key to derive placeholders. <strong>Fix</strong> Supply the key with <code><span class="awere-option">--credential</span> ID=ENV</code>. Recorded routes work without it.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/attempt/netrecovery.py">Runtime</a></p>
 <h3 class="awere-refusal" id="substitution_key_short"><a href="#substitution_key_short"><code>substitution_key_short</code></a></h3>
 
 <div class="awere-diagnosis">
-<p>The substitution key is shorter than 32 bytes in UTF-8. <strong>Fix</strong> Supply at least 32 bytes through <code>--credential ID=ENV</code>.</p>
+<p>The substitution key is shorter than 32 bytes in UTF-8. <strong>Fix</strong> Supply at least 32 bytes through <code><span class="awere-option">--credential</span> ID=ENV</code>.</p>
 </div>
 <p class="awere-refusal-source">Source · <a href="https://github.com/awere-ai/awere/blob/main/src/awere/localrun/credentials.py">Runtime</a></p>
 <h3 class="awere-refusal" id="substitution_not_json"><a href="#substitution_not_json"><code>substitution_not_json</code></a></h3>
@@ -10167,6 +10181,9 @@
 
 
 
+
+  
+  
 
 
 

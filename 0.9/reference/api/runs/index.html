@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/api/runs/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/api/runs/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Runs client - AWERE</title>
-      
-    
+  <title>Runs client - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Runs client - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -10785,7 +10787,7 @@ for line in exp.read_trajectory(result):
 </code></pre></div>
 <p><code>Experiment</code> has one method per <code>awere</code> command; <code>RunPath</code> reads one run directory,
 run export or checkpoint file; <code>LiveAttempt</code> drives a run with its console. Each
-method runs the command as a child process with <code>--json</code> (or <code>--jsonl</code>) and returns
+method runs the command as a child process with <code><span class="awere-option">--json</span></code> (or <code><span class="awere-option">--jsonl</span></code>) and returns
 a typed document using bindings from the CLI schema. The command handles selection,
 validation and refusals. <code>DOCUMENTS</code> gives the supported response versions.</p>
 <ul>
@@ -11019,7 +11021,7 @@ to the executable beside the current interpreter, then to PATH.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Whether a run command that gives none passes <code>--allow-environment-mismatch</code>,
+        <p>Whether a run command that gives none passes <code><span class="awere-option">--allow-environment-mismatch</span></code>,
 to run a component that declares an image at <code>debug</code>.</p>
 
     </div>
@@ -11092,7 +11094,7 @@ to run a component that declares an image at <code>debug</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>The <code>--backend</code> of a run command that gives none.</p>
+        <p>The <code><span class="awere-option">--backend</span></code> of a run command that gives none.</p>
 
     </div>
 
@@ -11140,7 +11142,7 @@ to run a component that declares an image at <code>debug</code>.</p>
 
     <div class="doc doc-contents ">
 
-        <p>The <code>--views</code> of a run command that gives none (<code>all</code>, <code>off</code>, <code>sync=K</code>).</p>
+        <p>The <code><span class="awere-option">--views</span></code> of a run command that gives none (<code>all</code>, <code>off</code>, <code>sync=K</code>).</p>
 
     </div>
 
@@ -18322,7 +18324,7 @@ to the executable beside the current interpreter, then to PATH.</p>
 
         <p>A run, rerun, restore or derive in progress, with its console.</p>
 <p>A context manager: leaving it while the attempt is still running (an exception,
-or an early <code>break</code>) sends <code>stop --now</code> and waits for the end.</p>
+or an early <code>break</code>) sends <code>stop <span class="awere-option">--now</span></code> and waits for the end.</p>
 <div class="highlight"><pre><span></span><code>with exp.start_run(spec) as attempt:
     for event in attempt.events():
         if isinstance(event, runs.EventStarted):
@@ -18614,7 +18616,7 @@ or an early <code>break</code>) sends <code>stop --now</code> and waits for the 
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Stop immediately with <code>stop --now</code>. The default sends <code>stop</code>.</p>
+                <p>Stop immediately with <code>stop <span class="awere-option">--now</span></code>. The default sends <code>stop</code>.</p>
               </div>
             </td>
             <td>
@@ -18740,7 +18742,7 @@ or an early <code>break</code>) sends <code>stop --now</code> and waits for the 
     </div>
 
 </div><p><code>Experiment.plan</code>, <code>plan_derive</code>, <code>plan_restore</code> and <code>plan_rerun</code> use the
-inputs and planning options of the corresponding start command with <code>--plan</code>.
+inputs and planning options of the corresponding start command with <code><span class="awere-option">--plan</span></code>.
 They return the <code>awere.cli.plan</code> document with the full lock. See
 <a href="../../../spec/S11-command-line/#113-commands-and-options">S11 §11.3</a>.</p>
 <h2 id="invocation-credentials">Invocation credentials</h2>
@@ -18771,7 +18773,7 @@ for line in exp.read_trajectory(result):
 </code></pre></div>
 <p><code>Experiment</code> has one method per <code>awere</code> command; <code>RunPath</code> reads one run directory,
 run export or checkpoint file; <code>LiveAttempt</code> drives a run with its console. Each
-method runs the command as a child process with <code>--json</code> (or <code>--jsonl</code>) and returns
+method runs the command as a child process with <code><span class="awere-option">--json</span></code> (or <code><span class="awere-option">--jsonl</span></code>) and returns
 a typed document using bindings from the CLI schema. The command handles selection,
 validation and refusals. <code>DOCUMENTS</code> gives the supported response versions.</p>
 <ul>
@@ -19282,7 +19284,7 @@ for line in exp.read_trajectory(result):
 </code></pre></div>
 <p><code>Experiment</code> has one method per <code>awere</code> command; <code>RunPath</code> reads one run directory,
 run export or checkpoint file; <code>LiveAttempt</code> drives a run with its console. Each
-method runs the command as a child process with <code>--json</code> (or <code>--jsonl</code>) and returns
+method runs the command as a child process with <code><span class="awere-option">--json</span></code> (or <code><span class="awere-option">--jsonl</span></code>) and returns
 a typed document using bindings from the CLI schema. The command handles selection,
 validation and refusals. <code>DOCUMENTS</code> gives the supported response versions.</p>
 <ul>
@@ -21667,7 +21669,7 @@ bundle.</p>
 
 
 
-        <p>The run export of a source run that <code>export run --with-source</code> wrote.</p>
+        <p>The run export of a source run that <code>export run <span class="awere-option">--with-source</span></code> wrote.</p>
 
 
 
@@ -22467,7 +22469,7 @@ bundle.</p>
 
 
 
-        <p>What <code>init</code> did: create a project, repair its missing descriptor, or load an experiment export (<code>--from</code>).</p>
+        <p>What <code>init</code> did: create a project, repair its missing descriptor, or load an experiment export (<code><span class="awere-option">--from</span></code>).</p>
 
 
 
@@ -22517,7 +22519,7 @@ bundle.</p>
 
 
 
-        <p>What <code>init</code> did: create a project, repair its missing descriptor, or load an experiment export (<code>--from</code>).</p>
+        <p>What <code>init</code> did: create a project, repair its missing descriptor, or load an experiment export (<code><span class="awere-option">--from</span></code>).</p>
 
 
 
@@ -22567,7 +22569,7 @@ bundle.</p>
 
 
 
-        <p>What <code>init</code> did: create a project, repair its missing descriptor, or load an experiment export (<code>--from</code>).</p>
+        <p>What <code>init</code> did: create a project, repair its missing descriptor, or load an experiment export (<code><span class="awere-option">--from</span></code>).</p>
 
 
 
@@ -25407,10 +25409,10 @@ bundle.</p>
 
 </div><h2 id="command-and-argument-mapping">Command and argument mapping</h2>
 <p>One rule serves <code>runs</code> and the <code>awere-sdk</code> command: the command you name (<code>awere=</code> takes an argument
-vector such as <code>[sys.executable, "-m", "awere"]</code>; <code>awere-sdk</code> takes <code>--awere CMD</code>), else the <code>awere</code>
+vector such as <code>[sys.executable, "-m", "awere"]</code>; <code>awere-sdk</code> takes <code><span class="awere-option">--awere</span> CMD</code>), else the <code>awere</code>
 executable beside <code>sys.executable</code>, else <code>awere</code> on <code>PATH</code>. The first rule that applies wins, so
 an environment's own <code>awere</code> is found without setting <code>PATH</code>.</p>
-<p><code>awere --version</code> must print the version of the SDK (the two are released in lockstep). The check
+<p><code>awere <span class="awere-option">--version</span></code> must print the version of the SDK (the two are released in lockstep). The check
 runs once per process and command. Another version is refused as <code>awere_version_unsupported</code>, a
 missing command as <code>awere_not_found</code>.</p>
 <p><code>Experiment</code> has one method per command:</p>
@@ -25452,12 +25454,12 @@ missing command as <code>awere_not_found</code>.</p>
 </tr>
 <tr>
 <td><code>read_trajectory_digest(run, lineage=, key=, expect_root=)</code></td>
-<td><code>read trajectory RUN --digest</code></td>
+<td><code>read trajectory RUN <span class="awere-option">--digest</span></code></td>
 </tr>
 </tbody>
 </table>
 <p><code>object_bytes(run, digest)</code> is <code>read_object</code> into a temporary file, read and removed.
-<code>RunPath(path)</code> reads one run directory, run export or checkpoint file (<code>--path</code>) with the same
+<code>RunPath(path)</code> reads one run directory, run export or checkpoint file (<code><span class="awere-option">--path</span></code>) with the same
 <code>read_*</code> methods, without the run argument.</p>
 <p><code>exp.read_trajectory_digest(run, *, lineage=False, key=None, expect_root=None)</code> returns
 one generated <code>runs.TrajectoryDigest</code> document with <code>format</code>, <code>version</code>, <code>run_id</code>,

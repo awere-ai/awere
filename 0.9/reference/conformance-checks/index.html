@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/conformance-checks/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/conformance-checks/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Conformance checks - AWERE</title>
-      
-    
+  <title>Conformance checks - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Conformance checks - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5933,10 +5935,10 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Credentials.</strong> <code>--credential NEED=ENV</code> supplies the value of <code>ENV</code> to
+<p><strong>Credentials.</strong> <code><span class="awere-option">--credential</span> NEED=ENV</code> supplies the value of <code>ENV</code> to
 every credential ID granted under that need name. Other needs that share an ID
 receive the same value. Grants are collected across all instances and dynamic
-groups, regardless of <code>--subject</code>. Binding two needs that share an ID is refused.
+groups, regardless of <code><span class="awere-option">--subject</span></code>. Binding two needs that share an ID is refused.
 The suite generates one synthetic value per remaining ID. See
 <a href="../network-limits/#plaintext-grants">Plaintext grants</a> for credential handling.</p>
 <p>A component with <code>deterministic: false</code> still gets the snapshot checks: its restored host must
@@ -5968,7 +5970,7 @@ entries in <code>report.results</code> to see which comparisons ran and passed.<
 <p>A state that cannot be captured fails the checks that capture, naming the cause. In the Python
 SDK this includes one list, dict or object reached from two places of the state (the SDK
 refuses it at the first capture and names both places), so the conformance run finds it before a
-research run does; only the round trip is asked for with <code>--check snapshot_round_trip</code>, and it
+research run does; only the round trip is asked for with <code><span class="awere-option">--check</span> snapshot_round_trip</code>, and it
 fails then.</p>
 <p>A program checks a component the same way, as a child process:</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>awere<span class="w"> </span>component<span class="w"> </span>check<span class="w"> </span>DIR<span class="p">|</span>SCENARIO<span class="w"> </span>--json<span class="w">         </span><span class="c1"># the report: format awere.cli.conformance, &quot;ok&quot;, &quot;report&quot;</span>
@@ -5979,15 +5981,15 @@ check failed, and exit 2 means the target or scenario was refused. Command-line
 usage errors exit 64. A refusal is the document <code>awere.cli.refusal</code> with the <code>code</code>, <code>why</code> and
 <code>fix</code> from the <a href="../conformance/#when-the-scenario-is-refused">refusal table</a>.
 There is no command for a bare run spec: conformance is defined by
-scenarios. <code>--work DIR</code> keeps the experiment directories of the suite; without it each check
+scenarios. <code><span class="awere-option">--work</span> DIR</code> keeps the experiment directories of the suite; without it each check
 uses a temporary one. Package scenarios default to <code>debug</code>. Run-spec scenarios
-use their spec's isolation. <code>--isolation LEVEL</code> overrides either. At <code>L2</code> the
+use their spec's isolation. <code><span class="awere-option">--isolation</span> LEVEL</code> overrides either. At <code>L2</code> the
 component runs in a sandbox made from its image, while the requester and stub
 stay outside. A containment failure such as <code>image_without_sandbox</code> fails the
 <code>run</code> check with exit 1. Checks that need a snapshot are skipped for components
-that disable snapshots. The other options are <code>--seed</code>, <code>--timeout</code>,
-<code>--restore-points</code>, <code>--thorough</code>, <code>--credential NEED=ENV</code>, <code>--backend NAME</code>,
-<code>--allow-environment-mismatch</code>, <code>--verbose</code> and <code>--list</code>
+that disable snapshots. The other options are <code><span class="awere-option">--seed</span></code>, <code><span class="awere-option">--timeout</span></code>,
+<code><span class="awere-option">--restore-points</span></code>, <code><span class="awere-option">--thorough</span></code>, <code><span class="awere-option">--credential</span> NEED=ENV</code>, <code><span class="awere-option">--backend</span> NAME</code>,
+<code><span class="awere-option">--allow-environment-mismatch</span></code>, <code><span class="awere-option">--verbose</span></code> and <code><span class="awere-option">--list</span></code>
 (<a href="../cli/awere/">command line</a>). There is no option that replaces a component's host:
 each package declares its own.</p>
 <ul>

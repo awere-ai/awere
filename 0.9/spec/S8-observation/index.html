@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/S8-observation/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/S8-observation/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>S8 Observation - AWERE</title>
-      
-    
+  <title>S8 Observation - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="S8 Observation - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5722,7 +5724,7 @@
   <a href="#833-follow" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        8.3.3 <code>--follow</code>
+        8.3.3 <code><span class="awere-option">--follow</span></code>
       </span>
     </span>
   </a>
@@ -6175,7 +6177,7 @@
   <a href="#833-follow" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        8.3.3 <code>--follow</code>
+        8.3.3 <code><span class="awere-option">--follow</span></code>
       </span>
     </span>
   </a>
@@ -6492,10 +6494,10 @@ refused as a usage error.</p>
 </table>
 <p>A follower prints progress at most once a second with a final document
 at the end.</p>
-<h3 id="833-follow">8.3.3 <code>--follow</code></h3>
+<h3 id="833-follow">8.3.3 <code><span class="awere-option">--follow</span></code></h3>
 <p>Implementations SHOULD offer a follower. The
 <a href="../../reference/cli/awere/">command reference</a> lists the reads
-that accept <code>--follow</code>. See <a href="../S11-command-line/#1132-readers">S11 11.3.2</a> for CLI semantics.</p>
+that accept <code><span class="awere-option">--follow</span></code>. See <a href="../S11-command-line/#1132-readers">S11 11.3.2</a> for CLI semantics.</p>
 <ol>
 <li>Print new documents in short read-only reads. Evidence lines follow
    journal order. Views follow the order in 8.3.1. Trajectory lines MUST match
@@ -6508,11 +6510,11 @@ that accept <code>--follow</code>. See <a href="../S11-command-line/#1132-reader
 <li>If the run process dies without recording an end, follow until the reader
    is interrupted.</li>
 <li>The follower has the same isolation as every other reader (8.1).</li>
-<li><strong><code>read evidence</code></strong> takes <code>--instance I</code> and <code>--from SECONDS</code> (logical time, <code>n</code> or <code>n/d</code>), with or
-    without <code>--follow</code>. The <code>t</code> of an evidence record is the batch time in ticks of the <code>advance</code> that
+<li><strong><code>read evidence</code></strong> takes <code><span class="awere-option">--instance</span> I</code> and <code><span class="awere-option">--from</span> SECONDS</code> (logical time, <code>n</code> or <code>n/d</code>), with or
+    without <code><span class="awere-option">--follow</span></code>. The <code>t</code> of an evidence record is the batch time in ticks of the <code>advance</code> that
     produced it; for an eager <code>advance</code>, it is the instance's logical time when the call begins. A
     retry or a catch-up call has the time of the original execution. A record whose <code>execution</code> is
-    null, or names no recorded call, has <code>t</code> 0. <code>--from SECONDS</code> keeps every
+    null, or names no recorded call, has <code>t</code> 0. <code><span class="awere-option">--from</span> SECONDS</code> keeps every
     record whose <code>t</code> is at or after the requested time, rounded up to the run's tick grid.</li>
 </ol>
 <h3 id="834-the-ended-line">8.3.4 The ended line</h3>

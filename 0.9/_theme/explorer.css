@@ -13,6 +13,8 @@
 }
 .study-stage {
   container: stage / inline-size;
+  display: flex;
+  flex-direction: column;
   align-self: start;
   background: color-mix(in srgb, var(--md-default-bg-color) 96%, var(--awere-agent));
   padding: .45rem .7rem;
@@ -66,7 +68,7 @@
 .study-rail path[data-index] { transform-box: fill-box; transform-origin: left; }
 .study-rail [data-marker] { fill: var(--awere-agent); stroke: var(--md-default-bg-color); }
 .study-rail [data-marker][data-quiet] { fill: var(--md-default-bg-color); stroke: var(--awere-agent); stroke-width: 2; }
-.study-controls { min-height: 2.2rem; }
+.study-controls { order: 1; min-height: 2.2rem; }
 .study-controls button {
   flex: none;
   font: 600 .72rem/1 var(--brand-font-text);
@@ -128,6 +130,39 @@
   .study-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3rem; }
   .study-controls button { width: 100%; min-height: 44px; }
   .study-player [data-status] { grid-column: 1 / -1; min-height: 4.1em; margin: 0; }
+}
+@media (max-width: 48em) {
+  .study-stage { position: relative; }
+  .study-pictures { display: contents; }
+  .study-view, .study-view:has(+ [hidden]) {
+    flex: none;
+    grid-template-rows: 1.1rem auto 1.15rem;
+    align-content: start;
+    margin: 0;
+  }
+  /* The changed run opens below the timeline, leaving the original and the controls in place. */
+  .study-view:nth-child(2) { order: 1; }
+  .study-view svg, .study-view:has(+ [hidden]) svg {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 15rem;
+  }
+  .study-legend { min-height: 0; margin-bottom: .35rem; }
+  .study-controls {
+    order: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .3rem;
+  }
+  .study-controls button { width: 100%; min-height: 44px; }
+  .study-player [data-status] { grid-column: 1 / -1; min-height: 4.1em; margin: 0; }
+  .study-rail:has([role=slider][hidden]) {
+    height: 54px;
+    min-height: 0;
+    overflow: clip;
+  }
+  .study-rail [role=slider] { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .study-tool [data-part] :is(.filename, code, p) { transition: none; }

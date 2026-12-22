@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/evidence-records/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/evidence-records/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Evidence records - AWERE</title>
-      
-    
+  <title>Evidence records - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Evidence records - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5939,7 +5941,7 @@ message of the <a href="../own-host/">protocol</a>.</p>
 <h2 id="view-retention">View retention</h2>
 <ul>
 <li><strong>The framework stores it, or not.</strong> It reads every view in every setting and decides afterwards.
-  The user's setting <code>--views all|off|sync=K</code> decides what is kept: <code>off</code> nothing, and <code>sync=K</code> the
+  The user's setting <code><span class="awere-option">--views</span> all|off|sync=K</code> decides what is kept: <code>off</code> nothing, and <code>sync=K</code> the
   <code>sync</code> views at least K logical seconds apart, per instance and format. Do not write code that
   depends on that setting; a component cannot read it, and a setting that should change what you do
   belongs in your configuration.</li>
@@ -5963,7 +5965,7 @@ message of the <a href="../own-host/">protocol</a>.</p>
 </ul>
 <p>Views live in <code>.awere/runs/&lt;run id&gt;/views/attempt-N/&lt;instance&gt;.jsonl</code>, outside the journal and in no
 checkpoint, so replay, verification and restore never read them. They contain what you put in them;
-treat them as the data of your component. An export made with <code>--views</code> takes the protection that
+treat them as the data of your component. An export made with <code><span class="awere-option">--views</span></code> takes the protection that
 the run export requires.</p>
 
 

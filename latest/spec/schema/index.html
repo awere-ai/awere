@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/schema/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/schema/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Schema language - AWERE</title>
-      
-    
+  <title>Schema language - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Schema language - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6864,7 +6866,7 @@ member's JSON pointer, with the fix "omit it" (vectors <code>load-*-refused</cod
 <a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a><span class="p">}</span>
 </code></pre></div>
 <p><code>{"player": "ann", "score": 3}</code> is valid (and read as <code>{"player": "ann", "score": 3, "level": "easy", "history": []}</code>);
-<code>{"player": "ann", "score": -1}</code> is invalid at <code>/score</code>; <code>{"player": "ann", "score": 3, "history": [{"at": 1}]}</code> is invalid at <code>/history/0/points</code>.</p>
+<code>{"player": "ann", "score": <span class="awere-option">-1</span>}</code> is invalid at <code>/score</code>; <code>{"player": "ann", "score": 3, "history": [{"at": 1}]}</code> is invalid at <code>/history/0/points</code>.</p>
 <p>A named definition of a base type with constraints is reusable, and sets of it work:</p>
 <div class="awere-file copy highlight"><span class="filename">schema.json</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">&quot;format&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;awere.schema&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;format_version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>

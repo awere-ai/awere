@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/conformance-scenarios/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/conformance-scenarios/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Test scenarios - AWERE</title>
-      
-    
+  <title>Test scenarios - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Test scenarios - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5897,7 +5899,7 @@ with <a href="../conformance-in-python/#checking-an-sdk-component"><code>awere-s
 directory that pack would write and runs <code>awere component check</code> on it. Each component runs
 its own declared host program.</p>
 <p>For offline tests of a credentialed HTTPS route, pack the component and use a run-spec
-scenario with <code>awere component check --pin ROUTE=ADDRESS:PORT --test-ca FILE</code>.
+scenario with <code>awere component check <span class="awere-option">--pin</span> ROUTE=ADDRESS:PORT <span class="awere-option">--test-ca</span> FILE</code>.
 <code>awere-sdk check</code> does not forward these options; its package scenarios use recordings.</p>
 <p>A component alone has no inputs, so every check is driven by a <strong>scenario</strong>, the author's own
 test, in a file of the format <code>awere.conformance-scenario</code> (<a href="../conformance/#scenario-versions">version 1</a>). It has two forms.</p>
@@ -5914,6 +5916,9 @@ directory named <code>sha256-&lt;hex&gt;</code>, as a component pool names it, i
 well. There is no lookup by digest: the package is found by its path. A scenario file outside
 the package lets you test a package you do not want to change, and its
 <a href="../conformance-requests/#a-request-with-an-object"><code>conformance-objects.tar</code></a> is beside the scenario file.</p>
+<p>To declare a package scenario in an SDK project, including
+<code>sdk.Scenario(receivers=...)</code> for directed outputs, see
+<a href="../conformance-in-python/#scenarios-in-python">Scenarios in Python</a>.</p>
 <p>A package scenario can give a <code>network</code> object keyed by declared network name.
 Each value is a list of exchanges in the <a href="../../spec/S7-persistence/#7111-composition">exchange form</a>.
 Keep request and reply bodies in <code>conformance-objects.tar</code> under their digest names.
@@ -5932,13 +5937,13 @@ relative to the scenario file or to the directory you run the command in, and no
 another base. A scenario in another directory than its run spec therefore needs no change of
 the run spec. A run spec file itself is not accepted by the
 command: the scenario is where you declare whether the components are deterministic.
-<code>--subject NAME</code> limits the check to some instances of a run-spec scenario.</p>
+<code><span class="awere-option">--subject</span> NAME</code> limits the check to some instances of a run-spec scenario.</p>
 <p>Each check runs in a temporary experiment directory of its own, which the command removes
 afterwards: the packages are copied into that directory's pool, so the check sees them as a run
 would. A package carries no schemas. The check takes them from the releases that
-<code>--schemas DIR</code> names (repeatable) and from <code>.awere/schemas</code> in the experiment selected
-by discovery or <code>-e</code>. A schema that both give must be the same document
-(<code>schema_conflict</code>). A package that carries a schema is refused (<code>component_schema_present</code>). <code>--json</code> writes the report as JSON. Exit 0 means no check failed. Checks may have been skipped. Exit 1 means a
+<code><span class="awere-option">--schemas</span> DIR</code> names (repeatable) and from <code>.awere/schemas</code> in the experiment selected
+by discovery or <code><span class="awere-option">-e</span></code>. A schema that both give must be the same document
+(<code>schema_conflict</code>). A package that carries a schema is refused (<code>component_schema_present</code>). <code><span class="awere-option">--json</span></code> writes the report as JSON. Exit 0 means no check failed. Checks may have been skipped. Exit 1 means a
 check failed, and exit 2 means the scenario or target was
 <a href="../conformance/#when-the-scenario-is-refused">refused</a>. Command-line usage errors exit 64.</p>
 <ul>
@@ -5965,11 +5970,11 @@ for a component without a dynamic-instance request port is refused (<code>scenar
 max_instances=2)</code> writes it. A run-spec scenario declares its own <code>dynamic_instances</code>, as a run
 spec does.</p>
 <h2 id="offline-route-options">Offline route options</h2>
-<p><code>--pin</code> is repeatable, one per route; IPv6 uses <code>secure.test=[::1]:8443</code>. Only loopback
+<p><code><span class="awere-option">--pin</span></code> is repeatable, one per route; IPv6 uses <code>secure.test=[::1]:8443</code>. Only loopback
 addresses are accepted, excluding mapped IPv4 and scoped IPv6, and ports 18080 and
 all routes' base ports are reserved. The route must allow live calls. The loopback
 is that of the namespace where <code>awere</code> runs, including when it runs in a container.
-<code>--test-ca</code> reads a PEM file once and adds its certificates to the machine's upstream
+<code><span class="awere-option">--test-ca</span></code> reads a PEM file once and adds its certificates to the machine's upstream
 trust. The invoker's <code>SSL_CERT_FILE</code> and <code>SSL_CERT_DIR</code> also widen upstream trust.
 Both test options belong only to this check invocation: they appear in its text report,
 are absent from its JSON report and lock, and are ignored when using recorded replies. Neither can be

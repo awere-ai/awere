@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/vectors/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/vectors/">
       
       
       
@@ -33,10 +36,8 @@
     
 
     
-      
-        <title>Test vectors - AWERE</title>
-      
-    
+  <title>Test vectors - AWERE</title>
+
     
       
         
@@ -82,14 +83,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Test vectors - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5926,15 +5928,15 @@ the top. A conforming implementation reproduces every vector of the chapters it 
   lock alone determines (<a href="../S7B-record-formats/#7b81-the-spec-as-a-function-of-the-lock">S7B 7B.8.1</a>).</p>
 </li>
 <li>
-<p><code>host-protocol-1-frames.json</code>, <code>-messages.json</code>, <code>-handshake.json</code>, <code>-objects.json</code>,
-  <code>-evidence.json</code>, <code>-limits.json</code>, <code>-snapshots.json</code>, <code>-failures.json</code>, <code>-values.json</code>: host protocol 1 (<a href="../S5-host-protocol/#53-transport-and-framing">S5 5.3</a> to
+<p><code>host-protocol-1-frames.json</code>, <code><span class="awere-option">-messages</span>.json</code>, <code><span class="awere-option">-handshake</span>.json</code>, <code><span class="awere-option">-objects</span>.json</code>,
+  <code><span class="awere-option">-evidence</span>.json</code>, <code><span class="awere-option">-limits</span>.json</code>, <code><span class="awere-option">-snapshots</span>.json</code>, <code><span class="awere-option">-failures</span>.json</code>, <code><span class="awere-option">-values</span>.json</code>: host protocol 1 (<a href="../S5-host-protocol/#53-transport-and-framing">S5 5.3</a> to
   5.14). Framing with oversized, empty and unknown-kind frames and both frame kinds; envelope and
   schema validation with one exchange per message kind, unknown and late-minor fields, instance
   scope, <code>re</code> and features, invalid snapshot entry kinds, and the <code>object_pointers</code> of
   values (pointers sorted by code point, each naming a well-formed reference: <code>/v/10</code> before
   <code>/v/2</code>, and a key with U+FFFF before one with U+10000, where UTF-16 order differs);
   the framework's check that an output lists exactly the objects its port schema declares
-  (<code>-values.json</code>);
+  (<code><span class="awere-option">-values</span>.json</code>);
   version, feature and limit negotiation; object offer, want, <code>unavailable</code> and chunks; the evidence
   window; snapshot entry ids and baselines; failure records. Each file's <code>layout</code> states the
   <code>input</code> and <code>expected</code> members. Bootstrap parsing is not in these files.</p>

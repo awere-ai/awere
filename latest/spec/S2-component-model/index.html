@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/S2-component-model/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/S2-component-model/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>S2 Component model - AWERE</title>
-      
-    
+  <title>S2 Component model - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="S2 Component model - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6836,7 +6838,7 @@ outcome defined in <a href="../S10-run-control/#107-run-end-and-monitors">S10 §
 <li>
 <p><strong>Python SDK.</strong> See the <a href="../../reference/api/declarations/">declaration and packing reference</a>,
     <a href="../../reference/cli/awere-sdk/#awere-sdk-pack">pack command reference</a>
-    for syntax and class selection with <code>--component</code>, the
+    for syntax and class selection with <code><span class="awere-option">--component</span></code>, the
     <a href="../../reference/api/components/">handler reference</a> and
     <a href="../../reference/sdk-state/">SDK state format</a>. The state vectors
     <a href="../vectors/sdk-state-1-positions.json">pin payload positions</a> and
@@ -6923,16 +6925,16 @@ outcome defined in <a href="../S10-run-control/#107-run-end-and-monitors">S10 §
 compare object positions and content separately. Report capture side
 effects in the capture-at-every-boundary check.</p>
 <p>Use a temporary work directory by default and remove it on exit. An explicit
-<code>--work</code> keeps runs and components and preserves an existing experiment schema
+<code><span class="awere-option">--work</span></code> keeps runs and components and preserves an existing experiment schema
 pool. Use a separate schema pool for the suite. The default seed is 1 and the
 timeout is 900 seconds per run. A package scenario defaults to <code>debug</code>. A run-spec
-scenario keeps its own levels. <code>--isolation</code> overrides every instance's level.
+scenario keeps its own levels. <code><span class="awere-option">--isolation</span></code> overrides every instance's level.
 Check containment once for the suite and report a refusal as failure of the
 <code>run</code> check. Omitted checks remain untested.</p>
-<p>Apply <code>--restore-points</code> independently per instance (default 5, minimum 2).
+<p>Apply <code><span class="awere-option">--restore-points</span></code> independently per instance (default 5, minimum 2).
 For n boundaries and a limit k below n, sample zero-based indices
 round(i × (n − 1) / (k − 1)) for i from 0 to k − 1, rounding ties to even.
-<code>--thorough</code> tests a middle partition as well as the smallest and largest.</p>
+<code><span class="awere-option">--thorough</span></code> tests a middle partition as well as the smallest and largest.</p>
 </li>
 <li>
 <p><strong>Scenario file.</strong> The suite reads <code>awere.conformance-scenario</code> version 1.
@@ -6988,13 +6990,13 @@ round(i × (n − 1) / (k − 1)) for i from 0 to k − 1, rounding ties to even
   Re-execution uses the scenario run's own records. Use a run-spec
   scenario for route bindings or simulated services.</li>
 <li><strong>Credentials.</strong> Refuse a <code>credentials</code> member with <code>scenario_invalid</code>
-  and a fix naming <code>--credential</code>. A package scenario gives each
+  and a fix naming <code><span class="awere-option">--credential</span></code>. A package scenario gives each
   declared need a different id <code>credential-&lt;n&gt;</code>, where n is the
   need's place in manifest order. The grant's use and scope come from
   the need. In either scenario form, generate a fresh random synthetic value
   with prefix <code>awere-synthetic-</code> per granted id without an explicit binding.
   The suite reads the environment
-  only for an explicit <code>--credential NEED=ENV</code> binding (the API's <code>credentials</code>).
+  only for an explicit <code><span class="awere-option">--credential</span> NEED=ENV</code> binding (the API's <code>credentials</code>).
   Check the need name against the declarations before reading <code>ENV</code>.
   Refuse an undeclared need with <code>credential_need_not_declared</code> without
   repeating the binding. For a package scenario, set

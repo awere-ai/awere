@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="Install releases, individual components and data into an AWERE experiment and recover interrupted installs.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/projects/install/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/projects/install/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Install releases, components and data - AWERE</title>
-      
-    
+  <title>Install releases, components and data - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Install releases, components and data - AWERE">
+  <meta property="og:description" content="Install releases, individual components and data into an AWERE experiment and recover interrupted installs.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5929,11 +5931,16 @@ anything you can. Treat a package from someone else like any program you downloa
 <p><a href="https://github.com/awere-ai/awere/blob/main/docs/_snippets/guides/data.sh">Full tested session</a> · <a href="https://github.com/awere-ai/awere/blob/main/packages/awere-sdk/src/awere_sdk/_authoring/examples/memory-bot/drafts/memory-bot-data.json">Full memory-bot spec</a></p>
 <p>A draft may also use <code>path</code>, with an optional digest to verify the tree on each attempt. Paths record a mutable data mount, so use an installed tree for a shareable spec. <a href="../../reproducibility/data-protection/">Data protection</a> covers protection and exports.</p>
 <p>Installed trees have read-only files and directories writable by the owner on the host, and L2 mounts them read-only. Before an attempt, AWERE lists the tree and reuses a full digest check only when the recorded metadata still matches and the filesystem has reliable change times. Trees of at most 64 MiB, trees with recent timestamps, and trees without a usable record get a full check, as do all trees with <code>AWERE_DATA_CHECK=full</code>.</p>
+<p>If the installed tree is unprotected, AWERE verifies a private copy and uses that copy in the run.
+Set <code>TMPDIR</code> to a directory you own and only you can write, such as a directory with mode 700.
+Every directory above it must also protect the path from replacement.
+A sticky directory such as <code>/tmp</code> is accepted above it.
+See <a href="../../../reference/refusal-codes/#data_unavailable"><code>data_unavailable</code></a>.</p>
 <h2 id="recover-an-interrupted-install">Recover an interrupted install</h2>
 <p>Keep <code>.awere/journal.json</code> while diagnosing an interrupted write.
 The next write recovers a journal that agrees with the index. For
 <code>experiment_journal_invalid</code>, inspect pending additions before using
-<code>awere gc --reconcile-journal</code>. See <a href="../../../reference/cli/awere/#install-and-journal-recovery">install and journal recovery</a>.</p>
+<code>awere gc <span class="awere-option">--reconcile-journal</span></code>. See <a href="../../../reference/cli/awere/#install-and-journal-recovery">install and journal recovery</a>.</p>
 <p>Specification — <a href="../../../spec/S2-component-model/">S2 §2.3.1</a>, <a href="../../../spec/S6A-run-spec-format/">S6A Run spec</a>, <a href="../../../spec/S7-persistence/">S7 §7.4</a>, <a href="../../../spec/S11-command-line/">S11 §11.3</a></p>
 
 
@@ -5943,6 +5950,9 @@ The next write recovers a journal that agrees with the index. For
 
 
 
+
+  
+  
 
 
 

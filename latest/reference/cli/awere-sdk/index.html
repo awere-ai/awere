@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="Look up commands for creating component projects, packing releases and checking conformance.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/cli/awere-sdk/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/cli/awere-sdk/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>awere-sdk - AWERE</title>
-      
-    
+  <title>awere-sdk - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="awere-sdk - AWERE">
+  <meta property="og:description" content="Look up commands for creating component projects, packing releases and checking conformance.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6471,8 +6473,8 @@
 </code></pre></div>
 <p>See <a href="../../formats/">Formats</a> for versioned JSON output.</p>
 <h2 id="command-selection-and-exit-status">Command selection and exit status</h2>
-<p>Run <code>add</code>, <code>pack</code>, <code>check</code> and <code>schema sync</code> from the component project. The SDK finds the nearest <code>pyproject.toml</code> containing <code>[tool.awere-sdk]</code>. You can also give <code>pack</code> the project directory. <code>pack</code> and <code>check</code> import project code in a subprocess. <code>add</code> and <code>schema sync</code> edit files without importing the project. The SDK calls the framework for validation and packing. It uses <code>--awere CMD</code> if supplied, otherwise checks beside the SDK's interpreter, then on <code>PATH</code>. The SDK drops relative <code>PYTHONPATH</code> entries for the version check and framework calls. It runs <code>python -m awere</code> in isolated mode.</p>
-<p>The SDK and framework ship in lockstep. <code>awere-sdk X</code> requires <code>awere X</code> and checks the exact framework version before reading its JSON. The authoring CLI writes text. It prints each refusal's code, stopped operation, reason and fix. <code>check</code> forwards the conformance options listed in its generated help. To use <code>--pin</code> or <code>--test-ca</code>, pack and run <a href="../../conformance-scenarios/">an offline scenario</a> through <code>awere component check</code>.</p>
+<p>Run <code>add</code>, <code>pack</code>, <code>check</code> and <code>schema sync</code> from the component project. The SDK finds the nearest <code>pyproject.toml</code> containing <code>[tool.awere-sdk]</code>. You can also give <code>pack</code> the project directory. <code>pack</code> and <code>check</code> import project code in a subprocess. <code>add</code> and <code>schema sync</code> edit files without importing the project. The SDK calls the framework for validation and packing. It uses <code><span class="awere-option">--awere</span> CMD</code> if supplied, otherwise checks beside the SDK's interpreter, then on <code>PATH</code>. The SDK drops relative <code>PYTHONPATH</code> entries for the version check and framework calls. It runs <code>python <span class="awere-option">-m</span> awere</code> in isolated mode.</p>
+<p>The SDK and framework ship in lockstep. <code>awere-sdk X</code> requires <code>awere X</code> and checks the exact framework version before reading its JSON. The authoring CLI writes text. It prints each refusal's code, stopped operation, reason and fix. <code>check</code> forwards the conformance options listed in its generated help. To use <code><span class="awere-option">--pin</span></code> or <code><span class="awere-option">--test-ca</span></code>, pack and run <a href="../../conformance-scenarios/">an offline scenario</a> through <code>awere component check</code>.</p>
 <table>
 <thead>
 <tr>
@@ -6487,7 +6489,7 @@
 </tr>
 <tr>
 <td>1</td>
-<td>A conformance check failed, or <code>schema sync --check</code> found that a cache entry or generated module would change.</td>
+<td>A conformance check failed, or <code>schema sync <span class="awere-option">--check</span></code> found that a cache entry or generated module would change.</td>
 </tr>
 <tr>
 <td>2</td>
@@ -6531,7 +6533,7 @@
 </tr>
 <tr>
 <td><code>project_name_invalid</code></td>
-<td><code>init</code>, <code>init --component</code> and <code>add</code>: the project's name with hyphens as underscores, or the component's name, is not a Python package name</td>
+<td><code>init</code>, <code>init <span class="awere-option">--component</span></code> and <code>add</code>: the project's name with hyphens as underscores, or the component's name, is not a Python package name</td>
 </tr>
 <tr>
 <td><code>component_exists</code>, <code>schemas_module_missing</code></td>
@@ -6579,7 +6581,7 @@
 </tr>
 <tr>
 <td><code>destination_inside_source</code></td>
-<td><code>-o DIR</code> inside <code>src/</code> or <code>data/</code></td>
+<td><code><span class="awere-option">-o</span> DIR</code> inside <code>src/</code> or <code>data/</code></td>
 </tr>
 <tr>
 <td><code>project_option_unknown</code></td>
@@ -6587,7 +6589,7 @@
 </tr>
 <tr>
 <td><code>release_version_invalid</code></td>
-<td>Set a valid release version in the project or pass <code>--release-version</code>.</td>
+<td>Set a valid release version in the project or pass <code><span class="awere-option">--release-version</span></code>.</td>
 </tr>
 <tr>
 <td><code>data_part_undeclared</code></td>
@@ -6599,7 +6601,7 @@
 </tr>
 <tr>
 <td><code>template_component_fixed</code></td>
-<td>An interactive template was given <code>--component</code>. Omit the option or use the blank template.</td>
+<td>An interactive template was given <code><span class="awere-option">--component</span></code>. Omit the option or use the blank template.</td>
 </tr>
 <tr>
 <td><code>version_unsupported</code></td>
@@ -6608,17 +6610,17 @@
 </tbody>
 </table>
 <h2 id="experiments-and-projects">Experiments and projects</h2>
-<p><code>awere init DIR</code> creates an experiment. Run <code>awere-sdk init PROJECT --template T</code>
+<p><code>awere init DIR</code> creates an experiment. Run <code>awere-sdk init PROJECT <span class="awere-option">--template</span> T</code>
 to create a component project. For a project inside an experiment, the SDK
 writes the template inputs to the experiment's <code>drafts/</code> and saves them by name.
 Outside an experiment, ordinary <code>init</code> still creates the source project for a
 nonblank template and reports that its run spec needs an experiment.
-Use <code>--source-only</code> to create the project alone.</p>
+Use <code><span class="awere-option">--source-only</span></code> to create the project alone.</p>
 <p><code>awere-sdk example NAME [DIR]</code> writes the project in <code>DIR/NAME/</code>. It creates
 the experiment if the directory is missing. Without <code>DIR</code>, the SDK uses the
 enclosing experiment. It writes editable inputs to <code>DIR/drafts/</code> and saves
 them by name. From the experiment, run <code>awere-sdk pack NAME</code> and
-<code>awere install NAME/build/</code>. With <code>--source-only</code>, give a destination for
+<code>awere install NAME/build/</code>. With <code><span class="awere-option">--source-only</span></code>, give a destination for
 the shipped source tree.</p>
 <h2 id="project-layout">Project layout</h2>
 <table>
@@ -6661,8 +6663,8 @@ the shipped source tree.</p>
 </table>
 <p><code>awere-sdk init PROJECT</code> gives the directory's name to the distribution and the release
 (<code>memory-bot</code>) and, with hyphens as underscores, to the Python package (<code>memory_bot</code>), as
-<code>uv init</code> does. <code>--publisher P</code> puts <code>P.</code> before the schema ids; without it the ids are private
-(<code>chess.observation</code>). <code>--component NAME</code> names the first component's module (default: the
+<code>uv init</code> does. <code><span class="awere-option">--publisher</span> P</code> puts <code>P.</code> before the schema ids; without it the ids are private
+(<code>chess.observation</code>). <code><span class="awere-option">--component</span> NAME</code> names the first component's module (default: the
 package's name). <code>awere-sdk add NAME</code>, run inside the project, adds a component: the module
 <code>src/&lt;package&gt;/NAME.py</code>, its config schema at the end of <code>schemas.py</code>, a scenario at the end
 of <code>conformance.py</code>, and a test. It appends the new class to
@@ -6671,8 +6673,8 @@ of <code>conformance.py</code>, and a test. It appends the new class to
 <code>name</code>, <code>package</code> and <code>version</code>. Projects may also contain JSON run specs and draft inputs.</p>
 <h2 id="schema-sync-and-generated-bindings">Schema sync and generated bindings</h2>
 <ul>
-<li><code>--from RELEASE_DIR</code> (repeatable) packs and checks the release, then caches it by digest under <code>${XDG_CACHE_HOME:-~/.cache}/awere-sdk/schemas/</code>.
-  <code>--cache DIR</code> names another cache; <code>pack</code>, <code>check</code> and <code>schema sync</code> take it, the commands
+<li><code><span class="awere-option">--from</span> RELEASE_DIR</code> (repeatable) packs and checks the release, then caches it by digest under <code>${XDG_CACHE_HOME:-~/.cache}/awere-sdk/schemas/</code>.
+  <code><span class="awere-option">--cache</span> DIR</code> names another cache; <code>pack</code>, <code>check</code> and <code>schema sync</code> take it, the commands
   that read the cache. A document whose <code>(id, version)</code> is
   cached already with another digest is refused (<code>schema_conflict</code>, with both digests).</li>
 <li><code>ID@VERSION</code> (repeatable) generates <code>src/&lt;package&gt;/external/&lt;id&gt;_v&lt;major&gt;_&lt;minor&gt;.py</code>, the
@@ -6680,13 +6682,13 @@ of <code>conformance.py</code>, and a test. It appends the new class to
   refused (<code>schema_not_cached</code>). If two schema identities would use the same filename,
   sync gives them distinct bindings.</li>
 <li>Every run also regenerates the modules already in <code>external/</code>. Use <code>pack</code> to export own schemas.</li>
-<li><code>--check</code> writes nothing and exits 1 if a cache entry or a generated module would change. Use it in CI.</li>
+<li><code><span class="awere-option">--check</span></code> writes nothing and exits 1 if a cache entry or a generated module would change. Use it in CI.</li>
 </ul>
 <p>A component imports it like any schema class, for example
 <code>from demo.external.turn_based_observation_v1_0 import Root as Observation</code>. <code>source_digest</code>
 marks a generated binding. Pack includes the original JSON for referenced external schemas. It can obtain
 an installed schema with the matching id, version and digest through
-<code>awere show schema</code> in the enclosing experiment. The SDK uses a staged release to supply schema documents to <code>awere component check --schemas</code>. See the <a href="../../api/schemas/#generated-names">Python schema reference</a> for
+<code>awere show schema</code> in the enclosing experiment. The SDK uses a staged release to supply schema documents to <code>awere component check <span class="awere-option">--schemas</span></code>. See the <a href="../../api/schemas/#generated-names">Python schema reference</a> for
 generated names and root bindings.</p>
 <p>A published <code>(id, version)</code> never changes. When the cached document of a module's
 <code>(id, version)</code> has another digest than the module records, sync refuses it
@@ -6696,9 +6698,9 @@ the experiment if the installed component release does not already supply them. 
 <h2 id="manifest-and-packing">Manifest and packing</h2>
 <p>By default, <code>awere-sdk pack [DIR]</code> packs the classes in
 <code>[tool.awere-sdk] components</code> and writes the release to the project's <code>build/</code>.
-Use <code>--component MODULE:CLASS</code> once for each class you want to pack.
-Use <code>-o DIR</code> to write the release to another path relative to the current directory.</p>
-<p>The release version comes from <code>--release-version</code>, then <code>[tool.awere-sdk].version</code>,
+Use <code><span class="awere-option">--component</span> MODULE:CLASS</code> once for each class you want to pack.
+Use <code><span class="awere-option">-o</span> DIR</code> to write the release to another path relative to the current directory.</p>
+<p>The release version comes from <code><span class="awere-option">--release-version</span></code>, then <code>[tool.awere-sdk].version</code>,
 then <code>[project].version</code>, using the first supplied value.</p>
 <p>Pack derives the manifest from the class and packing inputs.</p>
 <table>
@@ -6796,9 +6798,9 @@ Pack takes the following steps.</p>
 <li>publishes <code>build/awere-release.json</code>, <code>build/schemas/</code> when present, and <code>build/components/&lt;name&gt;/</code>, and removes the stage. A class name defaults to kebab case, so <code>TurnBasedWorld</code> becomes <code>turn-based-world</code>.</li>
 </ol>
 <p>Pack replaces the entire release directory after every class has packed: a refusal leaves the previous build as it was. Two packs into the same
-directory each use their own stage. <code>-o DIR</code> writes into <code>DIR</code>
-instead of <code>build/</code>; it may not lie inside <code>src/</code> or <code>data/</code> (<code>destination_inside_source</code>). <code>--gzip</code>
-compresses the bundles and data parts. <code>--awere CMD</code> names the <code>awere</code> command (default:
+directory each use their own stage. <code><span class="awere-option">-o</span> DIR</code> writes into <code>DIR</code>
+instead of <code>build/</code>; it may not lie inside <code>src/</code> or <code>data/</code> (<code>destination_inside_source</code>). <code><span class="awere-option">--gzip</span></code>
+compresses the bundles and data parts. <code><span class="awere-option">--awere</span> CMD</code> names the <code>awere</code> command (default:
 beside the SDK interpreter, then on <code>PATH</code>). Pack prints the release path, component paths and schema path when present. Its text result omits package digests. Use <code>awere release check build</code> to inspect the release, or install it with <code>awere install build</code> to use its components by name. An installed name joins the project name and the short component name with a dot. Its version is the resolved release version. Its refusals are in the <a href="../awere-sdk/#refusals"><code>awere-sdk</code> reference</a>.</p>
 <h2 id="distribution-dependencies">Distribution dependencies</h2>
 <p>The three distributions are released together, at one version:</p>
@@ -7073,6 +7075,9 @@ the SDK's transports lists that package as its own dependency.</p>
 
 
 
+
+  
+  
 
 
 

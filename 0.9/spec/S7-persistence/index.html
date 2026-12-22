@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/S7-persistence/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/S7-persistence/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>S7 Overview - AWERE</title>
-      
-    
+  <title>S7 Overview - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="S7 Overview - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -7777,7 +7779,7 @@ lock is committed and its run directory is visible. The starter holds an advisor
 lock on the run directory through startup. A run directory with no run record and
 no held start lock is an abandoned start, including when SQLite exists but its
 store layout has yet to be created. Export and GC treat it as absent, and
-<code>gc --confirm</code> removes it. Take the experiment lock before a run store claim.
+<code>gc <span class="awere-option">--confirm</span></code> removes it. Take the experiment lock before a run store claim.
 Writers sharing the reference run layout MUST hold <code>flock(LOCK_EX | LOCK_NB)</code>
 on the open <code>store/attempt.claim</code> file for the claim's lifetime. Keep the
 file in place. Closing the descriptor or exiting releases the claim.
@@ -7844,7 +7846,7 @@ with changed and unchanged index bytes.</p>
 <p>A durable commit with unfinished cleanup succeeds with <code>install_cleanup_pending</code>.
 When the commit's durability is uncertain, the command reports
 <code>install_outcome_unknown</code>. Repeating the same install recovers first and reports
-the resulting install state. <code>awere gc --reconcile-journal</code> can roll back a
+the resulting install state. <code>awere gc <span class="awere-option">--reconcile-journal</span></code> can roll back a
 structurally valid prepared journal while retaining the current index. It can
 finish a structurally valid committed journal only if an index file matches the
 new digest. Missing pool objects remain absent in the reconciled index. If
@@ -8040,7 +8042,7 @@ derive require the author snapshots specified in 7.11.3. Catch-up follows
 <li><code>sources/</code>: the imported run exports and checkpoint files, byte for byte, still encrypted
     if they were;</li>
 <li>the dependency inventory of S7A 7A.4, with any eligible trees requested by
-    <code>--data</code> or <code>--complete</code>, and the named run specs and change sets as bytes;</li>
+    <code><span class="awere-option">--data</span></code> or <code><span class="awere-option">--complete</span></code>, and the named run specs and change sets as bytes;</li>
 <li>the <strong>attachments</strong>: files that the exporter chose to carry (run specs, notes, analyses).
     The user's other files in the directory are not exported unless attached.</li>
 </ul>
@@ -8074,8 +8076,8 @@ derive require the author snapshots specified in 7.11.3. Catch-up follows
     verifies it (7.4.2). The name MUST contain the
     run id and, for a checkpoint file, the checkpoint digest read from the source content
     (<a href="../S7A-export-formats/#7a4-experiment-export-awereexperiment-export">S7A 7A.4</a>).
-    <code>--key</code> opens sealed runs.
-    <code>--source-key</code> opens sealed sources and defaults to <code>--key</code>. A member with no
+    <code><span class="awere-option">--key</span></code> opens sealed runs.
+    <code><span class="awere-option">--source-key</span></code> opens sealed sources and defaults to <code><span class="awere-option">--key</span></code>. A member with no
     usable key is refused as <code>export_key_missing</code>, naming the member. "Before it writes anything" means before it places
     anything in the published <code>.awere/</code>: run exports and sources are copied to the private
     staging area, where all of them are verified, and the pool, the sources and the runs are placed only
@@ -8814,7 +8816,7 @@ The state check does not repeat lock planning (7.9).</p>
 </tbody>
 </table>
 <p>Rerun and derive take real routes live by default. Use
-<code>--source ROUTE=recorded</code> or <code>--source ROUTE=cached</code> to take replies from the run being
+<code><span class="awere-option">--source</span> ROUTE=recorded</code> or <code><span class="awere-option">--source</span> ROUTE=cached</code> to take replies from the run being
 rerun or derived. Rerun uses its committed executions in the effective attempt history.
 Derive uses the records of the checkpoint's attempt after the cut. For a fresh run a
 real route may specify <code>"cache": {"run": RUN}</code>. It supplies all real route members.
@@ -8822,7 +8824,7 @@ Both cache and recording selectors in a run spec require a full run id so the sp
 keeps referring to the same source when runs with the same name are added or removed.
 A restore continues with the lock's copy and the checkpoint's consumption state by default.
 An explicit new source mode on restore uses the run's records after the cut when it
-needs a new list. <code>--source ROUTE=live</code> selects live access. A source option applies only
+needs a new list. <code><span class="awere-option">--source</span> ROUTE=live</code> selects live access. A source option applies only
 to eligible real routes (<code>source_mode_refused</code>, engineering). Package targets go to their package, whose
 <code>keep</code> comes back with the cut (S9 9.6.9). Recording targets always use their ordered
 lists. The attempt records the mode of each non-deny route in <code>route_sources</code>.

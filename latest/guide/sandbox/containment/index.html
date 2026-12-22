@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="Configure isolation with bubblewrap or Apptainer and check whether your machine supports the containment you need.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/sandbox/containment/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/sandbox/containment/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Containment levels and checks - AWERE</title>
-      
-    
+  <title>Containment levels and checks - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Containment levels and checks - AWERE">
+  <meta property="og:description" content="Configure isolation with bubblewrap or Apptainer and check whether your machine supports the containment you need.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5933,7 +5935,7 @@ no containment. Host paths and interpreters can affect its evidence.
 For L2, supply an <a href="../images/">image</a> per component and grant only the
 <a href="../routes-and-credentials/">routes</a> it needs. See <a href="../../../reference/guarantees-and-status/#isolation-levels">isolation guarantees</a>.</p>
 <h2 id="bubblewrap-or-apptainer">bubblewrap or Apptainer</h2>
-<p>AWERE takes the first available backend. <code>--backend NAME</code> on <code>run</code>, <code>rerun</code>, <code>restore</code>
+<p>AWERE takes the first available backend. <code><span class="awere-option">--backend</span> NAME</code> on <code>run</code>, <code>rerun</code>, <code>restore</code>
 and <code>derive</code> selects one. The attempt records this choice outside the lock.</p>
 <div class="awere-tabs" data-awere-tabs="Check a backend">
 <section data-tab="bubblewrap">
@@ -5952,14 +5954,14 @@ clusters.</p>
 <p>Use <code>awere containment check</code> to check the first available backend. The text summary gives the backend, level, passing and total probe counts, and the suite digest.</p>
 <p>The probes try what a component must not be able to do: write outside its directory, see
 the machine's processes, reach the network directly, lower its limits, and more. The exit
-status is 1 when any probe fails, and <code>--json</code> writes the report of every probe. Before a run
+status is 1 when any probe fails, and <code><span class="awere-option">--json</span></code> writes the report of every probe. Before a run
 at L2 starts its components, AWERE runs preflight probes of the backend too.
 In a terminal, both the containment check and the run preflight show probe progress.</p>
 <h2 id="gpus">GPUs</h2>
 <p><code>launch.resources</code> names resource kinds. Each backend determines which devices
 it can grant. A GPU grant currently gives an NVIDIA GPU through Apptainer.</p>
 <p>The general check requests no device. To test a grant of one GPU, run
-<code>awere containment check --backend apptainer --resource gpu=1</code>.
+<code>awere containment check <span class="awere-option">--backend</span> apptainer <span class="awere-option">--resource</span> gpu=1</code>.
 Request the same resource in the instance's launch.</p>
 <div class="awere-file copy highlight"><span class="filename">run-spec.json</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">&quot;launch&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">&quot;launcher&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;local&quot;</span><span class="p">,</span>
@@ -5988,15 +5990,15 @@ Without Apptainer the example gives this refusal.</p>
 <li>Fix the machine. The probe's id and message say what leaked. If bubblewrap cannot create
    its namespaces, unprivileged user namespaces are disabled or restricted: enable them, or ask
    the administrator.</li>
-<li>Use the other backend. Install Apptainer and pass <code>--backend apptainer</code>, or run
-   <code>awere containment check --backend apptainer</code> first.</li>
+<li>Use the other backend. Install Apptainer and pass <code><span class="awere-option">--backend</span> apptainer</code>, or run
+   <code>awere containment check <span class="awere-option">--backend</span> apptainer</code> first.</li>
 <li>Accept an individual failure from a completed suite. Repair setup errors, incomplete
-   suites and failed positive controls before using an exception. <code>--accept-probe-failure ID</code> on <code>run</code>, <code>rerun</code>, <code>restore</code> or <code>derive</code>
+   suites and failed positive controls before using an exception. <code><span class="awere-option">--accept-probe-failure</span> ID</code> on <code>run</code>, <code>rerun</code>, <code>restore</code> or <code>derive</code>
    accepts one failed probe by its exact id; repeat it for each. There is no blanket form. The
    run is tagged "containment not as claimed: probe ID failed", and runs derived from it or rerun
    from it inherit the tag. Use it only when you know the failure does not matter for your claim.</li>
 <li>Run at <code>debug</code>, and report the run as uncontained. For a component that
-   declares an image, also pass <code>--allow-environment-mismatch</code>.</li>
+   declares an image, also pass <code><span class="awere-option">--allow-environment-mismatch</span></code>.</li>
 </ol>
 <p>An <code>isolation_unavailable</code> refusal names the reason for each backend. For example, choosing Apptainer on a machine without the executable gives an explanation that it is absent from <code>PATH</code>. Choose another backend or install the missing executable.</p>
 <p>Specification — <a href="../../../spec/S9-containment/">S9 Containment</a></p>
@@ -6008,6 +6010,9 @@ Without Apptainer the example gives this refusal.</p>
 
 
 
+
+  
+  
 
 
 

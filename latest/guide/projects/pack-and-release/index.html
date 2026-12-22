@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="Pack components and schemas into a release, check its digest and share it with someone else.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/projects/pack-and-release/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/projects/pack-and-release/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Pack and release - AWERE</title>
-      
-    
+  <title>Pack and release - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Pack and release - AWERE">
+  <meta property="og:description" content="Pack components and schemas into a release, check its digest and share it with someone else.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -2207,6 +2209,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#share-a-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Share a release
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -5867,6 +5880,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#share-a-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Share a release
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5900,7 +5924,7 @@ data and schemas it contains.</p>
 for each class. Repack after changing code. At startup AWERE compares the
 host’s <code>hello</code> declarations with the locked manifest.</p>
 <p>From the experiment, give the project directory. To pack selected classes,
-pass <code>--component</code> for each one.</p>
+pass <code><span class="awere-option">--component</span></code> for each one.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>awere-sdk<span class="w"> </span>pack<span class="w"> </span>chess<span class="w"> </span>--component<span class="w"> </span>chess.world:World<span class="w"> </span>--component<span class="w"> </span>chess.agent:Agent<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--component<span class="w"> </span>chess.oracle:Oracle
 </code></pre></div>
@@ -5912,7 +5936,8 @@ the release with <code>awere install PROJECT/build/</code>.</p>
 with the matching id, version and digest from the enclosing experiment.
 Use <a href="../../components/schema-packages/#others-schemas-schema-sync">schema sync</a>
 to generate bindings or supply a release to the cache.</p>
-<p>Review the <a href="../../components/schema-packages/">schemas</a> and <a href="../../state/packaged-data/">data parts</a>.
+<p>Review the <a href="../../components/schema-packages/#layout">release directory layout</a>,
+<a href="../../components/schema-packages/">schemas</a> and <a href="../../state/packaged-data/">data parts</a>.
 For a hand-written host, prepare a <a href="../../components/development-directories/">development directory</a>.</p>
 <p>The bundle holds:</p>
 <div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>awere-host          the launcher, executable
@@ -5936,6 +5961,22 @@ if the launcher cannot import a dependency.</p>
 and scenario files. Lock or vendor third-party dependencies because the
 digest excludes libraries from the environment. The run records the
 framework digest separately. See <a href="../../../reference/own-host/#package-contents-and-digests">package contents and digests</a>.</p>
+<h2 id="share-a-release">Share a release</h2>
+<p>Put the packed <code>build/</code> directory in a tar file. Publish the file and the release
+digest printed by <code>awere release check</code>.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>tar<span class="w"> </span>-czf<span class="w"> </span>meeting.tar.gz<span class="w"> </span>-C<span class="w"> </span>sender/meeting<span class="w"> </span>build
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>awere<span class="w"> </span>release<span class="w"> </span>check<span class="w"> </span>sender/meeting/build
+</code></pre></div>
+<p>In an experiment, unpack the file and check the unpacked release.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>meeting.tar.gz<span class="w"> </span>-C<span class="w"> </span>receiver
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>awere<span class="w"> </span>release<span class="w"> </span>check<span class="w"> </span>receiver/build
+</code></pre></div>
+<p>Compare the printed digest with the published one. A match shows that the
+release content is unchanged. Anyone can publish a digest, so decide whether
+you trust the author before running the code. See <a href="../../sandbox/">Sandbox</a>.
+If the digests match, install the unpacked directory.</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>awere<span class="w"> </span>install<span class="w"> </span>receiver/build<span class="w"> </span>-e<span class="w"> </span>receiver
+</code></pre></div>
 <p>Specification — <a href="../../../spec/S2-component-model/">S2 §§2.3–2.3.1</a>, <a href="../../../spec/S6-declarations-and-locks/">S6 Declarations and locks</a></p>
 
 
@@ -5945,6 +5986,9 @@ framework digest separately. See <a href="../../../reference/own-host/#package-c
 
 
 
+
+  
+  
 
 
 

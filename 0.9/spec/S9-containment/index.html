@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/S9-containment/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/S9-containment/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>S9 Containment - AWERE</title>
-      
-    
+  <title>S9 Containment - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="S9 Containment - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -7879,10 +7881,10 @@ as empty regular files. The only additional device nodes allowed are the
 granted <code>/dev/nvidiaN</code>, <code>/dev/nvidiactl</code>, <code>/dev/nvidia-uvm</code>, <code>/dev/nvidia-uvm-tools</code>,
 <code>/dev/nvidia-modeset</code> and the capability devices in
 <code>/dev/nvidia-caps</code>. No additional socket is allowed.</p>
-<p>Compare reachable mount paths in two starts. For the start without <code>--nv</code>,
+<p>Compare reachable mount paths in two starts. For the start without <code><span class="awere-option">--nv</span></code>,
 remove that option and the frame binds covering <code>/dev/dri</code>, the persistence
 daemon's socket and the ungranted GPUs. Keep every other bind and every stage
-argument. In the start with <code>--nv</code>, those covers are declared binds of the
+argument. In the start with <code><span class="awere-option">--nv</span></code>, those covers are declared binds of the
 command. Exclude their targets from the additions. Shared paths remain
 subject to the declared-mounts rule.</p>
 <p>Besides the allowed devices and their capability directory, Apptainer may
@@ -7962,8 +7964,8 @@ executing either. Skip Apptainer runtime scripts <code>01-base.sh</code>, <code>
 <code>export K="V"</code>, <code>export K=V</code>, <code>export K="${K:-"V"}"</code> and <code>export K="${K:-V}"</code>.
 The last two give V. Refuse an unsupported script by name or an unsupported line by
 file and line number with <code>image_environment_unsupported</code>.
-Later assignments win, with <code>--env</code> overrides applied last in option order.
-<code>--no-image-environment</code> requires at least one <code>--env</code> and skips script parsing.
+Later assignments win, with <code><span class="awere-option">--env</span></code> overrides applied last in option order.
+<code><span class="awere-option">--no-image-environment</span></code> requires at least one <code><span class="awere-option">--env</span></code> and skips script parsing.
 Invent no PATH. Remove <code>/.singularity.d</code> and root entries <code>/.exec</code>, <code>/.run</code>, <code>/.shell</code>,
 <code>/.test</code>, <code>/environment</code> and <code>/singularity</code> that are symlinks into it. Keep other root
 entries and empty mount points.</p>
@@ -8072,19 +8074,19 @@ times (ext2, ext3, ext4, XFS, Btrfs, ZFS, F2FS and tmpfs in the reference implem
 identified using <code>/proc/self/mountinfo</code>). The reference implementation uses full checks for
 trees with nested mounts. <code>AWERE_DATA_CHECK=full</code> MUST force a full check and is local to
 the invocation. Records live outside the tree in the experiment's store, are replaced
-atomically, and are removed with the tree. Exports with <code>--data</code> MUST verify each tree
+atomically, and are removed with the tree. Exports with <code><span class="awere-option">--data</span></code> MUST verify each tree
 they carry by reading its content.</p>
 <p><strong>Consent for imported setups.</strong> A start in an experiment carrying
 <code>.awere/imported</code> is an imported setup. So is a rerun or derive whose
 selected source is in the experiment's <code>.awere/sources/</code> directory.
 The new run belongs to the user. Later starts use the new source's own
-location and the experiment's marker. <code>init --from FILE --trusted</code>
+location and the experiment's marker. <code>init <span class="awere-option">--from</span> FILE <span class="awere-option">--trusted</span></code>
 creates the experiment without the marker (S11 11.3.3). An imported setup
-with any instance or dynamic group at <code>debug</code> requires <code>--allow-no-sandbox</code>.
+with any instance or dynamic group at <code>debug</code> requires <code><span class="awere-option">--allow-no-sandbox</span></code>.
 Restore, derive and rerun preserve every instance's and group's isolation
 level. A change set or invocation option cannot override it. For an imported
 setup, each resolved data <code>path</code> outside the experiment directory requires
-its own <code>--allow-path PATH</code> value. Resolve symlinks in both the bound and
+its own <code><span class="awere-option">--allow-path</span> PATH</code> value. Resolve symlinks in both the bound and
 allowed paths before comparing. If permission is missing, <code>path_consent_required</code>
 lists all resolved outside paths. Both permissions apply to one invocation
 and are never recorded. Planning applies the same checks as starting.</p>
@@ -8698,7 +8700,7 @@ A package used live is outside state (<a href="../S7-persistence/#79-reproducibi
     (<a href="../S7-persistence/#7123-matching-replies">S7 §7.12.3</a>).</li>
 <li><strong>Protocol.</strong> The manifest declares <code>ports[].protocol</code>. AWERE serves <code>http</code>
     and refuses other route protocols with <code>network_protocol_unsupported</code> (engineering).</li>
-<li><strong>Package check.</strong> <code>awere containment check --network-package DIR</code> starts the
+<li><strong>Package check.</strong> <code>awere containment check <span class="awere-option">--network-package</span> DIR</code> starts the
     packed package at L2 with its own mediator and no route. Hand its socket pool
     to the mediator, wait for readiness and terminate the package. Run the package
     probes under 9.16.1.</li>
@@ -9377,7 +9379,7 @@ reads of paths of a live World or scorer, are outside the preflight probe suite.
 </table>
 <p><strong>Check profiles.</strong> A general backend check uses a reference instance profile
 without data mounts. By default it requests no device and sets a 1024 MiB
-address-space limit for the resource probe. With <code>--resource</code>, apply the
+address-space limit for the resource probe. With <code><span class="awere-option">--resource</span></code>, apply the
 request and defaults of <code>launch.resources</code> as for an instance (S6A). The
 package check uses the package profile projected onto the
 probe root with the probe program. Where <code>keep</code> is declared, check that capturing
@@ -9397,12 +9399,12 @@ for the same profile digest, boot identity, backend and version, suite and probe
 root. Recheck after changes to those inputs. With no boot identity, use no
 cache. Failed, accepted or incomplete probes never produce a cached pass.
 The first check of an Apptainer GPU profile costs one extra sandbox start
-without <code>--nv</code> for the mount list. A cached pass covers the comparison.
+without <code><span class="awere-option">--nv</span></code> for the mount list. A cached pass covers the comparison.
 For a GPU grant, reuse requires the same granted device paths in order
 and the mount digest from the passing check.</p>
 <p><strong>Admission.</strong> A completed suite with an unaccepted failure gives <code>probe_failed</code>
 and names the first failed probes. The invocation can accept a failure only by
-its exact ID with <code>--accept-probe-failure ID</code>.
+its exact ID with <code><span class="awere-option">--accept-probe-failure</span> ID</code>.
 The option is repeatable and has no blanket form. Record each accepted failure
 and tag the run (9.16.2 and 9.16.3). Acceptance applies only to the invocation
 and only to component profiles. It cannot bypass an inability to set up or run
@@ -9411,7 +9413,7 @@ exception, a lost control or missing sibling shutdown acknowledgement.</p>
 <p><strong>Report.</strong> A check writes an <code>awere.containment-report</code> version 1 document.
 It carries <code>suite</code> (the digest), <code>level</code>, <code>backend</code>, <code>backends</code> (as in 9.16.2),
 <code>gpu_mounts</code> and <code>probes</code>. The required <code>gpu_mounts</code> list contains the distinct
-reachable mount paths added by <code>--nv</code>, sorted in ascending string order,
+reachable mount paths added by <code><span class="awere-option">--nv</span></code>, sorted in ascending string order,
 including refused additions. It excludes the frame's covers (9.4.4).
 It is empty without a comparison. The <code>probes</code> list has entries with exact
 <code>id</code>, <code>result</code> and optional <code>detail</code>. The reference producer emits <code>passed</code>

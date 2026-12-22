@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="Continue a run from a checkpoint, branch with a change set or start again from the original lock.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/runs/restore-derive-rerun/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/runs/restore-derive-rerun/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Restore, derive and rerun - AWERE</title>
-      
-    
+  <title>Restore, derive and rerun - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Restore, derive and rerun - AWERE">
+  <meta property="og:description" content="Continue a run from a checkpoint, branch with a change set or start again from the original lock.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5931,12 +5933,12 @@
 <li>You want to repeat the whole run from its start: <strong>rerun</strong>.</li>
 </ul>
 <p>The <a href="../#restore-derive-and-rerun">comparison</a> shows what each may change.</p>
-<p>List checkpoints with <code>awere read checkpoints RUN -e DIR --json</code>. Inspect the
-framework state and snapshot entries with <code>awere read checkpoints RUN NAME -e DIR --json</code>.
+<p>List checkpoints with <code>awere read checkpoints RUN <span class="awere-option">-e</span> DIR <span class="awere-option">--json</span></code>. Inspect the
+framework state and snapshot entries with <code>awere read checkpoints RUN NAME <span class="awere-option">-e</span> DIR <span class="awere-option">--json</span></code>.
 Keep the packages named in the lock available. Each attempt starts with
 fresh data mounts.</p>
 <p>AWERE applies a change set to the latest attempt’s lock for restore and
-the checkpoint’s lock for derive. Append <code>--plan</code> to preview either
+the checkpoint’s lock for derive. Append <code><span class="awere-option">--plan</span></code> to preview either
 continuation's checkpoint, changes and lock before starting. The same
 flag on <code>rerun</code> previews a fresh start from the source lock. See <a href="../../../reference/cli/awere/#checkpoints-and-source-selection">source selection and package checks</a>.</p>
 <div class="awere-figure" role="img" aria-labelledby="change-set-desc">
@@ -5991,7 +5993,7 @@ source with a journal. See <a href="../../sandbox/recorded-replies/#reuse-a-sour
 <h2 id="derive-a-new-run">Derive: a new run</h2>
 <p>Derive and rerun use real routes live by default, even if the source used
 recorded or cached replies. A fresh call can incur a charge. To reuse replies,
-pass <code>--source ROUTE=recorded</code> for strict order or <code>--source ROUTE=cached</code>
+pass <code><span class="awere-option">--source</span> ROUTE=recorded</code> for strict order or <code><span class="awere-option">--source</span> ROUTE=cached</code>
 for content matching with live fallback. Repeat it for each real route you want
 to change. Recording targets stay recorded. See <a href="../../sandbox/recorded-replies/#reuse-a-source-run">reply reuse</a>.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>awere<span class="w"> </span>derive<span class="w"> </span>RUN<span class="w"> </span>-e<span class="w"> </span>out/study<span class="w"> </span>cp-1-1<span class="w"> </span>--changes<span class="w"> </span>drafts/arm-b.json
@@ -6003,10 +6005,10 @@ injections and pending message changes. Omit the checkpoint name only
 for a checkpoint file.</p>
 <p>The source's packages must be in the pool. If they are not, as when you derive from a run that
 you imported, the derive is refused (<code>component_not_found</code>), naming the missing digests, with
-the fix <code>awere install PACKAGE -e DIR</code>. Install the releases that provide the source's
+the fix <code>awere install PACKAGE <span class="awere-option">-e</span> DIR</code>. Install the releases that provide the source's
 component packages and schemas.</p>
 <h2 id="rerun">Rerun</h2>
-<p>Real routes go live by default. Select reply reuse with <code>--source</code> before
+<p>Real routes go live by default. Select reply reuse with <code><span class="awere-option">--source</span></code> before
 starting if you want to use an earlier recording.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>awere<span class="w"> </span>rerun<span class="w"> </span>RUN<span class="w"> </span>-e<span class="w"> </span>out/study<span class="w"> </span>--name<span class="w"> </span>run-copy
 </code></pre></div>
@@ -6036,6 +6038,9 @@ for sealed sources. A checkpoint file alone cannot supply history.</p>
 
 
 
+
+  
+  
 
 
 

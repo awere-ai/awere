@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/runs/control/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/runs/control/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Control a live run - AWERE</title>
-      
-    
+  <title>Control a live run - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Control a live run - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -2369,7 +2371,7 @@
   <a href="#from-a-program-jsonl" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        From a program: <code>--jsonl</code>
+        From a program: <code><span class="awere-option">--jsonl</span></code>
       </span>
     </span>
   </a>
@@ -5859,7 +5861,7 @@
   <a href="#from-a-program-jsonl" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        From a program: <code>--jsonl</code>
+        From a program: <code><span class="awere-option">--jsonl</span></code>
       </span>
     </span>
   </a>
@@ -5906,15 +5908,15 @@
 <p>Pause an experiment, save its progress, resume it or stop it from a terminal or another program.</p>
 <h2 id="from-the-command-line">From the command line</h2>
 <p>Type one command per line in the foreground console, or supply a file
-with <code>--commands</code>. Use <code>pause</code> to let current calls finish, <code>checkpoint</code>
-to save progress and <code>resume</code> to continue. Neither <code>stop</code> nor <code>stop --now</code>
+with <code><span class="awere-option">--commands</span></code>. Use <code>pause</code> to let current calls finish, <code>checkpoint</code>
+to save progress and <code>resume</code> to continue. Neither <code>stop</code> nor <code>stop <span class="awere-option">--now</span></code>
 takes a checkpoint. The latter terminates hosts immediately.</p>
 <p>Keep the console open. Closing it while paused stops the attempt and can
 leave a hold without anyone to resume it. Another process can <a href="../watch-a-run/">watch</a>
 but cannot send commands to the run. Use <a href="../restore-derive-rerun/">derive</a>
 to change the experiment.</p>
-<h2 id="from-a-program-jsonl">From a program: <code>--jsonl</code></h2>
-<p>With <code>--jsonl</code> the attempt writes its events to standard output as JSON lines, one
+<h2 id="from-a-program-jsonl">From a program: <code><span class="awere-option">--jsonl</span></code></h2>
+<p>With <code><span class="awere-option">--jsonl</span></code> the attempt writes its events to standard output as JSON lines, one
 <code>awere.cli.event</code> document per line. A program drives a run through the child process: it
 writes console commands to its standard input and reads the events from its standard output.</p>
 <p>Read the <a href="../../../reference/cli/awere/#console-commands-and-events">event stream</a>

@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/runs/clean-up/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/runs/clean-up/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Clean up an experiment - AWERE</title>
-      
-    
+  <title>Clean up an experiment - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Clean up an experiment - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5917,11 +5919,11 @@ Check the available names with <code>awere list</code> and the appropriate kind.
 </tr>
 </tbody>
 </table>
-<p>Run and source removal previews the files and their total size. Add <code>--confirm</code>
+<p>Run and source removal previews the files and their total size. Add <code><span class="awere-option">--confirm</span></code>
 to delete them. Stop a running attempt before removing its run or views.
 For the other kinds, removal acts immediately. If any requested name is
-refused, AWERE removes none of them. Use <code>--json</code> for the full list of
-dependants and <code>--key ENV</code> when dependency checks need to open a sealed source.</p>
+refused, AWERE removes none of them. Use <code><span class="awere-option">--json</span></code> for the full list of
+dependants and <code><span class="awere-option">--key</span> ENV</code> when dependency checks need to open a sealed source.</p>
 <p>Use the bare component name when only one version is installed. For an unnamed
 component package use a unique digest prefix from <code>awere list components</code>. A
 data digest selects the whole tree and all its names. A schema id selects the
@@ -5930,7 +5932,7 @@ schema when only one version is present.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>awere<span class="w"> </span>gc
 </code></pre></div>
 <p><a href="https://github.com/awere-ai/awere/blob/main/docs/_snippets/guides/project.sh">Full tested session</a></p>
-<p>Review the unreferenced objects, packages and data trees. Use <code>awere gc --confirm</code>
+<p>Review the unreferenced objects, packages and data trees. Use <code>awere gc <span class="awere-option">--confirm</span></code>
 to remove them and sweep leftovers from interrupted work. GC keeps schemas and
 sources, and follows installed index entries and recorded locks. Dependency
 checks against saved copies apply to <code>remove</code>. Repair an

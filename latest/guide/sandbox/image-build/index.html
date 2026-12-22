@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/sandbox/image-build/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/sandbox/image-build/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Build a Python image without Docker - AWERE</title>
-      
-    
+  <title>Build a Python image without Docker - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Build a Python image without Docker - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5794,7 +5796,8 @@
 <h1 id="build-a-python-image-without-docker">Build a Python image without Docker</h1>
 <p>Build a Python 3.12 image offline on Linux and import it into the
 <a href="../../../reference/cli/awere/#image-requirements">image store</a>.</p>
-<p>The repository's image builder,
+<p>Get the image builder from the repository. The installed packages omit it.
+The script,
 <a href="https://github.com/awere-ai/awere/blob/main/examples/images/build_python_image.py"><code>examples/images/build_python_image.py</code></a>,
 makes a Python 3.12 image from local files, offline. On Linux x86-64 it needs a
 <a href="https://github.com/astral-sh/python-build-standalone/releases">python-build-standalone</a>

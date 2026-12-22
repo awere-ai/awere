@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="Choose a sandbox level and grant components the network routes and credentials they need.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/sandbox/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/sandbox/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Sandbox and network - AWERE</title>
-      
-    
+  <title>Sandbox and network - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Sandbox and network - AWERE">
+  <meta property="og:description" content="Choose a sandbox level and grant components the network routes and credentials they need.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5956,7 +5958,9 @@ certificate authority created for that attempt. This lets AWERE check the
 exchange and record it at the selected recording level. A client that insists
 on the original certificate cannot use the mediator, and the component can
 notice it. HTTP/2, WebSocket and protocols other than HTTP are not supported.</p>
-<p>A component may make requests only while it handles an input or timer.</p>
+<p>A component may make requests only while it handles an input or timer.
+See <a href="../time/time/#blocking-on-the-real-world">retries and backoff in a handler</a>
+for how those requests affect time, recordings and limits.</p>
 <h2 id="routes">Routes</h2>
 <p>A <strong>route</strong> allows requests to one host name and says what answers them, how long
 they take in <a href="../time/#durations">logical time</a> and which limits apply.
@@ -5972,7 +5976,7 @@ entry or the list is exhausted, the run <a href="../runs/failures/">fails</a> wi
 <p>A component normally holds a <strong>placeholder</strong> and never the real key. It sends the
 placeholder where the key belongs, and the mediator replaces it on the way to the
 granted destination. The value is not written to the lock, journal, checkpoints
-or exports. You pass it at each start with <code>--credential</code>; AWERE reads no
+or exports. You pass it at each start with <code><span class="awere-option">--credential</span></code>; AWERE reads no
 environment variable unasked.</p>
 <p>A component cannot take the key elsewhere, but it can use it on the route and so
 spend money. Route limits count requests and bytes, not costs. Set a spending
@@ -6031,6 +6035,9 @@ but are made outside the client and fixed by the lock.</p>
 
 
 
+
+  
+  
 
 
 

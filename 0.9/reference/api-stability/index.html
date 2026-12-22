@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/api-stability/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/api-stability/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>API stability - AWERE</title>
-      
-    
+  <title>API stability - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="API stability - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5962,7 +5964,7 @@ are independent.</p>
 <p>The Python SDK is a separate distribution, <code>awere-sdk</code>, with the project changelog. <code>awere</code>
 depends on no SDK, and <code>awere_sdk</code> never imports <code>awere</code>: the SDK implements the host
 protocol from the specification, and its <code>awere-sdk</code> command runs the <code>awere</code> command and
-reads its versioned <code>--json</code> and <code>--jsonl</code> documents. The two are released in lockstep: <code>awere-sdk</code> X requires
+reads its versioned <code><span class="awere-option">--json</span></code> and <code><span class="awere-option">--jsonl</span></code> documents. The two are released in lockstep: <code>awere-sdk</code> X requires
 <code>awere</code> X for its authoring tools and refuses any other version, naming the one it needs,
 since it reads <code>awere</code>'s documents at their exact versions. Each release bumps both together.</p>
 <p>In <code>awere_sdk</code> and its public submodules only the names in <code>__all__</code> are public; every
@@ -5995,7 +5997,7 @@ Conformance tools are used through it: <code>awere component check</code> and <c
 </tr>
 <tr>
 <td><code>awere_sdk.runs</code></td>
-<td>experiment users and tools driving <code>awere</code> from Python (distribution <code>awere-sdk</code>): the typed client of the command line (<code>Experiment</code>, plans, runs, exports, reads) and the dataclasses of its versioned <code>--json</code> and <code>--jsonl</code> documents</td>
+<td>experiment users and tools driving <code>awere</code> from Python (distribution <code>awere-sdk</code>): the typed client of the command line (<code>Experiment</code>, plans, runs, exports, reads) and the dataclasses of its versioned <code><span class="awere-option">--json</span></code> and <code><span class="awere-option">--jsonl</span></code> documents</td>
 </tr>
 <tr>
 <td><code>awere_sdk.testing</code></td>
@@ -6048,7 +6050,7 @@ addition.</p>
   host internals. Their conformance is <code>awere-sdk check</code> (<code>awere component check</code>), and
   <code>awere_sdk.testing.Driver</code> runs them in a unit test.</li>
 <li>Experiment users and analysts call the <code>awere</code> command (S11), from a shell or as a child
-  process with <code>--json</code> and <code>--jsonl</code>. They read run data and verified run exports with
+  process with <code><span class="awere-option">--json</span></code> and <code><span class="awere-option">--jsonl</span></code>. They read run data and verified run exports with
   <code>awere read summary|checkpoints|trajectory|records|evidence|network|views|progress|object|lineage</code> and <code>awere export</code>.</li>
 <li>Ordinary toolkit or library authors need no AWERE base class or dependency unless their
   code consumes an AWERE contract.</li>

@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="Look up commands for independently verifying AWERE run and experiment exports.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/cli/awere-verify/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/cli/awere-verify/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>awere-verify - AWERE</title>
-      
-    
+  <title>awere-verify - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="awere-verify - AWERE">
+  <meta property="og:description" content="Look up commands for independently verifying AWERE run and experiment exports.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6078,20 +6080,20 @@
 </tr>
 </tbody>
 </table>
-<p><code>--states DIR</code> publishes each checkpoint file atomically with owner-only permissions, replacing any file
+<p><code><span class="awere-option">--states</span> DIR</code> publishes each checkpoint file atomically with owner-only permissions, replacing any file
 with that name. If a write fails, earlier files stay published and the failing
 file keeps any previous contents. The verification report is still printed.</p>
-<p>The decoded-byte limit is 8 GiB (8589934592 bytes). Use <code>--max-size BYTES</code> to
+<p>The decoded-byte limit is 8 GiB (8589934592 bytes). Use <code><span class="awere-option">--max-size</span> BYTES</code> to
 raise it for a trusted export. For experiment exports, the verifier uses seekable
-scratch beside the export for carried tars and nested ZIP files. Use <code>--tmp DIR</code>
+scratch beside the export for carried tars and nested ZIP files. Use <code><span class="awere-option">--tmp</span> DIR</code>
 to put that scratch in another writable directory. See the <a href="../awere/#package-and-export-size-limits">limits table</a>.</p>
 <h3 id="vector-exits">Vector exits</h3>
-<p>Point <code>--vectors</code> at the specification directory containing <code>vectors/</code>. Use it on its own. It prints <code>pass</code>, <code>FAIL</code> or <code>skip</code> for each vector and case. Sealed vectors are skipped if the sealed extra is unavailable. Exit 1 means a check failed or the command reported skips with no passing checks. Exit 0 covers every other result.</p>
+<p>Point <code><span class="awere-option">--vectors</span></code> at the specification directory containing <code>vectors/</code>. Use it on its own. It prints <code>pass</code>, <code>FAIL</code> or <code>skip</code> for each vector and case. Sealed vectors are skipped if the sealed extra is unavailable. Exit 1 means a check failed or the command reported skips with no passing checks. Exit 0 covers every other result.</p>
 <p>The run summary shows the verdict and which of replay, re-execution and
-continuation the records support. Use <code>--json</code> for every check, hypothesis
+continuation the records support. Use <code><span class="awere-option">--json</span></code> for every check, hypothesis
 and supporting record.</p>
 <h2 id="the-json-report">The JSON report</h2>
-<p><code>--json</code> emits one <code>awere.verification-report</code> 1 document.</p>
+<p><code><span class="awere-option">--json</span></code> emits one <code>awere.verification-report</code> 1 document.</p>
 <table>
 <thead>
 <tr>
@@ -6126,7 +6128,7 @@ and supporting record.</p>
 </tr>
 <tr>
 <td><code>lineage_trajectory_digest</code></td>
-<td>Run report. The digest through the full lineage, when all required <code>--source</code> inputs are available.</td>
+<td>Run report. The digest through the full lineage, when all required <code><span class="awere-option">--source</span></code> inputs are available.</td>
 </tr>
 <tr>
 <td><code>hypotheses</code></td>
@@ -6187,7 +6189,7 @@ clause of the specification it applies and, on failure, the record and the value
 </tr>
 <tr>
 <td><code>lineage.provenance</code></td>
-<td>with <code>--source</code>, the source export is the one the origin names and verifies itself</td>
+<td>with <code><span class="awere-option">--source</span></code>, the source export is the one the origin names and verifies itself</td>
 </tr>
 <tr>
 <td><code>spec_lock</code></td>
@@ -6195,11 +6197,11 @@ clause of the specification it applies and, on failure, the record and the value
 </tr>
 </tbody>
 </table>
-<p>The report also gives the run's trajectory digest (S4 4.19), and with every <code>--source</code> the
-lineage needs, the lineage trajectory digest. Both equal what <code>awere read trajectory --digest</code>
-(with <code>--lineage</code>) prints for the same run.</p>
+<p>The report also gives the run's trajectory digest (S4 4.19), and with every <code><span class="awere-option">--source</span></code> the
+lineage needs, the lineage trajectory digest. Both equal what <code>awere read trajectory <span class="awere-option">--digest</span></code>
+(with <code><span class="awere-option">--lineage</span></code>) prints for the same run.</p>
 <h2 id="verification-inputs-and-trust-limits">Verification inputs and trust limits</h2>
-<p>For a run export, add <code>--source FILE</code> for each run it started from. <code>--key ENV</code> and <code>--source-key ENV</code> name environment variables with hex-encoded 256-bit keys, for sealed runs and for the sealed sources of an experiment export. The source key defaults to the run key. For a run with a separately communicated content root, pass <code>--expect-root DIGEST</code>.</p>
+<p>For a run export, add <code><span class="awere-option">--source</span> FILE</code> for each run it started from. <code><span class="awere-option">--key</span> ENV</code> and <code><span class="awere-option">--source-key</span> ENV</code> name environment variables with hex-encoded 256-bit keys, for sealed runs and for the sealed sources of an experiment export. The source key defaults to the run key. For a run with a separately communicated content root, pass <code><span class="awere-option">--expect-root</span> DIGEST</code>.</p>
 <p>Experiment verification reports two separate results:</p>
 <table>
 <thead>
@@ -6247,6 +6249,9 @@ state and journal formats in the <a href="../../../spec/formats/">format table</
 
 
 
+
+  
+  
 
 
 

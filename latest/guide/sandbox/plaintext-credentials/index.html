@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/sandbox/plaintext-credentials/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/sandbox/plaintext-credentials/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Grant a plaintext credential - AWERE</title>
-      
-    
+  <title>Grant a plaintext credential - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Grant a plaintext credential - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5809,11 +5811,11 @@ each need an id; for example, these are members of the same run spec:</p>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
 </code></pre></div>
 <p>Match each grant’s use and scope exactly. Pass
-<code>--credential lab-api-v2=LAB_TOKEN</code> on every invocation that needs it.
-You can plan without a key. If you pass <code>--credential</code>, AWERE checks the
+<code><span class="awere-option">--credential</span> lab-api-v2=LAB_TOKEN</code> on every invocation that needs it.
+You can plan without a key. If you pass <code><span class="awere-option">--credential</span></code>, AWERE checks the
 supplied value without printing it. The plan lists values it could not check. See <a href="../../../reference/network-limits/#plaintext-grants">grant rules
 and recorded recipients</a>.</p>
-<p><code>awere component check</code> takes <code>--credential NEED=ENV</code>, where <code>NEED</code> is the name
+<p><code>awere component check</code> takes <code><span class="awere-option">--credential</span> NEED=ENV</code>, where <code>NEED</code> is the name
 declared by the component, such as <code>api</code>. See <a href="../../../reference/network-limits/#plaintext-grants">which recipients get the value</a>.</p>
 <p>Before writing a mediated request record, AWERE replaces known plaintext
 credentials in its URL path and query, headers and body with markers naming the
@@ -5822,7 +5824,7 @@ forms. The upstream service receives the original request. A recording can match
 the same request after a key rotation.</p>
 <p>A service can reflect a credential in its reply. A component can also disclose
 it by transforming it beyond the forms AWERE checks. Decisions must not depend on credentials
-or secure randomness. The framework's <code>--key</code> and <code>--source-key</code> supply export
+or secure randomness. The framework's <code><span class="awere-option">--key</span></code> and <code><span class="awere-option">--source-key</span></code> supply export
 encryption keys separately; task keys and decoys are recorded experiment data.</p>
 <p>Specification — <a href="../../../spec/S9-containment/">S9 §9.8</a>, <a href="../../../spec/S11-command-line/">S11 §11.2</a></p>
 

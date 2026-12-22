@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/evidence/read-a-run/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/evidence/read-a-run/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Read a run - AWERE</title>
-      
-    
+  <title>Read a run - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Read a run - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5862,10 +5864,10 @@
 <p>Recover a run’s inputs, compare trajectories and read evidence from each
 attempt.</p>
 <h2 id="inspect-the-record">Inspect the record</h2>
-<p>Inside the experiment, run <code>awere read summary RUN</code>. Use <code>--path P</code> to
+<p>Inside the experiment, run <code>awere read summary RUN</code>. Use <code><span class="awere-option">--path</span> P</code> to
 choose a specific directory, export or checkpoint. A checkpoint alone
 has no history.</p>
-<p>To recover the authored input use <code>awere read spec RUN</code>. Redirect its standard output to a file or save it under a fresh name with <code>awere add spec NAME --from-run RUN</code>.</p>
+<p>To recover the authored input use <code>awere read spec RUN</code>. Redirect its standard output to a file or save it under a fresh name with <code>awere add spec NAME <span class="awere-option">--from-run</span> RUN</code>.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>summary<span class="w"> </span>RUN<span class="w">          </span><span class="c1"># state, attempts, hosts, end, checkpoints, lock digest, AWERE version</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>checkpoints<span class="w"> </span>RUN<span class="w"> </span>--json<span class="w">      </span><span class="c1"># checkpoints with kind and content digest</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>checkpoints<span class="w"> </span>RUN<span class="w"> </span>cp-1-1<span class="w"> </span>--json<span class="w">  </span><span class="c1"># state and snapshot entries</span>
@@ -5874,9 +5876,9 @@ has no history.</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>evidence<span class="w"> </span>RUN<span class="w"> </span>--jsonl<span class="w">    </span><span class="c1"># the evidence records</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>summary<span class="w"> </span>--path<span class="w"> </span>study.awere-run<span class="w"> </span>--json
 </code></pre></div>
-<p>Use JSON output in scripts. <code>--batches</code> adds batch records before the other trajectory records. For large trajectories, point <code>TMPDIR</code> at
-disk if <code>/tmp</code> uses memory. Compare full digests with <code>--digest --json</code>.
-Include <code>--lineage</code> to join a derived run to its sources. See <a href="../../../reference/cli/awere/#run-readers">reader
+<p>Use JSON output in scripts. <code><span class="awere-option">--batches</span></code> adds batch records before the other trajectory records. For large trajectories, point <code>TMPDIR</code> at
+disk if <code>/tmp</code> uses memory. Compare full digests with <code><span class="awere-option">--digest</span> <span class="awere-option">--json</span></code>.
+Include <code><span class="awere-option">--lineage</span></code> to join a derived run to its sources. See <a href="../../../reference/cli/awere/#run-readers">reader
 formats and storage</a>.</p>
 <p>To count observations along the final trajectory, keep each earlier attempt
 only up to the checkpoint its successor restored. Match evidence to committed

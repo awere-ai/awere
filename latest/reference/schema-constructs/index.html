@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/schema-constructs/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/schema-constructs/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Schema constructs - AWERE</title>
-      
-    
+  <title>Schema constructs - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Schema constructs - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5979,7 +5981,7 @@
 </tr>
 <tr>
 <td><code>object</code> with <code>media_types</code></td>
-<td><code>Annotated[sdk.Object, sdk.MediaTypes("image/png", ...)]</code></td>
+<td><code>Annotated[sdk.Object, sdk.MediaTypes("image/png", ...)]</code>. Types match exactly, in lower case and without wildcards. A minor version cannot add one</td>
 </tr>
 <tr>
 <td>a reference <code>{"type": "Name"}</code></td>
@@ -5995,7 +5997,7 @@
 </tr>
 <tr>
 <td><code>min_length</code>, <code>max_length</code></td>
-<td><code>sdk.MinLength(n)</code>, <code>sdk.MaxLength(n)</code>: on the collection, <code>Annotated[list[T], sdk.MaxLength(8)]</code>; on its elements, <code>list[Annotated[str, sdk.MinLength(1)]]</code></td>
+<td><code>sdk.MinLength(n)</code>, <code>sdk.MaxLength(n)</code>: on the collection, <code>Annotated[list[T], sdk.MaxLength(8)]</code>; on its elements, <code>list[Annotated[str, sdk.MinLength(1)]]</code>. A string is counted in Unicode code points, not bytes</td>
 </tr>
 <tr>
 <td><code>pattern</code></td>
@@ -6027,7 +6029,7 @@
 </tr>
 <tr>
 <td>an optional <code>any</code> field with <code>default: d</code></td>
-<td><code>x: sdk.JsonValue = d</code>; <code>None</code> sends <code>null</code></td>
+<td><code>x: sdk.JsonValue = d</code>; <code>None</code> sends <code>null</code> and cannot be the default</td>
 </tr>
 <tr>
 <td>a field name that Python cannot use (<code>class</code>, <code>encode</code>)</td>

@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/S1-data-model/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/S1-data-model/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>S1 Data model - AWERE</title>
-      
-    
+  <title>S1 Data model - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="S1 Data model - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6068,7 +6070,7 @@ can define a string representation for a value outside the portable domains.</p>
 </ul>
 <p>Implementations MUST preserve numeric types through encoding, decoding,
 storage, transport and restoration. An integer such as <code>1</code> differs from
-the float <code>1.0</code>. The sign bit distinguishes <code>-0.0</code> from <code>0.0</code>. A canonical
+the float <code>1.0</code>. The sign bit distinguishes <code><span class="awere-option">-0</span>.0</code> from <code>0.0</code>. A canonical
 encoding gives identical bytes exactly when two portable values are equal.</p>
 <h2 id="14-canonical-encoding-awere-json-1">1.4 Canonical encoding <code>awere-json-1</code></h2>
 <p><code>awere-json-1</code> is a JSON text (RFC 8259) encoded as UTF-8, with no byte order mark and no
@@ -6099,7 +6101,7 @@ whitespace outside strings. Each value is written as follows.</p>
 <h2 id="15-float-layout">1.5 Float layout</h2>
 <p>Let <code>x</code> be a finite binary64 value.</p>
 <ol>
-<li><strong>Zero.</strong> <code>0.0</code> is written <code>0.0</code>, and <code>-0.0</code> is written <code>-0.0</code>.</li>
+<li><strong>Zero.</strong> <code>0.0</code> is written <code>0.0</code>, and <code><span class="awere-option">-0</span>.0</code> is written <code><span class="awere-option">-0</span>.0</code>.</li>
 <li><strong>Digits.</strong> Otherwise, let <code>d₁d₂…dₙ</code> (with <code>d₁ ≠ 0</code>) and the integer <code>k</code> be the shortest
     decimal digit string such that <code>0.d₁d₂…dₙ × 10^k</code>, read back with round-to-nearest-even, is
     exactly <code>|x|</code>. If several shortest strings qualify, take the one nearest to <code>|x|</code>. If two
@@ -6126,7 +6128,7 @@ vectors</a> for other cases.</p>
 <p>A decoder for <code>awere-json-1</code>:</p>
 <ul>
 <li>MUST accept only UTF-8, and MUST refuse a leading byte order mark;</li>
-<li>MUST refuse duplicate map keys, the tokens <code>NaN</code>, <code>Infinity</code> and <code>-Infinity</code>,
+<li>MUST refuse duplicate map keys, the tokens <code>NaN</code>, <code>Infinity</code> and <code><span class="awere-option">-Infinity</span></code>,
     raw surrogate code points and unpaired surrogate escapes. Decode a valid escape pair
     to its Unicode scalar value;</li>
 <li>reads a number literal with no <code>.</code>, <code>e</code> or <code>E</code> as an integer, and MUST refuse it if it lies

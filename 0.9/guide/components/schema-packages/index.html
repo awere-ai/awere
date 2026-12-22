@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/components/schema-packages/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/components/schema-packages/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Share schemas in a release - AWERE</title>
-      
-    
+  <title>Share schemas in a release - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Share schemas in a release - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -1464,6 +1466,23 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Export the project’s schemas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publish-a-new-minor-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Publish a new minor version
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5875,6 +5894,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Export the project’s schemas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publish-a-new-minor-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Publish a new minor version
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5951,7 +5987,48 @@ version and raise <code>release_version</code>. See <a href="../../../reference/
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="go">awere-sdk pack --component chess.world:World</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="go">awere release check build</span>
 </code></pre></div>
-<p>Publish the whole <code>build/</code> release. Its <code>schemas/</code> tree contains the indented, sorted JSON documents. To publish a new schema version, bind another class with the new <code>version</code> and keep the old one if clients still use it. For a schemas-only release, create the layout above and use <code>awere release pack chess-release -o build</code>.</p>
+<p>Publish the whole <code>build/</code> release. Its <code>schemas/</code> tree contains the indented, sorted JSON documents.</p>
+<h3 id="publish-a-new-minor-version">Publish a new minor version</h3>
+<p>Schema type names come from Python class names. Define each minor version in its own
+submodule so the classes can keep the same names. Bind both roots in
+<code>&lt;package&gt;.schemas</code>. The aliases here give each root a distinct Python binding.</p>
+<div class="awere-file copy highlight"><span class="filename">src/messages/schemas/v1_0.py</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">awere_sdk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sdk</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nd">@sdk</span><span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">&quot;bob.messages.notice&quot;</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">&quot;1.0&quot;</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">Notice</span><span class="p">(</span><span class="n">sdk</span><span class="o">.</span><span class="n">Struct</span><span class="p">):</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+</code></pre></div>
+<div class="awere-file copy highlight"><span class="filename">src/messages/schemas/v1_1.py</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">awere_sdk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sdk</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nd">@sdk</span><span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">&quot;bob.messages.notice&quot;</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">&quot;1.1&quot;</span><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">Notice</span><span class="p">(</span><span class="n">sdk</span><span class="o">.</span><span class="n">Struct</span><span class="p">):</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">urgent</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</code></pre></div>
+<div class="awere-file copy highlight"><span class="filename">src/messages/schemas/__init__.py</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">.v1_0</span><span class="w"> </span><span class="kn">import</span> <span class="n">Notice</span> <span class="k">as</span> <span class="n">NoticeV1_0</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">.v1_1</span><span class="w"> </span><span class="kn">import</span> <span class="n">Notice</span> <span class="k">as</span> <span class="n">NoticeV1_1</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;NoticeV1_0&quot;</span><span class="p">,</span> <span class="s2">&quot;NoticeV1_1&quot;</span><span class="p">]</span>
+</code></pre></div>
+<p>For a schemas-only SDK project, set <code>components = []</code> in <code>[tool.awere-sdk]</code>.
+For the example above, create an empty <code>src/messages/__init__.py</code> and use these project settings.</p>
+<div class="awere-file copy highlight"><span class="filename">pyproject.toml</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">[tool.awere-sdk]</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">package</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;messages&quot;</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;bob.messages&quot;</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;1.0.0&quot;</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">components</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+</code></pre></div>
+<p>Run <code>awere-sdk pack</code> and <code>awere release check build</code> in the project.
+The release contains both <code>schemas/bob.messages.notice/1.0.json</code> and
+<code>schemas/bob.messages.notice/1.1.json</code>. In an experiment, use
+<code>awere install PATH/TO/build</code> to install both versions.
+If you already have JSON documents, use the <a href="#layout">release layout</a> and
+<code>awere release pack chess-release <span class="awere-option">-o</span> build</code>.</p>
+<p>When other components depend on your messages, upgrade receivers before senders.
+Planning refuses a connection if the sender uses a newer minor than the receiver.
+See <a href="../../../spec/S3-ports-and-compatibility/#35-compatibility">message compatibility</a>.</p>
 <h2 id="read-an-installed-schema">Read an installed schema</h2>
 <p>Look up an installed schema by ID and version. See <a href="../../../reference/cli/awere/#awere-show-schema">schema inspection</a>.</p>
 <h2 id="others-schemas-schema-sync">Others' schemas: schema sync</h2>
@@ -5959,43 +6036,45 @@ version and raise <code>release_version</code>. See <a href="../../../reference/
 source. <code>awere-sdk schema sync</code> caches the release and generates a Python module
 from it.</p>
 <p>In this session, <code>../partner/turn-based/build</code> is the packed <code>turn-based</code> example and the working directory is the consuming component project.</p>
-<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>awere-sdk<span class="w"> </span>schema<span class="w"> </span>sync<span class="w"> </span>turn-based.observation@1.0<span class="w"> </span>--from<span class="w"> </span>../partner/turn-based/build<span class="w"> </span>--cache<span class="w"> </span>../cache
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>awere-sdk<span class="w"> </span>schema<span class="w"> </span>sync<span class="w"> </span>turn-based.observation@1.0<span class="w"> </span>--from<span class="w"> </span>../partner/turn-based/build<span class="w"> </span>--cache<span class="w"> </span>../cache
 </code></pre></div>
 <p><a href="https://github.com/awere-ai/awere/blob/main/docs/_snippets/guides/schema-sync.sh">Full tested session</a></p>
-<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cached turn-based.action@1.0
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cached turn-based.config@1.0
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>cached turn-based.observation@1.0
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>wrote src/demo/external/turn_based_observation_v1_0.py
+<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cached turn-based.action@1.0
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>cached turn-based.config@1.0
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>cached turn-based.observation@1.0
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>wrote src/demo/external/turn_based_observation_v1_0.py
 </code></pre></div>
 <p><a href="https://github.com/awere-ai/awere/blob/main/docs/_snippets/out/schema-sync.txt">Recorded output</a></p>
 <p>Sync caches documents by digest and regenerates existing bindings. In CI
-use <code>--check</code> to detect changes without writing. Check the generated modules
+use <code><span class="awere-option">--check</span></code> to detect changes without writing. Check the generated modules
 into version control.</p>
 <p>A generated module is never edited. It names its document and digest, and its classes are
 schema classes like your own:</p>
-<div class="awere-file copy highlight"><span class="filename">turn_based_observation_v1_0.py</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="sd">&quot;&quot;&quot;turn-based.observation 1.0, generated by awere-sdk from the schema documents. Do not edit.&quot;&quot;&quot;</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># awere-sdk: id=turn-based.observation version=1.0 digest=sha256:b3e7bbddbe75104606253fee451430f5b1104a615f94a188c1d5485f97820033</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># ruff: noqa</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># fmt: off</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="kn">import</span><span class="w"> </span><span class="nn">awere_sdk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_sdk</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nd">@_sdk</span><span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">&quot;turn-based.observation&quot;</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">&quot;1.0&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;What the world tells the agent: the turn, and the number of the agent&#39;s last action.&quot;</span><span class="p">,</span> <span class="n">source_digest</span><span class="o">=</span><span class="s2">&quot;sha256:b3e7bbddbe75104606253fee451430f5b1104a615f94a188c1d5485f97820033&quot;</span><span class="p">)</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="k">class</span><span class="w"> </span><span class="nc">Root</span><span class="p">(</span><span class="n">_sdk</span><span class="o">.</span><span class="n">Struct</span><span class="p">):</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>    <span class="n">action</span><span class="p">:</span> <span class="nb">int</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>    <span class="n">turn</span><span class="p">:</span> <span class="nb">int</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="n">SCHEMA</span> <span class="o">=</span> <span class="n">Root</span>
+<div class="awere-file copy highlight"><span class="filename">turn_based_observation_v1_0.py</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="sd">&quot;&quot;&quot;turn-based.observation 1.0, generated by awere-sdk from the schema documents. Do not edit.&quot;&quot;&quot;</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># awere-sdk: id=turn-based.observation version=1.0 digest=sha256:b3e7bbddbe75104606253fee451430f5b1104a615f94a188c1d5485f97820033</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># ruff: noqa</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># fmt: off</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="kn">import</span><span class="w"> </span><span class="nn">awere_sdk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_sdk</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="nd">@_sdk</span><span class="o">.</span><span class="n">schema</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">&quot;turn-based.observation&quot;</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">&quot;1.0&quot;</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">&quot;What the world tells the agent: the turn, and the number of the agent&#39;s last action.&quot;</span><span class="p">,</span> <span class="n">source_digest</span><span class="o">=</span><span class="s2">&quot;sha256:b3e7bbddbe75104606253fee451430f5b1104a615f94a188c1d5485f97820033&quot;</span><span class="p">)</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="k">class</span><span class="w"> </span><span class="nc">Root</span><span class="p">(</span><span class="n">_sdk</span><span class="o">.</span><span class="n">Struct</span><span class="p">):</span>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>    <span class="n">action</span><span class="p">:</span> <span class="nb">int</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>    <span class="n">turn</span><span class="p">:</span> <span class="nb">int</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="n">SCHEMA</span> <span class="o">=</span> <span class="n">Root</span>
 </code></pre></div>
 <p><a href="https://github.com/awere-ai/awere/blob/main/docs/_snippets/guides/turn_based_observation_v1_0.py">Full generated binding</a></p>
-<p>Import the class with <code>from demo.external.turn_based_observation_v1_0 import Root as Observation</code>.
+<p>A binding from <code>schema sync</code> always exports <code>SCHEMA</code>. When the document has a root,
+<code>SCHEMA</code> names it. A root class takes its name from the document's root type.
+Use <code>from demo.external.turn_based_observation_v1_0 import SCHEMA as Observation</code>.
 If digests conflict, ask the publisher for a new version. Delete the old
 module only if it represents an incorrect document. Pack can also use matching
 schema documents installed in the enclosing experiment.

@@ -392,18 +392,6 @@ html { overflow-y: scroll; }
   content: attr(data-tab);
   font-weight: bold;
 }
-@media (max-width: 48em) {
-  .awere-intro { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
-  .md-typeset .awere-mark { width: 6rem; justify-self: start; }
-  .awere-home .awere-works { grid-template-columns: minmax(0, 1fr); }
-  .awere-figure { padding-inline: 0; }
-  .md-typeset .awere-output .highlight { margin-inline: 0; }
-}
-@media (max-width: 30em) {
-  .awere-figure { margin-inline: -.5rem; }
-  .awere-drawing text:is([font-size="13"], [font-size="14"]) { font-size: 15px; }
-}
-
 /* File paths and terminal prompts distinguish files from commands. */
 .md-typeset :is(.awere-command,.awere-file,.awere-output,.awere-layout,.awere-help) .filename,
 .md-typeset :is(.awere-command,.awere-file,.awere-output,.awere-layout,.awere-help) > span.filename {
@@ -631,3 +619,66 @@ html { overflow-y: scroll; }
 /* One width for every table, the width of the text column. */
 .md-typeset__table { display: block; }
 .md-typeset table:not([class]) { display: table; width: 100%; }
+
+@media (max-width: 48em) {
+  .awere-intro,
+  .awere-home .awere-works { grid-template-columns: minmax(0, 1fr); }
+  .md-typeset .awere-mark { display: none; }
+  .awere-home > :is(section, .awere-install) { padding-block: 1.8rem; }
+  .awere-home .awere-works .awere-figure { margin-bottom: 1rem; }
+
+  .awere-figure {
+    overflow-x: auto;
+    padding-inline: 0;
+  }
+  .awere-figure:not(.awere-works .awere-figure) {
+    --figure-bg: color-mix(in srgb, var(--md-default-bg-color) 96%, var(--awere-agent));
+    background: linear-gradient(var(--figure-bg), var(--figure-bg)) right / 1rem 100% local no-repeat,
+      linear-gradient(to left, var(--awere-border), transparent) right / .3rem 100% scroll no-repeat,
+      var(--figure-bg);
+  }
+  /* At their minimum widths, the smallest 14-unit labels render at 11px. */
+  .awere-drawing { min-width: 362px; }
+  .awere-drawing[aria-labelledby="meeting-runs-title"] { min-width: 488px; }
+  .awere-works .awere-drawing { min-width: 0; max-width: 26rem; }
+
+  .md-typeset :is(.highlight, pre, .md-typeset__scrollwrap) { margin-inline: 0; }
+  .md-typeset .md-typeset__table { padding-inline: 0; }
+  .md-typeset details.awere-output { padding-inline: 0; }
+  .md-typeset details.awere-output > .highlight { border-inline: 0; }
+  .md-typeset :is(.awere-command, .awere-help, .awere-layout) pre > code {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+  .awere-option { white-space: nowrap; overflow-wrap: normal; }
+
+  .md-typeset table:not([class]) :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    min-width: 6rem;
+    background: var(--md-default-bg-color);
+    box-shadow: 1px 0 var(--awere-border);
+  }
+  .md-typeset table:not([class]) :is(th, td):not(:first-child) { min-width: 6rem; }
+  .md-typeset table:not([class]):has(:is(th, td):nth-child(3)) :is(th, td):not(:first-child) {
+    min-width: 8rem;
+  }
+  :is(.awere-figure, .md-typeset__scrollwrap) {
+    scrollbar-color: var(--md-typeset-a-color) var(--md-default-bg-color);
+  }
+
+  .md-typeset .awere-actions .md-button,
+  .awere-tablist button,
+  .awere-search :is(button, input, .awere-search-results a),
+  .md-typeset .awere-output > summary,
+  .md-typeset .study-details > summary,
+  .md-typeset .awere-edit button,
+  .md-typeset .md-code__button,
+  .awere-steps a {
+    min-height: 44px;
+  }
+  .md-typeset .awere-edit button { float: none; margin-inline-start: .65rem; }
+  .md-typeset .md-code__button { min-width: 44px; margin: 0; }
+  .md-typeset pre > .md-code__nav { padding-inline: 0; }
+  .md-header .awere-header-search { min-height: 44px; margin-block: 2px; }
+}

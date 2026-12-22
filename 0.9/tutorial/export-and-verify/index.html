@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/tutorial/export-and-verify/">
+        <link rel="canonical" href="https://awere.dev/latest/tutorial/export-and-verify/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>1.4 Export, share and verify - AWERE</title>
-      
-    
+  <title>1.4 Export, share and verify - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="1.4 Export, share and verify - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5934,7 +5936,7 @@ Start in <code>my-study</code> with <code>meeting-setup</code> and <code>ben-for
 <h2 id="share-the-comparison">Share the comparison</h2>
 <p>An <strong><a href="../../guide/glossary/export/" class="awere-term" target="_blank" rel="noopener" aria-description="Opens in a new tab.">export</a></strong> copies run records or other contents
 of the store into one file you can send.</p>
-<p>Export both runs. <code>-o</code> names the file, and it goes into the current directory.</p>
+<p>Export both runs. <code><span class="awere-option">-o</span></code> names the file, and it goes into the current directory.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>awere<span class="w"> </span><span class="nb">export</span><span class="w"> </span>run<span class="w"> </span>meeting-setup<span class="w"> </span>-o<span class="w"> </span>meeting-setup.awere-run
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>awere<span class="w"> </span><span class="nb">export</span><span class="w"> </span>run<span class="w"> </span>ben-forgets<span class="w"> </span>-o<span class="w"> </span>ben-forgets.awere-run
 </code></pre></div>
@@ -5986,7 +5988,7 @@ contains only the branch and its starting memory.</p>
 </tr>
 </tbody>
 </table>
-<p>Now play the recipient. <code>awere-verify</code>, the <a href="../../guide/glossary/verifier/" class="awere-term" target="_blank" rel="noopener" aria-description="The verifier is the independent program that checks an export and reports what its records support. Opens in a new tab.">verifier</a>, checks the files without AWERE or access to your experiment. <code>--source</code> supplies the source run.</p>
+<p>Now play the recipient. <code>awere-verify</code>, the <a href="../../guide/glossary/verifier/" class="awere-term" target="_blank" rel="noopener" aria-description="The verifier is the independent program that checks an export and reports what its records support. Opens in a new tab.">verifier</a>, checks the files without AWERE or access to your experiment. <code><span class="awere-option">--source</span></code> supplies the source run.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>awere-verify<span class="w"> </span>ben-forgets.awere-run<span class="w"> </span>--source<span class="w"> </span>meeting-setup.awere-run
 </code></pre></div>
 <div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Run export: valid
@@ -5998,8 +6000,8 @@ contains only the branch and its starting memory.</p>
 <p><code>valid</code> means the file is intact and its records agree. The check is about
 the file’s contents. Someone could still write a consistent record by hand.</p>
 <p><code>Branch from the source run: checked</code> means the supplied export contains the
-source run and checkpoint named by the branch. Without <code>--source</code>, that check
-reads <code>not checked; pass its export with --source</code>.</p>
+source run and checkpoint named by the branch. Without <code><span class="awere-option">--source</span></code>, that check
+reads <code>not checked; pass its export with <span class="awere-option">--source</span></code>.</p>
 <p>The last three lines say what else the record supports.</p>
 <table>
 <thead>
@@ -6099,9 +6101,9 @@ run ben-copy: <span class="awere-sgr-green">succeeded</span>
   9 evidence records
 </code></pre></div>
 <p><code>ben-copy</code> succeeds in the new experiment. It needs a fresh name because
-<code>ben-forgets</code> came with the export. Use <code>--allow-no-sandbox</code> only if you trust
+<code>ben-forgets</code> came with the export. Use <code><span class="awere-option">--allow-no-sandbox</span></code> only if you trust
 the imported code. Verification and unpacking leave the code idle.</p>
-<p>For an export of your own or one you trust, <code>awere init --from FILE --trusted</code>
+<p>For an export of your own or one you trust, <code>awere init <span class="awere-option">--from</span> FILE <span class="awere-option">--trusted</span></code>
 treats the loaded experiment as yours.</p>
 <h2 id="go-further">Go further</h2>
 <ul>

@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/validate-a-schema-release/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/validate-a-schema-release/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Validate a release - AWERE</title>
-      
-    
+  <title>Validate a release - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Validate a release - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6011,20 +6013,20 @@ another experiment, refuse a pool document that is not the one the run's lock re
 <h2 id="check-a-component-without-an-experiment">Check a component without an experiment</h2>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="go">awere component check PACKAGE --schemas build</span>
 </code></pre></div>
-<p><code>--schemas DIR</code> (repeatable) fills the check's own schema pool with the releases you name.
+<p><code><span class="awere-option">--schemas</span> DIR</code> (repeatable) fills the check's own schema pool with the releases you name.
 <code>awere-sdk check</code> supplies a staged release with the schemas it uses.
-Inside an experiment directory (found from the current directory, or <code>-e DIR</code>), the experiment's
+Inside an experiment directory (found from the current directory, or <code><span class="awere-option">-e</span> DIR</code>), the experiment's
 pool is used as well; a schema that both provide must be the same document. Since the result can
 depend on the directory you run it in, the report names the schema sources it used (the line
-<code>schema sources:</code>, and <code>schema_sources</code> with <code>--json</code>).</p>
+<code>schema sources:</code>, and <code>schema_sources</code> with <code><span class="awere-option">--json</span></code>).</p>
 <p>To check a value against a schema of a release:</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="go">awere schema validate build bob.chess.observation 1.0 value.json</span>
 </code></pre></div>
 <p>To check several values in one command, add an <code>ID VERSION VALUE</code> triple for each. The command
 stops at the first invalid value and names it.</p>
-<p><code>awere component init DIR --schemas PACKAGE_DIR</code> writes a hand-written component's message and
+<p><code>awere component init DIR <span class="awere-option">--schemas</span> PACKAGE_DIR</code> writes a hand-written component's message and
 config schemas into the release source you name (as <code>&lt;name&gt;.&lt;component&gt;.value</code> and
-<code>&lt;name&gt;.&lt;component&gt;.config</code>), or, without <code>--schemas</code>, into a new release source beside the component.</p>
+<code>&lt;name&gt;.&lt;component&gt;.config</code>), or, without <code><span class="awere-option">--schemas</span></code>, into a new release source beside the component.</p>
 <h2 id="validating-values">Validating values</h2>
 <p>The SDK has no module of its own for schema documents: a value is validated through its
 schema class. An instance is checked when it is built, encoded and decoded, and an error is

@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/troubleshooting/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/troubleshooting/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Troubleshooting - AWERE</title>
-      
-    
+  <title>Troubleshooting - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Troubleshooting - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5967,7 +5969,7 @@
 
 
 <h1 id="troubleshooting">Troubleshooting</h1>
-<p>Start with the refusal's stopped operation, reason, and fix. Add <code>--json</code> to an <code>awere</code> command for the structured refusal and any JSON pointer. Look up its code in <a href="../refusal-codes/">Refusal codes</a>.</p>
+<p>Start with the refusal's stopped operation, reason, and fix. Add <code><span class="awere-option">--json</span></code> to an <code>awere</code> command for the structured refusal and any JSON pointer. Look up its code in <a href="../refusal-codes/">Refusal codes</a>.</p>
 <h2 id="install-and-set-up">Install and set up</h2>
 <table>
 <thead>
@@ -5979,11 +5981,11 @@
 <tbody>
 <tr>
 <td><code>awere_not_found</code> or <code>awere_version_unsupported</code> from the SDK</td>
-<td>Install the matching runtime into the active environment or choose it with <code>--awere CMD</code>.</td>
+<td>Install the matching runtime into the active environment or choose it with <code><span class="awere-option">--awere</span> CMD</code>.</td>
 </tr>
 <tr>
 <td>AWERE cannot find or open the experiment</td>
-<td>Run from inside the experiment or use <code>-e DIR</code>. Initialize a new experiment with <code>awere init</code>. A malformed descriptor stops discovery.</td>
+<td>Run from inside the experiment or use <code><span class="awere-option">-e</span> DIR</code>. Initialize a new experiment with <code>awere init</code>. A malformed descriptor stops discovery.</td>
 </tr>
 <tr>
 <td><code>experiment_index_invalid</code></td>
@@ -6022,7 +6024,7 @@
 </tr>
 <tr>
 <td><code>component_schema_present</code></td>
-<td>Move the schema document out of the bundle into a release. Install the release or give it to conformance with <code>--schemas</code>.</td>
+<td>Move the schema document out of the bundle into a release. Install the release or give it to conformance with <code><span class="awere-option">--schemas</span></code>.</td>
 </tr>
 <tr>
 <td>Host program missing or not executable</td>

@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/runs/watch-a-run/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/runs/watch-a-run/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Watch a run in progress - AWERE</title>
-      
-    
+  <title>Watch a run in progress - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Watch a run in progress - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5917,22 +5919,22 @@
 <h1 id="watch-a-run-in-progress">Watch a run in progress</h1>
 <p>Follow an experiment as it runs, without changing its course.</p>
 <h2 id="watch-a-run">Watch a run</h2>
-<p>Use <code>--follow</code> on the machine running the experiment. It opens the live
+<p>Use <code><span class="awere-option">--follow</span></code> on the machine running the experiment. It opens the live
 directory read-only. Exports and checkpoint files cannot be followed.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>records<span class="w"> </span>RUN<span class="w"> </span>-e<span class="w"> </span>out/study<span class="w"> </span>--follow<span class="w"> </span>--jsonl<span class="w">      </span><span class="c1"># journal records as they commit</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>evidence<span class="w"> </span>RUN<span class="w"> </span>-e<span class="w"> </span>out/study<span class="w"> </span>--follow<span class="w"> </span>--instance<span class="w"> </span>world<span class="w"> </span>--from<span class="w"> </span><span class="m">10</span><span class="w">   </span><span class="c1"># one instance, from logical second 10</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>progress<span class="w"> </span>RUN<span class="w"> </span>-e<span class="w"> </span>out/study<span class="w"> </span>--follow<span class="w">             </span><span class="c1"># where the run is, at most once a second</span>
 </code></pre></div>
-<p><code>read trajectory --follow</code> waits for the attempt to end before printing the trajectory.
+<p><code>read trajectory <span class="awere-option">--follow</span></code> waits for the attempt to end before printing the trajectory.
 For a joined trajectory, wait for the attempt to end and use
-<code>read trajectory --lineage</code>. Followed reads use <code>--jsonl</code> for JSON output.</p>
+<code>read trajectory <span class="awere-option">--lineage</span></code>. Followed reads use <code><span class="awere-option">--jsonl</span></code> for JSON output.</p>
 <p>Read until <code>awere.cli.ended</code>. If the process died without recording an
 end, interrupt the reader yourself. See <a href="../../../reference/cli/awere/#following-a-run">progress fields and stream
 termination</a>.</p>
 <h3 id="views">Views</h3>
 <p>A view gives a viewer something to display as the run progresses.
 Views may be dropped, so collect results as evidence.</p>
-<p>Use <code>--views sync=K</code> to keep only sync views that the component emits, at
+<p>Use <code><span class="awere-option">--views</span> sync=K</code> to keep only sync views that the component emits, at
 least K logical seconds apart. Set the policy again on restore or derive. With
 measured durations the view setting is an experimental condition.</p>
 <h3 id="try-the-warehouse-viewer">Try the warehouse viewer</h3>
@@ -5946,7 +5948,7 @@ marks a shelf, <code>*</code> marks an available package, and <code>.</code> mar
 <p>Start another run in one terminal and leave the checkout as the working directory.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>awere<span class="w"> </span>run<span class="w"> </span>warehouse-setup<span class="w"> </span>-e<span class="w"> </span>my-warehouse<span class="w"> </span>--name<span class="w"> </span>warehouse-live<span class="w"> </span>--views<span class="w"> </span>all
 </code></pre></div>
-<p>Once the run appears in <code>awere list runs -e my-warehouse</code>, use either command
+<p>Once the run appears in <code>awere list runs <span class="awere-option">-e</span> my-warehouse</code>, use either command
 from another terminal at the checkout root. The warehouse runs quickly, so the
 reader may display the retained views and the end together.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>views<span class="w"> </span>warehouse-live<span class="w"> </span>-e<span class="w"> </span>my-warehouse<span class="w"> </span>--follow<span class="w"> </span>--jsonl

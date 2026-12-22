@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/network-limits/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/network-limits/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Network limits - AWERE</title>
-      
-    
+  <title>Network limits - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Network limits - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6141,7 +6143,7 @@ On a declared route, an exchange without a delivered reply costs zero logical
 time. HTTP 408, 429, 502, 503 and 504 also cost zero. A delivered HTTP 500
 charges the normal duration.</p>
 <h2 id="route-policy">Route policy</h2>
-<p>Supply <code>--credential provider=ENV_VAR</code> on each <code>run</code>, <code>rerun</code>, <code>restore</code> or <code>derive</code>
+<p>Supply <code><span class="awere-option">--credential</span> provider=ENV_VAR</code> on each <code>run</code>, <code>rerun</code>, <code>restore</code> or <code>derive</code>
 that can use the live route. No variable is read automatically. A recorded-only route
 needs no credential key. Never put a value in the run spec. Choose a unique
 placeholder unrelated to the real value. A credentialed real route must state all five policy lists:
@@ -6161,9 +6163,9 @@ Run specs use the full id from <code>awere list runs</code> for both recordings 
 the source stays fixed when runs with the same name are added or removed.
 For a recording target, remove <code>timeout</code>, <code>limits</code>, <code>side_effects</code> (even when false),
 <code>pin</code> and any route-level <code>recording</code> or <code>cache</code> selector. Keep its authority and
-<code>duration_source</code>. Selecting <code>--source ROUTE=recorded</code> leaves the real route
+<code>duration_source</code>. Selecting <code><span class="awere-option">--source</span> ROUTE=recorded</code> leaves the real route
 declaration intact. The recording uses the same route key by default. Give <code>"route"</code> inside <code>"recording"</code> to select another key from the source run.
-<code>awere run SPEC --plan</code> lists route targets, needs and placeholder locations before a run.</p>
+<code>awere run SPEC <span class="awere-option">--plan</span></code> lists route targets, needs and placeholder locations before a run.</p>
 <p>Real and package targets require <code>timeout</code> (wall seconds)
 and <code>limits</code>. Set each of <code>requests</code> and <code>bytes</code> to an integer or <code>"none"</code>. These count
 use per source and route across attempts. Bytes count bodies at settlement, so concurrent
@@ -6228,23 +6230,23 @@ uses are refused with "not supported by this implementation". The <code>allow_in
 for every instance and dynamic group that receives a plaintext value.
 The run record carries the fixed <code>insecure_plaintext</code> tag and the structured
 <code>credential_recipients: [{instance, need, credential_id}]</code>, including dynamic instances.</p>
-<p>Give <code>--credential ID=ENV</code> for each required value every time you use <code>run</code>, <code>rerun</code>,
-<code>restore</code> or <code>derive</code>. For example, <code>--credential lab-api-v2=LAB_TOKEN</code> reads
+<p>Give <code><span class="awere-option">--credential</span> ID=ENV</code> for each required value every time you use <code>run</code>, <code>rerun</code>,
+<code>restore</code> or <code>derive</code>. For example, <code><span class="awere-option">--credential</span> lab-api-v2=LAB_TOKEN</code> reads
 <code>LAB_TOKEN</code> for that invocation. No variable name is assumed.
 Planning can proceed without a key. It checks values supplied through
-<code>--credential</code> without printing them and lists unavailable values. Commands
+<code><span class="awere-option">--credential</span></code> without printing them and lists unavailable values. Commands
 that start hosts resolve values at invocation and refuse a missing or empty
 required value. AWERE records credential identities and checks for known credential
 values. A component that receives plaintext can still disclose it, including
 through transformed data. Grant plaintext only to trusted code. Invocation errors
 can name a variable to explain the fix. IDs match
 <code>[a-z][a-z0-9-]*</code>, and identity scopes must equal need scopes exactly.</p>
-<p><code>awere component check</code> takes <code>--credential NEED=ENV</code>, where <code>NEED</code> is the name
+<p><code>awere component check</code> takes <code><span class="awere-option">--credential</span> NEED=ENV</code>, where <code>NEED</code> is the name
 declared by the component, such as <code>api</code>. The value applies across all instances
-and groups sharing an ID granted under that need name, regardless of <code>--subject</code>.
+and groups sharing an ID granted under that need name, regardless of <code><span class="awere-option">--subject</span></code>.
 The suite supplies a synthetic value per remaining ID. See <a href="../conformance-checks/#choose-and-interpret-conformance-checks">Conformance credentials</a>.</p>
 <h2 id="recording-selection-and-matching">Recording selection and matching</h2>
-<p><code>rerun</code>, <code>restore</code> and <code>derive</code> accept repeatable <code>--source ROUTE=live|recorded|cached</code>.
+<p><code>rerun</code>, <code>restore</code> and <code>derive</code> accept repeatable <code><span class="awere-option">--source</span> ROUTE=live|recorded|cached</code>.
 This option applies only to real routes. Rerun and derive default to live
 for real routes. Rerun takes committed exchanges from the source run's
 effective history. Derive takes committed exchanges from the checkpoint
@@ -6253,7 +6255,7 @@ unless a new source selection requires a new list from after the cut. New lists
 require the source journal and <code>options.recording.messages: full</code>. A digest-only
 source or a checkpoint file alone cannot supply them (<code>source_not_recorded</code>).</p>
 <p>A recording is a list of exchanges from one route of one run. All instances
-using the route share its list. A recording target and <code>--source ROUTE=recorded</code>
+using the route share its list. A recording target and <code><span class="awere-option">--source</span> ROUTE=recorded</code>
 both match the first eligible entry of equal content. Executions are served in
 batch position and instance-name order. Requests that were in flight together
 in the source run may arrive in any order. Sequential requests keep their order.

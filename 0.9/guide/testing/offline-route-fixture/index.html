@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/guide/testing/offline-route-fixture/">
+        <link rel="canonical" href="https://awere.dev/latest/guide/testing/offline-route-fixture/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Test a credentialed route offline - AWERE</title>
-      
-    
+  <title>Test a credentialed route offline - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Test a credentialed route offline - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5862,7 +5864,7 @@
 <p>Test a program that needs an API key by running a local stand-in for the service. AWERE still handles the key and checks the encrypted connection.</p>
 <h2 id="prepare-the-fixture">Prepare the fixture</h2>
 <p>Use a <strong>run-spec scenario</strong> to exercise a live HTTPS route with a local fake server.
-<code>awere-sdk check</code> checks a package scenario and does not forward <code>--pin</code> or <code>--test-ca</code>;
+<code>awere-sdk check</code> checks a package scenario and does not forward <code><span class="awere-option">--pin</span></code> or <code><span class="awere-option">--test-ca</span></code>;
 pack the component and use <code>awere component check</code> for this test. The in-process driver
 starts no mediator.</p>
 <p>Create a directory with an empty <code>src/offline/__init__.py</code> and put this in
@@ -5926,7 +5928,7 @@ starts no mediator.</p>
 <a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>        <span class="n">ctx</span><span class="o">.</span><span class="n">evidence</span><span class="p">({</span><span class="s2">&quot;ok&quot;</span><span class="p">:</span> <span class="n">response</span><span class="o">.</span><span class="n">body</span> <span class="o">==</span> <span class="sa">b</span><span class="s1">&#39;{&quot;ok&quot;:true}&#39;</span><span class="p">})</span>
 </code></pre></div>
 <p><a href="https://github.com/awere-ai/awere/blob/main/docs/_snippets/guides/offline/fetcher.py">Full fixture</a></p>
-<p>Pack it, adding a verified image when testing at L2 (<code>--image sha256:...</code>); see
+<p>Pack it, adding a verified image when testing at L2 (<code><span class="awere-option">--image</span> sha256:...</code>); see
 <a href="../../../reference/own-host/">own environment</a>. The run spec below uses <code>debug</code> so the example
 also works without an image. With an image, set <code>isolation</code> to <code>L2</code>.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>awere-sdk<span class="w"> </span>pack<span class="w"> </span>--component<span class="w"> </span>offline.fetcher:Fetcher
@@ -6014,8 +6016,8 @@ position, returns a fixed body, and prints its assigned port when ready.</p>
 </code></pre></div>
 <p>The baseline and policy-invariance runs call the fake; bound invariance is skipped
 for a component with routes (S4 4.14). Re-execution checks use the baseline's recorded
-exchanges and make no live calls. Without <code>--test-ca</code>, the untrusted server fails with
-<code>upstream_certificate</code>. For a chosen test value, pass <code>--credential api=TEST_API_KEY</code>
+exchanges and make no live calls. Without <code><span class="awere-option">--test-ca</span></code>, the untrusted server fails with
+<code>upstream_certificate</code>. For a chosen test value, pass <code><span class="awere-option">--credential</span> api=TEST_API_KEY</code>
 and have the fake assert that exact value after <code>Bearer</code> instead. Credentials in a
 run-spec scenario are granted by its run spec, and every granted identity gets a fresh
 synthetic value unless explicitly supplied by need name.</p>

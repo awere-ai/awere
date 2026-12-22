@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/S5-host-protocol/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/S5-host-protocol/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>S5 Host protocol - AWERE</title>
-      
-    
+  <title>S5 Host protocol - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="S5 Host protocol - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -7386,7 +7388,7 @@ after validation and verification of every referenced object.</p>
 <p><strong>Protocol conformance</strong> applies to every host implementation (SDK) and to every framework implementation. They MUST reproduce the vectors in <code>spec/vectors/host-protocol-1*.json</code>, which cover:</p>
 <ul>
 <li>framing, including oversized and empty frames, unknown kind bytes and both frame kinds;</li>
-<li>envelope and schema validation, including unknown fields, unknown snapshot entry kinds, object references supplied as pairs instead of pointers, and the <code>object_pointers</code> of values: pointers sorted by code point (<code>/v/10</code> before <code>/v/2</code>; U+FFFF before U+10000) that each name a well-formed reference, and exactly the positions that a port's schema declares (<code>-values.json</code>);</li>
+<li>envelope and schema validation, including unknown fields, unknown snapshot entry kinds, object references supplied as pairs instead of pointers, and the <code>object_pointers</code> of values: pointers sorted by code point (<code>/v/10</code> before <code>/v/2</code>; U+FFFF before U+10000) that each name a well-formed reference, and exactly the positions that a port's schema declares (<code><span class="awere-option">-values</span>.json</code>);</li>
 <li>the handshake with version and feature negotiation;</li>
 <li>one exchange for every message kind;</li>
 <li>object offer, want, <code>unavailable</code> and chunks;</li>
@@ -7402,12 +7404,12 @@ after validation and verification of every referenced object.</p>
 <li><strong>Component conformance</strong> checks the snapshot round trip for snapshot-capable subjects. Capture at a call boundary, restore in a fresh host and capture again. The captures must agree. For a deterministic continuation, compare results under the same inputs. See <a href="../S2-component-model/#213-sdks-and-conformance">S2 2.13</a> for the other checks and grades.</li>
 <li><strong>Reference implementations.</strong> The reference implementations are the AWERE framework and the Python SDK and host.</li>
 <li>
-<p><strong>Black-box protocol suite.</strong> The suite plays the framework against a host implementation, given the host's start command. It appends the bootstrap file path as the host's last argument (<code>-</code> with standard input). The host serves the <strong>probe</strong> component, defined in the <a href="../conformance/probe/">probe contract</a> with its manifest, which every host implementation provides once, in a bundle of its own: <code>awere protocol check</code> takes both the host command (<code>--command</code>) and that bundle (<code>--bundle</code>), and has no default host. The suite's cases have stable ids <code>&lt;group&gt;/&lt;name&gt;</code> and a level: a failed <code>must</code> case fails the host, a failed <code>should</code> case is a warning. The cases that send a call the lifecycle forbids, a repeated id or an unsolicited message check the host's reaction of 5.12 rule 6 and are <code>must</code>. The suite checks at most one permitted response, EOF and nonzero process exit within the suite's grace period before cleanup. A failure for a validly addressed, decoded call must answer its id on its instance and identify the call. For a connection error (including an invalid envelope or repeated id), the failure is unsolicited. Before welcome exactly one <code>protocol_error</code> is required. Comparisons of portable values use S1 canonical bytes.</p>
-<p>Match <code>--case</code> by substring. An empty selection gives a usage error before hosts
-start and directs the caller to <code>awere protocol check --list</code>. An explicit vector
+<p><strong>Black-box protocol suite.</strong> The suite plays the framework against a host implementation, given the host's start command. It appends the bootstrap file path as the host's last argument (<code>-</code> with standard input). The host serves the <strong>probe</strong> component, defined in the <a href="../conformance/probe/">probe contract</a> with its manifest, which every host implementation provides once, in a bundle of its own: <code>awere protocol check</code> takes both the host command (<code><span class="awere-option">--command</span></code>) and that bundle (<code><span class="awere-option">--bundle</span></code>), and has no default host. The suite's cases have stable ids <code>&lt;group&gt;/&lt;name&gt;</code> and a level: a failed <code>must</code> case fails the host, a failed <code>should</code> case is a warning. The cases that send a call the lifecycle forbids, a repeated id or an unsolicited message check the host's reaction of 5.12 rule 6 and are <code>must</code>. The suite checks at most one permitted response, EOF and nonzero process exit within the suite's grace period before cleanup. A failure for a validly addressed, decoded call must answer its id on its instance and identify the call. For a connection error (including an invalid envelope or repeated id), the failure is unsolicited. Before welcome exactly one <code>protocol_error</code> is required. Comparisons of portable values use S1 canonical bytes.</p>
+<p>Match <code><span class="awere-option">--case</span></code> by substring. An empty selection gives a usage error before hosts
+start and directs the caller to <code>awere protocol check <span class="awere-option">--list</span></code>. An explicit vector
 directory supplies the message, frame and snapshot vector files. Default the probe
 entry to <code>awere_probe:Probe</code>. Use a case limit of 240 seconds and four jobs by
-default. Multiply receive, call and exit grace periods by <code>--patience</code> (default 1).
+default. Multiply receive, call and exit grace periods by <code><span class="awere-option">--patience</span></code> (default 1).
 Pass the caller's <code>PATH</code> (or <code>/usr/bin:/bin</code> if absent) and set <code>HOME</code>,
 <code>TMPDIR</code>, <code>LC_ALL</code> and <code>AWERE_PROBE_BUNDLE</code>. Add the
 platform variables <code>LD_LIBRARY_PATH</code> and <code>SYSTEMROOT</code> if present, then apply

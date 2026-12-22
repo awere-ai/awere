@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/tutorial/write-an-agent/">
+        <link rel="canonical" href="https://awere.dev/latest/tutorial/write-an-agent/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>2.1 Write an agent - AWERE</title>
-      
-    
+  <title>2.1 Write an agent - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="2.1 Write an agent - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5934,8 +5936,8 @@ ports carry the project's own <code>Message</code>, whose only field is <code>te
 <p>Start with the code.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>memory-bot
 </code></pre></div>
-<p>If your editor marks <code>from memory_bot...</code> imports as errors, run <code>pip install -e .</code> here once
-(<code>uv pip install -e .</code> if you made the environment with uv). Runs do not need it.</p>
+<p>If your editor marks <code>from memory_bot...</code> imports as errors, run <code>pip install <span class="awere-option">-e</span> .</code> here once
+(<code>uv pip install <span class="awere-option">-e</span> .</code> if you made the environment with uv). Runs do not need it.</p>
 <h2 id="give-the-bot-a-memory">Give the bot a memory</h2>
 <p>Open <code>src/memory_bot/bot.py</code>. The SDK calls the <a href="../../guide/components/component-handlers/">handler</a> <code>respond</code> for each incoming message.
 It passes the text to <code>reply</code> and sends the answer back.</p>

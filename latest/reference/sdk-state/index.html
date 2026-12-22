@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/sdk-state/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/sdk-state/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>SDK state format - AWERE</title>
-      
-    
+  <title>SDK state format - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="SDK state format - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6582,7 +6584,7 @@ See <a href="../../spec/S2-component-model/#23-declarations">S2 §2.3 item 12</a
 <li><strong>With <code>restorable = True</code>.</strong> An output directory is also captured at each checkpoint and
   restored, so that its final tree is the same whether or not the run was restored.</li>
 <li><strong>Taking it out.</strong> After the run, the experimenter writes it as a tar file:
-  <code>awere export directory RUN INSTANCE PATH --out FILE.tar</code>. A component cannot ask for
+  <code>awere export directory RUN INSTANCE PATH <span class="awere-option">--out</span> FILE.tar</code>. A component cannot ask for
   it. The tar file holds regular files and directories only, in path order, with times and
   owners zeroed and the modes 0644 and 0755 (0755 for a file with an execute bit), so that the
   same tree gives the same bytes. Links, FIFOs and sockets are left out and listed in the command's

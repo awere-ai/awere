@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/formats/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/formats/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Formats - AWERE</title>
-      
-    
+  <title>Formats - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Formats - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6112,12 +6114,12 @@ and device IDs when known. See <a href="../../spec/S9-containment/#9162-effectiv
 <p>The CLI contract starts at major 1. The <code>awere.cli.*</code> documents carry
 version 1 and use the types of
 <a href="../../spec/schema/awere/schemas/cli-1.0.json"><code>awere.cli</code> 1.0</a>.
-<code>awere containment check --json</code> writes an unwrapped
+<code>awere containment check <span class="awere-option">--json</span></code> writes an unwrapped
 <a href="../../spec/schema/awere/schemas/containment-report-1.0.json"><code>awere.containment-report</code></a>.
 Its <code>gpu_mounts</code> list gives the sorted paths that Apptainer added with
-<code>--nv</code>, including any that failed the check. It excludes the frame's covers
+<code><span class="awere-option">--nv</span></code>, including any that failed the check. It excludes the frame's covers
 and mounts shared by both starts. It is empty without a GPU comparison. See the <a href="../../spec/vectors/containment-report-1.json">example report</a>.</p>
-<p>Experiment discovery uses <code>.awere/</code>, and schema documents come from releases. The CLI distinguishes saved copy names from paths by argument form. <code>add</code> and <code>show</code> manage saved copies of run specs and change sets, <code>read spec</code> inspects the spec used by a run, and <code>run --save</code> saves a copy by name. Experiment-export options control which dependencies the export carries. See <a href="../../spec/S11-command-line/">S11</a> and the <a href="../cli/awere/">generated command reference</a>.</p>
+<p>Experiment discovery uses <code>.awere/</code>, and schema documents come from releases. The CLI distinguishes saved copy names from paths by argument form. <code>add</code> and <code>show</code> manage saved copies of run specs and change sets, <code>read spec</code> inspects the spec used by a run, and <code>run <span class="awere-option">--save</span></code> saves a copy by name. Experiment-export options control which dependencies the export carries. See <a href="../../spec/S11-command-line/">S11</a> and the <a href="../cli/awere/">generated command reference</a>.</p>
 <p><code>awere.cli.remove</code> reports the selected items, their sizes and whether removal was
 confirmed. Dependency refusals include the complete <code>dependants</code> list.
 See the <a href="../cli/awere/#awere-remove">removal commands</a>.</p>
@@ -6127,7 +6129,7 @@ selects the experiment report. The values <code>run-export</code> and <code>seal
 select the run report.</p>
 <p>The verifier's run summary prints the verdict, failed or unchecked checks, and
 support for replay, re-execution and continuation, in that order. Each unsupported
-layer lists its reasons. Use <code>--json</code> for all hypotheses and their evidence.
+layer lists its reasons. Use <code><span class="awere-option">--json</span></code> for all hypotheses and their evidence.
 See the <a href="../cli/awere-verify/">verifier reference</a>.</p>
 <h2 id="experiment-files-in-version-control">Experiment files in version control</h2>
 <p><code>awere init</code> writes this <code>.awere/.gitignore</code> so you can track the experiment

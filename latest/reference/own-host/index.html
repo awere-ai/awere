@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/reference/own-host/">
+        <link rel="canonical" href="https://awere.dev/latest/reference/own-host/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Hand-written hosts - AWERE</title>
-      
-    
+  <title>Hand-written hosts - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Hand-written hosts - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6048,13 +6050,13 @@ the code.</p>
 </tr>
 </tbody>
 </table>
-<p>The schemas go into <code>host-schemas</code> (or the release source <code>--schemas DIR</code> names).
+<p>The schemas go into <code>host-schemas</code> (or the release source <code><span class="awere-option">--schemas</span> DIR</code> names).
 Keep <code>schemas/</code> and files with <code>format</code> equal to <code>awere.schema</code> out of the bundle.
 Change or replace <code>bundle/host</code> with your executable host program and adjust the
 manifest. Then check and pack the component. A component that needs no data deletes
 <code>data/example/</code> and the manifest's <code>data</code>. Entries
 whose names start with <code>.</code> (<code>.git</code>, <code>.gitignore</code>) are ignored at every level and never packed.
-<code>awere component pack DIR -o OUT</code> writes the package; it refuses a host program that <code>bundle/</code>
+<code>awere component pack DIR <span class="awere-option">-o</span> OUT</code> writes the package; it refuses a host program that <code>bundle/</code>
 does not hold or that is not executable, links, special files, schemas, data entries and data
 directories that do not match, and a scenario that names <code>package</code> or <code>run_spec</code>. This route
 also requires an empty or missing directory. <code>awere-sdk pack</code> stages exactly such a directory
@@ -6081,7 +6083,7 @@ refused (<code>package_entry_unknown</code>). <code>awere component check</code>
 package or a development directory, which have the same package digest; a run packs a
 development directory into the experiment's component pool. Pack an SDK project before
 installing it. <code>awere install</code> takes a packed release, a component package, or a data tree
-with <code>--data</code>.</p>
+with <code><span class="awere-option">--data</span></code>.</p>
 <p>The bundle is a deterministic POSIX tar of regular files and directories, with relative paths,
 mode 0755 for an executable file and for every directory and 0644 for any other file, time 0
 and no owners. A data part has the same form. <code>host.command[0]</code> is relative

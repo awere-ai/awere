@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/spec/conformance/probe/">
+        <link rel="canonical" href="https://awere.dev/latest/spec/conformance/probe/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>Conformance probe - AWERE</title>
-      
-    
+  <title>Conformance probe - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="Conformance probe - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -5907,15 +5909,15 @@
 against a host implementation. To make the host's answers predictable it asks the host to serve
 one small, fixed component, the <strong>probe</strong>. Every host implementation provides the probe once,
 in its own idiom and in a bundle of its own, and loads it through the entry name that the suite
-puts in the bootstrap file (<code>--entry</code>).</p>
+puts in the bootstrap file (<code><span class="awere-option">--entry</span></code>).</p>
 <p><a href="../probe-manifest.json"><code>probe-manifest.json</code></a> is the probe's manifest. The framework carries a
 copy of it: the
 suite compares the declarations that <code>hello</code> restates with it. The manifest declares a <code>host</code>
 because every manifest declares one (<a href="../../S2-component-model/#23-declarations">S2 2.3</a>), but the suite does not launch it. <code>awere protocol check</code>
-has no default host: it starts the host under test from <code>--command</code>,
-and gives the host the code directory of that host's probe (<code>--bundle</code>, both required) as the
+has no default host: it starts the host under test from <code><span class="awere-option">--command</span></code>,
+and gives the host the code directory of that host's probe (<code><span class="awere-option">--bundle</span></code>, both required) as the
 bootstrap file's <code>bundle</code> and as <code>AWERE_PROBE_BUNDLE</code> in the host's environment. It sets no
-variable of any programming language; a host that needs one is given it with <code>--environment</code>.</p>
+variable of any programming language; a host that needs one is given it with <code><span class="awere-option">--environment</span></code>.</p>
 <h2 id="declarations">Declarations</h2>
 <p>The <a href="../probe-manifest.json">probe manifest</a> defines the port directions, roles,
 schemas and component declarations. The probe uses host protocol 1.0 with

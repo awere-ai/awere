@@ -5,18 +5,21 @@
 <html lang="en" class="no-js">
   <head>
     
+  <meta name="color-scheme" content="light dark">
+  <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
+  
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Agent World Experiment &amp; Reproducibility Engine">
+        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
       
       
       
-        <link rel="canonical" href="https://awere.dev/0.9/tutorial/restore-and-derive/">
+        <link rel="canonical" href="https://awere.dev/latest/tutorial/restore-and-derive/">
       
       
       
@@ -35,10 +38,8 @@
     
 
     
-      
-        <title>1.3 Restore and derive - AWERE</title>
-      
-    
+  <title>1.3 Restore and derive - AWERE</title>
+
     
       
         
@@ -84,14 +85,15 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="AWERE">
-  <meta property="og:description" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:title" content="1.3 Restore and derive - AWERE">
+  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Agent World Experiment &amp; Reproducibility Engine">
+  <meta property="og:image:alt" content="AWERE">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -6075,7 +6077,7 @@ run meeting-setup: <span class="awere-sgr-green">succeeded</span>
 trajectory digest: <span class="awere-sgr-dim">sha256:&lt;digest&gt;</span>
 </code></pre></div>
 </details>
-<p>The two digest prefixes matched in this recording. To compare the full fingerprints, add <code>--json</code> to
+<p>The two digest prefixes matched in this recording. To compare the full fingerprints, add <code><span class="awere-option">--json</span></code> to
 both trajectory commands and compare their <code>digest</code> values.</p>
 <p>The run now has two attempts, and AWERE keeps what both of them wrote. That is why it counts
 <strong>13 <a href="../../guide/glossary/evidence/" class="awere-term" target="_blank" rel="noopener" aria-description="Opens in a new tab.">evidence</a> records</strong>: eight from the first attempt, and five from the second, which
@@ -6101,7 +6103,7 @@ This one is saved as <code>ben-forgets</code>.</p>
 <p>It has one edit. <code>set_config</code> changes the <strong><a href="../../guide/glossary/configuration/" class="awere-term" target="_blank" rel="noopener" aria-description="Opens in a new tab.">configuration</a></strong>, the settings, of one
 <a href="../../guide/glossary/instance/" class="awere-term" target="_blank" rel="noopener" aria-description="Opens in a new tab.">instance</a>. Under <code>set</code> you name only what is different: <code>memory</code> becomes 1. Ben's busy days
 stay as they were.</p>
-<p>Give the command the run, checkpoint and change set (<code>-c</code>). Use <code>--plan</code> first.</p>
+<p>Give the command the run, checkpoint and change set (<code><span class="awere-option">-c</span></code>). Use <code><span class="awere-option">--plan</span></code> first.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>awere<span class="w"> </span>derive<span class="w"> </span>meeting-setup<span class="w"> </span>cp-1-1<span class="w"> </span>-c<span class="w"> </span>ben-forgets<span class="w"> </span>--plan
 </code></pre></div>
 <div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code>source run: &lt;run-id&gt;-meeting-setup
@@ -6209,7 +6211,7 @@ it would delete. When two runs share a name, give the full id that <code>awere l
 <div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>would remove run &lt;run-id&gt;-ben-free (&lt;files&gt; files, &lt;bytes&gt; bytes)
 <a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>Run with --confirm to remove the listed results.
 </code></pre></div>
-<p>Nothing is deleted yet. Add <code>--confirm</code> to delete the run for good. Here you keep it.
+<p>Nothing is deleted yet. Add <code><span class="awere-option">--confirm</span></code> to delete the run for good. Here you keep it.
 AWERE refuses to delete a run that another run started from. To delete other things, see
 <a href="../../guide/runs/clean-up/">Clean up an experiment</a>.</p>
 <h2 id="go-further">Go further</h2>
