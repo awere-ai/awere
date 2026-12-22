@@ -61,6 +61,13 @@ class Object:
     data: bytes
     media_type: str = "application/octet-stream"
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.data, bytes | bytearray | memoryview):
+            raise AuthorError(
+                f"sdk.Object needs bytes, not {type(self.data).__name__}; encode text"
+                ' first, for example sdk.Object(text.encode(), "text/plain")'
+            )
+
     @property
     def digest(self) -> str:
         """The SHA-256 digest of the bytes, prefixed with `sha256:`."""

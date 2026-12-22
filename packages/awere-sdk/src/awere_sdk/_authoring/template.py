@@ -383,7 +383,7 @@ dependencies = ["awere-sdk=={version}"]
 dev = ["awere=={version}", "awere-verify=={version}", "pytest"]
 
 [build-system]
-requires = ["uv_build>=0.11.25,<0.12.0"]
+requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.pytest.ini_options]

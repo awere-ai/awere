@@ -1,3 +1,7 @@
+---
+description: Set up language-model agents and compare their behaviour across study conditions using recorded replies.
+---
+
 # A study with language-model agents
 
 Compare meeting outcomes with one, two or three language-model agents.
@@ -49,6 +53,11 @@ the handler raises `AuthorError`. The comparison uses the `strict` preset,
 so a handler failure ends that trial.
 A valid day becomes a typed proposal or acceptance. The model can still
 suggest a day someone else rejected.
+
+For provider errors, see [retries and backoff in a handler](../time/time.md#blocking-on-the-real-world).
+To model latency from token counts, see the [token latency example](../../reference/network-limits.md#exchange-durations).
+To analyse token use, read the usage counts from the provider's reply and
+[record them with `ctx.evidence`](../evidence/evidence-and-views.md).
 
 [Pack](../projects/pack-and-release.md) the two kinds of attendee with
 the room. Use the same image for all three classes.

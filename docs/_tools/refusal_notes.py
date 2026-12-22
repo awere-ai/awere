@@ -1319,6 +1319,9 @@ CASES: dict[str, dict[str, list[str]]] = {
         "Install the directory with `awere install --data DIR`": [
             "The data digest is absent from the experiment's pool"
         ],
+        "Set `TMPDIR` to a directory you own and only you can write. Protect every directory above it too (a sticky directory such as `/tmp` is accepted)": [
+            "Other users can change the named directory, so it cannot protect a private copy of installed data"
+        ],
         "Check free space and permissions in the run directory": [
             "The attempt's directories could not be created",
             "A data part could not be mounted",
@@ -1849,6 +1852,15 @@ CASES: dict[str, dict[str, list[str]]] = {
         ],
     },
     "package_not_installable": {
+        "Download and unpack the release, compare its digest with `awere release check DIR`, then install the directory with `awere install DIR`": [
+            "The source is a link"
+        ],
+        "Unpack the release, compare its digest with `awere release check DIR`, then install the directory with `awere install DIR`": [
+            "The tar file holds a packed release"
+        ],
+        "Unpack the component package, then install the directory with `awere install DIR`": [
+            "The tar file holds a component package"
+        ],
         "Pack it with `awere component pack DIR -o OUT` and install the package": [
             "The source is a development directory"
         ],

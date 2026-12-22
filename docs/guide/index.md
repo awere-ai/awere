@@ -1,3 +1,7 @@
+---
+description: Design, run and verify reproducible studies that connect AI agents, simulators and services.
+---
+
 # Overview
 
 A study uses runs in an experiment to answer a question about how AI agents

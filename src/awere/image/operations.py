@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from awere.base.progress import Progress, progress_line
 from awere.image.errors import fail
 from awere.image.oci import JSON_LIMIT
 from awere.image.registry import Client, DownloadedBlobs, Reference, parse_reference
-from awere.image.source import open_image_file
+from awere.image.source import TarArchive, open_image_file
 from awere.image.store import (
     DEFAULT_MAX_BYTES,
     DEFAULT_MAX_ENTRIES,
@@ -98,6 +99,7 @@ def import_file(
     max_entries: int = DEFAULT_MAX_ENTRIES,
     environment: tuple[str, ...] = (),
     no_image_environment: bool = False,
+    inspect_tar: Callable[[TarArchive], None] | None = None,
 ) -> tuple[ImageInfo, bool]:
     """Unpack the image in `path` (SIF, OCI layout or `docker save` archive) into the
     store. Returns the image and whether it was added."""
@@ -110,6 +112,7 @@ def import_file(
             max_entries=max_entries,
             environment=environment,
             no_image_environment=no_image_environment,
+            inspect_tar=inspect_tar,
         ) as found:
             return store.install(
                 found.manifest,

@@ -1,3 +1,7 @@
+---
+description: Independently verify a run or experiment export and read the results before sharing it.
+---
+
 # Verify a run or an experiment
 
 Check an export’s integrity and identify which reproducibility claims

@@ -3,10 +3,10 @@ name = "chess-game"
 version = "0.1.0"
 description = "The chess example of AWERE: standard chess between two policies."
 requires-python = ">=3.12"
-dependencies = ["awere-sdk==0.9.0", "python-chess>=1.999,<2"]
+dependencies = ["awere-sdk==0.9.1", "python-chess>=1.999,<2"]
 
 [build-system]
-requires = ["uv_build>=0.11.25,<0.12.0"]
+requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.awere-sdk]

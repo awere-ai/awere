@@ -287,6 +287,15 @@ def test_browser_requests_stay_on_site(site: Path) -> None:
     check_browser(site)
 
 
+def test_narrow_browser_layout(site: Path) -> None:
+    pytest.importorskip(
+        "playwright.sync_api", reason="Narrow layout audit requires Chromium"
+    )
+    from tests.docs.visual_browser import check_narrow_browser
+
+    check_narrow_browser(site)
+
+
 def test_glossary_in_browser(site: Path) -> None:
     pytest.importorskip(
         "playwright.sync_api", reason="Glossary audit requires Chromium"

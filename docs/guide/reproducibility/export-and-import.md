@@ -1,3 +1,7 @@
+---
+description: Share a run, checkpoint or experiment in an export and import the records you need into another experiment.
+---
+
 # Export and import
 
 Share an entire experiment, one run or a checkpoint. Verify the file before

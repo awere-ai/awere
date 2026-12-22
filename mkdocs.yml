@@ -1,5 +1,5 @@
 site_name: AWERE
-site_description: Agent World Experiment & Reproducibility Engine
+site_description: AWERE is a framework for reproducible experiments with AI agents.
 site_url: https://awere.dev/
 repo_url: https://github.com/awere-ai/awere
 repo_name: awere-ai/awere

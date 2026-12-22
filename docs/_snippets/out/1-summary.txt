@@ -1,9 +1,9 @@
 run meeting-setup: succeeded
   lock: sha256:<digest>
-  AWERE version: 0.9.0
+  AWERE version: 0.9.1
   ended at 7.5 s (no more messages or timers)
   tags: developer debug mode — no containment
-  attempt 1 (fresh): succeeded, AWERE 0.9.0
+  attempt 1 (fresh): succeeded, AWERE 0.9.1
     containment ana: debug
     containment ben: debug
     containment chloe: debug

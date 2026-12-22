@@ -56,6 +56,11 @@ The SDK uses the `~step-` prefix for completion timer ids.
 | `Serve[Q, R]` | `(self, ctx, request: sdk.Requested[Q, R]) -> None`; answer it with `ctx.reply(request, value)` |
 | `Timer` | `(self, ctx, event: sdk.TimerEvent) -> None`; `event.timer`, `event.key` and `event.time` |
 
+`sdk.Input[T]` has `value`, `port`, `sender`, `id`, `stamp` and `effective`.
+`sender` is the sending instance's name or dynamic instance ID. For an
+injected input it is `awere`. `stamp` is the message timestamp and
+`effective` is the delivery time, both in logical seconds.
+
 | Method | When |
 |---|---|
 | `initialize(ctx, config) -> State` | the run starts (required). Return the initial state. Set zero or more timers. Initialization emits no outputs. An input may trigger the first call. `config` is an instance of the config schema class |
@@ -145,8 +150,11 @@ So:
   config) or from the model of what is simulated, never from a wall clock read inside
   the handler: the wall time of one execution is not the same in the next, and a result
   must not depend on it.
-* **Such a component is typically not deterministic** (`deterministic = False`, the default). Re-executing the journaled inputs
-  asks the real world again, which may answer differently, so the determinism check and
+* **Determinism depends on how it reaches the outside.** Replies that arrive through a declared
+  route count as inputs, so a component whose requests all use routes can declare `deterministic = True`.
+  Anything else from outside, such as a clock, a direct connection or a program whose output can vary, makes it
+  nondeterministic (`deterministic = False`, the default). Re-executing the journaled inputs
+  then asks the real world again, which may answer differently, so the determinism check and
   the comparison of results do not apply to it (the snapshot checks still do; see
   [conformance](../conformance-scenarios.md), which also says how to state that the component is
   deterministic on a scenario). A component that is not deterministic also gets no automatic catch-up or

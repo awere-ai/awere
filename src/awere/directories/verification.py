@@ -71,11 +71,11 @@ def _protected(info: os.stat_result) -> bool:
 
 
 class UnprotectedScratch(OSError):
-    """The temporary directory is open to other users."""
+    """The temporary path cannot protect a private data copy."""
 
 
-def _protected_directory(path: Path) -> bool:
-    """Check the directory and whether another user can replace it from above."""
+def _unprotected_directory(path: Path) -> Path | None:
+    """Return the first directory from the root that fails the check."""
     path = path.absolute()
     system = Path(path.anchor).stat().st_uid
     private = False
@@ -86,14 +86,16 @@ def _protected_directory(path: Path) -> bool:
             os.geteuid(),
             system,
         ):
-            return False
+            return parent
         # A sticky directory protects the next owned entry. Below a private
         # directory other users cannot reach the path through this hierarchy.
         if not private and info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX:
-            return False
+            return parent
         private |= not bool(info.st_mode & 0o011)
     info = path.lstat()
-    return stat.S_ISDIR(info.st_mode) and _protected(info)
+    if not stat.S_ISDIR(info.st_mode) or not _protected(info):
+        return path
+    return None
 
 
 def _metadata(tree: Path) -> _Metadata | None:
@@ -201,7 +203,7 @@ def installed_digest(
     # Anchor the timestamp before either scan. A recent or future timestamp
     # could hide a change on the same filesystem clock tick.
     checked = time.time_ns()
-    before = _metadata(tree) if _protected_directory(tree.parent) else None
+    before = _metadata(tree) if _unprotected_directory(tree.parent) is None else None
     if before is None or not before.protected:
         if copies is None:
             return walk(tree, check_writable=False)
@@ -209,11 +211,12 @@ def installed_digest(
         # ends also covers dynamic instances launched later.
         scratch = tempfile.TemporaryDirectory(prefix="awere-data-")
         pool = Path(scratch.name)
-        if not _protected_directory(pool):
+        unprotected = _unprotected_directory(pool)
+        if unprotected is not None:
             scratch.cleanup()
             raise UnprotectedScratch(
-                f"the temporary directory {pool.parent} cannot keep a private copy of"
-                " the data: other users can write to it or to a directory above it"
+                f"other users can change {unprotected}, so the temporary directory"
+                " cannot keep a private copy of the data"
             )
         actual, _, _ = install_data(pool, tree)
         copies[tree] = scratch

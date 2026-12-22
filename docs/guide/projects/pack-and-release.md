@@ -1,3 +1,7 @@
+---
+description: Pack components and schemas into a release, check its digest and share it with someone else.
+---
+
 # Pack and release
 
 Build an installable release from SDK classes and check which code,
@@ -27,7 +31,8 @@ with the matching id, version and digest from the enclosing experiment.
 Use [schema sync](../components/schema-packages.md#others-schemas-schema-sync)
 to generate bindings or supply a release to the cache.
 
-Review the [schemas](../components/schema-packages.md) and [data parts](../state/packaged-data.md).
+Review the [release directory layout](../components/schema-packages.md#layout),
+[schemas](../components/schema-packages.md) and [data parts](../state/packaged-data.md).
 For a hand-written host, prepare a [development directory](../components/development-directories.md).
 
 The bundle holds:
@@ -60,5 +65,29 @@ The package digest pins the manifest, bundled code and SDK, data parts
 and scenario files. Lock or vendor third-party dependencies because the
 digest excludes libraries from the environment. The run records the
 framework digest separately. See [package contents and digests](../../reference/own-host.md#package-contents-and-digests).
+
+## Share a release
+
+Put the packed `build/` directory in a tar file. Publish the file and the release
+digest printed by `awere release check`.
+
+```bash
+--8<-- "docs/_snippets/guides/share-release.sh:publish"
+```
+
+In an experiment, unpack the file and check the unpacked release.
+
+```bash
+--8<-- "docs/_snippets/guides/share-release.sh:receive"
+```
+
+Compare the printed digest with the published one. A match shows that the
+release content is unchanged. Anyone can publish a digest, so decide whether
+you trust the author before running the code. See [Sandbox](../sandbox/index.md).
+If the digests match, install the unpacked directory.
+
+```bash
+--8<-- "docs/_snippets/guides/share-release.sh:install"
+```
 
 Specification — [S2 §§2.3–2.3.1](../../spec/S2-component-model.md), [S6 Declarations and locks](../../spec/S6-declarations-and-locks.md)

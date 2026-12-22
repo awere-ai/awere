@@ -9,6 +9,7 @@ import resource
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Iterator
 from dataclasses import replace
@@ -1697,30 +1698,36 @@ def test_component_check_declarations_use_the_admitted_route_profile(
     assert hosts.containment.instances["x"].profile == profile
 
 
-def test_a_shared_temporary_directory_is_refused_with_its_own_fix(
+def test_a_private_temporary_directory_under_a_group_writable_parent_is_refused(
     tmp_path, store, monkeypatch
 ):
-    from awere.directories import verification
-
     data = tmp_path / "data"
     data.mkdir()
     (data / "file").write_text("original")
-    pool = tmp_path / "shared"
-    digest, _, _ = install_data(pool, data)
-    monkeypatch.setattr(verification, "_protected_directory", lambda path: False)
-    with pytest.raises(Refused) as error:
-        plan_of(
-            tmp_path,
-            store,
-            manifest(),
-            level="debug",
-            bindings={"x": {"digest": digest}},
-            data_pool=pool,
-        )
+    with tempfile.TemporaryDirectory(prefix="awere-scratch-test-", dir="/tmp") as name:
+        parent = Path(name)
+        parent.chmod(0o775)
+        scratch = parent / "private"
+        scratch.mkdir(mode=0o700)
+        pool = parent / "pool"
+        digest, _, _ = install_data(pool, data)
+        monkeypatch.setenv("TMPDIR", str(scratch))
+        monkeypatch.setattr(tempfile, "tempdir", None)
+        with pytest.raises(Refused) as error:
+            plan_of(
+                tmp_path,
+                store,
+                manifest(),
+                level="debug",
+                bindings={"x": {"digest": digest}},
+                data_pool=pool,
+            )
+        assert not list(scratch.iterdir())
     assert codes(error) == ["data_unavailable"]
     (problem,) = error.value.refusals
-    assert "temporary directory" in problem.why and "other users" in problem.why
-    assert "TMPDIR" in problem.fix
+    assert problem.why.startswith(f"other users can change {parent}, ")
+    assert "TMPDIR" in problem.fix and "every directory above" in problem.fix
+    assert "sticky directory such as /tmp" in problem.fix
 
 
 @pytest.mark.parametrize("level", ["debug", "L2"])

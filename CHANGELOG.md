@@ -3,6 +3,46 @@
 This file records releases of AWERE, the Python SDK and the independent verifier.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.9.1 - 2026-12-22
+
+No format changed. Experiments and exports made with 0.9.0 work with 0.9.1.
+
+### Fixed
+
+- On phones and tablets, the documentation keeps commands intact, makes diagrams
+  and tables readable, and fits the example explorer to its boards.
+- `awere install` explains how to unpack a release or component tar file and
+  install its directory. It preserves release links in refusals and explains
+  how to check the unpacked release digest.
+- `awere init`, `awere install` and `awere-sdk pack` work on NFS, which lacks the
+  no-replace rename that they used.
+- `sdk.Object` refuses text when it is made, and says how to encode it.
+- The source distributions for AWERE, the SDK and the verifier use pax tar
+  headers for PyPI.
+- Documentation pages respect light and dark browser settings. The site root
+  opens the latest documentation immediately and offers a link there on its
+  page for missing URLs.
+- The installed-data refusal names the directory that fails the temporary-path
+  protection check and explains what `TMPDIR` and its parents need.
+- The Guide shows how to publish multiple schema minors from an SDK project,
+  import generated schema roots, and upgrade receivers before senders.
+- The documentation says when a component that calls a model can declare that
+  it is deterministic.
+- Documentation pages describe their content in search and link previews, and
+  the site publishes canonical URLs and a sitemap for the latest documentation.
+
+### Added
+
+- The Guide shows how to share a release as a tar file and check its digest before
+  installing it.
+- The Guide explains schema-only releases, how to rebind an installed component
+  at a checkpoint, and how to move recordings with a run export.
+- The model and network documentation covers request retries, time, route limits,
+  network outcomes, token latency and token usage evidence.
+- The testing and sandbox guides explain where to get pytest and the image
+  builder. The Reference points to Python conformance scenarios for directed
+  outputs and documents `Input.sender`.
+
 ## 0.9.0 - 2026-12-21
 
 First public release.

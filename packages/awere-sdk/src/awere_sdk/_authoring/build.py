@@ -672,9 +672,7 @@ def _rename_release(
     # RENAME_EXCHANGE keeps a previous build visible until publication. With no
     # previous build, RENAME_NOREPLACE protects a directory placed concurrently.
     rename = getattr(ctypes.CDLL(None, use_errno=True), "renameat2", None)
-    if rename is None:
-        reason = "renameat2 unavailable"
-    else:
+    if rename is not None:
         if (
             rename(fd, os.fsencode(packed), fd, os.fsencode(out), 2 if replace else 1)
             == 0
@@ -683,12 +681,34 @@ def _rename_release(
         error = ctypes.get_errno()
         if not replace and error == errno.EEXIST:
             raise _unowned_output(out, stopped)
-        reason = os.strerror(error)
-    raise refusal(
+        if error not in (errno.EINVAL, errno.ENOSYS):
+            raise _unpublished(stopped, os.strerror(error))
+    # NFS has neither flag. Under the parent lock, plain renames do the same, but a
+    # reader can find no build for a moment while one replaces another.
+    aside = packed.with_name(f"{packed.name}.previous")
+    try:
+        if replace:
+            out.rename(aside)
+        try:
+            packed.rename(out)
+        except OSError:
+            if replace:
+                aside.rename(out)
+            raise
+        if replace:
+            aside.rename(packed)
+    except OSError as failure:
+        if not replace and failure.errno in (errno.ENOTEMPTY, errno.ENOTDIR):
+            raise _unowned_output(out, stopped) from None
+        raise _unpublished(stopped, failure.strerror or str(failure)) from None
+
+
+def _unpublished(stopped: str, reason: str) -> Refused:
+    return refusal(
         "release_invalid",
         stopped,
         f"could not publish the output directory ({reason})",
-        "choose a new output directory on this filesystem",
+        "check that you can write to the output directory's parent",
     )
 
 

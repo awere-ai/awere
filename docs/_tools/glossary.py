@@ -1,5 +1,6 @@
 """Generate the glossary's index and term pages in the staged docs tree."""
 
+import json
 import re
 from itertools import groupby
 from pathlib import Path
@@ -33,8 +34,11 @@ def definitions(entries: dict[str, tuple[str, str]]) -> dict[str, str]:
 def stage_glossary(docs: Path, entries: dict[str, tuple[str, str]]) -> dict[str, str]:
     index = docs / f"{GLOSSARY}.md"
     keys = sorted(entries, key=lambda key: entries[key][0].casefold())
+    summaries = definitions(entries)
     index_lines = [
-        "---\nglossary_index: true\nhide: [toc]\n---\n\n# Glossary\n",
+        "---\nglossary_index: true\nhide: [toc]\n"
+        "description: Look up AWERE terms and find the guides that explain how to use them.\n"
+        "---\n\n# Glossary\n",
         '<div class="awere-glossary" markdown="block">',
     ]
     pages = {}
@@ -52,10 +56,12 @@ def stage_glossary(docs: Path, entries: dict[str, tuple[str, str]]) -> dict[str,
             pages[path] = term
             index_lines.append(f"- [{term}](glossary/{key}.md){{ #{key} }}")
             text = RELATIVE_LINK.sub("../", body)
+            summary = summaries.get(key, "").replace("`", "")
             page = docs / f"{path}.md"
             page.parent.mkdir(exist_ok=True)
             page.write_text(
-                f"---\nglossary_term: true\nhide: [toc]\n---\n\n# {term}\n\n"
+                "---\nglossary_term: true\nhide: [toc]\n"
+                f"description: {json.dumps(summary, ensure_ascii=False)}\n---\n\n# {term}\n\n"
                 f"{text}\n\n[Back to glossary](../glossary.md){{ .awere-glossary-back }}\n",
                 encoding="utf-8",
             )

@@ -1,3 +1,7 @@
+---
+description: Choose between in-process tests and conformance checks to validate an AWERE component.
+---
+
 # Testing
 
 A component can be tested in three ways, from fast and narrow to slow and real:

@@ -22,11 +22,11 @@ A schema describes which values a message can carry. Choose how to represent Pyt
 | `union` with `by` | `class U(sdk.Union, by="kind")`, each variant `class V(U, variant="v")`; inline: `inline=True` on the base |
 | union `common`, variant `fields` | the fields of the base class, the fields of the variant class |
 | `list`, `set`, `map` | `list[T]`, `frozenset[T]`, `dict[str, T]` (a set's elements are written in ascending order) |
-| `object` with `media_types` | `Annotated[sdk.Object, sdk.MediaTypes("image/png", ...)]` |
+| `object` with `media_types` | `Annotated[sdk.Object, sdk.MediaTypes("image/png", ...)]`. Types match exactly, in lower case and without wildcards. A minor version cannot add one |
 | a reference `{"type": "Name"}` | the class or the `type` alias, by name |
 | a named definition of a base type | `type Tag = Annotated[str, sdk.Pattern("[a-z]{1,8}")]` |
 | `min`, `max` | `Annotated[T, sdk.Min(v), sdk.Max(v)]`, `v` in the type's own form (`1` or `1.0`) |
-| `min_length`, `max_length` | `sdk.MinLength(n)`, `sdk.MaxLength(n)`: on the collection, `Annotated[list[T], sdk.MaxLength(8)]`; on its elements, `list[Annotated[str, sdk.MinLength(1)]]` |
+| `min_length`, `max_length` | `sdk.MinLength(n)`, `sdk.MaxLength(n)`: on the collection, `Annotated[list[T], sdk.MaxLength(8)]`; on its elements, `list[Annotated[str, sdk.MinLength(1)]]`. A string is counted in Unicode code points, not bytes |
 | `pattern` | `sdk.Pattern("...")`, an I-Regexp (RFC 9485) that matches the whole string |
 | a required field | `x: T` |
 | `optional: true` without a default | <code>x: T &#124; None = None</code> |
@@ -34,7 +34,7 @@ A schema describes which values a message can carry. Choose how to represent Pyt
 | an empty collection as the default | `= []`, `= frozenset()`, `= {}` (the SDK makes each a fresh value) |
 | an `any` field | `x: sdk.JsonValue`; `None` is JSON `null`, never absence |
 | an optional `any` field without a default | <code>x: sdk.JsonValue &#124; sdk.Absent = sdk.ABSENT</code>: `sdk.ABSENT` leaves it out, `None` sends `null` |
-| an optional `any` field with `default: d` | `x: sdk.JsonValue = d`; `None` sends `null` |
+| an optional `any` field with `default: d` | `x: sdk.JsonValue = d`; `None` sends `null` and cannot be the default |
 | a field name that Python cannot use (`class`, `encode`) | `class_: str = sdk.field(name="class")` |
 | a type name that Python cannot use (`None`, `True`, `False`) | `class None_(sdk.Struct, name="None")`; for a `type` alias, `sdk.Name("None")` inside its `Annotated` |
 

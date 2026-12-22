@@ -1,3 +1,7 @@
+---
+description: Set up an experiment and organise the component projects and files that its runs use.
+---
+
 # Component projects and experiments
 
 A component project holds source code, tests and a build configuration. An experiment holds

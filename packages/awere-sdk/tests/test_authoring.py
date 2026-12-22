@@ -759,6 +759,7 @@ def test_a_hyphenated_name_keeps_hyphens_outside_python(tmp_path: Path) -> None:
     root = tmp_path / "memory-bot"
     settings = tomllib.loads((root / "pyproject.toml").read_text())
     assert settings["project"]["name"] == "memory-bot"
+    assert settings["build-system"]["requires"] == ["uv_build>=0.13.7,<0.14.0"]
     assert settings["tool"]["awere-sdk"] == {
         "name": "bob.memory-bot",
         "components": ["memory_bot.memory_bot:MemoryBot"],
@@ -2357,3 +2358,51 @@ def test_terminal_controls_are_visible(capsys):
         "\n".join(build.describe_report({"report": report})),
     ):
         assert marker not in rendered and r"\x1b" in rendered
+
+
+def test_pack_publishes_and_replaces_a_build_without_the_rename_flags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An NFS mount answers EINVAL to both flags of `renameat2`."""
+    import ctypes
+    import errno
+
+    from awere_sdk._authoring import build
+
+    class Flagless:
+        def __init__(self, name: object, use_errno: bool = False) -> None:
+            pass
+
+        def renameat2(self, *arguments: object) -> int:
+            ctypes.set_errno(errno.EINVAL)
+            return -1
+
+    monkeypatch.setattr(build.ctypes, "CDLL", Flagless)
+    out = tmp_path / "build"
+    for text in ("first", "second"):
+        packed = tmp_path / "stage" / "packed"
+        packed.mkdir(parents=True)
+        (packed / "awere-release.json").write_text(text)
+        build._publish(packed, out, {})
+        assert (out / "awere-release.json").read_text() == text
+        shutil.rmtree(tmp_path / "stage")
+
+    packed = tmp_path / "stage" / "packed"
+    packed.mkdir(parents=True)
+    foreign = tmp_path / "foreign"
+    foreign.mkdir()
+    (foreign / "mine").touch()
+    with pytest.raises(Refused):
+        build._rename_release(0, packed, foreign, "packing", replace=False)
+    assert (foreign / "mine").exists() and packed.exists()
+
+    def refused(self: Path, target: Path) -> Path:
+        if self == packed:
+            raise PermissionError(errno.EACCES, "Permission denied")
+        return rename(self, target)
+
+    rename = Path.rename
+    monkeypatch.setattr(Path, "rename", refused)
+    with pytest.raises(Refused):
+        build._rename_release(0, packed, out, "packing", replace=True)
+    assert (out / "awere-release.json").read_text() == "second"

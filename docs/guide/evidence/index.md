@@ -1,3 +1,7 @@
+---
+description: Use the journal, trajectory and evidence views to inspect what happened during an experiment.
+---
+
 # Evidence and the journal
 
 Every run records what happened, without any setting to switch it on. Four things

@@ -7,9 +7,15 @@ import re
 from pathlib import Path
 from typing import Literal
 
+from awere.base.canonical import parse_json_bytes
+from awere.base.lock.manifest import MANIFEST_FORMAT
+from awere.base.refusal import Refused
+from awere.base.refusing import refuse
 from awere.cli._colour import Colour
 from awere.cli.output import EXIT_SUCCESS, Output, UsageError, listing_text
 from awere.image.errors import ImageUsageError
+from awere.image.oci import JSON_LIMIT
+from awere.image.source import DirectoryArchive, TarArchive, image_file_kind
 from awere.image.store import DEFAULT_MAX_BYTES, ImageInfo, Store
 from awere.package.layout import MANIFEST_FILE
 from awere.release.manifest import FILE as RELEASE_FILE
@@ -38,10 +44,8 @@ def _line(info: ImageInfo, colour: Colour) -> str:
     )
 
 
-def install_kind(path: Path) -> Literal["reference", "file"] | None:
+def install_kind(path: Path) -> Literal["reference", "file", "archive"] | None:
     """Choose an image source by path contents before considering a registry reference."""
-    from awere.image.source import DirectoryArchive, has_image_header
-
     if path.is_dir():
         package = (path / RELEASE_FILE).exists()
         index = (path / "index.json").exists()
@@ -58,7 +62,7 @@ def install_kind(path: Path) -> Literal["reference", "file"] | None:
             raise UsageError("the directory has both package and image markers")
         return "file" if index or docker else None
     if path.is_file():
-        return "file" if has_image_header(path) else None
+        return image_file_kind(path)
     if path.exists() or path.is_symlink():
         raise UsageError("give a regular file or a directory")
     first, slash, rest = str(path).partition("/")
@@ -77,38 +81,102 @@ def install_kind(path: Path) -> Literal["reference", "file"] | None:
     return "reference" if "@sha256:" in str(path) or explicit else None
 
 
-def install(
-    options: argparse.Namespace, out: Output, kind: Literal["reference", "file"]
-) -> int:
-    from awere.image.operations import import_file, pull
-
-    store = Store()
-    limit = DEFAULT_MAX_BYTES if options.max_size is None else options.max_size
-    if kind == "reference":
-        if options.digest is not None or options.env or options.no_image_environment:
-            raise UsageError(
-                "--digest, --env and --no-image-environment require an image path"
-            )
-        info, added = pull(store, str(options.path), max_bytes=limit)
-        return _added(out, "pulled", info, added)
-    if any(
+def _usage_error(options: argparse.Namespace, *, reference: bool) -> str | None:
+    if options.experiment is not None or options.component or options.name is not None:
+        return "images use the shared store and take no -e, --component or --name"
+    if reference and (
+        options.digest is not None or options.env or options.no_image_environment
+    ):
+        return "--digest, --env and --no-image-environment require an image path"
+    if not reference and any(
         re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=[^\x00]*", item, re.DOTALL) is None
         for item in options.env
     ):
-        raise UsageError(
-            "--env must be KEY=VALUE with a shell variable name and no NUL"
-        )
+        return "--env must be KEY=VALUE with a shell variable name and no NUL"
+    return None
+
+
+def _manifest(archive: TarArchive, name: str) -> object:
+    with archive.open_file(name) as stream:
+        raw = stream.read(JSON_LIMIT + 1)
+    if len(raw) <= JSON_LIMIT:
+        try:
+            return parse_json_bytes(raw)
+        except (ValueError, RecursionError):
+            pass
+    return None
+
+
+def _inspect_package_archive(archive: TarArchive, path: Path) -> None:
+    if archive.exists("index.json"):
+        return
+    root = _manifest(archive, MANIFEST_FILE) if archive.exists(MANIFEST_FILE) else None
+    if isinstance(root, list):
+        return  # docker save uses the same manifest filename
+    for name in archive.regular_names():
+        if name.count("/") > 1:
+            continue
+        marker = name.rsplit("/", 1)[-1]
+        if marker == RELEASE_FILE:
+            refuse(
+                "package_not_installable",
+                f"install of {path}",
+                "the tar file holds a packed release",
+                "unpack the release, compare its digest with `awere release check DIR`, then install the directory with `awere install DIR`",
+            )
+        if marker == MANIFEST_FILE:
+            manifest = root if name == MANIFEST_FILE else _manifest(archive, name)
+            if isinstance(manifest, dict) and manifest.get("format") == MANIFEST_FORMAT:
+                refuse(
+                    "package_not_installable",
+                    f"install of {path}",
+                    "the tar file holds a component package",
+                    "unpack the component package, then install the directory with `awere install DIR`",
+                )
+
+
+def install(
+    options: argparse.Namespace,
+    out: Output,
+    path: Path,
+    kind: Literal["reference", "file", "archive"],
+) -> int:
+    from awere.image.operations import import_file, pull
+
+    usage_error = _usage_error(options, reference=kind == "reference")
+
+    def inspect_tar(archive: TarArchive) -> None:
+        _inspect_package_archive(archive, path)
+        if usage_error is not None:
+            raise UsageError(usage_error)
+
+    if kind != "archive" and usage_error is not None:
+        raise UsageError(usage_error)
+    store = Store()
+    limit = DEFAULT_MAX_BYTES if options.max_size is None else options.max_size
+    if kind == "reference":
+        info, added = pull(store, str(path), max_bytes=limit)
+        return _added(out, "pulled", info, added)
     try:
         info, added = import_file(
             store,
-            options.path,
+            path,
             digest=options.digest,
             max_bytes=limit,
             environment=tuple(options.env),
             no_image_environment=options.no_image_environment,
+            inspect_tar=inspect_tar if kind == "archive" else None,
         )
     except ImageUsageError as error:
-        raise UsageError(str(error)) from error
+        raise UsageError(usage_error or str(error)) from error
+    except Refused as error:
+        # If reading the archive failed, retain the original image option error.
+        if (
+            usage_error is not None
+            and error.refusals[0].code != "package_not_installable"
+        ):
+            raise UsageError(usage_error) from error
+        raise
     return _added(out, "imported", info, added)
 
 

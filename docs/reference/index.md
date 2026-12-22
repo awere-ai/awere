@@ -1,3 +1,7 @@
+---
+description: Look up AWERE commands, Python SDK APIs, file formats and conformance requirements.
+---
+
 # Reference
 
 Look up a command, interface, format or refusal. If you have an error message,

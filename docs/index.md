@@ -1,4 +1,6 @@
 ---
+description: Run reproducible experiments with AI agents on your own machine and branch from saved checkpoints to see what changes.
+seo_title: "AWERE: reproducible experiments with AI agents"
 title: AWERE
 template: home.html
 hide:

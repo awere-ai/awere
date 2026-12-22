@@ -1,3 +1,7 @@
+---
+description: Check a run's inputs and component bindings in a plan before starting it.
+---
+
 # Plan and run
 
 Check a run spec before starting any programs, then run it with the

@@ -168,6 +168,24 @@ def highlighted_outputs(source: str, coloured: dict[str, str]) -> str:
     )
 
 
+def inline_options(source: str) -> str:
+    """Keep shell options in inline code together without altering copied text."""
+
+    def mark(match: re.Match[str]) -> str:
+        if match[1] is None:
+            return match[0]
+        code = re.sub(
+            r"(?<!\S)--?[a-zA-Z0-9][\w-]*",
+            r'<span class="awere-option">\g<0></span>',
+            match[1],
+        )
+        return f"<code>{code}</code>"
+
+    return re.sub(
+        r"<pre\b[^>]*>.*?</pre>|<code>([^<]+)</code>", mark, source, flags=re.S
+    )
+
+
 def highlighted_edits(source: str) -> str:
     """Mark whole lines after highlighting, keeping each file's own lexer."""
 

@@ -1,3 +1,7 @@
+---
+description: Install releases, individual components and data into an AWERE experiment and recover interrupted installs.
+---
+
 # Install releases, components and data
 
 Install code and input files in an experiment so AWERE can find them by name.
@@ -35,6 +39,12 @@ Install the input tree with a local name. In the run spec, map each bound data e
 A draft may also use `path`, with an optional digest to verify the tree on each attempt. Paths record a mutable data mount, so use an installed tree for a shareable spec. [Data protection](../reproducibility/data-protection.md) covers protection and exports.
 
 Installed trees have read-only files and directories writable by the owner on the host, and L2 mounts them read-only. Before an attempt, AWERE lists the tree and reuses a full digest check only when the recorded metadata still matches and the filesystem has reliable change times. Trees of at most 64 MiB, trees with recent timestamps, and trees without a usable record get a full check, as do all trees with `AWERE_DATA_CHECK=full`.
+
+If the installed tree is unprotected, AWERE verifies a private copy and uses that copy in the run.
+Set `TMPDIR` to a directory you own and only you can write, such as a directory with mode 700.
+Every directory above it must also protect the path from replacement.
+A sticky directory such as `/tmp` is accepted above it.
+See [`data_unavailable`](../../reference/refusal-codes.md#data_unavailable).
 
 ## Recover an interrupted install
 

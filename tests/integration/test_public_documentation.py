@@ -25,7 +25,7 @@ import pytest
 
 from awere.export.experiment_export import EXPERIMENT_EXPORT_VERSION
 from docs._tools.blocks import TURN_AGENT_INCLUDE, turn_agent_snippet
-from examples.__main__ import example_source, pack_tree, packed_example
+from examples.__main__ import awere_sdk, example_source, pack_tree, packed_example
 from tests.integration.test_sdk_studies import host_socket as host_socket
 from tests.support.git_checkout import require_git_checkout
 from tests.unit.api_baseline import STABLE_MODULES
@@ -267,11 +267,16 @@ def test_strict_documentation_builds_from_source_and_clean_copy(
 def _check_built_site(site: Path) -> None:
     home = (site / "index.html").read_text()
     assert 'rel="canonical" href="https://awere.dev/0.9/"' in home
+    _check_search_metadata(site)
     assert "fonts.googleapis.com" not in home
     examples = (site / "spec/vectors/index.html").read_text()
     for suffix in ("awere-run", "awere-ckpt", "awere-exp"):
         assert re.search(rf'href="[^"]+\.{suffix}" type="application/zip"', examples)
     chapter = (site / "spec/S1-data-model/index.html").read_text()
+    for page in (home, chapter, (site / "404.html").read_text()):
+        head = page.split("</head>", 1)[0]
+        assert '<meta name="color-scheme" content="light dark">' in head
+        assert '<meta name="darkreader-lock">' in head
     _check_built_brand(site, home, chapter)
     refusals = (site / "reference/refusal-codes/index.html").read_text()
     source = (PROJECT_ROOT / "docs/reference/refusal-codes.md").read_text()
@@ -343,6 +348,52 @@ def _check_built_site(site: Path) -> None:
     assert "Linux, or Windows with WSL2 · Python 3.12.3 or newer" in home
     assert "Use Linux, or Windows with WSL2, and Python 3.12.3 or newer." in start
     assert (site / "tutorial/run-in-a-sandbox/index.html").is_file()
+
+
+def _check_search_metadata(site: Path) -> None:
+    fallback = "AWERE is a framework for reproducible experiments with AI agents."
+    pages = {
+        "": "AWERE: reproducible experiments with AI agents",
+        "tutorial/": "Tutorial - AWERE",
+        "guide/": "Overview - AWERE",
+        "guide/projects/lock/": "The lock - AWERE",
+        "guide/glossary/": "Glossary - AWERE",
+        "guide/glossary/checkpoint/": "Checkpoint - AWERE",
+        "reference/": "Reference - AWERE",
+        "reference/cli/awere/": "awere - AWERE",
+        "reference/refusal-codes/": "Refusal codes - AWERE",
+        "examples/": "Examples - AWERE",
+        "spec/": "Overview - AWERE",
+        "spec/S1-data-model/": None,
+    }
+    descriptions = set()
+    for path, expected_title in pages.items():
+        head, _, body = (site / path / "index.html").read_text().partition("</head>")
+        title = re.findall(r"<title>(.*?)</title>", unescape(head))
+        assert len(title) == 1
+        if expected_title is not None:
+            assert title == [expected_title]
+        assert f'<meta property="og:title" content="{title[0]}">' in unescape(head)
+        descriptions_found = re.findall(
+            r'<meta name="description" content="([^"]+)"', head
+        )
+        assert len(descriptions_found) == 1, path
+        description = unescape(descriptions_found[0])
+        assert f'<meta property="og:description" content="{description}">' in unescape(
+            head
+        )
+        if expected_title is None:
+            assert description == fallback
+        else:
+            assert description != fallback and description not in descriptions, path
+            descriptions.add(description)
+        if path == "guide/glossary/checkpoint/":
+            # The definition is also the visible text of this generated page.
+            assert description.startswith("A checkpoint is ")
+        else:
+            assert description not in unescape(body)
+    missing = (site / "404.html").read_text().split("</head>", 1)[0]
+    assert '<meta name="robots" content="noindex">' in missing
 
 
 def _check_built_brand(site: Path, *pages: str) -> None:
@@ -540,7 +591,18 @@ def _stage_pages(
 def test_pages_stages_the_first_public_release(tmp_path: Path) -> None:
     site = tmp_path / "site"
     (site / "pagefind").mkdir(parents=True)
-    (site / "index.html").write_text("First public release")
+    (site / "index.html").write_text(
+        _page_with_canonical("0.9", "First public release")
+    )
+    (site / "guide").mkdir()
+    (site / "guide/index.html").write_text(
+        _page_with_canonical("0.9/guide", '<a href="../">Guide</a>')
+    )
+    (site / "sitemap.xml").write_text(
+        "<urlset><url><loc>https://awere.dev/0.9/</loc></url>"
+        "<url><loc>https://awere.dev/0.9/guide/</loc></url></urlset>"
+    )
+    (site / "404.html").write_text('<head></head><a href="/0.9/">AWERE</a>')
     (site / "pagefind/pagefind.js").write_text("search bundle")
     output = tmp_path / "pages"
 
@@ -555,15 +617,66 @@ def test_pages_stages_the_first_public_release(tmp_path: Path) -> None:
         "latest",
         "versions.json",
         "index.html",
+        "404.html",
+        "robots.txt",
+        "sitemap.xml",
         ".nojekyll",
     }
     for mount in ("0.9", "latest"):
-        assert (output / mount / "index.html").read_text() == "First public release"
+        assert (output / mount / "index.html").read_text() == _page_with_canonical(
+            "latest", "First public release"
+        )
+        assert (
+            output / mount / "guide/index.html"
+        ).read_text() == _page_with_canonical("latest/guide", '<a href="../">Guide</a>')
         assert (output / mount / "pagefind/pagefind.js").read_text() == "search bundle"
+        error = (output / mount / "404.html").read_text()
+        assert '<meta name="robots" content="noindex">' in error
+        assert f'href="/{mount}/"' in error
+    assert (output / "robots.txt").read_text() == (
+        "User-agent: *\nDisallow:\nSitemap: https://awere.dev/sitemap.xml\n"
+    )
+    assert _sitemap_urls(output / "sitemap.xml") == {
+        "https://awere.dev/latest/sitemap.xml"
+    }
+    assert _sitemap_urls(output / "latest/sitemap.xml") == {
+        "https://awere.dev/latest/",
+        "https://awere.dev/latest/guide/",
+    }
+    assert _sitemap_urls(output / "0.9/sitemap.xml") == {
+        "https://awere.dev/0.9/",
+        "https://awere.dev/0.9/guide/",
+    }
     assert json.loads((output / "versions.json").read_text()) == [
         {"version": "0.9", "patch": 0, "title": "0.9", "aliases": ["latest"]},
     ]
-    assert "url=latest/" in (output / "index.html").read_text()
+    redirect = (output / "index.html").read_text()
+    head = redirect.split("</head>", 1)[0]
+    assert 'rel="canonical" href="https://awere.dev/latest/"' in head
+    assert (
+        'name="description" content="AWERE is a framework for reproducible experiments with AI agents."'
+        in head
+    )
+    assert 'location.replace("latest/")' in head
+    assert 'http-equiv="refresh" content="0; url=latest/"' in head
+    assert 'href="latest/"' in redirect
+    missing = (output / "404.html").read_text()
+    assert '<meta name="robots" content="noindex">' in missing
+    assert 'href="/latest/"' in missing
+    assert "Page not found" in missing
+    assert "location.replace" not in missing and "http-equiv" not in missing
+    for page in (redirect, missing):
+        assert '<meta name="color-scheme" content="light dark">' in page
+        assert "prefers-color-scheme: dark" in page
+        assert "#f6f4ef" in page.lower() and "#12151c" in page.lower()
+
+
+def _page_with_canonical(path: str, body: str) -> str:
+    return f'<head><link rel="canonical" href="https://awere.dev/{path}/"></head>{body}'
+
+
+def _sitemap_urls(path: Path) -> set[str | None]:
+    return {entry.text for entry in ElementTree.parse(path).findall(".//{*}loc")}
 
 
 @pytest.mark.parametrize("version", ["0.9", "0.10"])
@@ -574,21 +687,42 @@ def test_pages_updates_latest_only_for_the_newest_stable_series(
     site.mkdir()
     page = site / "index.html"
     page.write_text("First public release")
+    (site / "classic").mkdir()
+    classic = site / "classic/index.html"
+    classic.write_text(_page_with_canonical("0.9/classic", "First-series guide"))
+    (site / "shared").mkdir()
+    shared = site / "shared/index.html"
+    shared.write_text(_page_with_canonical("0.9/shared", "First-series reference"))
     first = tmp_path / "first"
     completed = _stage_pages(site, first, "0.9.0")
     assert completed.returncode == 0, completed.stderr
 
     page.write_text("Second public series")
+    classic.unlink()
+    shared.write_text(_page_with_canonical("0.10/shared", "Second-series reference"))
     previous = tmp_path / "previous"
     completed = _stage_pages(site, previous, "0.10.0", previous=first)
     assert completed.returncode == 0, completed.stderr
     assert (previous / "latest/index.html").read_text() == "Second public series"
+    assert (previous / "0.9/classic/index.html").read_text() == _page_with_canonical(
+        "0.9/classic", "First-series guide"
+    )
+    assert (previous / "0.9/shared/index.html").read_text() == _page_with_canonical(
+        "latest/shared", "First-series reference"
+    )
+    assert _sitemap_urls(previous / "latest/sitemap.xml") == {
+        "https://awere.dev/latest/shared/"
+    }
 
     page.write_text("Patched docs")
+    shared.write_text(_page_with_canonical(f"{version}/shared", "Patched reference"))
     output = tmp_path / "pages"
     completed = _stage_pages(site, output, version + ".1", previous=previous)
     assert completed.returncode == 0, completed.stderr
     assert (output / version / "index.html").read_text() == "Patched docs"
+    assert (output / version / "shared/index.html").read_text() == _page_with_canonical(
+        "latest/shared", "Patched reference"
+    )
     assert json.loads((output / "versions.json").read_text()) == [
         {
             "version": "0.10",
@@ -691,6 +825,52 @@ def test_named_input_guide_session(
             == (tmp_path / "study/drafts/meeting-setup.json").read_bytes()
         )
     assert not (tmp_path / "copy/drafts").exists()
+
+
+def test_rebind_guide_restores_with_an_installed_version(
+    tmp_path: Path, host_socket: None
+) -> None:
+    awere_sdk("example", "meeting", "study", cwd=tmp_path)
+    study = tmp_path / "study"
+    awere_sdk("pack", "meeting", cwd=study)
+    _awere("install", "meeting/build/", cwd=study)
+    _awere("run", "drafts/meeting-setup.json", "--save", "my-setup", cwd=study)
+
+    awere_sdk(
+        "pack",
+        "meeting",
+        "--component",
+        "meeting.attendee:Attendee",
+        "--release-version",
+        "0.1.1",
+        cwd=study,
+    )
+    _awere("install", "meeting/build/", cwd=study)
+    changes = "drafts/rebind-ben.json"
+    shutil.copyfile(
+        PROJECT_ROOT / "docs/_snippets/guides/rebind-ben.json", study / changes
+    )
+    restored = _awere("restore", "my-setup", "cp-1-1", "--changes", changes, cwd=study)
+    assert ": succeeded" in restored.stdout
+    summary = _awere("read", "summary", "my-setup", "--json", cwd=study)
+    assert "patched" in json.loads(summary.stdout)["tags"]
+
+
+def test_share_release_guide_session(
+    tmp_path: Path, uv_environment: dict[str, str]
+) -> None:
+    snippet = "docs/_snippets/guides/share-release.sh"
+    guide = (PROJECT_ROOT / "docs/guide/projects/pack-and-release.md").read_text()
+    for section in ("publish", "receive", "install"):
+        assert f'--8<-- "{snippet}:{section}"' in guide
+    assert "../sandbox/index.md" in guide
+    completed = _run_shell(
+        PROJECT_ROOT / snippet, cwd=tmp_path, environment=uv_environment
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    digests = re.findall(r"^checked .* (sha256:[0-9a-f]{64})$", completed.stdout, re.M)
+    assert len(digests) == 2 and digests[0] == digests[1]
+    assert f"installed: release {digests[0]}" in completed.stdout
 
 
 def test_data_protection_guide_session(
@@ -913,7 +1093,11 @@ def test_public_links_navigation_code_and_paths_use_public_contracts() -> None:
     ]
     guide_paths = re.findall(r": (guide/[^\s]+\.md)$", guides, re.M)
     for label, path in re.findall(r"^ +- (.+): (guide/\S+\.md)$", guides, re.M):
-        heading = (PROJECT_ROOT / "docs" / path).read_text().splitlines()[0]
+        heading = next(
+            line
+            for line in (PROJECT_ROOT / "docs" / path).read_text().splitlines()
+            if line.startswith("# ")
+        )
         assert label.strip('"') == heading.removeprefix("# ").split(" {")[0], path
     assert len(guide_paths) == len(set(guide_paths))
     assert set(guide_paths) == {
@@ -1490,6 +1674,33 @@ def test_schema_sync_guide_records_the_generated_binding(
     assert (tmp_path / "demo/src/demo/external" / binding).read_bytes() == (
         snippets / "guides" / binding
     ).read_bytes()
+    subprocess.run(
+        (
+            sys.executable,
+            "-c",
+            "from demo.external.turn_based_observation_v1_0 import SCHEMA as Observation"
+            "\nassert Observation.__name__ == 'Root'",
+        ),
+        cwd=tmp_path / "demo/src",
+        check=True,
+    )
+
+
+def test_schema_versions_guide_packs_and_installs_both_minors(tmp_path: Path) -> None:
+    source = PROJECT_ROOT / "docs/_snippets/guides/schema-versions"
+    project = tmp_path / "messages"
+    shutil.copytree(source, project)
+    (project / "src/messages/__init__.py").touch()
+    awere_sdk("pack", cwd=project)
+    build = project / "build"
+    assert not (build / "components").exists()
+    schemas = build / "schemas/bob.messages.notice"
+    assert {schema.name for schema in schemas.iterdir()} == {"1.0.json", "1.1.json"}
+    _awere("release", "check", build, cwd=project)
+    _awere("init", cwd=tmp_path)
+    _awere("install", build, cwd=tmp_path)
+    for version in ("1.0", "1.1"):
+        _awere("show", "schema", f"bob.messages.notice@{version}", cwd=tmp_path)
 
 
 def test_refusal_reference_rejects_a_missing_and_a_stale_code(tmp_path: Path) -> None:

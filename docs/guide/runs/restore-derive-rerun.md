@@ -1,3 +1,7 @@
+---
+description: Continue a run from a checkpoint, branch with a change set or start again from the original lock.
+---
+
 # Restore, derive and rerun
 
 - The run crashed or was stopped, and you want it to go on: **restore**.

@@ -1,3 +1,7 @@
+---
+description: Define schemas and constraints for messages, configuration and saved state, and check configuration before a run.
+---
+
 # Schemas, constraints and config checks
 
 Define message and configuration schemas in Python. Use constraints to

@@ -1,3 +1,7 @@
+---
+description: Implement the handlers that initialise a component, receive inputs and respond to timers.
+---
+
 # Implement component handlers
 
 Register methods to handle messages and timers separately, or process a whole batch in one call.

@@ -1,3 +1,7 @@
+---
+description: Choose a sandbox level and grant components the network routes and credentials they need.
+---
+
 # Sandbox and network
 
 A **sandbox** limits what a component can read, change and contact.
@@ -45,6 +49,8 @@ on the original certificate cannot use the mediator, and the component can
 notice it. HTTP/2, WebSocket and protocols other than HTTP are not supported.
 
 A component may make requests only while it handles an input or timer.
+See [retries and backoff in a handler](../time/time.md#blocking-on-the-real-world)
+for how those requests affect time, recordings and limits.
 
 ## Routes
 

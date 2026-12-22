@@ -1,3 +1,7 @@
+---
+description: Configure isolation with bubblewrap or Apptainer and check whether your machine supports the containment you need.
+---
+
 # Containment levels and checks
 
 Select an isolation level in `options.isolation` and test the backend

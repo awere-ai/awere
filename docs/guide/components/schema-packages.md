@@ -3,7 +3,7 @@
 Publish schemas with your components or in a release of their own.
 Generate Python bindings from another project’s released JSON.
 
-## Layout
+## Layout {#layout}
 
 ```text
 chess-release/
@@ -35,7 +35,43 @@ awere-sdk pack --component chess.world:World
 awere release check build
 ```
 
-Publish the whole `build/` release. Its `schemas/` tree contains the indented, sorted JSON documents. To publish a new schema version, bind another class with the new `version` and keep the old one if clients still use it. For a schemas-only release, create the layout above and use `awere release pack chess-release -o build`.
+Publish the whole `build/` release. Its `schemas/` tree contains the indented, sorted JSON documents.
+
+### Publish a new minor version
+
+Schema type names come from Python class names. Define each minor version in its own
+submodule so the classes can keep the same names. Bind both roots in
+`<package>.schemas`. The aliases here give each root a distinct Python binding.
+
+```{.python title="src/messages/schemas/v1_0.py"}
+--8<-- "docs/_snippets/guides/schema-versions/src/messages/schemas/v1_0.py"
+```
+
+```{.python title="src/messages/schemas/v1_1.py"}
+--8<-- "docs/_snippets/guides/schema-versions/src/messages/schemas/v1_1.py"
+```
+
+```{.python title="src/messages/schemas/__init__.py"}
+--8<-- "docs/_snippets/guides/schema-versions/src/messages/schemas/__init__.py"
+```
+
+For a schemas-only SDK project, set `components = []` in `[tool.awere-sdk]`.
+For the example above, create an empty `src/messages/__init__.py` and use these project settings.
+
+```{.toml title="pyproject.toml"}
+--8<-- "docs/_snippets/guides/schema-versions/pyproject.toml"
+```
+
+Run `awere-sdk pack` and `awere release check build` in the project.
+The release contains both `schemas/bob.messages.notice/1.0.json` and
+`schemas/bob.messages.notice/1.1.json`. In an experiment, use
+`awere install PATH/TO/build` to install both versions.
+If you already have JSON documents, use the [release layout](#layout) and
+`awere release pack chess-release -o build`.
+
+When other components depend on your messages, upgrade receivers before senders.
+Planning refuses a connection if the sender uses a newer minor than the receiver.
+See [message compatibility](../../spec/S3-ports-and-compatibility.md#35-compatibility).
 
 ## Read an installed schema
 
@@ -74,7 +110,9 @@ schema classes like your own:
 
 [Full generated binding](https://github.com/awere-ai/awere/blob/main/docs/_snippets/guides/turn_based_observation_v1_0.py)
 
-Import the class with `from demo.external.turn_based_observation_v1_0 import Root as Observation`.
+A binding from `schema sync` always exports `SCHEMA`. When the document has a root,
+`SCHEMA` names it. A root class takes its name from the document's root type.
+Use `from demo.external.turn_based_observation_v1_0 import SCHEMA as Observation`.
 If digests conflict, ask the publisher for a new version. Delete the old
 module only if it represents an incorrect document. Pack can also use matching
 schema documents installed in the enclosing experiment.

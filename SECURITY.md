@@ -53,7 +53,7 @@ tests each containment property from inside a sandbox. Release verification cove
 both bubblewrap and Apptainer, and Apptainer both without a device and with a GPU
 grant. A release needs every probe to pass on both backends.
 
-For 0.9.0 the suite passed 424 of 424 probes on bubblewrap 0.11.1 (Linux
+For 0.9.1 the suite passed 424 of 424 probes on bubblewrap 0.11.1 (Linux
 7.0.0-48-generic) and on Apptainer 1.6.1 (Linux 6.8.0-151-generic), where it also
 passed with a GPU grant. These results describe those configurations; they are
 not a general claim that the sandbox is secure.

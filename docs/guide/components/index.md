@@ -1,3 +1,7 @@
+---
+description: Design agents and environments as components and connect them through ports that exchange typed messages.
+---
+
 # Components, ports and messages
 
 A **component** is a packaged program with a manifest that declares how it can be

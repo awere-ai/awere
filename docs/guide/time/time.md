@@ -73,12 +73,31 @@ the sequence so a restore picks up at the next draw.
 
 With declared durations, a provider call, subprocess or file read can
 block without advancing logical time. Set the delay from the model or
-configuration. Keep retries and backoff within the call time limit
-(`watchdog.advance`, one hour by default). A retry in
-your handler is separate from framework recovery.
+configuration.
 
-Save any result needed after restore. An external service may give
-a different answer next time, so leave `deterministic = False` unless
-you can reproduce its inputs and replies. By default AWERE then leaves automatic call retry disabled. See [blocking calls and determinism](../../reference/api/components.md#blocking-calls-and-determinism).
+AWERE passes upstream HTTP 429 and 5xx replies to the handler without retrying
+the request. Put any retries and backoff in the handler. With declared time,
+a wall-clock wait in the handler uses no logical time. The exchanges themselves
+follow the [network duration rules](network-time.md). Keep the whole call,
+including all waits, within `watchdog.advance` (one hour by default).
+For framework recovery after a failed component call, see
+[Failures and holds](../runs/failures.md#retries).
+
+AWERE journals each request attempt as a separate exchange. With full message
+recording, matching repeated requests can consume separate recorded replies in
+order. Each admitted live attempt uses one request from the per-source, per-route
+limit for the run, including across attempts. Live request and reply bodies count
+toward the byte limit. Replay and recorded replies use neither quota.
+See [network limits](../../reference/network-limits.md#limits).
+
+Save any result needed after restore.
+
+A component that reaches services only through its declared routes can declare
+`deterministic = True`, also when it calls a model: AWERE records each reply and
+treats it as an input. Keep wall-clock times and the length of a wait out of its
+outputs and state. Leave `deterministic = False` if its results depend on anything
+else from outside, such as a clock, a direct connection or a program whose output
+can vary. AWERE then does not retry a failed call. See
+[blocking calls and determinism](../../reference/api/components.md#blocking-calls-and-determinism).
 
 Specification — [S4 Time and scheduling](../../spec/S4-time-and-scheduling.md)

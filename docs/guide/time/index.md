@@ -1,3 +1,7 @@
+---
+description: Use logical time to reason about how AWERE orders messages, timers and simultaneous inputs.
+---
+
 # Logical time
 
 Every run has its own clock. **Logical time** starts at 0, is measured in

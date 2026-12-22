@@ -1,3 +1,7 @@
+---
+description: Interpret reproducibility claims and use an exported record to check which claims a run supports.
+---
+
 # Reproducibility
 
 “Reproducible” can mean several things. AWERE separates three **layers**, each

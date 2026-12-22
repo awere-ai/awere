@@ -1,6 +1,6 @@
 [project]
 name = "awere-verify"
-version = "0.9.0"
+version = "0.9.1"
 description = "An independent verifier of AWERE run and experiment exports, written from the AWERE specification alone"
 readme = "README.md"
 requires-python = ">=3.12.3"
@@ -38,7 +38,7 @@ awere-verify = "awere_verify.cli:main"
 dev = ["pytest>=8", "cryptography>=42"]
 
 [build-system]
-requires = ["uv_build>=0.11.25,<0.12.0"]
+requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]

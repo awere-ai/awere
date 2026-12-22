@@ -690,7 +690,6 @@ def _exchange_commands(commands: Any, add: Add) -> None:
     )
     installing.add_argument(
         "path",
-        type=Path,
         metavar="PACKAGE_OR_IMAGE",
         help="a release, component package, data tree, SIF, OCI layout, docker save"
         " file, or [HOST/]NAME[:TAG]@sha256:<hex>; an existing path wins",

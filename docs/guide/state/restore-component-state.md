@@ -1,3 +1,7 @@
+---
+description: Save a component's state at a checkpoint, restore it in a new process and evolve its snapshot format.
+---
+
 # Restore a component and evolve its state
 
 Save the state a component needs between calls and restore it under a new configuration or code version.

@@ -1,3 +1,7 @@
+---
+description: Follow a study through its runs, attempts and checkpoints to decide where to continue or branch.
+---
+
 # Runs, attempts and checkpoints
 
 Four words describe how an execution is started, interrupted and continued:

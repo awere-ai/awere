@@ -15,6 +15,31 @@ to pending messages. Every live component needs a snapshot. To change
 component state in a derived run, pass a `set_config` that
 [the component applies in `restore()`](../state/restore-component-state.md#restore).
 
+## Rebind a component
+
+Starting from the meeting run in [Plan and run](plan-and-run.md), pack and
+install an update to the attendee. Run these commands in `study`.
+
+```bash
+awere-sdk pack meeting --component meeting.attendee:Attendee --release-version 0.1.1
+awere install meeting/build/
+```
+
+Save this as `drafts/rebind-ben.json`.
+
+```json title="drafts/rebind-ben.json"
+--8<-- "docs/_snippets/guides/rebind-ben.json"
+```
+
+```bash
+awere restore my-setup cp-1-1 --changes drafts/rebind-ben.json
+```
+
+Restore requires a new version of the same installed component with compatible
+declarations. Use `awere derive` with the same kind of change to put another
+component with matching ports in its place. That component must
+[accept the old one's state](../../reference/sdk-state.md#configuration-changes-and-objects). See [change-set operations](../../reference/cli/awere.md#change-set-operations).
+
 ## Change a setting
 
 Starting from the meeting run in [Plan and run](plan-and-run.md), save this as

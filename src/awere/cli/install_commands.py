@@ -3,26 +3,33 @@
 from __future__ import annotations
 
 import argparse
+import re
+from pathlib import Path
 
 from awere.base.refusal import Notice
+from awere.base.refusing import refuse
 from awere.cli import image_commands
 from awere.cli.args import experiment_of
 from awere.cli.output import EXIT_SUCCESS, Output, UsageError
 
 
 def _install(options: argparse.Namespace, out: Output) -> int:
-    path = options.path
+    source = options.path
+    path = Path(source)
+    if (
+        not options.data
+        and re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*://", source)
+        and not (path.exists() or path.is_symlink())
+    ):
+        refuse(
+            "package_not_installable",
+            f"install of {source}",
+            "components cannot be installed from a link",
+            "download and unpack the release, compare its digest with `awere release check DIR`, then install the directory with `awere install DIR`",
+        )
     image = image_commands.install_kind(path) if not options.data else None
     if image is not None:
-        if (
-            options.experiment is not None
-            or options.component
-            or options.name is not None
-        ):
-            raise UsageError(
-                "images use the shared store and take no -e, --component or --name"
-            )
-        return image_commands.install(options, out, image)
+        return image_commands.install(options, out, path, image)
     if options.digest is not None or options.env or options.no_image_environment:
         raise UsageError("--digest, --env and --no-image-environment apply to images")
     experiment = experiment_of(options)
@@ -32,15 +39,13 @@ def _install(options: argparse.Namespace, out: Output) -> int:
         if options.component:
             raise UsageError("--component selects components of a release")
         installed = experiment.install_data(
-            options.path,
+            path,
             name=options.name,
         )
     else:
         if options.name is not None:
             raise UsageError("--name applies to `install --data`")
-        installed = experiment.install_path(
-            options.path, components=tuple(options.component)
-        )
+        installed = experiment.install_path(path, components=tuple(options.component))
     if installed.notice is not None:
         out.notice(
             Notice(installed.notice, "The next experiment writer will finish cleanup.")

@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import tarfile
 from pathlib import Path
 from typing import Any
 
@@ -283,6 +284,87 @@ def test_install_and_import_are_split(
     assert "awere install" in refusal["refusals"][0]["fix"]
     refusal = run("install", str(template / "manifest.json"))
     assert refusal["refusals"][0]["code"] == "package_not_installable"
+
+
+@pytest.mark.parametrize("with_digest", [False, True])
+def test_install_refuses_links_verbatim(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    with_digest: bool,
+) -> None:
+    from awere.image import operations
+
+    def unexpected_pull(*args: object, **kwargs: object) -> None:
+        pytest.fail("install attempted a registry pull for a link")
+
+    monkeypatch.setattr(operations, "pull", unexpected_pull)
+    link = "https://example.com/meeting.tar.gz"
+    if with_digest:
+        link += "@sha256:" + "a" * 64
+    assert main(["install", link, "--json"]) == 2
+    (document,) = documents(capsys)
+    check_document(document)
+    (refusal,) = document["refusals"]
+    assert refusal["code"] == "package_not_installable"
+    assert link in refusal["stopped"]
+    assert "cannot be installed from a link" in refusal["why"]
+    for step in ("download", "unpack", "awere release check DIR", "install"):
+        assert step in refusal["fix"]
+
+
+def test_install_prefers_an_existing_link_shaped_path(
+    template: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    parent = Path("https:/example.com")
+    parent.mkdir(parents=True)
+    pack(capsys, template, parent / "packed")
+    assert main(["init", "study"]) == 0
+    capsys.readouterr()
+    assert main(["install", "https://example.com/packed", "-e", "study", "--json"]) == 0
+    (document,) = documents(capsys)
+    assert document["kind"] == "component"
+
+
+@pytest.mark.parametrize("kind", ["release", "component"])
+@pytest.mark.parametrize("wrapper", [False, True])
+@pytest.mark.parametrize("compressed", [False, True])
+def test_install_refuses_package_archives(
+    template: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+    wrapper: bool,
+    compressed: bool,
+) -> None:
+    monkeypatch.setenv("AWERE_IMAGE_STORE", str(tmp_path / "images"))
+    experiment = tmp_path / "study"
+    assert main(["init", str(experiment)]) == 0
+    capsys.readouterr()
+    packed = tmp_path / "build"
+    if kind == "release":
+        pack_release(tmp_path / "pilot-schemas", packed)
+    else:
+        pack(capsys, template, packed)
+    path = tmp_path / ("package.tar.gz" if compressed else "package.tar")
+    archive = tarfile.open(path, "w:gz") if compressed else tarfile.open(path, "w")
+    with archive:
+        archive.add(packed, arcname="build" if wrapper else ".")
+    for flags in ([], ["-e", str(experiment)]):
+        assert main(["install", str(path), *flags, "--json"]) == 2
+        (document,) = documents(capsys)
+        check_document(document)
+        (refusal,) = document["refusals"]
+        assert refusal["code"] == "package_not_installable"
+        assert kind in refusal["why"]
+        assert "unpack" in refusal["fix"]
+        assert "`awere install DIR`" in refusal["fix"]
+        if kind == "release":
+            assert "awere release check DIR" in refusal["fix"]
 
 
 def test_schema_detection_streams_a_file() -> None:

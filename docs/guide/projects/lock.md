@@ -1,3 +1,7 @@
+---
+description: Inspect the resolved inputs and settings in a run lock to see exactly what AWERE will run.
+---
+
 # The lock
 
 A **run spec** says what you want to run, with names and defaults. The **lock**

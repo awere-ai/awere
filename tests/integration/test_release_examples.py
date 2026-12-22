@@ -8,9 +8,11 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tomllib
 import zipfile
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Self
 
 import pytest
 
@@ -148,6 +150,35 @@ def release_distributions(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return output
 
 
+class _PaxTarInfo(tarfile.TarInfo):
+    @classmethod
+    def frombuf(cls, buf: bytes | bytearray, encoding: str, errors: str) -> Self:
+        member = super().frombuf(buf, encoding, errors)
+        assert buf[257:265] != tarfile.GNU_MAGIC and member.type not in (
+            tarfile.GNUTYPE_LONGNAME,
+            tarfile.GNUTYPE_LONGLINK,
+            tarfile.GNUTYPE_SPARSE,
+        ), f"{member.name} has a GNU tar header"
+        return member
+
+
+def test_source_distributions_use_pax(release_distributions: Path) -> None:
+    for distribution in ("awere", "awere_sdk", "awere_verify"):
+        source = next(release_distributions.glob(f"{distribution}-*.tar.gz"))
+        with tarfile.open(source, tarinfo=_PaxTarInfo) as archive:
+            assert archive.getmembers()
+
+
+def test_dependency_cooldown_is_recorded_in_project_and_lock() -> None:
+    project = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text())
+    lock = tomllib.loads((PROJECT_ROOT / "uv.lock").read_text())
+    assert project["tool"]["uv"]["exclude-newer"] == "30 days"
+    assert lock["options"]["exclude-newer-span"] == "P30D"
+    dependabot = (PROJECT_ROOT / ".github/dependabot.yml").read_text()
+    for entry in dependabot.split("  - package-ecosystem: ")[1:]:
+        assert "\n    cooldown:\n      default-days: 30\n" in entry
+
+
 def test_source_and_wheel_build_contain_declared_release_resources(
     tmp_path: Path,
     release_distributions: Path,
@@ -195,9 +226,17 @@ def test_source_and_wheel_build_contain_declared_release_resources(
         )
         assert "awere = awere.cli:main" in archive.read(entry_name).decode()
     with tarfile.open(source) as archive:
-        assert {
-            Path(member.name).parts[1] for member in archive if member.isfile()
-        } == {
+        files = {Path(member.name).parts[1] for member in archive if member.isfile()}
+        # uv_build may retain the project file when it rewrites workspace settings.
+        if "pyproject.toml.orig" in files:
+            original = archive.extractfile(
+                f"{source.name.removesuffix('.tar.gz')}/pyproject.toml.orig"
+            )
+            assert original is not None
+            with original:
+                assert original.read() == (PROJECT_ROOT / "pyproject.toml").read_bytes()
+            files.remove("pyproject.toml.orig")
+        assert files == {
             "CHANGELOG.md",
             "LICENSE",
             "NOTICE",

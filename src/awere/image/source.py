@@ -14,11 +14,11 @@ import os
 import stat
 import tarfile
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import BinaryIO, NoReturn, Protocol
+from typing import BinaryIO, Literal, NoReturn, Protocol
 
 from awere.base.canonical import parse_json_bytes
 from awere.base.digest import sha256_text, stream_digest
@@ -210,13 +210,18 @@ class TarArchive:
             name = self._links[name]
         return None
 
+    def regular_names(self) -> Iterator[str]:
+        """Names of regular members, without following links."""
+        return iter(self._files)
+
     def exists(self, name: str) -> bool:
         return (
-            self._resolve(os.fsdecode(b"/".join(normalise(name.encode())))) is not None
+            self._resolve(os.fsdecode(b"/".join(normalise(os.fsencode(name)))))
+            is not None
         )
 
     def open_file(self, name: str) -> BinaryIO:
-        found = self._resolve(os.fsdecode(b"/".join(normalise(name.encode()))))
+        found = self._resolve(os.fsdecode(b"/".join(normalise(os.fsencode(name)))))
         if found is None:
             _invalid(f"{name} is not in the archive")
         return Slice(self.path, *found)  # ty: ignore[invalid-return-type]
@@ -381,24 +386,28 @@ def _is_sif(header: bytes) -> bool:
     return header[32 : 32 + len(sif.MAGIC)] == sif.MAGIC
 
 
-def has_image_header(path: Path) -> bool:
+def image_file_kind(path: Path) -> Literal["file", "archive"] | None:
     """Recognise the file formats install can hand to the image reader."""
     try:
         with path.open("rb") as stream:
             header = stream.read(tar.BLOCK)
     except OSError as error:
         _invalid(f"{path} cannot be read: {error.strerror}")
-    if _is_sif(header) or header.startswith(b"\x1f\x8b") or header[257:262] == b"ustar":
-        return True
-    if header == bytes(tar.BLOCK):
-        return True
+    if _is_sif(header):
+        return "file"
+    if (
+        header.startswith(b"\x1f\x8b")
+        or header[257:262] == b"ustar"
+        or header == bytes(tar.BLOCK)
+    ):
+        return "archive"
     # Older tar formats lack a magic marker. A validated first header identifies
     # their framing. The image reader validates every member before using it.
     try:
         tarfile.TarInfo.frombuf(header, encoding="utf-8", errors="surrogateescape")
     except tarfile.HeaderError:
-        return False
-    return True
+        return None
+    return "archive"
 
 
 @contextmanager
@@ -411,10 +420,12 @@ def open_image_file(
     environment: tuple[str, ...] = (),
     no_image_environment: bool = False,
     max_entries: int = 2_000_000,
+    inspect_tar: Callable[[TarArchive], None] | None = None,
 ) -> Iterator[Found]:
     """Keep an image source open through import, including a SIF conversion's private
     layout beside the store. `scratch` holds expanded gzip archives; `digest` selects
-    an OCI manifest when the source has several."""
+    an OCI manifest when the source has several. `inspect_tar` can refuse an indexed
+    archive before any image metadata is interpreted."""
     is_sif = False
     if path.is_file():
         try:
@@ -465,7 +476,10 @@ def open_image_file(
                             out.write(chunk)
         except OSError as error:
             _invalid(f"{path} cannot be read: {error.strerror}")
-        archive = TarArchive(target, Budget(max_bytes, max_entries))
+        indexed = TarArchive(target, Budget(max_bytes, max_entries))
+        if inspect_tar is not None:
+            inspect_tar(indexed)
+        archive = indexed
     if archive.exists("index.json"):
         yield _from_layout(archive, digest)
         return

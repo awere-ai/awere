@@ -164,6 +164,10 @@ def test_install_recognises_oci_tar_by_content(
     status, stdout, stderr = run(capsys, "install", str(archive), "--json")
     assert status == 0, stderr
     assert json.loads(stdout)["images"][0]["digest"] == image.manifest_digest
+    status, _, stderr = run(
+        capsys, "install", str(archive), "-e", str(tmp_path), "--max-size", "1"
+    )
+    assert status == 64 and "images use the shared store" in stderr
 
 
 def test_image_batch_checks_all_digests_before_removing(

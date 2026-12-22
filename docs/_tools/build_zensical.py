@@ -23,6 +23,7 @@ if __package__:
         blocks,
         highlighted_edits,
         highlighted_outputs,
+        inline_options,
         load_edit_lines,
         turn_agent_snippet,
     )
@@ -50,6 +51,7 @@ else:
         blocks,
         highlighted_edits,
         highlighted_outputs,
+        inline_options,
         load_edit_lines,
         turn_agent_snippet,
     )
@@ -75,6 +77,7 @@ else:
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = Path(__file__).resolve().parent
 ARTICLE = '<article class="md-content__inner md-typeset"'
+SPEC_DESCRIPTION = "Use the AWERE contracts and test vectors to implement a host, SDK or independent verifier."
 
 
 def index_with_pagefind(
@@ -106,6 +109,7 @@ def index_with_pagefind(
         source = re.sub(r'<a href="([^"]+)"', archive_link, source)
         source = annotate(highlighted_edits(open_parts(source)), terms, page, first)
         source = link_to_terms(source, terms, page)
+        source = inline_options(source)
         if page == GLOSSARY:
             path.write_text(source, encoding="utf-8")
             continue
@@ -161,6 +165,11 @@ def build(destination: Path, *, site_url: str | None) -> None:
                 if "draft" in metadata:
                     page.unlink()
                 else:
+                    if page == docs / "spec/README.md":
+                        # GitHub would show front matter in the source as a table.
+                        source = (
+                            f"---\ndescription: {SPEC_DESCRIPTION}\n---\n\n{source}"
+                        )
                     if page.parent == docs / "spec":
                         # The staged chapters sit beside reference/ under docs/.
                         source = source.replace(

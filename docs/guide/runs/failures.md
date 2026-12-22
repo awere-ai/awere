@@ -61,6 +61,9 @@ retry, hold or failure-boundary checkpoint.
 
 ## Retries
 
+For repeats of a provider request inside a handler, see
+[retries and backoff in a handler](../time/time.md#blocking-on-the-real-world).
+
 A retry starts a new process for the failed component, brings it back to its last
 committed call, and repeats the failed call. Only that component is touched. To
 bring it back, AWERE restores its last snapshot, or starts it afresh if it has
@@ -97,8 +100,8 @@ lost. You can
 
 Resuming repeats the failed call on your order. It is refused after a validity
 failure, and also for a component that does not declare `deterministic`, since its
-state cannot be rebuilt reliably. This is the usual case for an agent that uses a
-language model. Schedule [checkpoints](index.md#checkpoints) in a long run, so
+state cannot be rebuilt reliably. An agent that calls a language model through its
+routes can [declare it](../time/time.md#blocking-on-the-real-world). Schedule [checkpoints](index.md#checkpoints) in a long run, so
 that there is a point to restore from.
 
 By default a hold waits for a person. If the console that started the run is gone, the

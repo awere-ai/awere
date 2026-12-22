@@ -1,0 +1,11 @@
+{
+  "format": "awere.change-set",
+  "version": 1,
+  "changes": [
+    {
+      "kind": "rebind",
+      "instance": "ben",
+      "component": {"component": "meeting.attendee", "version": "0.1.1"}
+    }
+  ]
+}

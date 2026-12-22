@@ -3,13 +3,13 @@ name = "meeting"
 version = "0.1.0"
 description = "The finished project of the AWERE tutorial: three agents agree on a day."
 requires-python = ">=3.12"
-dependencies = ["awere-sdk==0.9.0"]
+dependencies = ["awere-sdk==0.9.1"]
 
 [dependency-groups]
-dev = ["awere==0.9.0", "awere-verify==0.9.0", "pytest"]
+dev = ["awere==0.9.1", "awere-verify==0.9.1", "pytest"]
 
 [build-system]
-requires = ["uv_build>=0.11.25,<0.12.0"]
+requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.pytest.ini_options]

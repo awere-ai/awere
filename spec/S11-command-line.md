@@ -301,7 +301,15 @@ with unnamed packages last. Unnamed packages omit the name and version.
 
 `install` accepts a packed release or component package. On the package path, refuse
 a non-directory, a development directory or a directory with neither manifest nor
-release marker with `package_not_installable`. Use the checks in
+release marker with `package_not_installable`. An existing path takes precedence
+over a link. Refuse a link with the same code, showing it as supplied without
+fetching it. Ask the reader to download and unpack the release, compare its
+digest with `awere release check DIR`, and install the directory. Use the same
+code for a tar file with a release marker or component manifest at the
+root or one directory below it. Read within the limits for image files, without
+extracting members, and ask the reader to unpack the file before installing.
+For a release, include the digest check. Recognized image layouts and
+`docker save` files follow the image install rules below. Use the checks in
 [S2 2.3](S2-component-model.md#23-declarations) and [S6 6.2](S6-declarations-and-locks.md#62-resolution).
 Identical installations return `added: false`. A release reports `unchanged` if
 neither the pool nor index needs updating, `completed` if an update is needed and a

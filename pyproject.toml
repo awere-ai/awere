@@ -1,6 +1,6 @@
 [project]
 name = "awere"
-version = "0.9.0"
+version = "0.9.1"
 description = "A framework for reproducible experiments with AI agents: checkpoints, a sandbox and verifiable exports"
 readme = "README.md"
 requires-python = ">=3.12.3"
@@ -32,10 +32,11 @@ Issues = "https://github.com/awere-ai/awere/issues"
 awere = "awere.cli:main"
 
 [build-system]
-requires = ["uv_build>=0.11.25,<0.12.0"]
+requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv]
+exclude-newer = "30 days"
 # mike's version parser: keep the long-standing release. verspec 0.2.1 (October 2026) is a
 # 2 KB shim over a new package, `inversion`, that has not been reviewed.
 constraint-dependencies = ["verspec<0.2"]

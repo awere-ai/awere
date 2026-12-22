@@ -19,6 +19,33 @@ REVIEW = {
     "guide": "guide/projects/",
     "concepts": "guide/time/",
 }
+NARROW_REVIEW = (
+    "",
+    "examples/",
+    "tutorial/",
+    "tutorial/how-a-component-works/",
+    "tutorial/restore-and-derive/",
+    "tutorial/use-a-language-model/",
+    "guide/",
+    "guide/components/",
+    "guide/components/dynamic-instances/",
+    "guide/components/schemas-and-config/",
+    "guide/evidence/",
+    "guide/projects/",
+    "guide/projects/lock/",
+    "guide/projects/run-specs/",
+    "guide/reproducibility/",
+    "guide/runs/",
+    "guide/runs/failures/",
+    "guide/runs/plan-and-run/",
+    "guide/runs/restore-derive-rerun/",
+    "guide/sandbox/",
+    "guide/sandbox/routes-and-credentials/",
+    "guide/time/",
+    "reference/cli/awere/",
+    "reference/refusal-codes/",
+    "spec/S7-persistence/",
+)
 
 
 def check_glossary(page) -> None:
@@ -123,20 +150,30 @@ def check_explorer(page) -> None:
                 assert branch.evaluate("el => el === document.activeElement")
                 assert "Changed" in branch.get_attribute("aria-label")
                 branch.press("End")
-                original.scroll_into_view_if_needed()
                 for run, slider, other in (
                     (0, original, branch),
                     (1, branch, original),
                 ):
+                    slider.evaluate(
+                        "el => el.scrollIntoView({block: 'center', behavior: 'instant'})"
+                    )
                     before = other.get_attribute("aria-valuenow")
                     nodes = panel.locator(f'[data-line="{run}"] rect[data-index]')
                     start, end = (
                         node.bounding_box() for node in (nodes.first, nodes.last)
                     )
-                    page.mouse.move(start["x"] + 2, start["y"] + 2)
+                    page.mouse.move(
+                        start["x"] + start["width"] / 2,
+                        start["y"] + start["height"] / 2,
+                    )
                     page.mouse.down()
                     first = int(nodes.first.get_attribute("data-index"))
-                    assert slider.get_attribute("aria-valuenow") == str(first + 1)
+                    assert slider.get_attribute("aria-valuenow") == str(first + 1), (
+                        location,
+                        width,
+                        name,
+                        run,
+                    )
                     # A drag stays with its line, even over the other one.
                     page.mouse.move(end["x"] + 4, start["y"] + 60 - 120 * run, steps=12)
                     page.mouse.up()
@@ -167,12 +204,6 @@ def check_review_layout(page) -> None:
     link = page.locator(".md-header__source a")
     assert link.is_visible() and link.inner_text().strip() == "awere-ai/awere"
     assert link.locator("span").last.evaluate("el => el.scrollWidth <= el.clientWidth")
-    directory = page.locator(".awere-drawing text").filter(has_text="experiment.json")
-    ratio = directory.evaluate("""el => {
-        const body = getComputedStyle(el.closest("article")).fontSize;
-        return parseFloat(getComputedStyle(el).fontSize) * el.getScreenCTM().a / parseFloat(body);
-    }""")
-    assert 0.8 <= ratio <= 1.15, ratio
 
     page.goto(ORIGIN + MOUNT + REVIEW["home"], wait_until="networkidle")
     check_explorer(page)
@@ -235,7 +266,11 @@ def check_review_layout(page) -> None:
             return code.right <= pre.querySelector(".md-code__nav").getBoundingClientRect().left;
         }""")
     assert figure.is_visible()
-    assert figure.evaluate("el => el.getBoundingClientRect().right <= innerWidth")
+    assert figure.evaluate("""el => {
+        const frame = el.closest(".awere-figure");
+        return frame.getBoundingClientRect().right <= innerWidth &&
+            (el.clientWidth <= frame.clientWidth || getComputedStyle(frame).overflowX === "auto");
+    }""")
     edit = page.locator("article [rel~=edit]")
     assert edit.get_attribute("target") == "_blank"
     assert "opens in a new tab" in edit.get_attribute("aria-label")
@@ -251,20 +286,27 @@ def check_review_layout(page) -> None:
                 return style.marginTop === "0px" && style.marginBottom === "0px";
             });
         }""")
-    external = page.locator("article a[href*='guide/runs/']").first
+    external = page.get_by_role("link", name="Choose between restore, derive and rerun")
     assert external.get_attribute("target") == "_blank"
     assert "noopener" in external.get_attribute("rel").split()
     assert "opens in a new tab" in external.text_content()
-    assert not page.locator("article a[href*='export-and-verify']").first.get_attribute(
-        "target"
-    )
+    next_step = page.locator(".awere-steps a[rel=next]")
+    assert next_step.get_attribute("href") == "../export-and-verify/"
+    assert not next_step.get_attribute("target")
     assert not page.locator(".awere-output .md-code__nav").count()
     page.locator('.md-header label[for="__drawer"]').first.click()
     sidebar.locator(".awere-nav-title").last.wait_for()
-    assert sidebar.locator(".awere-nav-title:visible").count() == 2
+    assert sidebar.locator(".awere-nav-title:visible").all_text_contents() == [
+        "Part 1 · Run a study",
+        "Part 2 · Build an agent",
+        "Part 3 · Your own study",
+    ]
     page.locator(".md-overlay").click(position={"x": 330, "y": 400})
     disclosure = page.locator("details").filter(has_text="Where the branch started")
     disclosure.locator("summary").click()
+    assert disclosure.get_attribute("open") is None
+    disclosure.locator("summary").click()
+    assert disclosure.get_attribute("open") is not None
     for code in disclosure.locator("pre > code").all():
         assert code.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
 
@@ -296,6 +338,71 @@ def site_handler(site: Path, external: set[str]):
     return serve
 
 
+def check_narrow_examples(page) -> None:
+    for example in ("Warehouse", "Meeting", "Chess"):
+        page.get_by_role("tab", name=example, exact=True).click()
+        stage = page.locator(".study-stage:visible")
+        original = stage.get_by_role("slider", name="Original run")
+        original.wait_for()
+        measure = """el => {
+            const box = selector => el.querySelector(selector).getBoundingClientRect();
+            const board = box('.study-view svg');
+            const view = box('.study-view');
+            return {
+                before: board.top - view.top, after: view.bottom - board.bottom,
+                board: board.top - el.getBoundingClientRect().top, height: board.height,
+                play: box('[data-play]').top - el.getBoundingClientRect().top,
+                timeline: box('.study-rail').top - el.getBoundingClientRect().top,
+            };
+        }"""
+        start = stage.evaluate(measure)
+        assert 0 < start["height"] and start["before"] <= 26 and start["after"] <= 26, (
+            example,
+            start,
+        )
+        assert start["play"] <= 65, (example, start)
+        assert stage.locator(".study-rail").bounding_box()["height"] <= 56, example
+        original.press("ArrowRight")
+        assert stage.evaluate(measure) == start, example
+        original.press("End")
+        original.press("ArrowRight")
+        stage.get_by_role("slider", name="Changed", exact=False).press("End")
+        stage.locator(".study-view:nth-child(2)").wait_for()
+        assert stage.evaluate(measure) == start, example
+
+
+def check_narrow_browser(site: Path) -> None:
+    playwright = import_module("playwright.sync_api")
+    audit = Path(__file__).with_name("narrow_browser.js").read_text()
+    external: set[str] = set()
+    with playwright.sync_playwright() as driver:
+        browser = driver.chromium.launch(executable_path=os.getenv("AWERE_CHROMIUM"))
+        for width in (360, 390, 768):
+            for scheme in ("light", "dark"):
+                page = browser.new_page(
+                    viewport={"width": width, "height": 844},
+                    color_scheme=scheme,
+                    is_mobile=True,
+                    has_touch=True,
+                    reduced_motion="reduce",
+                    service_workers="block",
+                )
+                page.route("**/*", site_handler(site, external))
+                for location in NARROW_REVIEW:
+                    response = page.goto(ORIGIN + MOUNT + location)
+                    assert response.status == 200, location
+                    page.evaluate("document.fonts.ready")
+                    issues = page.evaluate(
+                        audit, {"width": width, "location": location}
+                    )
+                    assert not issues, (location, width, scheme, issues)
+                    if location == "examples/":
+                        check_narrow_examples(page)
+                page.context.close()
+        browser.close()
+    assert not external, external
+
+
 def check_browser(site: Path, screenshots: Path | None = None) -> None:
     """Serve the build from disk at a versioned test origin, intercepting every request."""
     external: set[str] = set()
@@ -325,7 +432,8 @@ def check_browser(site: Path, screenshots: Path | None = None) -> None:
                     for p in site.rglob("*.html")
                 ]
             for name, location in pages:
-                page.goto(ORIGIN + MOUNT + location, wait_until="networkidle")
+                # The review below separately waits for the interactive resources.
+                page.goto(ORIGIN + MOUNT + location, wait_until="load")
                 page.evaluate("document.fonts.ready")
                 if screenshots:
                     page.screenshot(

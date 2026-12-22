@@ -6,10 +6,52 @@ import argparse
 import json
 import re
 import shutil
+from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import quote
 
 SERIES = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+SITE_URL = "https://awere.dev/"
+LATEST_URL = f"{SITE_URL}latest/"
+SITE_DESCRIPTION = "AWERE is a framework for reproducible experiments with AI agents."
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+CANONICAL = re.compile(r'<link rel="canonical" href="[^"]+">')
+NOINDEX = '<meta name="robots" content="noindex">'
+
+PAGE_STYLE = """\
+<style>
+  html {
+    background: #fbfaf8;
+    background: color-mix(in srgb, #f6f4ef 45%, white);
+    color: #12151c;
+    font-family: system-ui, sans-serif;
+  }
+  a { color: #0b6da6; }
+  @media (prefers-color-scheme: dark) {
+    html { background: #12151c; color: #f6f4ef; }
+    a { color: #5bc2e7; }
+  }
+</style>
+"""
+
+
+def _page(title: str, body: str, *, extra_head: str = "") -> str:
+    return f"""\
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<title>{title}</title>
+{PAGE_STYLE}{extra_head}</head>
+<body>
+{body}
+</body>
+</html>
+"""
 
 
 def series_key(version: str) -> tuple[int, int]:
@@ -17,6 +59,66 @@ def series_key(version: str) -> tuple[int, int]:
     if match is None:
         raise ValueError(f"expected a stable series like 0.9, got {version!r}")
     return int(match[1]), int(match[2])
+
+
+def _write_sitemap(path: Path, group: str, entry: str, urls: list[str]) -> None:
+    locations = "\n".join(
+        f"  <{entry}><loc>{escape(url)}</loc></{entry}>" for url in urls
+    )
+    path.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<{group} xmlns="{SITEMAP_NS}">\n{locations}\n</{group}>\n',
+        encoding="utf-8",
+    )
+
+
+def _stage_crawl_metadata(pages: Path, series: list[str], newest: str) -> None:
+    latest = pages / "latest"
+    latest_urls = []
+    for mount in ["latest", *series]:
+        directory = pages / mount
+        missing = directory / "404.html"
+        if missing.is_file():
+            source = missing.read_text(encoding="utf-8")
+            if mount == "latest":
+                # Zensical emits root-relative assets and navigation for 404 pages.
+                source = source.replace(f'"/{newest}/', '"/latest/').replace(
+                    f'"/{newest}"', '"/latest"'
+                )
+            if NOINDEX not in source:
+                source = source.replace("</head>", f"{NOINDEX}\n</head>", 1)
+            missing.write_text(source, encoding="utf-8")
+
+        for path in directory.rglob("*.html"):
+            if path == missing:
+                continue
+            source = path.read_text(encoding="utf-8")
+            head, end, body = source.partition("</head>")
+            if not end or CANONICAL.search(head) is None:
+                continue
+            relative = path.relative_to(directory)
+            slug = relative.as_posix()
+            if relative.name == "index.html":
+                slug = slug.removesuffix("index.html")
+            canonical_mount = "latest" if (latest / relative).is_file() else mount
+            url = f"{SITE_URL}{canonical_mount}/{quote(slug)}"
+            head = CANONICAL.sub(
+                f'<link rel="canonical" href="{escape(url)}">', head, count=1
+            )
+            updated = head + end + body
+            if updated != source:
+                path.write_text(updated, encoding="utf-8")
+            if mount == "latest":
+                latest_urls.append(url)
+
+    # The version selector still needs each series' sitemap for page-to-page switches.
+    _write_sitemap(latest / "sitemap.xml", "urlset", "url", sorted(latest_urls))
+    _write_sitemap(
+        pages / "sitemap.xml", "sitemapindex", "sitemap", [f"{LATEST_URL}sitemap.xml"]
+    )
+    (pages / "robots.txt").write_text(
+        f"User-agent: *\nDisallow:\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8"
+    )
 
 
 def stage_pages(previous: Path | None, site: Path, output: Path, version: str) -> None:
@@ -68,14 +170,28 @@ def stage_pages(previous: Path | None, site: Path, output: Path, version: str) -
                 if item != version:
                     shutil.copytree(previous / item, pages / item)
         shutil.copytree(pages / newest, pages / "latest")
+        _stage_crawl_metadata(pages, ordered, newest)
         (pages / "versions.json").write_text(
             json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
         )
         (pages / ".nojekyll").touch()
         (pages / "index.html").write_text(
-            '<!doctype html><meta charset="utf-8"><title>AWERE</title>\n'
-            '<meta http-equiv="refresh" content="0; url=latest/">\n'
-            '<a href="latest/">Latest documentation</a>\n',
+            _page(
+                "AWERE",
+                '<a href="latest/">Latest documentation</a>',
+                extra_head=f'<link rel="canonical" href="{LATEST_URL}">\n'
+                f'<meta name="description" content="{SITE_DESCRIPTION}">\n'
+                '<script>location.replace("latest/")</script>\n'
+                '<noscript><meta http-equiv="refresh" content="0; url=latest/"></noscript>\n',
+            ),
+            encoding="utf-8",
+        )
+        (pages / "404.html").write_text(
+            _page(
+                "Page not found | AWERE",
+                '<h1>Page not found</h1>\n<a href="/latest/">Latest documentation</a>',
+                extra_head=f"{NOINDEX}\n",
+            ),
             encoding="utf-8",
         )
         pages.rename(output)

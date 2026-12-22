@@ -44,6 +44,10 @@ well. There is no lookup by digest: the package is found by its path. A scenario
 the package lets you test a package you do not want to change, and its
 [`conformance-objects.tar`](conformance-requests.md#a-request-with-an-object) is beside the scenario file.
 
+To declare a package scenario in an SDK project, including
+`sdk.Scenario(receivers=...)` for directed outputs, see
+[Scenarios in Python](conformance-in-python.md#scenarios-in-python).
+
 A package scenario can give a `network` object keyed by declared network name.
 Each value is a list of exchanges in the [exchange form](../spec/S7-persistence.md#7111-composition).
 Keep request and reply bodies in `conformance-objects.tar` under their digest names.

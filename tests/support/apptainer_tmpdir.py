@@ -4,15 +4,15 @@ import sys
 import tempfile
 from pathlib import Path
 
-from awere.directories.verification import _protected_directory
+from awere.directories.verification import _unprotected_directory
 
 
 def private_directory(scratch: Path, fallback: Path = Path("/tmp")) -> Path:
-    if _protected_directory(scratch):
+    if _unprotected_directory(scratch) is None:
         return scratch
     private = Path(tempfile.mkdtemp(prefix="awere-verify-", dir=fallback))
     try:
-        if not _protected_directory(private):
+        if _unprotected_directory(private) is not None:
             raise OSError(f"{fallback} cannot keep a private copy of installed data")
         return private
     except BaseException:

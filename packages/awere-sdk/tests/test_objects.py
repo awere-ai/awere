@@ -304,3 +304,9 @@ def test_a_release_does_not_fall_between_a_plan_and_its_record() -> None:
         assert (REFERENCE.digest in exchange.local) == backend.has(REFERENCE)
 
     asyncio.run(run())
+
+
+def test_an_object_takes_bytes_and_refuses_text() -> None:
+    assert sdk.Object(b"text", "text/plain").data == b"text"
+    with pytest.raises(sdk.AuthorError, match="encode text first"):
+        sdk.Object("text", "text/plain")  # ty: ignore[invalid-argument-type]

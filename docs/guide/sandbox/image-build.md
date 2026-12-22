@@ -3,7 +3,8 @@
 Build a Python 3.12 image offline on Linux and import it into the
 [image store](../../reference/cli/awere.md#image-requirements).
 
-The repository's image builder,
+Get the image builder from the repository. The installed packages omit it.
+The script,
 [`examples/images/build_python_image.py`](https://github.com/awere-ai/awere/blob/main/examples/images/build_python_image.py),
 makes a Python 3.12 image from local files, offline. On Linux x86-64 it needs a
 [python-build-standalone](https://github.com/astral-sh/python-build-standalone/releases)

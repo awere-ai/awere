@@ -1,8 +1,16 @@
+---
+description: Drive a component in process and assert on the messages and state produced by your test inputs.
+---
+
 # Test a component
 
 Test one program at a time in Python. Give it messages, check its replies and see what it remembers after a restart.
 
 ## The test driver
+
+Install pytest in the project's environment with `uv add --dev pytest`.
+In an activated pip environment, use `python -m pip install pytest`.
+The AWERE packages leave pytest as a separate test dependency.
 
 Put this test in `tests/` of a `chess` project using the [chess schemas](../components/schemas-and-config.md#schema-classes),
 [agent and oracle](../components/requests-and-replies.md) and

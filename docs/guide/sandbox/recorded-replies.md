@@ -1,3 +1,7 @@
+---
+description: Record network replies during a run and reuse them in another run without calling the service again.
+---
+
 # Record and reuse replies
 
 A recording contains the exchanges on one route of one run. Record the
@@ -37,7 +41,9 @@ Restore usually keeps the checkpoint's lists and positions. Selecting a new
 list needs the source journal, which a checkpoint file alone cannot supply.
 
 The new run stores its own list and reports how many calls reused replies or
-went live. To move a source between experiments, [export and import the run](../reproducibility/export-and-import.md).
+went live. Recordings move with the run. Use `awere export run RUN -o FILE`
+in the source experiment and `awere import FILE` in the destination.
+See [Export and import](../reproducibility/export-and-import.md).
 Use a protected destination for a protected source, and supply `--key ENV` to
 open a sealed source.
 

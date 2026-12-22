@@ -56,6 +56,20 @@ if (message) {
   }).observe(message.ownerSVGElement);
 }
 
+// Make a clipped drawing or table reachable by keyboard when it can scroll.
+const scrollBoxes = new ResizeObserver(entries => {
+  for (const {target} of entries) {
+    if (getComputedStyle(target).overflowX === 'auto' && target.scrollWidth > target.clientWidth) {
+      target.tabIndex = 0;
+    } else {
+      target.removeAttribute('tabindex');
+    }
+  }
+});
+for (const box of document.querySelectorAll('article :is(.awere-figure, .md-typeset__scrollwrap)')) {
+  scrollBoxes.observe(box);
+}
+
 const sectionNames = {
   home: 'Home', examples: 'Examples', tutorial: 'Tutorial', guide: 'Guide',
   reference: 'Reference', spec: 'Specification',

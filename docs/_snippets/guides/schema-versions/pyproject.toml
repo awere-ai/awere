@@ -1,0 +1,5 @@
+[tool.awere-sdk]
+package = "messages"
+name = "bob.messages"
+version = "1.0.0"
+components = []

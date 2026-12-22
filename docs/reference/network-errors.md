@@ -1,6 +1,6 @@
 # Network errors
 
-Background: [Sandbox and network](../guide/sandbox/index.md)
+Background: [Sandbox and network](../guide/sandbox/index.md#the-mediator)
 
 Find out why a request to an external service was denied, failed, timed out or closed without an answer.
 
@@ -11,9 +11,16 @@ requests see AWERE's `x-awere-network` response header and JSON condition body: 
 a denial, 502 for a failure and 504 for a timeout. The SDK raises `sdk.NetworkError`, a
 `ConnectionError` with `code`, `status` and `network` (the settlement's network number,
 or `None` when unavailable), and `resolved`. Use `sdk.network_error(exc)` to find a
-wrapped condition. Its `outcome` is `denied` for policy denials, `failed` for resolved
-502 or 504 conditions, and `uncertain` for other conditions. `sdk.httpx_sync_transport(ctx)` and
-`sdk.httpx_transport(ctx)` raise an `httpx.ProxyError` caused by that `NetworkError`.
+wrapped condition.
+
+| `outcome` | What happened |
+|---|---|
+| `denied` | AWERE refused the request before sending it (403). |
+| `failed` | AWERE returned a resolved 502 or 504. The request was unsent or a complete upstream reply arrived. Repeating the request may still have effects. |
+| `uncertain` | Treat the request as possibly sent. This includes a 502 or 504 without `resolved: true`. |
+
+`sdk.httpx_sync_transport(ctx)` and `sdk.httpx_transport(ctx)` raise an
+`httpx.ProxyError` caused by that `NetworkError`.
 `ctx.fetch` refuses author-supplied `awere-mark` and
 `awere-task` headers; the SDK adds its own marker. The marker counts toward the parser's header count and head size limits and is
 stripped before policy, forwarding, matching and recording. The TAKE that takes a
@@ -77,8 +84,10 @@ closed connection, which retry policies treat as a read-phase fault.
 A program that does not know AWERE sees a closed connection when AWERE denies or fails
 its request, including at `CONNECT` and inside TLS. No AWERE HTTP response is sent;
 inside TLS the mediator sends `close_notify` and closes. A timeout closes after the
-route's timeout. A destination's own HTTP errors still pass through normally. Closing
-an unmarked client's reused keep-alive connection may make it retry an idempotent request;
+route's timeout. AWERE passes through a destination's HTTP 429 or 5xx reply
+without retrying it. Keep any handler retry and wall-clock backoff within the
+[call watchdog](../spec/S4-time-and-scheduling.md#415-timeouts).
+Closing an unmarked client's reused keep-alive connection may make it retry an idempotent request;
 each attempt is recorded, and denials cost nothing.
 
 If your component uses marked requests while serving an AWERE-unaware component, keep

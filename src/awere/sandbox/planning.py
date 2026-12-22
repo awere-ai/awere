@@ -423,7 +423,9 @@ def _verify_installed_data(
                     "data_unavailable",
                     stopped,
                     str(error),
-                    "set TMPDIR to a directory that only you can write (mode 700)",
+                    "set TMPDIR to a directory you own and only you can write."
+                    " Protect every directory above it too (a sticky directory such"
+                    " as /tmp is accepted)",
                 ) from None
             except OSError as error:
                 raise refused(

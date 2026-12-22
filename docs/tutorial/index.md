@@ -1,3 +1,7 @@
+---
+description: Run and verify a reproducible agent study, then write, test and sandbox an agent of your own.
+---
+
 # Tutorial
 
 An AWERE [study](../guide/glossary.md#study) asks a question about how programs,

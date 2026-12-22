@@ -1,3 +1,7 @@
+---
+description: Choose how a component stores its state, reads input data and records outputs that can be shared.
+---
+
 # State and data
 
 The **state** of a component is what it must carry from one call to the next. A

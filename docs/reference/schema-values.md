@@ -53,7 +53,9 @@ class Referee(sdk.Component[sdk.JsonValue, State]):
   without a `config_schema`.
 - **Objects.** A schema with an `object` position has no JSON form: `json=True` on its port,
   and a `sdk.JsonValue` configuration of it, raise `sdk.AuthorError` ("a port with
-  object positions takes the schema class").
+  object positions takes the schema class"). `to_json` and `from_json` are refused too, also
+  for a value that holds no object. The bytes of an object arrive through a port, so `decode`
+  cannot read a value with an object reference elsewhere.
 - **Tests.** `sdk.inject`, `sdk.send_request` and the `Driver` take and return a port's form.
 - **Typing.** `json=True` gives `In[sdk.JsonValue]`, `Out[sdk.JsonValue]`,
   `Request[sdk.JsonValue, sdk.JsonValue]` and `Serve[sdk.JsonValue, sdk.JsonValue]` (checked

@@ -68,12 +68,13 @@ is `0.9.0`.
   Follow [Changing a serialized format](CONTRIBUTING.md#changing-a-serialized-format)
   to check the versions and regenerate both tables.
   Publish the current built-in schemas and record their read versions in the table.
-- [ ] For newly introduced dependencies, review the release dates and package
-  contents of new direct and transitive packages, including tools used only by
-  CI or the docs. Reject releases younger than one month or pin a reviewed
-  older release. Apply the same rule when a distribution merely depends on a
-  new package. The `verspec` and `mkdocstrings-python` constraints in
-  [pyproject.toml](pyproject.toml) show both cases.
+- [ ] Review the contents of new direct and transitive dependencies, including
+  tools used only by CI or the docs. The workspace resolver uses
+  `exclude-newer = "30 days"` in [pyproject.toml](pyproject.toml), and Dependabot
+  waits 30 days before proposing version updates. For an urgent fix, add an
+  entry such as `exclude-newer-package = { example = "7 days" }` under
+  `[tool.uv]` so the resolver can select the fixed release. Record the reason
+  in the commit message and remove the entry once the release is 30 days old.
 
 ## Run the release gate
 
@@ -180,7 +181,9 @@ kernel versions and complete probe results.
   so `v0.9.0` publishes under `/0.9/`. It writes `versions.json` for the
   version selector and records each patch before deployment to prevent downgrades. A build of the newest stable series also updates
   `/latest/`. A patch to an older series updates its own mount. The site root
-  opens `/latest/`.
+  opens `/latest/` and advertises its sitemap. Versioned pages use the matching
+  `/latest/` canonical address when it exists. Pages that exist only in an
+  older series use their own address.
 - [ ] To rehearse the Pages artifact locally, run the docs build with
   `--site-url https://awere.dev/0.9/`, then run `docs/_tools/stage_pages.py`
   with `--site`, `--output` and `--version 0.9.0`. After the first deployment,

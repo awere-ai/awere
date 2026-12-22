@@ -3,10 +3,10 @@ name = "simultaneous"
 version = "0.1.0"
 description = "The simultaneous example of AWERE: a world that waits for two agents."
 requires-python = ">=3.12"
-dependencies = ["awere-sdk==0.9.0"]
+dependencies = ["awere-sdk==0.9.1"]
 
 [build-system]
-requires = ["uv_build>=0.11.25,<0.12.0"]
+requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.awere-sdk]

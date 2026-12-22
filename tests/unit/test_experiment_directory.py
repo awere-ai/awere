@@ -331,3 +331,65 @@ def test_racing_init_does_not_replace_the_marker(
     assert caught.value.refusal.code == "experiment_exists"
     (marker,) = project.iterdir()
     assert marker.name == ".awere" and marker.readlink() == Path("someone-elses-marker")
+
+
+def test_new_entries_are_published_without_the_no_replace_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from awere.experiment import layout
+    from tests.support.no_flag_rename import FlaglessLibc
+
+    monkeypatch.setattr(layout.ctypes, "CDLL", FlaglessLibc)
+    file, tree = tmp_path / "file", tmp_path / "tree"
+    file.write_text("new")
+    tree.mkdir()
+    (tree / "a").write_text("new")
+    layout.rename_new(file, tmp_path / "file-out")
+    layout.rename_new(tree, tmp_path / "tree-out")
+    assert (tmp_path / "file-out").read_text() == "new" and not file.exists()
+    assert (tmp_path / "tree-out/a").read_text() == "new" and not tree.exists()
+
+    file.write_text("newer")
+    dangling = tmp_path / "dangling"
+    dangling.symlink_to("nowhere")
+    for taken in (tmp_path / "file-out", tmp_path / "tree-out", dangling):
+        with pytest.raises(FileExistsError):
+            layout.rename_new(file, taken)
+    assert file.read_text() == "newer"
+    assert (tmp_path / "file-out").read_text() == "new"
+
+
+def test_a_directory_that_appears_in_the_meantime_is_not_replaced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from awere.experiment import layout
+    from tests.support.no_flag_rename import FlaglessLibc
+
+    monkeypatch.setattr(layout.ctypes, "CDLL", FlaglessLibc)
+    monkeypatch.setattr(layout, "entry_mode", lambda path: None)
+    source, target = tmp_path / "source", tmp_path / "target"
+    for directory in (source, target):
+        directory.mkdir()
+        (directory / "name").write_text(directory.name)
+    with pytest.raises(FileExistsError):
+        layout.rename_new(source, target)
+    assert (target / "name").read_text() == "target"
+
+
+def test_init_and_install_work_without_the_no_replace_flag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from awere.cli import main
+    from awere.experiment import layout
+    from tests.support.no_flag_rename import FlaglessLibc, _Rename
+
+    release = packed_root() / "turn-based" / "build"
+    monkeypatch.setattr(layout.ctypes, "CDLL", FlaglessLibc)
+    _Rename.calls = 0
+    study = str(tmp_path / "study")
+    assert main(["init", study]) == 0
+    assert main(["init", study]) == 2
+    assert main(["install", str(release), "-e", study]) == 0
+    assert main(["install", str(release), "-e", study]) == 0
+    assert "unchanged" in capsys.readouterr().out
+    assert _Rename.calls > 3

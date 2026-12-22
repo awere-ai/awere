@@ -1,4 +1,5 @@
 ---
+description: Watch recorded agent studies branch at a checkpoint and try the example projects yourself.
 hide:
   - toc
 ---
