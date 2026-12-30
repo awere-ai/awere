@@ -4,7 +4,7 @@
 
 `awere` is the language-neutral interface for experimenters. Programs drive its arguments,
 standard input, standard output and exit status. The
-[generated command reference](https://awere.dev/reference/cli/awere/) defines the grammar.
+[generated command reference](https://awere.dev/latest/reference/cli/awere/) defines the grammar.
 The component and protocol suites run through this interface. The Python SDK authoring commands use
 its versioned documents and check the framework version before calling it. See
 [S12](S12-sdk-projects.md) for SDK authoring.
@@ -274,7 +274,7 @@ An unknown instance or directory gives `output_directory_unknown`, a refused cap
 
 The standalone verifier selects the export kind from FILE. Its report and verdict rules
 are in [S7A](S7A-export-formats.md#independent-verification-and-report).
-See its [invocation and exit statuses](https://awere.dev/reference/cli/awere-verify/#input-and-exit-status).
+See its [invocation and exit statuses](https://awere.dev/latest/reference/cli/awere-verify/#input-and-exit-status).
 
 ### 11.3.4 Named inputs, pools and removal
 
@@ -401,7 +401,7 @@ Schema sources can add `component_schema_present`,
 `release_entry_unknown`, `release_index_mismatch`, `manifest_invalid`, `schema_invalid`,
 `schema_file_name_invalid`, `schema_id_outside_release`, `schema_duplicate`,
 `schema_minor_invalid`, `schema_vector_failed` and `schema_id_builtin`. See the
-[conformance diagnostics](https://awere.dev/reference/conformance/#when-the-scenario-is-refused).
+[conformance diagnostics](https://awere.dev/latest/reference/conformance/#when-the-scenario-is-refused).
 
 **Completion.** A completion script uses the `awere` on PATH. It offers nothing when
 the command is absent and suppresses query diagnostics. Completion is read-only,

@@ -1,3 +1,7 @@
+---
+description: Check how values are represented and validated against a schema.
+---
+
 # Work with schema values
 
 Build a message in Python, check it against its schema (the rules for its fields) and convert it to JSON.

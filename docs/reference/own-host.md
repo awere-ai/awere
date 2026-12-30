@@ -1,3 +1,7 @@
+---
+description: Plan a component host for another language or runtime.
+---
+
 # Hand-written hosts
 
 `awere` is the framework that schedules instances, records their runs and

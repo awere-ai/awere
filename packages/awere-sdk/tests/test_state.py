@@ -624,6 +624,28 @@ def test_an_unchanged_directory_is_the_same_entries_and_one_changed_file_alone_d
     assert "blobs/000" not in changed or len(changed) <= 3
 
 
+def test_absolute_data_mount_needs_a_snapshot_directory(tmp_path: Path) -> None:
+    class Inbox(Holds):
+        inbox = sdk.Data(mount="/app/inbox")
+
+    mount = tmp_path / "app" / "inbox"
+    mount.mkdir(parents=True)
+    engine = new_engine(
+        Inbox(fields(work=sdk.DirectoryState(mount))),
+        objects=FileObjectBackend(tmp_path / "objects"),
+    )
+    engine.absolute_root = tmp_path
+    engine.initialize(
+        wire.InitializeBody(
+            config={}, environment=environment(tmp_path / "scratch"), t0=0, timebase=1
+        )
+    )
+    with pytest.raises(
+        sdk.AuthorError, match="absolute data mount.*snapshot directory"
+    ):
+        engine.capture()
+
+
 def test_paths_outside_the_framework_roots_are_refused_at_capture(
     tmp_path: Path,
 ) -> None:

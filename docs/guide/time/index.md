@@ -1,4 +1,5 @@
 ---
+seo_title: Logical time in runs
 description: Use logical time to reason about how AWERE orders messages, timers and simultaneous inputs.
 ---
 

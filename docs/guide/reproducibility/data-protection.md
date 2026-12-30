@@ -1,3 +1,8 @@
+---
+description: Choose how to protect sensitive data in a run and its exports.
+seo_title: Protecting run data
+---
+
 # Data protection
 
 Protect private inputs before sharing an experiment. For a new experiment use

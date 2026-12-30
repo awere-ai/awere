@@ -1,4 +1,5 @@
 ---
+description: Record a language model’s answers and reuse them in another run.
 minutes: 8
 prerequisite: "2.3"
 download: none
@@ -146,7 +147,8 @@ Use a separate key with a spending cap set at the provider.
 - The route allows up to three POST requests to the chat endpoint, with a 30-second timeout per request.
 - The bot sends a placeholder. AWERE inserts the [credential](../guide/glossary.md#credential) when the request leaves and keeps the key out of the run record.
 
-Plan the run before giving it the key. Planning sends no requests.
+Use the [paid run checklist](../guide/sandbox/routes-and-credentials.md#before-a-paid-run)
+before starting. Preview the destinations first. Planning sends no requests.
 
 ```bash
 --8<-- "docs/tutorial/sessions/9.sh:plan"

@@ -37,7 +37,9 @@ Rerun and derive use real routes live by default. Select `--source ROUTE=recorde
 or `--source ROUTE=cached` for each real route whose replies you want to reuse.
 Rerun takes committed exchanges from the source run's effective history.
 Derive takes the checkpoint attempt's committed exchanges after the cut.
-Restore usually keeps the checkpoint's lists and positions. Selecting a new
+Restore keeps each list and position unless you change that route’s mode.
+Switching to live drops the list. Switching to recorded or cached takes
+a new list from the checkpoint attempt after the cut. Selecting a new
 list needs the source journal, which a checkpoint file alone cannot supply.
 
 The new run stores its own list and reports how many calls reused replies or

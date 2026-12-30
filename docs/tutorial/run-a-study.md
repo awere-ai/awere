@@ -1,4 +1,5 @@
 ---
+description: Run the meeting study and inspect the day the agents choose.
 minutes: 5
 prerequisite: start
 download: none

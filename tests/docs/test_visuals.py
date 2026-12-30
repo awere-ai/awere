@@ -305,6 +305,24 @@ def test_glossary_in_browser(site: Path) -> None:
     check_glossary_browser(site)
 
 
+def test_mark_in_browser(site: Path) -> None:
+    pytest.importorskip("playwright.sync_api", reason="Mark audit requires Chromium")
+    from tests.docs.visual_browser import check_mark_browser
+
+    check_mark_browser(site)
+
+
+def test_home_icons(site: Path) -> None:
+    home = (site / "index.html").read_text()
+    icons = {"search.svg": "any"}
+    for size in (48, 96, 192):
+        icons[f"search-{size}.png"] = f"{size}x{size}"
+    for name, size in icons.items():
+        assert f'_theme/brand/{name}" sizes="{size}"' in home
+        assert (site / "_theme/brand" / name).is_file()
+    assert home.index("search.svg") < home.index("favicon.svg")
+
+
 def test_blocks_and_icons(site: Path) -> None:
     page = (site / "tutorial/change-a-parameter/index.html").read_text()
     for kind, title in (

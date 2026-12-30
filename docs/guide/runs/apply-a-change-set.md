@@ -35,10 +35,12 @@ Save this as `drafts/rebind-ben.json`.
 awere restore my-setup cp-1-1 --changes drafts/rebind-ben.json
 ```
 
-Restore requires a new version of the same installed component with compatible
-declarations. Use `awere derive` with the same kind of change to put another
-component with matching ports in its place. That component must
-[accept the old one's state](../../reference/sdk-state.md#configuration-changes-and-objects). See [change-set operations](../../reference/cli/awere.md#change-set-operations).
+Publish a new version to repair or debug a run. Restore requires the same
+component with compatible declarations. AWERE 0.9 also accepts a different
+compatible component on derive. It must [read the old state](../state/restore-component-state.md#evolve-a-snapshot)
+to continue. From 0.10.0 derives will require the same component too.
+Compare methods by configuration or in fresh runs.
+See [change-set operations](../../reference/cli/awere.md#change-set-operations).
 
 ## Change a setting
 
@@ -53,15 +55,34 @@ Starting from the meeting run in [Plan and run](plan-and-run.md), save this as
 awere derive my-setup cp-1-1 --changes drafts/ben-forgets.json
 ```
 
-`set` merges members into the source configuration. Use `config` to replace
-the whole configuration. The new run records the merged whole.
+`set` merges objects member by member. It cannot remove a member. To remove
+one, supply the whole configuration in `config` with that member omitted.
+AWERE records the resulting configuration.
+
+## Inject a message
+
+For example, derive from the meeting checkpoint and inject
+`{"text": "Friday"}` at `room.hear` at 4 s. Save the injection as a change set.
+
+```json title="drafts/remark.json"
+{
+  "format": "awere.change-set",
+  "version": 1,
+  "changes": [
+    {"kind": "inject", "instance": "room", "port": "hear",
+     "value": {"text": "Friday"}, "at": "4"}
+  ]
+}
+```
+
+Run `awere derive my-setup cp-1-1 --changes drafts/remark.json`.
+The derived run’s `start` checkpoint
+holds a pending input.
 
 ## Change a pending message
 
-Inspect the checkpoint with `awere read checkpoints RUN CHECKPOINT --json`.
-Copy the ID from `state.components.<instance>.pending`. For example, derive from the meeting checkpoint and inject
-`{"text": "Friday"}` at `room.hear` at 4 s. The derived run’s `start` checkpoint
-holds a pending input. This change uses the ID from that checkpoint to
+Inspect the derived checkpoint with `awere read checkpoints remark start --json`.
+Copy the ID from `state.components.<instance>.pending`. Use it to
 move the remark to 5 s.
 
 ```json title="drafts/shift-remark.json"

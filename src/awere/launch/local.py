@@ -70,6 +70,7 @@ from awere.launch.interface import (
 from awere.launch.process import (
     SANDBOX_START_SECONDS,
     discard,
+    log_tail,
     signal_group,
     start_sandboxed,
 )
@@ -94,8 +95,6 @@ from awere.values.errors import ObjectIntegrityError, ObjectNotFoundError
 
 HOST_PATH = "/usr/local/bin:/usr/bin:/bin"
 """The `PATH` of a host when the caller has none (S5 5.2.1 item 6)."""
-LOG_TAIL_BYTES = 64 * 1024
-"""How much of each log `collect` keeps (the tail)."""
 
 
 class Peers(Protocol):
@@ -229,7 +228,7 @@ class LocalProcessLauncher:
                         inner.close()
                         inner = None
                         listeners = await _handed_over(
-                            handover, spec.listeners, process
+                            handover, spec.listeners, process, err_path
                         )
                 else:
                     first = None
@@ -407,6 +406,7 @@ async def _handed_over(
     handover: socket.socket,
     ports: tuple[int, ...],
     process: asyncio.subprocess.Process,
+    stderr_path: Path,
 ) -> dict[int, socket.socket]:
     """The listeners the stage hands over, one per port in order, each checked (S9
     9.6.4 item 3). A stage that hands over less, or other sockets, fails the launch."""
@@ -436,9 +436,10 @@ async def _handed_over(
                 "sandbox_not_started",
                 "the listeners of a sandbox with routes",
                 f"the stage did not hand them over: {error}",
-                "see the host's standard error; the stage names what failed",
+                "check the stage's standard error in the failure record",
                 RefusalClass.ENGINEERING,
-            )
+            ),
+            stderr=log_tail(stderr_path),
         ) from None
     return received
 
@@ -859,8 +860,8 @@ class LocalProcessHandle:
             raise RuntimeError("collect after the host exited or was terminated")
         redactor = redactor or Redactor()
         try:
-            stdout = _tail(self.stdout_path)
-            stderr = _tail(self.stderr_path)
+            stdout = log_tail(self.stdout_path)
+            stderr = log_tail(self.stderr_path)
         finally:
             await self.wipe()
         return Collected(
@@ -874,13 +875,3 @@ class LocalProcessHandle:
             with contextlib.suppress(OSError):
                 self.connection.close()
             await asyncio.to_thread(discard, self.attempt)
-
-
-def _tail(path: Path) -> str:
-    try:
-        with path.open("rb") as stream:
-            size = stream.seek(0, os.SEEK_END)
-            stream.seek(max(0, size - LOG_TAIL_BYTES))
-            return stream.read().decode("utf-8", "replace")
-    except OSError:
-        return ""

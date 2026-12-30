@@ -1,4 +1,5 @@
 ---
+description: Export both meeting runs and check the comparison with awere-verify.
 minutes: 5
 prerequisite: "1.3"
 download: none

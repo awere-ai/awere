@@ -1144,7 +1144,8 @@ def _tool_commands(commands: Any, add: Add) -> None:
     creating = add(
         "init",
         "tool_commands:_component_init",
-        "create a development directory: a manifest, bundle/ with a template host"
+        "create a development directory for a component whose host program"
+        " you write yourself: a manifest, bundle/ with a template host"
         " program, an example data entry and a scenario",
         parent=component_actions,
     )
@@ -1199,7 +1200,7 @@ def _tool_commands(commands: Any, add: Add) -> None:
         type=Path,
         metavar="DIR|SCENARIO",
         help="a component package, a development directory, or a conformance scenario"
-        " file",
+        " file (including a run-spec scenario)",
     )
     checking.add_argument(
         "--schemas",

@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 import resource
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -1698,6 +1699,35 @@ def test_component_check_declarations_use_the_admitted_route_profile(
     assert hosts.containment.instances["x"].profile == profile
 
 
+def test_scratch_link_checks_both_parent_and_target(tmp_path, monkeypatch):
+    from awere.directories.verification import _unprotected_directory
+
+    target = tmp_path / "target"
+    target.mkdir(mode=0o700)
+    holder = tmp_path / "holder"
+    holder.mkdir(mode=0o700)
+    link = holder / "link"
+    link.symlink_to(target)
+    scratch = link / "scratch"
+    scratch.mkdir(mode=0o700)
+    assert _unprotected_directory(scratch) is None
+    # The test runner may itself use a private directory above tmp_path.
+    lstat = Path.lstat
+
+    def visible(path):
+        info = lstat(path)
+        if path in tmp_path.parents or path == tmp_path:
+            return os.stat_result((stat.S_IFDIR | 0o755, *info[1:]))
+        return info
+
+    monkeypatch.setattr(Path, "lstat", visible)
+    holder.chmod(0o775)
+    assert _unprotected_directory(scratch) == holder
+    holder.chmod(0o700)
+    target.chmod(0o775)
+    assert _unprotected_directory(scratch) == target
+
+
 def test_a_private_temporary_directory_under_a_group_writable_parent_is_refused(
     tmp_path, store, monkeypatch
 ):
@@ -1726,6 +1756,7 @@ def test_a_private_temporary_directory_under_a_group_writable_parent_is_refused(
     assert codes(error) == ["data_unavailable"]
     (problem,) = error.value.refusals
     assert problem.why.startswith(f"other users can change {parent}, ")
+    assert "group-writable" in problem.why and "chmod g-w" in problem.fix
     assert "TMPDIR" in problem.fix and "every directory above" in problem.fix
     assert "sticky directory such as /tmp" in problem.fix
 

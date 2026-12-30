@@ -22,7 +22,7 @@ environment and the agents in it, that talk only through messages.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/awere-ai/awere/main/docs/assets/diagrams/readme/how-awere-works-dark.svg">
-    <img src="https://raw.githubusercontent.com/awere-ai/awere/main/docs/assets/diagrams/readme/how-awere-works-light.svg" width="460" alt="How AWERE works. Two components, a world and an agent, exchange messages through the scheduler. Each runs in its own process. AWERE records the run, then exports it for independent verification.">
+    <img src="https://raw.githubusercontent.com/awere-ai/awere/main/docs/assets/diagrams/readme/how-awere-works-light.svg" width="760" alt="The world and agent exchange messages through AWERE. Each runs in a sandbox. AWERE schedules their messages and records external requests. You can resume runs from checkpoints, export them and verify them independently.">
   </picture>
 </p>
 
@@ -94,6 +94,8 @@ def reply(self, day: str) -> Remark:
 ```
 
 Write a reply bot of your own in [Tutorial 2.1](https://awere.dev/latest/tutorial/write-an-agent/).
+
+Find reusable components in [awere-ai/components](https://github.com/awere-ai/components).
 
 ## Distributions
 

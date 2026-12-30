@@ -1,4 +1,5 @@
 ---
+description: Trace a meeting turn through the Python code that handles messages and saves state.
 minutes: 10
 prerequisite: "1.4"
 download: none

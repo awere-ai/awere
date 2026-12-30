@@ -39,6 +39,23 @@ clusters.
 awere containment check --backend apptainer
 ```
 
+AWERE needs two things of an Apptainer installation.
+
+- A version that passes every probe: 1.5.5 and 1.6.1 do. Apptainer 1.4.5 fails
+  `filesystem/every mount outside /dev refuses device nodes`.
+- Leave to create a user namespace without privilege: AWERE passes `--userns`. Where the
+  system restricts these, as Ubuntu 24.04 and later do, Apptainer stops with "Failed to
+  create container process: Operation not permitted" until an AppArmor profile allows it.
+
+On Ubuntu 26.04 the distribution's package, 1.4.5 without a profile, meets neither. The
+Apptainer project's own package has both:
+
+```bash
+sudo add-apt-repository -y ppa:apptainer/ppa
+sudo apt update
+sudo apt install -y apptainer
+```
+
 </section>
 </div>
 

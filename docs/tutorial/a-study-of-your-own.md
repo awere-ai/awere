@@ -1,4 +1,5 @@
 ---
+description: Build a group chat study and compare two conditions across ten seeds.
 minutes: 25
 prerequisite: "2.5"
 download: none

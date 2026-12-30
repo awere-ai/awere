@@ -1,4 +1,5 @@
 ---
+seo_title: Guide to experiments
 description: Design, run and verify reproducible studies that connect AI agents, simulators and services.
 ---
 

@@ -69,7 +69,7 @@ def test_command_tables_fit_the_argument_binder() -> None:
 def test_s11_points_to_the_generated_command_grammar() -> None:
     principles = SPEC.read_text().split("## 11.2 Conventions", 1)[0]
     assert (
-        "[generated command reference](https://awere.dev/reference/cli/awere/)"
+        "[generated command reference](https://awere.dev/latest/reference/cli/awere/)"
         in principles
     )
 

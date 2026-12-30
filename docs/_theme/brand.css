@@ -81,6 +81,7 @@ html { overflow-y: scroll; }
 }
 
 [data-md-color-scheme="slate"] {
+  color-scheme: dark;
   --md-default-bg-color: var(--brand-ink);
   --md-default-fg-color: var(--brand-paper);
   --md-default-fg-color--light: color-mix(in srgb, var(--brand-paper) 76%, var(--brand-ink));
@@ -279,11 +280,10 @@ html { overflow-y: scroll; }
   border-radius: .4rem;
 }
 .awere-drawing { display: block; width: min(100%, 26em); height: auto; margin: auto; }
-.awere-works { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); align-items: center; column-gap: 3.5rem; border-bottom: 1px solid var(--awere-border); }
-.awere-works h2 { grid-column: 1 / -1; }
+.awere-works { border-bottom: 1px solid var(--awere-border); }
 .md-typeset .awere-works ul { margin: 0 0 1em; padding: 0; }
-.awere-works .awere-figure { margin: 0; padding: 0; background: none; border-radius: 0; }
-.awere-works .awere-drawing { width: 100%; }
+.awere-works .awere-figure { overflow-x: auto; margin: 0 0 1rem; padding: 0; background: none; border-radius: 0; }
+.awere-works .awere-drawing { width: 100%; min-width: 760px; max-width: 900px; }
 /* The drawn mark gives way to the moving one, which needs a script. */
 .md-typeset .awere-mark { align-self: center; justify-self: center; width: 12rem; margin: 0; --awere-agent: var(--brand-cyan); text-align: center; }
 .awere-mark svg { display: block; width: 100%; height: auto; }
@@ -292,25 +292,6 @@ html { overflow-y: scroll; }
 .awere-mark button:active { cursor: grabbing; }
 .awere-mark canvas { display: block; width: 100%; aspect-ratio: 1; }
 .awere-mark:has([data-moving]) svg { visibility: hidden; }
-/* A message goes from World through the scheduler to Agent, then the reply. */
-@keyframes awere-message {
-  0% { transform: translate(54px, 51px); opacity: 0; }
-  3% { transform: translate(54px, 51px); opacity: 1; }
-  11%, 14% { transform: translate(54px, 99px); }
-  33%, 36% { transform: translate(288px, 99px); }
-  44% { transform: translate(288px, 51px); opacity: 1; }
-  47% { transform: translate(288px, 51px); opacity: 0; }
-  47.1%, 53% { transform: translate(306px, 51px); opacity: 0; }
-  56% { transform: translate(306px, 51px); opacity: 1; }
-  64%, 67% { transform: translate(306px, 99px); }
-  86%, 89% { transform: translate(72px, 99px); }
-  97% { transform: translate(72px, 51px); opacity: 1; }
-  100% { transform: translate(72px, 51px); opacity: 0; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .awere-message { animation: awere-message 12s ease-in-out 3; }
-}
-
 .md-typeset .awere-directory ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
@@ -621,11 +602,9 @@ html { overflow-y: scroll; }
 .md-typeset table:not([class]) { display: table; width: 100%; }
 
 @media (max-width: 48em) {
-  .awere-intro,
-  .awere-home .awere-works { grid-template-columns: minmax(0, 1fr); }
+  .awere-intro { grid-template-columns: minmax(0, 1fr); }
   .md-typeset .awere-mark { display: none; }
   .awere-home > :is(section, .awere-install) { padding-block: 1.8rem; }
-  .awere-home .awere-works .awere-figure { margin-bottom: 1rem; }
 
   .awere-figure {
     overflow-x: auto;
@@ -640,7 +619,6 @@ html { overflow-y: scroll; }
   /* At their minimum widths, the smallest 14-unit labels render at 11px. */
   .awere-drawing { min-width: 362px; }
   .awere-drawing[aria-labelledby="meeting-runs-title"] { min-width: 488px; }
-  .awere-works .awere-drawing { min-width: 0; max-width: 26rem; }
 
   .md-typeset :is(.highlight, pre, .md-typeset__scrollwrap) { margin-inline: 0; }
   .md-typeset .md-typeset__table { padding-inline: 0; }

@@ -4,14 +4,19 @@ description: Share a run, checkpoint or experiment in an export and import the r
 
 # Export and import
 
-Share an entire experiment, one run or a checkpoint. Verify the file before
-using it for analysis or a new execution.
+Verify exports before analysis or reuse.
 
 ## Export
 
 Use `awere export run RUN -o FILE` to share a run's recorded attempts, checkpoints, and authored inputs. Use `awere export checkpoint RUN CHECKPOINT -o FILE` to share only a particular cut. A derived run or checkpoint carries an origin. Lineage verification also needs the source run's export.
 
-For a derived run, the export notice gives commands to export a local parent when the suggested output path is free. If the experiment holds the parent as an imported run export, the notice gives a verifier command using that file. If the parent export is unavailable, obtain it separately and pass it to `awere-verify --source`. Use `export run --with-source` to write each locally exportable ancestor beside the new file, named after the run. Supply any remaining ancestors' exports separately.
+For each bound input, the run export gives the binding and digest.
+To include the input tree, [export the experiment](#export-and-load-a-whole-experiment).
+
+For a derived run, follow the export notice to export or verify its parent.
+`export run --with-source` writes each locally exportable ancestor beside
+the new file, named after the run. Obtain missing exports separately and
+pass them to `awere-verify --source`.
 
 Choose a new file. Seal protected data and stored host logs with
 `--key ENV`. Include views with `export run --views` and inspect them
@@ -35,7 +40,10 @@ rules](../../reference/cli/awere.md#export-and-load-rules) for attachment handli
 
 Review [data protection](data-protection.md) before including trees with
 `--data`. Inspect the JSON inventory for missing inputs and image references.
-Use `--complete` to require inventoried dependencies. Image bytes still
+To carry installed inputs, run
+`awere export experiment --complete --data -o ../study.awere-exp`.
+A `path` binding causes `export_incomplete` with `--complete`. Install the
+tree and bind it by name or digest before running the study you intend to share. Image bytes still
 travel separately.
 
 Load with `awere init TARGET --from FILE`. Choose a new or empty directory

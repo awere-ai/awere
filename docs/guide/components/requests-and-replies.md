@@ -42,12 +42,18 @@ AWERE delivers other inputs as usual.
 The request is effective `1/10` s after the observation because the agent passes
 `after="1/10"`, the smallest delay its [lookahead](../time/time.md#react-then-return) allows.
 
+Check `awere run SPEC --plan` for `port_unconnected`. An unconnected request
+port gives a notice and the run can start. If you send a request there, it
+stays open and the task waiting for a reply can stall.
+
 ## Values
 
 Send an instance of the declared schema class, or a plain value for an
 `sdk.alias`. The SDK checks it at construction and again on send. Use
 `sdk.SchemaError.pointer` to locate a bad field. For bytes such as an image,
 declare an object in the schema and send `sdk.Object(data, media_type)`.
+The bytes travel separately. The rest of the message, including the
+reference, must fit in one frame (16 MiB for local hosts).
 
 See [port values and defaults](../../reference/schema-values.md#port-values)
 and [handler errors](../../reference/api/components.md#handler-errors).

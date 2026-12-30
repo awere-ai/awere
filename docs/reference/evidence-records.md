@@ -1,3 +1,7 @@
+---
+description: Look up the fields that describe evidence recorded by a component.
+---
+
 # Evidence records
 
 Background: [Evidence and the journal](../guide/evidence/index.md)

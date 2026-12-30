@@ -8,6 +8,15 @@ Choose which services your program may contact and which keys AWERE may use on i
 
 Use [L2](containment.md) to enforce the routes. At `debug` a component can bypass the proxy.
 
+## Before a paid run
+
+1. Run `awere containment check` on the machine that will run the hosts.
+2. Install the pinned [image](images.md) ahead of time with `awere install REFERENCE`.
+3. Plan with the same credential bindings you will use for the run, for example
+   `awere run drafts/model-live.json --plan --credential provider=OPENROUTER_API_KEY`.
+   Check each key’s destination in the plan and the request limits in the
+   spec before removing `--plan`.
+
 ## Declare the names
 
 On a Python component class, declare `network` with `sdk.Need`:
@@ -37,6 +46,12 @@ an instance that lists an undeclared name is `network_name_undeclared`.
 or `body` as a JSON pointer), and where the program reads its placeholder (`environment` or
 `file`, below the working directory). Send the placeholder where the service expects the key.
 
+Declare one `sdk.Need` per network name and one `sdk.Mediated` per
+credential position. Give each credential need a distinct name. One
+instance can use only one position on a route. For example, to put a key
+in a header on one host and in the query on another, declare two needs
+and grant separate routes.
+
 ## Bind the routes
 
 This is a fragment to merge into a run spec with component `client` already defined. The
@@ -52,8 +67,10 @@ At `debug`, other local users can use the instance's proxy while an execution
 is open. Supply a real key only if every local user may use it.
 See [loopback routes](loopback-routes.md) for how that access works.
 
-Use `awere run --plan` to check destinations before passing a key. For example,
-`key provider → api.example.org` appears on plan and again before hosts start.
+You can also plan before supplying a key. The plan shows the destination,
+for example `key provider → api.example.org`. AWERE repeats it before hosts
+start.
+
 Passing a key lets the study's code spend money and read data with it at the study's
 hosts. For someone else's study, use a separate key with a spending limit set at the provider.
 

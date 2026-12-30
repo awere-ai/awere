@@ -1,3 +1,7 @@
+---
+description: Find the Python declarations for ports, settings and component requirements.
+---
+
 # Declarations
 
 ## Ports and timers

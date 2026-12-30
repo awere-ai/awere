@@ -1,6 +1,6 @@
 [project]
 name = "awere"
-version = "0.9.1"
+version = "0.9.2"
 description = "A framework for reproducible experiments with AI agents: checkpoints, a sandbox and verifiable exports"
 readme = "README.md"
 requires-python = ">=3.12.3"

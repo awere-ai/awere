@@ -1,3 +1,7 @@
+---
+description: Connect a component to AWERE using the host protocol.
+---
+
 # Implement a host without the Python SDK
 
 A host is the program that talks to AWERE on behalf of your code. Write one to connect code in another language.
@@ -17,6 +21,10 @@ A host program implements the protocol of [S5](../spec/S5-host-protocol.md):
    its manifest and restates it, and only then gets retries and automatic catch-up.
 2. Answer the lifecycle calls (`initialize`, `restore`, `advance`, `capture`, `close`), check
    everything you receive, and exit after `close`.
+   A derive can change `config`. AWERE sends only the configuration to use now.
+   Save the original in the snapshot if you need to compare them. Apply the new
+   settings on `restore`, or answer `refused` if they differ and only
+   `initialize` can apply them.
    On a protocol violation after `welcome`, send at most one `failure` with class
    `protocol_violation` and finder `host`, then close and exit nonzero. For an offending
    call, answer on its instance with `re` set to its id and `call` giving its kind and,
@@ -42,7 +50,7 @@ awere component check PACKAGE --schemas RELEASE
 ```
 
 The schemas of the protocol's minor versions, up to
-[`host-protocol-1.0.json`](../../spec/schema/awere/schemas/host-protocol-1.0.json), are the normative
+[`host-protocol-1.0.json`](../spec/schema/awere/schemas/host-protocol-1.0.json), are the normative
 description of every message, and the `host-protocol-1-*.json` files of the
 [test vectors](../spec/vectors/README.md) hold the encodings. The
 [`own_host` example](own-host.md) shows how to implement a complete host

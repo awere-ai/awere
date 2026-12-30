@@ -1,3 +1,7 @@
+---
+description: Select the interpreter that starts a component host.
+---
+
 # Choose the SDK host interpreter
 
 Choose which Python installation runs your code when it needs libraries outside the default environment.

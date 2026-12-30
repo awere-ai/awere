@@ -246,6 +246,15 @@ def test_strict_documentation_builds_from_source_and_clean_copy(
     _strict_build(PROJECT_ROOT, site, uv_environment)
     _check_rendered_api(site)
     _check_built_site(site)
+    pages = tmp_path / "pages"
+    staged = _stage_pages(site, pages, "0.9.2")
+    assert staged.returncode == 0, staged.stderr
+    home = (pages / "index.html").read_text()
+    assert home.partition("</head>")[2] == (
+        pages / "latest/index.html"
+    ).read_text().partition("</head>")[2].replace('href="#', 'href="/#')
+    assert '<meta name="color-scheme" content="light dark">' in home
+    assert 'rel="icon"' in home and 'rel="apple-touch-icon"' in home
     _check_guide_and_concept_budgets(site)
 
     checkout = tmp_path / "checkout"
@@ -326,7 +335,10 @@ def _check_built_site(site: Path) -> None:
     )
     assert "Agent World Experiment & Reproducibility Engine" in plain
     assert home.count('id="how-awere-works-title"') == 1
-    assert "Two components, a world and an agent, exchange messages" in home
+    assert (
+        '<desc id="how-awere-works-desc">The world and the agent exchange messages through AWERE.'
+        in home
+    )
     guide = (site / "guide/index.html").read_text()
     assert 'id="component-network-title"' in guide
     assert "a simulator, an agent and a service" in guide
@@ -355,7 +367,7 @@ def _check_search_metadata(site: Path) -> None:
     pages = {
         "": "AWERE: reproducible experiments with AI agents",
         "tutorial/": "Tutorial - AWERE",
-        "guide/": "Overview - AWERE",
+        "guide/": "Guide to experiments",
         "guide/projects/lock/": "The lock - AWERE",
         "guide/glossary/": "Glossary - AWERE",
         "guide/glossary/checkpoint/": "Checkpoint - AWERE",
@@ -363,9 +375,21 @@ def _check_search_metadata(site: Path) -> None:
         "reference/cli/awere/": "awere - AWERE",
         "reference/refusal-codes/": "Refusal codes - AWERE",
         "examples/": "Examples - AWERE",
-        "spec/": "Overview - AWERE",
+        "spec/": "AWERE specification",
         "spec/S1-data-model/": None,
     }
+    titles = set()
+    for page in site.rglob("index.html"):
+        head = page.read_text().partition("</head>")[0]
+        title = re.search(r"<title>(.*?)</title>", head)
+        assert title and title[1] not in titles, page
+        titles.add(title[1])
+        parts = page.relative_to(site).parts
+        if parts[0] in {"tutorial", "reference"} or (
+            parts[0] == "guide" and len(parts) <= 3
+        ):
+            description = re.search(r'<meta name="description" content="([^"]+)"', head)
+            assert description and description[1] != fallback, page
     descriptions = set()
     for path, expected_title in pages.items():
         head, _, body = (site / path / "index.html").read_text().partition("</head>")
@@ -624,7 +648,9 @@ def test_pages_stages_the_first_public_release(tmp_path: Path) -> None:
     }
     for mount in ("0.9", "latest"):
         assert (output / mount / "index.html").read_text() == _page_with_canonical(
-            "latest", "First public release"
+            "", "First public release"
+        ).replace(
+            "</head>", '<meta property="og:url" content="https://awere.dev/">\n</head>'
         )
         assert (
             output / mount / "guide/index.html"
@@ -640,7 +666,7 @@ def test_pages_stages_the_first_public_release(tmp_path: Path) -> None:
         "https://awere.dev/latest/sitemap.xml"
     }
     assert _sitemap_urls(output / "latest/sitemap.xml") == {
-        "https://awere.dev/latest/",
+        "https://awere.dev/",
         "https://awere.dev/latest/guide/",
     }
     assert _sitemap_urls(output / "0.9/sitemap.xml") == {
@@ -650,29 +676,28 @@ def test_pages_stages_the_first_public_release(tmp_path: Path) -> None:
     assert json.loads((output / "versions.json").read_text()) == [
         {"version": "0.9", "patch": 0, "title": "0.9", "aliases": ["latest"]},
     ]
-    redirect = (output / "index.html").read_text()
-    head = redirect.split("</head>", 1)[0]
-    assert 'rel="canonical" href="https://awere.dev/latest/"' in head
-    assert (
-        'name="description" content="AWERE is a framework for reproducible experiments with AI agents."'
-        in head
-    )
-    assert 'location.replace("latest/")' in head
-    assert 'http-equiv="refresh" content="0; url=latest/"' in head
-    assert 'href="latest/"' in redirect
+    home = (output / "index.html").read_text()
+    assert "First public release" in home
+    assert 'rel="canonical" href="https://awere.dev/"' in home
+    assert '<base href="/latest/">' in home
+    assert 'property="og:url" content="https://awere.dev/"' in home
+    assert '"@type": "WebSite"' in home
+    assert '"name": "AWERE"' in home
+    assert "location.replace" not in home and "http-equiv" not in home
+    assert "First public release" in home.split("</head>")[1]
     missing = (output / "404.html").read_text()
     assert '<meta name="robots" content="noindex">' in missing
     assert 'href="/latest/"' in missing
     assert "Page not found" in missing
     assert "location.replace" not in missing and "http-equiv" not in missing
-    for page in (redirect, missing):
-        assert '<meta name="color-scheme" content="light dark">' in page
-        assert "prefers-color-scheme: dark" in page
-        assert "#f6f4ef" in page.lower() and "#12151c" in page.lower()
+    assert '<meta name="color-scheme" content="light dark">' in missing
+    assert "prefers-color-scheme: dark" in missing
+    assert "#f6f4ef" in missing.lower() and "#12151c" in missing.lower()
 
 
 def _page_with_canonical(path: str, body: str) -> str:
-    return f'<head><link rel="canonical" href="https://awere.dev/{path}/"></head>{body}'
+    url = "https://awere.dev/" + (path + "/" if path else "")
+    return f'<head><link rel="canonical" href="{url}"></head>{body}'
 
 
 def _sitemap_urls(path: Path) -> set[str | None]:

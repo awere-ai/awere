@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import os
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Protocol
 
@@ -60,6 +60,36 @@ def network_choice(options: argparse.Namespace) -> runs.NetworkChoice:
 
 def _selector(argument: str | Path) -> named.Name | Path:
     return named.Name(argument) if isinstance(argument, str) else argument
+
+
+def _plan_messages(notices: Sequence[Notice]) -> list[str]:
+    """Group notices at their first occurrence, retaining each subject."""
+    prefixes = {
+        "declared_duration_real_time": ("instance", "has", "have"),
+        "snapshot_unavailable": ("instance", "declares", "declare"),
+        "port_unconnected": ("port", "has", "have"),
+    }
+    groups: dict[tuple[str, str], list[str]] = {}
+    for notice in notices:
+        message = notice.message
+        if notice.code in prefixes and len(notice.subjects) == 1:
+            noun, verb, _ = prefixes[notice.code]
+            message = message.removeprefix(f"{noun} {notice.subjects[0]} {verb} ")
+        groups.setdefault((notice.code, message), []).extend(notice.subjects)
+
+    lines = []
+    for (code, message), subjects in groups.items():
+        names = ", ".join(dict.fromkeys(subjects))
+        if code in prefixes and subjects:
+            noun, verb, plural = prefixes[code]
+            if len(set(subjects)) > 1:
+                noun += "s"
+                verb = plural
+            message = f"{noun} {names} {verb} {message}"
+        elif code == "known_bad_warn" and subjects:
+            message += f" ({names})"
+        lines.append(message)
+    return lines
 
 
 def _show_plan(
@@ -137,7 +167,9 @@ def _show_plan(
     lines.append(f"lock: {out.stdout.dim(short_digest(lock_digest))}")
     if options.command in ("run", "rerun"):
         lines.append(f"seed: {lock.same_instant_order.seed}")
-    lines += [f"{out.stdout.status('note:')} {n.message}" for n in notices]
+    lines += [
+        f"{out.stdout.status('note:')} {message}" for message in _plan_messages(notices)
+    ]
     rows = []
     for item in references:
         key = item.pointer.removeprefix("/components/")

@@ -1,3 +1,7 @@
+---
+description: Look up the component methods and context objects used during a turn.
+---
+
 # Components and context
 
 ## Component lifecycle

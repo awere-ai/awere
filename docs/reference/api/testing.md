@@ -1,3 +1,8 @@
+---
+description: Use the Python test driver to send inputs to a component and check its outputs.
+seo_title: Python testing API
+---
+
 # Testing
 
 ## In-process driver

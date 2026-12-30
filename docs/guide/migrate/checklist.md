@@ -26,6 +26,17 @@ the interaction. Keep run specs and analysis scripts in the experiment that
 uses the packed components. Preserve the order of the evidence so you can run the
 original analysis on both versions and compare the results.
 
+## Run the experiment again
+
+Prefer to port the components and run the experiment again. A component
+with a clear request and reply boundary may also accept earlier replies.
+For example, a model agent can match each prompt to a saved answer.
+Describe such a run as a reconstruction and record how you matched replies.
+
+A pinned [loopback route](../sandbox/loopback-routes.md) keeps its address
+and port through derive and rerun. On another machine the same pin reaches
+that machine’s service.
+
 ## Migration steps
 
 | Area | Ask of the existing code | Move it to AWERE | Grade |

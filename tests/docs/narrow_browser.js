@@ -44,7 +44,7 @@
     const drawing = document.querySelector('.awere-works .awere-figure');
     const list = document.querySelector('.awere-works li');
     check(box(list).top - box(drawing).bottom >= 16, 'drawing touches the list');
-    const labels = [...drawing.querySelectorAll('text[y="226"]')].map(box);
+    const labels = [...drawing.querySelectorAll('text[y="445"]')].map(box);
     check(labels.length === 3 && labels.slice(1).every((label, i) => label.left - labels[i].right >= 8),
       'bottom drawing labels touch');
   }

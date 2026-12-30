@@ -1,8 +1,10 @@
 """The reading order applies to article links, including the home page."""
 
+from pathlib import Path
+
 import pytest
 
-from docs._tools.layers import check_links
+from docs._tools.layers import check_links, check_targets
 
 TITLE = "<h1>Time</h1>"
 BACKGROUND = '<p>Background: <a href="../../guide/time/">Logical time</a></p>'
@@ -60,3 +62,15 @@ def test_allowed_links() -> None:
         "tutorial",
         '<a href="../guide/">guide</a><a href="https://example.org/">external</a>',
     )
+
+
+@pytest.mark.parametrize(
+    "href", ["https://awere.dev/reference/cli/awere/", "../../spec/schema/missing.json"]
+)
+def test_broken_site_target(tmp_path: Path, href: str) -> None:
+    page = tmp_path / "guide"
+    page.mkdir()
+    (page / "index.html").write_text(f'<a href="{href}">Missing</a>')
+    with pytest.raises(ValueError, match="Broken site links") as error:
+        check_targets(tmp_path)
+    assert href in str(error.value)

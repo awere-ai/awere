@@ -1,3 +1,7 @@
+---
+description: Move an existing experiment into AWERE with a checklist and component templates.
+---
+
 # Migrate
 
 Bring an existing experiment into AWERE.

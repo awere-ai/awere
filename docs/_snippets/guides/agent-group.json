@@ -1,0 +1,10 @@
+{
+  "dynamic_instances": [{
+    "id": "agents", "component": "agent", "max_instances": 2, "managers": ["arena"],
+    "connections": [{"from": "arena.obs", "to": "instance.obs"},
+                    {"from": "instance.act", "to": "arena.act"}],
+    "network": ["api.example.org"],
+    "network_bindings": {"provider": "api.example.org"},
+    "credentials": {"api": "provider"}
+  }]
+}

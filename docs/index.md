@@ -105,14 +105,10 @@ Versions and fingerprints identify the exact code, settings, data and saved mode
 </div>
 <div markdown="1">
 
-- **Separate programs.** The diagram shows two components, a world and an
-  agent. They talk through messages.
-- **One clock.** AWERE delivers the messages in the order of a logical
-  clock and writes down what happens.
-- **Checkpoints.** AWERE saves the state of every part, so you can come
-  back later, change one decision and run on from there.
-- **One file to share.** Export a run, and anyone can check it with a
-  separate program.
+- **Separate programs.** The world and the agent exchange messages through AWERE. Each runs in its own sandbox.
+- **One clock.** AWERE delivers messages in logical time and writes down what happens.
+- **Private credentials.** AWERE mediates network requests, so components can call services without seeing your keys.
+- **A record of the run.** Save a checkpoint to return to a moment in the run. Export the run so someone else can check it.
 
 [Read the guide →](guide/index.md)
 

@@ -8,7 +8,8 @@ Pass `network=handler` to handle blocking and awaited `ctx.fetch` calls, includi
 from the httpx and httpx2 transports. The synchronous handler receives an `sdk.FetchRequest`
 with the URL's host as `route`, an uppercase `method`, a `path` including any query string,
 ordered `headers` after any credential placeholder placement, and a byte `body`. It returns an `sdk.Fetched`
-or raises `sdk.NetworkError` to simulate a marked condition.
+or raises `sdk.NetworkError(code, status, network=None, *, resolved=None)`
+to simulate a marked condition. Pass `resolved` by keyword.
 
 ```{.python}
 --8<-- "docs/_snippets/guides/route_fake.py"
@@ -18,7 +19,9 @@ or raises `sdk.NetworkError` to simulate a marked condition.
 
 The driver starts no mediator. Without a network handler, `ctx.fetch` uses the proxy named
 by `HTTP_PROXY` or `http_proxy` and raises `ConnectionError` if neither is set.
-Restored drivers use the same handler. With `check_restore=True`, make it return the same
+Both the uninterrupted and the restored instance call the same handler
+with `Driver(check_restore=True)`. A fake that pops its only reply will run
+out on the second call. Make it return the same
 answer for requests repeated during the comparison or when the SDK runs an open task again.
 
 ### Tasks

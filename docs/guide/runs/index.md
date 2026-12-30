@@ -4,8 +4,6 @@ description: Follow a study through its runs, attempts and checkpoints to decide
 
 # Runs, attempts and checkpoints
 
-Four words describe how an execution is started, interrupted and continued:
-
 | Term | Meaning |
 |---|---|
 | **Experiment** | A directory with installed components, saved copies of run specs and change sets, and runs |
@@ -15,24 +13,37 @@ Four words describe how an execution is started, interrupted and continued:
 
 ## Attempts
 
-After a crash or a decision to go back, restore from a checkpoint to
-start a new attempt in the same run.
+Restore from a checkpoint after a crash or to revisit an earlier decision.
+This starts a new attempt in the same run. Pausing and resuming keeps the current attempt.
 
-A run has a single history. After a restore, only the latest attempt counts from
-the checkpoint on. What the earlier attempt recorded after that point is
-**superseded**: it stays on disk, but it is no longer part of the result. Keep
-this in mind when you [count evidence](../evidence/index.md).
-
-Pausing and resuming does not start an attempt.
+Only the latest attempt counts from the checkpoint onward. Later records from
+the previous attempt are **superseded**. They stay on disk but no longer count
+toward the result when you [count evidence](../evidence/index.md).
 
 ## Checkpoints
 
-A checkpoint holds AWERE’s own state, such as pending messages and timers, and one
-[capture entry](../state/index.md) for every live component. It is taken when no
-component is inside a call. AWERE holds every undelivered message itself, so
-nothing can be lost between two components. Taking a checkpoint does not change
-the course of the run, unless the run
+AWERE takes checkpoints between calls. Each holds AWERE’s state, including
+pending messages and timers, and one [capture entry](../state/index.md) per
+live component. AWERE holds all undelivered messages, so none can be lost in
+transit. Taking a checkpoint affects the run only if it
 [measures real time](../time/index.md#durations).
+
+A checkpoint marks [logical time](../time/index.md) in the simulated world,
+independent of the wall clock. A scheduled checkpoint includes all events
+strictly before that time. A restore resumes at that time.
+
+Schedule checkpoints under `options` with `"checkpoints": ["15/4", "8"]`.
+Each string gives a logical time in seconds from the start, as a whole
+number or a fraction; a decimal such as `"3.75"` is refused. The listing
+shows seconds, and the JSON form shows ticks, which are seconds times
+`options.timebase`. At 10⁹ ticks per second these three values name the
+same moment.
+
+| Run spec | `awere read checkpoints RUN` | `cut.time` in the checkpoint JSON |
+| --- | --- | --- |
+| `"15/4"` | `3.75 s` | `3750000000` ticks |
+
+`cp-2-3` means attempt 2, third numbered checkpoint of that attempt.
 
 A **scheduled** checkpoint has one logical time for all components. One you
 request during the run is taken at once, and components may then stand at
@@ -74,7 +85,8 @@ checkpoint, even when the new continuation uses recorded replies. They also
 check package requests that may repeat at startup. Review any listed effects
 before you [acknowledge them](../sandbox/recorded-replies.md#external-effects).
 Each attempt's lock records its route sources. Rerun and derive default to live access
-for real routes. Restore keeps the lock's sources by default. A cached route goes live
+for real routes. Restore keeps the checkpoint's sources unless you
+[change a route’s mode](restore-derive-rerun.md#replay-without-new-charges). A cached route goes live
 on a miss. A recorded route stops the run on a miss.
 
 ## How a run ends

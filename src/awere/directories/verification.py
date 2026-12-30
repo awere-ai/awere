@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import grp
 import hashlib
 import json
 import os
@@ -9,6 +10,7 @@ import re
 import stat
 import tempfile
 import time
+from collections import deque
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,14 +75,56 @@ def _protected(info: os.stat_result) -> bool:
 class UnprotectedScratch(OSError):
     """The temporary path cannot protect a private data copy."""
 
+    def __init__(self, path: Path) -> None:
+        super().__init__(
+            f"other users can change {path}, {_reason(path)}, so the temporary directory"
+            " cannot keep a private copy of the data"
+        )
+        self.fix = "set TMPDIR to a directory you own and only you can write."
+        info = path.lstat()
+        if info.st_mode & stat.S_IWGRP and not stat.S_ISLNK(info.st_mode):
+            try:
+                group = grp.getgrgid(info.st_gid).gr_name
+            except KeyError:
+                group = str(info.st_gid)
+            self.fix += (
+                f" To remove write access for group {group}, use chmod g-w on {path}."
+            )
+
 
 def _unprotected_directory(path: Path) -> Path | None:
     """Return the first directory from the root that fails the check."""
     path = path.absolute()
     system = Path(path.anchor).stat().st_uid
     private = False
-    for parent in reversed(path.parents):
+    pending = deque(path.parts[1:])
+    parent = Path(path.anchor)
+    links = 0
+    while pending:
+        part = pending.popleft()
+        if part == "..":
+            pending.extendleft(reversed(parent.parent.parts[1:]))
+            private = False
+            parent = Path(path.anchor)
+            continue
+        parent /= part
         info = parent.lstat()
+        if stat.S_ISLNK(info.st_mode):
+            # The containing directory has passed. Check the target hierarchy
+            # too, including any further links before a .. component.
+            links += 1
+            if links > 40 or info.st_uid not in (0, os.geteuid(), system):
+                return parent
+            target = parent.readlink()
+            parent = parent.parent
+            if target.is_absolute():
+                parent = Path(target.anchor)
+                private = False
+                target = target.relative_to(target.anchor)
+            pending.extendleft(reversed(target.parts))
+            continue
+        if not pending:
+            return None if stat.S_ISDIR(info.st_mode) and _protected(info) else parent
         if not stat.S_ISDIR(info.st_mode) or info.st_uid not in (
             0,
             os.geteuid(),
@@ -92,10 +136,28 @@ def _unprotected_directory(path: Path) -> Path | None:
         if not private and info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX:
             return parent
         private |= not bool(info.st_mode & 0o011)
+    return None if _protected(parent.stat()) else parent
+
+
+def _reason(path: Path) -> str:
     info = path.lstat()
-    if not stat.S_ISDIR(info.st_mode) or not _protected(info):
-        return path
-    return None
+    if stat.S_ISLNK(info.st_mode):
+        return f"symbolic link owned by user {info.st_uid}"
+    if info.st_uid not in (0, os.geteuid(), Path(path.anchor).stat().st_uid):
+        return f"owned by user {info.st_uid}"
+    if info.st_mode & stat.S_IWOTH:
+        return (
+            "world-writable"
+            if info.st_mode & stat.S_ISVTX
+            else "world-writable without sticky bit"
+        )
+    if info.st_mode & stat.S_IWGRP:
+        return (
+            "group-writable"
+            if info.st_mode & stat.S_ISVTX
+            else "group-writable without sticky bit"
+        )
+    return f"owned by user {info.st_uid}"
 
 
 def _metadata(tree: Path) -> _Metadata | None:
@@ -214,10 +276,7 @@ def installed_digest(
         unprotected = _unprotected_directory(pool)
         if unprotected is not None:
             scratch.cleanup()
-            raise UnprotectedScratch(
-                f"other users can change {unprotected}, so the temporary directory"
-                " cannot keep a private copy of the data"
-            )
+            raise UnprotectedScratch(unprotected)
         actual, _, _ = install_data(pool, tree)
         copies[tree] = scratch
         return actual

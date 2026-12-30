@@ -1,4 +1,5 @@
 ---
+description: Package two scripts with your study and share the data your bot used.
 minutes: 5
 prerequisite: "2.4"
 download: none

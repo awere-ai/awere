@@ -191,6 +191,38 @@ def grade_subject(manifest: Manifest, results: list[CheckResult]) -> ComponentGr
 
 
 @dataclass
+class Exercise:
+    """Counts from the baseline journal and its capture replay."""
+
+    calls: int
+    inputs: dict[str, int]
+    outputs: dict[str, int]
+    requests: int
+    boundaries: int = 0
+    unchanged: bool = False
+
+    def lines(self, name: str) -> list[str]:
+        def counts(ports: dict[str, int]) -> str:
+            return (
+                ", ".join(f"{port}={count}" for port, count in ports.items()) or "none"
+            )
+
+        lines = [
+            f"scenario [{name}]: {self.calls} calls, inputs ({counts(self.inputs)}), "
+            f"outputs ({counts(self.outputs)}), {self.requests} requests, "
+            f"{self.boundaries} capture boundaries"
+        ]
+        for port, count in self.inputs.items():
+            if count == 0:
+                lines.append(f"note [{name}]: input port {port} received no input")
+        if not any(self.outputs.values()):
+            lines.append(f"note [{name}]: the scenario produced no output")
+        if self.unchanged:
+            lines.append(f"note [{name}]: the captured state never changed")
+        return lines
+
+
+@dataclass
 class ComponentReport:
     """What the checks found, per check and component instance."""
 
@@ -203,6 +235,8 @@ class ComponentReport:
     true`, and nothing else): the restored host's next outputs must equal the
     original's also for a component with `deterministic: false`."""
     grades: dict[str, ComponentGrade] = field(default_factory=dict)
+
+    exercise: dict[str, Exercise] = field(default_factory=dict)
 
     def add(
         self, check: str, subject: str | None, status: str, message: str = ""
@@ -275,6 +309,8 @@ class ComponentReport:
             f"{counts[PASS]} passed, {counts[FAIL]} failed, {counts[SKIP]} skipped"
             + ("" if self.ok else " -- NOT CONFORMANT")
         )
+        for name, exercise in self.exercise.items():
+            lines.extend(exercise.lines(name))
         for name, grade in self.grades.items():
             who = f" [{name}]" if len(self.grades) > 1 else ""
             lines.append(f"grade{who}: {grade.summary}")

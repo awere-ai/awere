@@ -39,6 +39,26 @@ awere list images
 In a terminal, AWERE shows download progress for both `awere install REFERENCE`
 and an automatic pull at the start of a run.
 
+### Add Python packages to a registry image
+
+Build a new image. For example, save this as `Dockerfile` in an empty directory:
+
+```dockerfile
+FROM python:3.12-slim
+RUN python3 -m pip install --no-cache-dir httpx==0.28.1
+```
+
+```bash
+docker build -t study-python:1 .
+docker save -o study-python.tar study-python:1
+awere install study-python.tar
+awere list images
+```
+
+Use the new manifest digest in `sdk.Image` and repack. Remove the old
+`reference` or replace it with a reference to the published result.
+On another machine, install the saved tar file or pull the published image.
+
 ### An image without a registry or a container engine
 
 On a machine with neither, build the image as an OCI layout and import it with

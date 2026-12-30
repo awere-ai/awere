@@ -120,6 +120,20 @@ def test_the_good_counter_passes_every_check() -> None:
     report = package("good_counter")
     assert report.ok, report.format(verbose=True)
     assert statuses(report) == dict.fromkeys(CHECKS, PASS)
+    assert "scenario [subject]" in report.format()
+    assert "inputs (in=5), outputs (out=5)" in report.format()
+    assert "0 requests" in report.format()
+    assert "capture boundaries" in report.format()
+    assert "exercise" not in report.to_json()
+
+
+def test_an_idle_scenario_notes_unexercised_ports_without_affecting_checks() -> None:
+    report = package(
+        "good_counter", scenario=scenario_of("good_counter") | {"injections": []}
+    )
+    assert report.ok, report.format(verbose=True)
+    assert "input port in received no input" in report.format()
+    assert "the scenario produced no output" in report.format()
 
 
 def test_a_failed_step_joins_a_sibling_and_removes_its_process(
@@ -304,6 +318,7 @@ def test_a_replier_is_checked_through_the_requests_of_its_scenario(
     assert report.ok, report.format(verbose=True)
     assert statuses(report) == dict.fromkeys(CHECKS, PASS)
     assert set(report.subjects) == {"subject"}
+    assert "inputs (ask=3)" in report.format() and "3 requests" in report.format()
 
 
 def test_a_replier_that_answers_in_a_later_batch_passes_capture_every_boundary(

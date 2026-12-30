@@ -173,7 +173,12 @@ def test_a_launch_whose_backend_reports_no_first_process_in_time_is_killed(
     monkeypatch.setattr(launch_process, "SANDBOX_START_SECONDS", 0.5)
     before = open_descriptors()
     silent = SandboxCommand(
-        (sys.executable, "-c", "import time; time.sleep(60)", Slot.INFORMATION)
+        (
+            sys.executable,
+            "-c",
+            "import os,time; os.write(2,b'backend failed'); time.sleep(60)",
+            Slot.INFORMATION,
+        )
         + (Slot.SECCOMP, Slot.RELEASE),
         FILTER,
         (),
@@ -182,7 +187,7 @@ def test_a_launch_whose_backend_reports_no_first_process_in_time_is_killed(
     )
 
     async def start() -> None:
-        out = os.open(tmp_path / "out", os.O_WRONLY | os.O_CREAT, 0o600)
+        out = os.open(tmp_path / "stderr.log", os.O_WRONLY | os.O_CREAT, 0o600)
         try:
             await start_sandboxed(silent, tmp_path, out, out)
         finally:
@@ -191,5 +196,6 @@ def test_a_launch_whose_backend_reports_no_first_process_in_time_is_killed(
     with pytest.raises(LaunchFailure) as failure:
         asyncio.run(start())
     assert failure.value.refusal.code == "sandbox_not_started"
+    assert failure.value.stderr == "backend failed"
     assert "TimeoutError" in failure.value.refusal.why
     assert open_descriptors() == before

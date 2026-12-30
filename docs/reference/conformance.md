@@ -1,3 +1,8 @@
+---
+description: Compare the checks available for components and host implementations.
+seo_title: Conformance reference
+---
+
 # Conformance
 
 Background: [Testing](../guide/testing/index.md)

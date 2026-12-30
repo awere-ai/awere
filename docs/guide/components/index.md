@@ -13,6 +13,9 @@ Separate processes let a component be written in any language and put in a
 sandbox of its own. The cost is that every message is encoded and crosses a
 process boundary.
 
+To write a Python component, start with `awere-sdk init chess`. Open the
+generated project and [edit the component](component.md#the-project).
+
 ## The manifest
 
 The manifest declares the component’s ports, configuration schema, timing,

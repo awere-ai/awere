@@ -228,7 +228,7 @@ source's run export), an unusable one too (`source_unreadable`), and a source th
 
 | Type | Restore | Derive |
 |---|---|---|
-| `rebind` (a named component, a pool digest, or for a file input a relative package directory) | only to a new version of the same component | any compatible component |
+| `rebind` (a named component, a pool digest, or for a file input a relative package directory) | only to a new version of the same component | In 0.9, the replacement must be compatible and able to read the old state. From 0.10.0, it must also be a new version of the same component. |
 | `set_config` (`config`, the whole configuration, or `set`, the members that change) | no | yes |
 | `inject` (a message at a time `at`, in seconds) | no | yes, checked against the checkpoint state |
 | `replace_pending` (change a pending input; `at` in seconds) | no | yes |

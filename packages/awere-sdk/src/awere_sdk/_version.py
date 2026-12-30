@@ -7,5 +7,5 @@ was installed with, so the source says what the code is. `[project].version` in
 
 from typing import Final
 
-__version__: Final = "0.9.1"
+__version__: Final = "0.9.2"
 """The version of the installed SDK source."""

@@ -120,6 +120,7 @@ def test_constraint_misuse_names_the_applicable_constraint(hint: Any, fix: str) 
 class Config(sdk.Struct):
     low: int = 0
     high: int = 10
+    note: str | None = None
 
 
 class Checked(sdk.Component[Config, sdk.FileState]):
@@ -202,6 +203,15 @@ def test_restore_checks_only_the_new_config_before_writing_files(
         with pytest.raises(sdk.AuthorError, match="config_check_failed"):
             driver.restored(snapshot, config=Config(low=2, high=1))
         assert driver.restored(snapshot, config=Config(low=2)).component.config.low == 2
+
+
+def test_invalid_can_name_an_omitted_config_field(tmp_path: Path) -> None:
+    class NeedsNote(Checked):
+        def check_config(self, config: Config) -> None:
+            raise sdk.Invalid("/note", "supply a note")
+
+    with pytest.raises(sdk.Fail, match="config_check_failed at /note"):
+        make(NeedsNote(), config={}, scratch=tmp_path)
 
 
 @pytest.mark.parametrize("pointer", ["low", "/low~", "/missing"])

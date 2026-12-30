@@ -30,6 +30,8 @@ _METADATA_LISTS = ("authors", "keywords", "categories")
 class DeclarationError(ValueError):
     """A declaration document breaks its format; `path` locates the problem."""
 
+    fix: str
+
     def __init__(self, pointer: str, reason: str) -> None:
         super().__init__(f"{pointer or '/'}: {reason}")
         self.pointer = pointer
@@ -53,7 +55,12 @@ def members(
     allowed = set(required) | set(optional)
     for key in sorted(value):
         if key not in allowed:
-            raise DeclarationError(join(path, key), "unknown member")
+            error = DeclarationError(join(path, key), "unknown member")
+            error.fix = (
+                "correct the member named by the pointer. Accepted members: "
+                + (", ".join(sorted(allowed)) or "none")
+            )
+            raise error
     for key in sorted(required):
         if key not in value:
             raise DeclarationError(join(path, key), "missing required member")

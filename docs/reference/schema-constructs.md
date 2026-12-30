@@ -1,3 +1,7 @@
+---
+description: Look up the types and constraints available in an AWERE schema.
+---
+
 # Choose schema constructs and represent values
 
 A schema describes which values a message can carry. Choose how to represent Python values so another program can read them.

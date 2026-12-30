@@ -1,52 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 328" role="img"
-     font-family="'IBM Plex Sans', sans-serif" fill="#12151C"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" role="img"
+     font-family="IBM Plex Sans, sans-serif" fill="#12151C"
      aria-labelledby="how-awere-works-title" aria-describedby="how-awere-works-desc">
-  <!-- S2 §§2.1–2.5, S4 §4.5, S7 §§7.4.4, 7.5.1 and 7.9. -->
   <title id="how-awere-works-title">How AWERE works</title>
-  <desc id="how-awere-works-desc">A World and an Agent exchange messages through AWERE, each in its own process. AWERE schedules deliveries on the logical clock and journals events and evidence. A run export can be checked independently.</desc>
-  <g>
-    <path d="M27 13 h-12 v69 h12 M173 13 h12 v69 h-12" fill="none" stroke="#12151C" stroke-width="2"/>
-    <rect x="37" y="34" width="14" height="14"/>
-    <text x="65" y="49" font-family="Jost, sans-serif" font-size="22" font-weight="600">World</text>
-    <text x="36" y="71" font-size="14">Component process</text>
+  <desc id="how-awere-works-desc">The world and the agent exchange messages through AWERE. Each runs in a sandbox. AWERE schedules messages, records events and mediates access to services. A checkpoint lets you resume a run. You can export the run and verify it independently.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5" fill="none" stroke="#0B6DA6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- components -->
+  <rect x="40" y="10" width="444" height="114" rx="8" fill="#F3F4F6"/>
+  <rect x="40" y="340" width="680" height="138" rx="8" fill="#F3F4F6"/>
+  <g font-size="11" font-weight="600" fill="#5B6573" letter-spacing="1.1">
+    <text x="56" y="31">COMPONENTS, EACH IN ITS OWN SANDBOX</text>
+    <text x="528" y="31">OUTSIDE THE RUN</text>
+    <text x="56" y="361">WHAT A RUN LEAVES</text>
   </g>
-  <g>
-    <path d="M287 13 h-12 v69 h12 M433 13 h12 v69 h-12" fill="none" stroke="#12151C" stroke-width="2"/>
-    <rect x="297" y="34" width="14" height="14" transform="rotate(15 304 41)" fill="#1E9FE3"/>
-    <text x="324" y="49" font-family="Jost, sans-serif" font-size="22" font-weight="600">Agent</text>
-    <text x="296" y="71" font-size="14">Component process</text>
+  <g fill="#FFFFFF"><rect x="56" y="42" width="176" height="66"/><rect x="292" y="42" width="176" height="66"/></g>
+  <g fill="none" stroke="#12151C" stroke-width="2">
+    <path d="M68 42H56V108H68M220 42H232V108H220"/>
+    <path d="M304 42H292V108H304M456 42H468V108H456"/>
   </g>
-  <g>
-    <path d="M80 82 V132" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <path d="M80 132 m-4 -6 4 6 4 -6" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <path d="M98 132 V83" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <path d="M98 83 m-4 6 4 -6 4 6" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <text x="227" y="113" text-anchor="middle" font-size="16">Typed messages</text>
-    <path d="M360 82 V132" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <path d="M360 132 m-4 -6 4 6 4 -6" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <path d="M378 132 V83" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <path d="M378 83 m-4 6 4 -6 4 6" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
+  <rect x="74" y="60" width="13" height="13" fill="#12151C"/>
+  <rect x="310" y="60" width="13" height="13" fill="#1E9FE3" transform="rotate(15 316.5 66.5)"/>
+  <g font-family="Jost, sans-serif" font-weight="600" font-size="20">
+    <text x="97" y="74">World</text>
+    <text x="333" y="74">Agent</text>
   </g>
-  <g>
-    <rect x="22" y="134" width="416" height="75" fill="#0B6DA6" opacity="0.055"/>
-    <path d="M34 134 h-12 v75 h12 M426 134 h12 v75 h-12" fill="none" stroke="#0B6DA6" stroke-width="2"/>
-    <circle cx="64" cy="170" r="20" fill="none" stroke="#0B6DA6" stroke-width="2"/>
-    <path d="M64 156 V170 L75 176" fill="none" stroke="#0B6DA6" stroke-width="2.4"/>
-    <text x="104" y="166" font-family="Jost, sans-serif" font-size="22" font-weight="600">AWERE scheduler</text>
-    <text x="104" y="191" font-size="17">Batches on the logical clock</text>
+  <g font-size="13" fill="#414A57">
+    <text x="74" y="95">the environment</text>
+    <text x="310" y="95">a model or a script</text>
   </g>
-  <path d="M91 209 V243" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-  <path d="M91 243 m-4 -6 4 6 4 -6" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-  <g>
-    <text x="17" y="272" font-family="Jost, sans-serif" font-size="20" font-weight="600">Run record</text>
-    <text x="17" y="295" font-size="14">Journal + evidence</text>
-    <path d="M159 265 H175" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <path d="M175 265 m-6 -4 6 4 -6 4" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <text x="225" y="272" text-anchor="middle" font-family="Jost, sans-serif" font-size="20" font-weight="600">Export</text>
-    <text x="224" y="295" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14">.awere-run</text>
-    <path d="M267 265 H308" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <path d="M308 265 m-6 -4 6 4 -6 4" fill="none" stroke="#0B6DA6" stroke-width="1.8"/>
-    <text x="327" y="272" font-family="Jost, sans-serif" font-size="22" font-weight="600">Verify</text>
-    <text x="327" y="295" font-family="'IBM Plex Mono', monospace" font-size="14">awere-verify</text>
+
+  <!-- outside services -->
+  <rect x="528" y="42" width="176" height="66" rx="8" fill="none" stroke="#8A94A3" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="546" y="74" font-family="Jost, sans-serif" font-weight="600" font-size="20">Services</text>
+  <text x="546" y="95" font-size="13" fill="#414A57">model APIs, the web</text>
+
+  <!-- AWERE -->
+  <rect x="40" y="176" width="680" height="112" fill="#EEF4F8"/>
+  <path d="M54 176H40V288H54M706 176H720V288H706" fill="none" stroke="#0B6DA6" stroke-width="2.2"/>
+  <text x="56" y="197" font-size="11" font-weight="600" fill="#0B6DA6" letter-spacing="1.1">AWERE</text>
+  <g fill="#FFFFFF" stroke="#B9CFDD" stroke-width="1.2">
+    <rect x="56" y="208" width="176" height="64" rx="6"/>
+    <rect x="292" y="208" width="176" height="64" rx="6"/>
+    <rect x="528" y="208" width="176" height="64" rx="6"/>
+  </g>
+  <g font-family="Jost, sans-serif" font-weight="600" font-size="18.5">
+    <text x="72" y="236">Scheduler</text>
+    <text x="308" y="236">Journal</text>
+    <text x="544" y="236">Mediator</text>
+  </g>
+  <g font-size="13" fill="#414A57">
+    <text x="72" y="257">one logical clock</text>
+    <text x="308" y="257">records and checkpoints</text>
+    <text x="544" y="257">network access and keys</text>
+  </g>
+
+  <!-- arrows -->
+  <g fill="none" stroke="#0B6DA6" stroke-width="1.6" stroke-linecap="round">
+    <path d="M136 128V172" marker-end="url(#arrow)"/><path d="M152 172V128" marker-end="url(#arrow)"/>
+    <path d="M372 128V172" marker-end="url(#arrow)"/><path d="M388 172V128" marker-end="url(#arrow)"/>
+    <path d="M616 204V112" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path d="M136 292V336" marker-end="url(#arrow)"/><path d="M152 336V292" marker-end="url(#arrow)"/>
+    <path d="M380 292V336" marker-end="url(#arrow)"/>
+    <path d="M472 417H524" marker-end="url(#arrow)"/>
+  </g>
+  <g font-size="12.5" fill="#414A57">
+    <text x="164" y="154">typed messages</text>
+    <text x="628" y="146">every request</text>
+    <text x="628" y="161">recorded</text>
+    <text x="164" y="319">save, restore, branch</text>
+  </g>
+
+  <!-- what a run leaves -->
+  <g fill="#FFFFFF" stroke="#C5CAD3" stroke-width="1.2">
+    <rect x="56" y="372" width="176" height="90" rx="6"/>
+    <rect x="292" y="372" width="176" height="90" rx="6"/>
+    <rect x="528" y="372" width="176" height="90" rx="6"/>
+  </g>
+  <g font-family="Jost, sans-serif" font-weight="600" font-size="18.5">
+    <text x="72" y="403">Checkpoint</text>
+    <text x="308" y="403">Run export</text>
+    <text x="544" y="403">Verify</text>
+  </g>
+  <g font-size="13" fill="#414A57">
+    <text x="72" y="424">go back and branch</text>
+    <text x="308" y="424">one file to share</text>
+    <text x="544" y="424">by a separate program</text>
+  </g>
+  <g font-family="'IBM Plex Mono', monospace" font-size="12" fill="#0B6DA6">
+    <text x="72" y="445">awere derive</text>
+    <text x="308" y="445">.awere-run</text>
+    <text x="544" y="445">awere-verify</text>
   </g>
 </svg>

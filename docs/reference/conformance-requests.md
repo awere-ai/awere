@@ -1,3 +1,7 @@
+---
+description: Specify requests and expected recipients in a conformance scenario.
+---
+
 # Exercise requests and directed outputs
 
 Test that your program answers requests and sends each message to the intended recipient.

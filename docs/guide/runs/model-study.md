@@ -22,6 +22,8 @@ awere-sdk example meeting model-meeting
 cd model-meeting
 ```
 
+For more components, see [awere-ai/components](https://github.com/awere-ai/components).
+
 ## Call a model in your own agent
 
 In `model-meeting/meeting/`, create `src/meeting/guest.py`. The agent listens on every turn but

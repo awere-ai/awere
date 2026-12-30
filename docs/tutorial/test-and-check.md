@@ -1,4 +1,5 @@
 ---
+description: Test whether your bot remembers a name after a restart.
 minutes: 10
 prerequisite: "2.1"
 download: none

@@ -1,3 +1,7 @@
+---
+description: Check a schema release before distributing it with a component.
+---
+
 # Validate and use a schema release
 
 A schema describes the values a program accepts. Check a set of schemas and make them available to other programs.

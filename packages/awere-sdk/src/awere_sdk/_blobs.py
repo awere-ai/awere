@@ -149,6 +149,12 @@ class Roots:
         if self.absolute:
             _capture_path(lexical.lstrip("/"))
             return "", lexical
+        if self.at_mount(path):
+            raise AuthorError(
+                f"{what} {path} is on an absolute data mount. File state cannot "
+                "restore this mount. To keep changes, copy the data into a snapshot "
+                "directory and copy it back on restore"
+            )
         raise AuthorError(
             f"{what} {path} is not inside a directory that the framework gave the "
             "component (ctx.scratch or a ctx.workspace directory). A restore can only "

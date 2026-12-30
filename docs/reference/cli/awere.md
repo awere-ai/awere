@@ -1483,8 +1483,9 @@ Author and check component packages.
 
 positional arguments:
   {init,pack,check}
-    init             create a development directory: a manifest, bundle/ with
-                     a template host program, an example data entry and a
+    init             create a development directory for a component whose host
+                     program you write yourself: a manifest, bundle/ with a
+                     template host program, an example data entry and a
                      scenario
     pack             make the package of a development directory: its
                      manifest, bundle/ as bundle.tar, each data/<name>/ as
@@ -1504,7 +1505,7 @@ usage: awere component init [-h] [--json] [--schemas RELEASE_DIR]
                             [--release-name NAME]
                             DIR
 
-create a development directory: a manifest, bundle/ with a template host program, an example data entry and a scenario
+create a development directory for a component whose host program you write yourself: a manifest, bundle/ with a template host program, an example data entry and a scenario
 
 positional arguments:
   DIR
@@ -1556,7 +1557,8 @@ check a component (a package or a development directory) or a scenario against t
 
 positional arguments:
   DIR|SCENARIO          a component package, a development directory, or a
-                        conformance scenario file
+                        conformance scenario file (including a run-spec
+                        scenario)
 
 options:
   -h, --help            show this help message and exit
@@ -2005,7 +2007,7 @@ source's run export), an unusable one too (`source_unreadable`), and a source th
 
 | Type | Restore | Derive |
 |---|---|---|
-| `rebind` (a named component, a pool digest, or for a file input a relative package directory) | only to a new version of the same component | any compatible component |
+| `rebind` (a named component, a pool digest, or for a file input a relative package directory) | only to a new version of the same component | In 0.9, the replacement must be compatible and able to read the old state. From 0.10.0, it must also be a new version of the same component. |
 | `set_config` (`config`, the whole configuration, or `set`, the members that change) | no | yes |
 | `inject` (a message at a time `at`, in seconds) | no | yes, checked against the checkpoint state |
 | `replace_pending` (change a pending input; `at` in seconds) | no | yes |

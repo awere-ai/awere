@@ -123,7 +123,7 @@ is `0.9.0`.
 ## Verify containment on both backends
 
 Every release must pass the full probe suite on a bubblewrap host and on an Apptainer host
-with GPUs, and on one kernel per supported line. A patched, supported
+with a GPU, and on one kernel per supported line. A patched, supported
 kernel is an L2 precondition. Record the candidate revision, configuration, backend versions,
 kernel versions and complete probe results.
 
@@ -134,7 +134,7 @@ kernel versions and complete probe results.
   uv run awere containment check --level L2 --backend bubblewrap --json > "$TMPDIR/bubblewrap-report.json"
   ```
 
-- [ ] On an Apptainer host with GPUs, run the existing Apptainer verification tool with scratch
+- [ ] On an Apptainer host with a GPU, run the existing Apptainer verification tool with scratch
   space outside its checkout:
 
   ```bash
@@ -150,6 +150,11 @@ kernel versions and complete probe results.
   Apptainer: restore and empty derive equal the uninterrupted run, with recorded network and
   witnesses. Status 0 requires steps 2 to 5 and 7. Review skips and ensure they do not leave a
   release claim untested.
+
+  The grant of one GPU among several needs two GPUs or more. On a machine with one, those
+  tests are skipped: run them when such a machine is at hand, and let `SECURITY.md` name the
+  release that last verified the grant. The bare CUDA test wants an idle GPU and skips when
+  `nvidia-smi` reports any load; run it again by itself if it was skipped.
 - [ ] Repeat the full suite on one kernel per supported kernel line. Enumerate those lines
   in the release evidence; the gate on one machine does not cover the other lines.
 - [ ] Require passing probes for the release configuration. `--accept-probe-failure ID` is

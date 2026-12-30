@@ -11,7 +11,7 @@ This annex defines `awere.run-spec` version 1. Its [built-in schema](schema/awer
 | Unknown members | Refused at the member’s JSON pointer in every closed object. Map keys and free values follow their field’s rules. |
 | Missing members | A required member that is absent is refused at its pointer. Optional members take the default of the tables below. |
 | First error | Check the format header first. In a closed object, check unknown members in sorted name order, then missing required members in sorted order. The order of subsequent independent value errors is unspecified. The reader stops at the first error. |
-| Refusal | Use a dedicated code or fix where specified. The fallback is a validity refusal `document_invalid` with stopped `reading the run spec at POINTER`, why the reason, and fix `correct the member named by the pointer`. Invalid JSON uses the empty pointer. |
+| Refusal | Use a dedicated code or fix where specified. The fallback is a validity refusal `document_invalid` with stopped `reading the run spec at POINTER`, why the reason, and fix `correct the member named by the pointer`. For an unknown member, append `. Accepted members: ` and the accepted names in sorted order, separated by a comma and a space (or `none` for an empty list). Invalid JSON uses the empty pointer. |
 | `null` | No member of the run spec is `null`, except the values of `watchdog`, where `null` means unbounded, and the free values. A member that is `null` elsewhere is refused. |
 | Lists | Preserve order unless a field says to sort. The reader sorts `checkpoints` by exact seconds, and `managers` and each instance or group’s `network` lexically. It refuses repeats in those lists and in `connections` and `senders`. |
 

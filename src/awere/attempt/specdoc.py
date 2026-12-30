@@ -203,7 +203,8 @@ def _members(
         raise _fault(where, f"lacks {sorted(required - keys)}")
     if keys - required - set(optional):
         raise _fault(
-            where, f"has unknown members {sorted(keys - required - set(optional))}"
+            where,
+            f"has unknown members {sorted(keys - required - set(optional))}. Accepted members: {', '.join(sorted(required | set(optional)))}",
         )
     return cast(Mapping[str, object], value)
 

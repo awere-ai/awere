@@ -25,3 +25,9 @@ jobs:
         run: bash docs/_snippets/build_docs.sh --site-dir "$RUNNER_TEMP/site" --site-url "https://awere.dev/"
       - name: Replay the landing session
         run: tools/check.sh step docs
+      - name: Check phone layouts, the explorer, the marks and site visuals
+        run: |
+          uv sync --frozen --group docs
+          uv pip install --python .venv/bin/python 'playwright==1.56.0'
+          .venv/bin/python -m playwright install --with-deps chromium
+          .venv/bin/python -m pytest -q tests/docs/test_visuals.py tests/docs/test_explorer.py

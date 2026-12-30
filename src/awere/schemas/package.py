@@ -174,9 +174,12 @@ def _run_vectors(path: Path, schema: Schema, *, invalid: str) -> Iterator[Proble
             yield problem(f"cannot be read: {error}")
         return
     assert isinstance(document, dict)
-    unknown = sorted(set(document) - {"format", "version", "description", "cases"})
+    allowed = {"format", "version", "description", "cases"}
+    unknown = sorted(set(document) - allowed)
     if unknown:
-        yield problem(f"has the unknown member {unknown[0]!r}")
+        yield problem(
+            f"has the unknown member {unknown[0]!r}. Accepted members: {', '.join(sorted(allowed))}"
+        )
         return
     cases = document.get("cases")
     if not isinstance(cases, list):

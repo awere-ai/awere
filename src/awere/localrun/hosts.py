@@ -689,6 +689,9 @@ class ProcessHosts:
 
     def _launch_failure(self, instance: str, failure: LaunchFailure) -> HostFailure:
         refusal = failure.refusal
+        if failure.stderr:
+            redacted = Redactor(self.credentials.values()).text(failure.stderr)
+            self._fresh[instance] = Collected(None, "", redacted)
         self.failures[instance] = wire.FailureBody(
             class_="launch_failure",
             code=refusal.code,

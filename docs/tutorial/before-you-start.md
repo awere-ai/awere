@@ -1,4 +1,5 @@
 ---
+description: Install AWERE and prepare a directory for the tutorial.
 minutes: 5
 prerequisite: none
 download: 1.87 MB for three wheels, plus dependencies

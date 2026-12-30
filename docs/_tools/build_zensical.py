@@ -34,7 +34,7 @@ if __package__:
         read_glossary,
         stage_glossary,
     )
-    from .layers import check_links
+    from .layers import check_links, check_targets
     from .output_colours import coloured_outputs
     from .scenes import catalogue
     from .tutorial import (
@@ -62,7 +62,7 @@ else:
         read_glossary,
         stage_glossary,
     )
-    from layers import check_links
+    from layers import check_links, check_targets
     from output_colours import coloured_outputs
     from scenes import catalogue
     from tutorial import (
@@ -127,6 +127,7 @@ def index_with_pagefind(
         path.write_text(
             source.replace(ARTICLE, ARTICLE + attributes, 1), encoding="utf-8"
         )
+    check_targets(site)
     subprocess.run((sys.executable, "-m", "pagefind", "--site", str(site)), check=True)
 
 
@@ -167,9 +168,7 @@ def build(destination: Path, *, site_url: str | None) -> None:
                 else:
                     if page == docs / "spec/README.md":
                         # GitHub would show front matter in the source as a table.
-                        source = (
-                            f"---\ndescription: {SPEC_DESCRIPTION}\n---\n\n{source}"
-                        )
+                        source = f"---\nseo_title: AWERE specification\ndescription: {SPEC_DESCRIPTION}\n---\n\n{source}"
                     if page.parent == docs / "spec":
                         # The staged chapters sit beside reference/ under docs/.
                         source = source.replace(

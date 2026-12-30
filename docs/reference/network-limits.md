@@ -1,3 +1,7 @@
+---
+description: Check the limits on network calls and streamed replies.
+---
+
 # Network limits and streaming
 
 Background: [Sandbox and network](../guide/sandbox/index.md)

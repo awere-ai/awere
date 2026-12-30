@@ -171,8 +171,10 @@ def test_a_role_is_an_unknown_member_of_a_manifest_and_a_run_spec() -> None:
     """Roles are not framework concepts: `role` is refused like any unknown member."""
     with pytest.raises(DeclarationError, match="role"):
         Manifest.from_document(manifest(role="agent"))
-    with pytest.raises(DeclarationError, match="role"):
+    with pytest.raises(DeclarationError, match="role") as caught:
         RunSpec.from_document(run_spec({"x": instance("a", role="agent")}))
+
+    assert "Accepted members: " in caught.value.fix and "run_ending" in caught.value.fix
 
 
 def test_run_level_settings_are_made_explicit() -> None:

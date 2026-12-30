@@ -27,6 +27,21 @@ SANDBOX_START_SECONDS = 30.0
 """How long a backend may take to create a sandbox's first process."""
 
 
+LOG_TAIL_BYTES = 64 * 1024
+"""How much of each log `collect` keeps (the tail)."""
+
+
+def log_tail(path: Path) -> str:
+    """Read the bounded end of a private process log before cleanup."""
+    try:
+        with path.open("rb") as stream:
+            size = stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, size - LOG_TAIL_BYTES))
+            return stream.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
+
+
 async def start_sandboxed(
     command: SandboxCommand, attempt: Path, out: int, err: int
 ) -> tuple[asyncio.subprocess.Process, int | None]:
@@ -70,9 +85,11 @@ async def start_sandboxed(
                     "sandbox_not_started",
                     "the sandbox of a host",
                     f"its limits could not be set: {error!r}",
-                    "see whether the backend works here: `bwrap --version`",
+                    "check the stage's standard error in the failure record, and whether"
+                    " the backend works here: `bwrap --version`",
                     RefusalClass.ENGINEERING,
-                )
+                ),
+                stderr=log_tail(attempt / "stderr.log"),
             ) from None
         start.release()
         return process, pid
@@ -92,4 +109,10 @@ def signal_group(group: int, number: int) -> None:
         os.killpg(group, number)
 
 
-__all__ = ["SANDBOX_START_SECONDS", "discard", "signal_group", "start_sandboxed"]
+__all__ = [
+    "SANDBOX_START_SECONDS",
+    "discard",
+    "log_tail",
+    "signal_group",
+    "start_sandboxed",
+]

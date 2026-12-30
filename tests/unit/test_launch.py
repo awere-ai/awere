@@ -17,6 +17,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -30,14 +31,32 @@ from awere.base.launch.bootstrap import (
 )
 from awere.base.protocol.redaction import Redactor
 from awere.launch.interface import LaunchFailure, LaunchSpec, within_launch_limit
-from awere.launch.local import LocalProcessLauncher
+from awere.launch.local import LocalProcessLauncher, _handed_over
 from awere.launch.process import start_sandboxed
 from awere.launch.unpack import changed_paths, unpack
-from awere.localrun.hosts import _package_failure
+from awere.localrun.hosts import ProcessHosts, _package_failure
 from awere.package.inspection import PackageError, package_digest
 from awere.sandbox.backend import SandboxCommand, Slot
 from tests.support.lock_fixtures import manifest
 from tests.support.packing import change_bundle, write_package
+
+
+def test_missing_listener_keeps_only_redacted_stage_error(tmp_path, monkeypatch):
+    log = tmp_path / "stderr.log"
+    log.write_text("bind failed with credential-secret")
+    monkeypatch.setattr(socket, "recv_fds", lambda *_: (b"", [], 0, None))
+    process = AsyncMock()
+    monkeypatch.setattr("awere.launch.local.signal_group", Mock())
+    with pytest.raises(LaunchFailure) as caught:
+        asyncio.run(_handed_over(Mock(), (18080,), process, log))
+    monkeypatch.setattr(ProcessHosts, "__post_init__", lambda self: None)
+    pool = ProcessHosts(Mock(), Mock(), Mock(), tmp_path, {"id": "credential-secret"})
+    failure = pool._launch_failure("a", caught.value)
+    assert failure.code == "sandbox_not_started"
+    assert "credential-secret" not in failure.message
+    record = pool.host_log("a")
+    assert record is not None
+    assert record.stderr_tail == ("bind failed with <redacted>",)
 
 
 def bootstrap(instance: str = "pilot") -> Bootstrap:

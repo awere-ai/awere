@@ -2,6 +2,7 @@
 
 import re
 from html.parser import HTMLParser
+from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 CONCEPTS = {
@@ -85,3 +86,32 @@ def check_links(page: str, article: str) -> None:
         else:
             rule = f"{source} must not link up to Tutorial"
         raise ValueError(f"{page or 'index'} -> {target or 'index'} ({href}): {rule}")
+
+
+def check_targets(site: Path) -> None:
+    """Resolve rendered links as a browser would on a versioned site."""
+    problems = []
+    for path in site.rglob("index.html"):
+        page = path.parent.relative_to(site).as_posix()
+        base = urljoin("https://awere.dev/latest/", path.relative_to(site).as_posix())
+        parser = ArticleLinks()
+        parser.feed(path.read_text(encoding="utf-8"))
+        for href in set(parser.links):
+            url = urlsplit(urljoin(base, href))
+            if url.hostname != "awere.dev" or url.scheme not in {"https", "http"}:
+                continue
+            target = unquote(url.path)
+            if target in {"/", "/versions.json"}:
+                continue
+            relative = target.removeprefix("/latest/")
+            if (
+                target.startswith("/latest/")
+                and not relative.startswith("/")
+                and ".." not in Path(relative).parts
+            ):
+                file = site / relative
+                if file.is_file() or (file / "index.html").is_file():
+                    continue
+            problems.append(f"{page} -> {href} ({target})")
+    if problems:
+        raise ValueError("Broken site links:\n" + "\n".join(sorted(problems)))

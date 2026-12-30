@@ -1,4 +1,5 @@
 ---
+description: Write a Python agent that remembers facts and answers questions about them.
 minutes: 10
 prerequisite: "1.5"
 download: none

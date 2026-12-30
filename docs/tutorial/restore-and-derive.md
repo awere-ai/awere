@@ -1,4 +1,5 @@
 ---
+description: Return to a checkpoint and test how a shorter memory affects the meeting.
 minutes: 5
 prerequisite: "1.2"
 download: none
@@ -78,7 +79,8 @@ This one is saved as `ben-forgets`.
 
 It has one edit. `set_config` changes the **[configuration](../guide/glossary.md#configuration)**, the settings, of one
 [instance](../guide/glossary.md#instance). Under `set` you name only what is different: `memory` becomes 1. Ben's busy days
-stay as they were.
+stay as they were. The component [applies the change in `restore`](../guide/state/restore-component-state.md#restore),
+where Ben trims his saved history to the new limit.
 
 Give the command the run, checkpoint and change set (`-c`). Use `--plan` first.
 

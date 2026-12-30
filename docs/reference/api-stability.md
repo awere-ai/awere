@@ -1,3 +1,7 @@
+---
+description: Check which Python interfaces AWERE supports across releases.
+---
+
 # API stability policy
 
 ## Scope

@@ -19,11 +19,14 @@ export function mark(canvas, colours, pad = 0) {
   const ctx = canvas.getContext('2d');
   let pressed = null;
   let frame, turn = 0;
+  let pose = rest, collisions = [];
 
   // At rest the drawing in the page shows through, so nothing moves on load.
-  function draw(pose, hits = []) {
-    canvas.toggleAttribute('data-moving', Boolean(pose));
-    const [x, y, angle, scale] = pose ?? rest;
+  function draw(next, hits = []) {
+    pose = next ?? rest;
+    collisions = hits;
+    canvas.toggleAttribute('data-moving', Boolean(next));
+    const [x, y, angle, scale] = pose;
     const unit = canvas.width / (72 + 2 * pad);
     const [ink, agent, glow] = colours();
     ctx.setTransform(unit, 0, 0, unit, pad * unit, pad * unit);
@@ -58,15 +61,35 @@ export function mark(canvas, colours, pad = 0) {
     draw();
   }
 
+  // Interrupt a motion without discarding the frame the reader sees.
+  function transition(target) {
+    ++turn;
+    cancelAnimationFrame(frame);
+    const from = pose;
+    const impacts = collisions;
+    const start = performance.now();
+    pressed = target ? start : null;
+    frame = requestAnimationFrame(function animate(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / 150));
+      const weight = target ? t : t * t * (3 - 2 * t);
+      if (!target && weight === 1) { draw(); return; }
+      const to = target ? target(now, start) : rest;
+      const hits = weight === 1 ? [] : impacts.map(hit => ({
+        ...hit,
+        light: hit.light * (1 - weight),
+        shift: hit.shift.map(n => n * (1 - weight))
+      }));
+      draw(from.map((v, i) => v + weight * (to[i] - v)), hits);
+      frame = requestAnimationFrame(animate);
+    });
+  }
+
   function charge() {
     if (pressed !== null || still.matches) return;
-    reset();
     load();
-    const start = pressed = performance.now();
-    frame = requestAnimationFrame(function charging(now) {
+    transition((now, start) => {
       const u = Math.max(0, Math.min(1, (now - start) / full));
-      draw([rest[0], rest[1], rest[2] + u * Math.sin(now / 24) * 3, 1 - .2 * u]);
-      frame = requestAnimationFrame(charging);
+      return [rest[0], rest[1], rest[2] + u * Math.sin(now / 24) * 3, 1 - .2 * u];
     });
   }
 
@@ -74,7 +97,7 @@ export function mark(canvas, colours, pad = 0) {
   function release() {
     if (pressed === null) return;
     const charged = performance.now() - pressed >= full;
-    reset();
+    transition();
     if (charged) shoot();
   }
 
@@ -82,6 +105,7 @@ export function mark(canvas, colours, pad = 0) {
     const current = turn;
     const tracks = await load();
     if (!tracks.length || still.matches || turn !== current) return;
+    cancelAnimationFrame(frame);
     const {keys, events, T} = tracks[Math.floor(Math.random() * tracks.length)];
     const start = performance.now();
     let key = 0;
@@ -105,11 +129,16 @@ export function mark(canvas, colours, pad = 0) {
 
   still.addEventListener('change', reset);
   draw();
-  return {charge, release, reset, draw: () => { if (pressed === null) draw(); }};
+  return {
+    charge,
+    release,
+    cancel: () => { if (pressed !== null) transition(); },
+    draw: () => { if (pose === rest) draw(); }
+  };
 }
 
 // Pointer and keyboard do the same.
-export function hold(button, {charge, release, reset}) {
+export function hold(button, {charge, release, cancel}) {
   const key = event => event.key === ' ' || event.key === 'Enter';
   button.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
@@ -117,8 +146,8 @@ export function hold(button, {charge, release, reset}) {
     charge();
   });
   button.addEventListener('pointerup', release);
-  button.addEventListener('pointercancel', reset);
-  button.addEventListener('blur', reset);
+  button.addEventListener('pointercancel', cancel);
+  button.addEventListener('blur', cancel);
   button.addEventListener('contextmenu', event => event.preventDefault());
   button.addEventListener('keydown', event => {
     if (!key(event)) return;

@@ -10,6 +10,7 @@ description: Continue a run from a checkpoint, branch with a change set or start
 
 The [comparison](index.md#restore-derive-and-rerun) shows what each may change.
 
+[Schedule checkpoints in the run spec](index.md#checkpoints).
 List checkpoints with `awere read checkpoints RUN -e DIR --json`. Inspect the
 framework state and snapshot entries with `awere read checkpoints RUN NAME -e DIR --json`.
 Keep the packages named in the lock available. Each attempt starts with
@@ -33,17 +34,15 @@ awere restore RUN -e out/study cp-1-1 [--changes drafts/changes.json]
 Wait for the current attempt to finish. Change
 only non-causal settings or rebind the same component with unchanged
 ports, schemas and scheduling declarations. A rebind marks the run
-`patched`. Derive from imports instead. Restore normally keeps the checkpoint’s
-reply lists and positions. To select a new list from after the cut, use a
-source with a journal. See [Reuse a source run](../sandbox/recorded-replies.md#reuse-a-source-run).
+`patched`. Derive from imports instead.
+
+For each real route, restore keeps the checkpoint’s reply list and
+position if you omit `--source` or repeat the checkpoint’s mode explicitly.
+Switching to `live` drops the list. Switching to `recorded` or `cached` builds
+a new list from committed exchanges after the cut in the checkpoint
+attempt. Selecting a new list requires the source journal.
 
 ## Derive: a new run
-
-Derive and rerun use real routes live by default, even if the source used
-recorded or cached replies. A fresh call can incur a charge. To reuse replies,
-pass `--source ROUTE=recorded` for strict order or `--source ROUTE=cached`
-for content matching with live fallback. Repeat it for each real route you want
-to change. Recording targets stay recorded. See [reply reuse](../sandbox/recorded-replies.md#reuse-a-source-run).
 
 ```bash
 awere derive RUN -e out/study cp-1-1 --changes drafts/arm-b.json
@@ -63,9 +62,6 @@ component packages and schemas.
 
 ## Rerun
 
-Real routes go live by default. Select reply reuse with `--source` before
-starting if you want to use an earlier recording.
-
 ```bash
 awere rerun RUN -e out/study --name run-copy
 ```
@@ -76,6 +72,30 @@ Lineage follows derivations only.
 Rerunning a derived run starts from its lock and seed and omits the derivation
 checkpoint state and pending-message edits, including injections. Use
 `derive` to continue an arm.
+
+## Replay without new charges
+
+| Command | Default for a real route | Can a call incur a new charge? |
+| --- | --- | --- |
+| Restore | Checkpoint mode and position | Yes if live or on a cache miss |
+| Derive | Live from the checkpoint | Yes |
+| Rerun | Live from the beginning | Yes |
+
+Keep `options.recording.messages` at `full` on the source run to retain reply
+bodies. The route name is the key under `network.routes` in the run spec or
+lock. For example, to repeat a run whose only real route is `api.example.org`,
+use the source run’s committed replies in order:
+
+```bash
+awere rerun RUN --name replay --source api.example.org=recorded
+```
+
+Repeat `--source` with `recorded` for every real route that can call a paid
+service. Omit the credential if only recorded routes use it. A recording
+miss stops the run. With `cached`, a miss goes live and can cost money.
+Rerun reads the effective history. Derive reads only the checkpoint
+attempt after the cut. Recording targets stay recorded. A real route used
+by a network package cannot select `recorded`. See [reply reuse](../sandbox/recorded-replies.md#reuse-a-source-run).
 
 ## Lineage
 

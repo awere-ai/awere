@@ -1,3 +1,7 @@
+---
+description: Look up how the Python SDK stores component state in a snapshot.
+---
+
 # The SDK state format
 
 Background: [State and data](../guide/state/index.md)
@@ -221,11 +225,15 @@ configurations with schema defaults applied. A decoded JSON null remains
 a configuration value when the schema accepts it. Override `restore` to
 handle a change explicitly.
 
-A derive can also rebind an instance to another component. When the snapshot's configuration
-has another schema `(id, version)` than the new class's configuration, the SDK does not decode
-it as the new class's configuration: `restore` receives `previous=None`, and `state` is the
-other class's state. The default `restore` refuses such a snapshot. A component that accepts
-it annotates `previous: Config | None` and starts its state from `config`.
+Use a new version to repair or debug a run. Compare methods with different
+configurations or fresh runs. In 0.9 a derive can rebind to
+a different compatible component. It must read the old state to continue.
+From 0.10.0 a derive will require the same component.
+
+When the snapshot and the receiving class have different configuration
+schema identities `(id, version)`, the SDK passes `previous=None` to
+`restore` and supplies the captured state. The default `restore` refuses such a snapshot. A component that accepts
+it annotates `previous: Config | None` and converts the captured state in `restore`.
 If `config_schema` is null, the SDK decodes the recorded configuration with
 the receiving class's schema.
 

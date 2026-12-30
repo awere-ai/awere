@@ -52,6 +52,15 @@ from awere_sdk._component import (
 from awere_sdk._declarations import Declared, declared_of
 from awere_sdk._duration import to_ticks
 from awere_sdk._errors import AuthorError, Fail, Invalid, Refuse, SchemaError
+from awere_sdk._lang.model import (
+    ListOf,
+    MapOf,
+    Named,
+    SetOf,
+    StructDef,
+    UnionDef,
+    fields_of,
+)
 from awere_sdk._lang.validate import resolve_pointer
 from awere_sdk._manifest import duration_source_of, network_of, views_of
 from awere_sdk._network import (
@@ -78,7 +87,7 @@ from awere_sdk._protocol.objects import (
     listed_objects,
 )
 from awere_sdk._protocol.redaction import Redactor
-from awere_sdk._schemas import Schema, codec_of, validate_json
+from awere_sdk._schemas import Schema, codec_of, model_of, validate_json
 from awere_sdk._state import (
     Encoder,
     Rec,
@@ -564,6 +573,38 @@ def _in_task_order(timers: Sequence[wire.Timer]) -> list[wire.Timer]:
     return ordered
 
 
+def _config_field(config: Schema[Any], value: JsonValue, pointer: str) -> bool:
+    """An omitted field can be named on any struct or active union in the config."""
+    schema = model_of(config).schema
+    expression = schema.resolve()
+    parts = pointer.split("/")
+    if parts[0]:
+        return False
+    for index, raw in enumerate(parts[1:], 1):
+        while isinstance(expression, Named):
+            expression = schema.resolve(expression.name)
+        key = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(expression, (ListOf, SetOf, MapOf)):
+            expression = expression.of
+        else:
+            if isinstance(expression, StructDef):
+                fields = expression.fields
+            elif isinstance(expression, UnionDef) and isinstance(value, dict):
+                fields = fields_of(expression, str(value[expression.by]))
+            else:
+                return False
+            if key not in fields:
+                return False
+            if index == len(parts) - 1:
+                return True
+            expression = fields[key].type
+        try:
+            value = resolve_pointer(value, "/" + raw)
+        except KeyError:
+            return False
+    return False
+
+
 class Engine:
     """One component instance behind the lifecycle calls."""
 
@@ -739,8 +780,11 @@ class Engine:
         except Invalid as error:
             assert self.config_schema is not None
             try:
-                resolve_pointer(validate_json(self.config_schema, value), error.pointer)
+                current = validate_json(self.config_schema, value)
+                resolve_pointer(current, error.pointer)
             except KeyError:
+                if _config_field(self.config_schema, current, error.pointer):
+                    raise error from None
                 raise AuthorError(
                     f"sdk.Invalid pointer {error.pointer!r} names no configuration value"
                 ) from None

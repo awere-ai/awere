@@ -1,3 +1,7 @@
+---
+description: Identify and fix errors during installation, packaging, runs and exports.
+---
+
 # Troubleshooting
 
 Start with the refusal's stopped operation, reason, and fix. Add `--json` to an `awere` command for the structured refusal and any JSON pointer. Look up its code in [Refusal codes](refusal-codes.md).

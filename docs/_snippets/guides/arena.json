@@ -1,0 +1,10 @@
+{
+  "format": "awere.run-spec", "version": 1,
+  "components": {"world": {"path": "world"}, "agent": {"path": "agent"}},
+  "instances": {"arena": {"component": "world", "config": ["red", "blue"]}},
+  "options": {"isolation": "L2", "end": {"logical_end": "30"},
+    "injections": [
+      {"at": "1", "instance": "arena", "port": "replace", "value": []},
+      {"at": "5", "instance": "arena", "port": "replace", "value": ["agents-1", "agents-2"]}
+    ]}
+}

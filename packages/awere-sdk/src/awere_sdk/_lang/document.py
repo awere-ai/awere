@@ -83,6 +83,15 @@ def schema_digest(document: JsonValue) -> str:
     return sha256_text(canonical_bytes(document))
 
 
+def _member_error(pointer: str, reason: str, allowed: set[str]) -> SchemaDocumentError:
+    accepted = "Accepted members: " + (", ".join(sorted(allowed)) or "none")
+    return SchemaDocumentError(
+        pointer,
+        f"{reason}. {accepted}",
+        "correct the member named by the pointer. " + accepted,
+    )
+
+
 def _members(
     value: object, path: str, required: set[str], optional: set[str]
 ) -> dict[str, object]:
@@ -90,7 +99,7 @@ def _members(
         raise SchemaDocumentError(path, "expected an object")
     for key in value:
         if key not in required | optional:
-            raise SchemaDocumentError(f"{path}/{key}", "unknown member")
+            raise _member_error(f"{path}/{key}", "unknown member", required | optional)
     for key in sorted(required - set(value)):
         raise SchemaDocumentError(f"{path}/{key}", "missing member")
     return value
@@ -218,7 +227,9 @@ def _type(value: object, path: str, *, field: bool = False) -> SchemaType:
         optional |= {"optional", "default"}
     for key in value:
         if key not in required and key not in optional:
-            raise SchemaDocumentError(f"{path}/{key}", _unknown(key, kind))
+            raise _member_error(
+                f"{path}/{key}", _unknown(key, kind), required | optional
+            )
     for key in sorted(required - set(value)):
         raise SchemaDocumentError(f"{path}/{key}", "missing member")
     description = _description(value, path)

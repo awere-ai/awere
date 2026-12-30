@@ -1,3 +1,7 @@
+---
+description: Define the inputs and expected results of a repeatable component check.
+---
+
 # Conformance scenarios {#conformance}
 
 A conformance test checks whether a program follows AWERE's rules. Give it a repeatable set of inputs.

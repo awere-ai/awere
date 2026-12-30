@@ -30,7 +30,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any, cast
 
-from awere.attempt.catchup import Script
+from awere.attempt.catchup import Replay, Script
 from awere.attempt.hosts import HostFailure, Launch
 from awere.attempt.policy import InstancePolicy
 from awere.attempt.recordings import RecordingObjects, lock_recordings
@@ -49,6 +49,7 @@ from awere.component_conformance.harness import (
     Execution,
     Outcome,
     Variant,
+    entries_difference,
     scripts,
     spool_directory,
     text_of,
@@ -65,6 +66,7 @@ from awere.component_conformance.report import (
     PASS,
     SKIP,
     ComponentReport,
+    Exercise,
     grade_subject,
 )
 from awere.component_conformance.run import SuiteLauncher, run_local
@@ -425,7 +427,9 @@ class _Suite:
                 )
             elif self.wants("policy_invariance"):
                 self.skip_all("policy_invariance", MEASURED_EXEMPTION)
-            self.report.results.extend((await replays()).results)
+            replay_report = await replays()
+            self.report.results.extend(replay_report.results)
+            self.report.exercise.update(replay_report.exercise)
 
     # Declarations ----------------------------------------------------------------
 
@@ -735,6 +739,30 @@ class _Suite:
                 await finish_on_cancel(network.shutdown())
             raise
 
+    def exercised(self, journal: dict[str, Script]) -> dict[str, Exercise]:
+        """What the baseline journal shows of each subject: calls, inputs and outputs per port, requests."""
+        result: dict[str, Exercise] = {}
+        for name, script in journal.items():
+            manifest = self.manifests[self.lock.instances[name].component.manifest]
+            inputs = dict.fromkeys(
+                (p.name for p in manifest.ports if p.direction == "in"), 0
+            )
+            outputs = dict.fromkeys(
+                (p.name for p in manifest.ports if p.direction == "out"), 0
+            )
+            request_ports = {p.name for p in manifest.ports if p.role == "request"}
+            requests = 0
+            for step in script.steps:
+                if isinstance(step, Replay):
+                    for item in step.request.inputs:
+                        inputs[item.port] += 1
+                        requests += int(item.port in request_ports)
+                    for output in step.expected.outputs:
+                        outputs[output.port] += 1
+                        requests += int(output.request_id is not None)
+            result[name] = Exercise(script.calls, inputs, outputs, requests)
+        return result
+
     async def replays(self, base: RunResult) -> ComponentReport:
         report = ComponentReport(self.settings.subjects)
         wanted = [
@@ -747,8 +775,6 @@ class _Suite:
             )
             if self.wants(c)
         ]
-        if not wanted:
-            return report
         root = base.root
         assert root is not None
         with contextlib.closing(RunStore(root / STORE)) as store:
@@ -763,6 +789,9 @@ class _Suite:
                             SKIP,
                             f"the journal cannot be replayed: {error}",
                         )
+                return report
+            report.exercise.update(self.exercised(journal))
+            if not wanted:
                 return report
             objects = store.storage.objects
             plain = self.pool(objects, "replay", Variant())
@@ -1002,6 +1031,15 @@ class _Suite:
         if captures is None:
             return
         captured = await captures()
+        exercise = report.exercise[name]
+        exercise.boundaries = len(captured.boundaries)
+        exercise.unchanged = exercise.boundaries > 1 and all(
+            entries_difference(first.entries, second.entries) is None
+            and first.directories == second.directories
+            for first, second in zip(
+                captured.boundaries, captured.boundaries[1:], strict=False
+            )
+        )
         expected = len(script.steps)
         # The results differ with captures and agree without them: the captures
         # changed the component's later behaviour (a capture with a side effect).

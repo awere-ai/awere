@@ -1,3 +1,7 @@
+---
+description: Look up dynamic instances, the conformance probe and the function that writes canonical JSON.
+---
+
 # Built-ins and canonical JSON
 
 ## Dynamic instances

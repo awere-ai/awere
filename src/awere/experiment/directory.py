@@ -141,7 +141,11 @@ def check_descriptor(path: Path, document: object) -> dict[str, str | bool]:
     unknown = sorted(set(document) - allowed)
     if unknown:
         pointer = "/" + escape(unknown[0])
-        _invalid_descriptor(path, f"unknown member {pointer}", pointer)
+        _invalid_descriptor(
+            path,
+            f"unknown member {pointer}. Accepted members: {', '.join(sorted(allowed))}",
+            pointer,
+        )
     description: dict[str, str | bool] = {}
     for member in ("name", "description"):
         if member not in document:

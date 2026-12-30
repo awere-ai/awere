@@ -1,3 +1,7 @@
+---
+description: Find the Python methods for making network requests through AWERE.
+---
+
 # Network
 
 ## Routes and requests

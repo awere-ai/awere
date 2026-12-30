@@ -53,12 +53,17 @@ with and without those captures. A wrong return type raises `sdk.AuthorError`.
 
 ## Restore
 
-`restore(ctx, config, state, *, previous)` receives the configuration of the run it is
-restored into, the captured state, and the configuration of the snapshot (`previous`). A derive
-may change the configuration (`set_config`). The default `restore` returns `state` when
-`config == previous`, and otherwise refuses the snapshot with `sdk.Refuse`, rather than
-silently keep the old values. A component that accepts a new configuration overrides
-`restore` and applies `config` there, as the agent in the `turn-based` example does:
+A derive may change the configuration with `set_config`. AWERE sends the
+configuration to use now. The SDK saves the earlier one in its snapshot.
+In `restore(ctx, config, state, *, previous)`, `config` is the current
+configuration, `state` is the captured state and `previous` comes from
+the snapshot.
+
+If only `initialize` can apply your settings, keep the default check or raise
+`sdk.Refuse` on a change. The default `restore` compares `config` and
+`previous` after applying schema defaults. It returns `state` if they match
+and refuses the snapshot otherwise. To accept a change, override `restore`
+and apply `config` there, as the agent in the `turn-based` example does:
 
 ```python
 def restore(
@@ -89,6 +94,10 @@ files. Never put a granted credential in either.
 
 Add new fields with defaults that represent a snapshot taken before the field existed. Use deterministic factories. A snapshot that already contains the field keeps its value. A snapshot missing it receives the current default, so changing a released default changes what that snapshot restores to.
 
-Keep old field names and types compatible. See the [state format](../../reference/sdk-state.md#configuration-changes-and-objects) for refusal codes.
+When a field changes meaning, give it a new name. For example, to switch
+from seconds to ticks, add `delay_ticks: int | None = None`. Keep `delay`
+and convert it in `restore` when `state.delay_ticks is None`. Do this between
+tasks. Changing a field’s type annotation alone leaves its saved value in
+the old type. See the [state format](../../reference/sdk-state.md#configuration-changes-and-objects) for refusal codes.
 
 Specification — [S2 Component model](../../spec/S2-component-model.md), [S7 §7.11](../../spec/S7-persistence.md), [SDK state format](../../reference/sdk-state.md)

@@ -1,4 +1,12 @@
+---
+description: Find the public Python interfaces for writing components and running experiments.
+seo_title: Python SDK reference
+---
+
 # Python API
+
+To start a Python component, run [`awere-sdk init chess`](cli/awere-sdk.md#awere-sdk-init).
+Edit the class in `chess/src/chess/chess.py`.
 
 The public Python interface is `awere_sdk` and the public exports of its
 documented submodules. The Python modules of the `awere` package are

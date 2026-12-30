@@ -33,9 +33,10 @@ Keep symbolic links inside the saved tree. The SDK checks them before
 writing so imported data cannot redirect writes elsewhere. Sockets and
 devices fail capture. See [file restore rules and size limits](../../reference/sdk-state.md#file-restore).
 
-To keep changes to a writable data mount, save
+To keep changes to a writable data mount whose mount path is relative, save
 `sdk.DirectoryState(self.entry.path)`. Restore replaces the fresh tree
-before calling `restore()`. Elsewhere the destination must be absent or,
+before calling `restore()`. File state cannot restore a mount at an absolute
+path: copy its data into a snapshot directory and copy it back on restore. Elsewhere the destination must be absent or,
 for a directory, empty.
 
 Keep `FileState` and `DirectoryState` paths separate from declared

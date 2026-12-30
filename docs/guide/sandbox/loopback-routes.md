@@ -19,7 +19,7 @@ use the proxy variables. For Ollama, choose a name such as `ollama.local` and se
 pin’s port to the port where that service actually listens (often 11434).
 
 Pin the broker’s loopback. Inside a container this means the container’s
-own loopback. Rerunning on another machine reaches that machine’s service.
+own loopback. Derive and rerun keep the pin. Rerunning on another machine reaches that machine’s service.
 Name recordings by route key and keep the same authority for playback.
 
 Use HTTPS with a trusted certificate for the route name when supplying a

@@ -358,6 +358,7 @@ def test_replay_with_no_exchanges_still_launches_the_routed_host(
     monkeypatch.setattr(checks, "scripts", Mock(return_value={"x": Mock()}))
     monkeypatch.setattr(checks, "scheduler_spec", Mock())
     monkeypatch.setattr(suite, "pool", Mock())
+    monkeypatch.setattr(suite, "exercised", Mock(return_value={}))
     network = Mock(shutdown=AsyncMock(), serves=Mock(return_value=True))
     factory = AsyncMock(return_value=network)
     monkeypatch.setattr(checks, "served_again", factory)

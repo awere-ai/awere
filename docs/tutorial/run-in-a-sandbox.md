@@ -1,4 +1,5 @@
 ---
+description: Package the bot and run it inside a Linux sandbox.
 minutes: 10
 prerequisite: "2.2"
 download: Python image · 45.4 MB download, 129 MB unpacked

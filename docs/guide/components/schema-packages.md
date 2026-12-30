@@ -97,9 +97,15 @@ In this session, `../partner/turn-based/build` is the packed `turn-based` exampl
 
 [Recorded output](https://github.com/awere-ai/awere/blob/main/docs/_snippets/out/schema-sync.txt)
 
-Sync caches documents by digest and regenerates existing bindings. In CI
-use `--check` to detect changes without writing. Check the generated modules
-into version control.
+Commit the generated modules. On a clean machine `awere-sdk pack` still
+needs the schema documents. With the example’s cache, run
+`awere-sdk schema sync --from ../partner/turn-based/build --cache ../cache`
+once before `awere-sdk pack --cache ../cache`. Alternatively, pack inside
+an experiment with the release installed.
+
+In CI add `--check` to the sync command above. It writes nothing and
+exits 1 if it would fill the cache even when every module is current.
+Without `--from`, missing documents give `schema_not_cached`.
 
 A generated module is never edited. It names its document and digest, and its classes are
 schema classes like your own:
@@ -114,8 +120,7 @@ A binding from `schema sync` always exports `SCHEMA`. When the document has a ro
 `SCHEMA` names it. A root class takes its name from the document's root type.
 Use `from demo.external.turn_based_observation_v1_0 import SCHEMA as Observation`.
 If digests conflict, ask the publisher for a new version. Delete the old
-module only if it represents an incorrect document. Pack can also use matching
-schema documents installed in the enclosing experiment.
+module only if it represents an incorrect document.
 See [cache options and binding names](../../reference/cli/awere-sdk.md#schema-sync-and-generated-bindings).
 
 - [Use the built-in schemas](../../reference/built-in-schemas.md)

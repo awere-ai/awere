@@ -34,6 +34,23 @@ from tests.unit.test_runs_fakes import FAMILIES, live_run, make_pool
 type Patch = Callable[..., None]
 
 
+def test_plan_groups_only_matching_instance_notices() -> None:
+    from awere.base.refusal import Notice
+    from awere.cli.run_commands import _plan_messages
+
+    notices = [
+        Notice(
+            "snapshot_unavailable", f"instance {name} declares snapshot: false", (name,)
+        )
+        for name in ("left", "right")
+    ]
+    notices.append(Notice("other", "the run may never end"))
+    assert _plan_messages(notices) == [
+        "instances left, right declare snapshot: false",
+        "the run may never end",
+    ]
+
+
 @pytest.mark.parametrize("flag", ["-e", "--experiment"])
 def test_containment_accepts_an_experiment_option(
     flag: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]

@@ -1,3 +1,7 @@
+---
+description: Identify a failed network operation and interpret its error.
+---
+
 # Network errors
 
 Background: [Sandbox and network](../guide/sandbox/index.md#the-mediator)

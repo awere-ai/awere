@@ -1,3 +1,7 @@
+---
+description: Look up the schemas that ship with AWERE.
+---
+
 # Use the built-in schemas
 
 A schema defines what a message can contain. Use a built-in schema when AWERE already defines the message you need.

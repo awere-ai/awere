@@ -21,7 +21,10 @@ awere read evidence RUN --jsonl    # the evidence records
 awere read summary --path study.awere-run --json
 ```
 
-Use JSON output in scripts. `--batches` adds batch records before the other trajectory records. For large trajectories, point `TMPDIR` at
+In scripts, check the exit status for command success and read values from
+`--json` or `--jsonl`. Never parse the human-readable text.
+
+`--batches` adds batch records before the other trajectory records. For large trajectories, point `TMPDIR` at
 disk if `/tmp` uses memory. Compare full digests with `--digest --json`.
 Include `--lineage` to join a derived run to its sources. See [reader
 formats and storage](../../reference/cli/awere.md#run-readers).

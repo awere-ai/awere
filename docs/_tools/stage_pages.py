@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import shutil
+import struct
 from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,7 +15,6 @@ from urllib.parse import quote
 SERIES = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 SITE_URL = "https://awere.dev/"
 LATEST_URL = f"{SITE_URL}latest/"
-SITE_DESCRIPTION = "AWERE is a framework for reproducible experiments with AI agents."
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 CANONICAL = re.compile(r'<link rel="canonical" href="[^"]+">')
 NOINDEX = '<meta name="robots" content="noindex">'
@@ -102,6 +102,10 @@ def _stage_crawl_metadata(pages: Path, series: list[str], newest: str) -> None:
                 slug = slug.removesuffix("index.html")
             canonical_mount = "latest" if (latest / relative).is_file() else mount
             url = f"{SITE_URL}{canonical_mount}/{quote(slug)}"
+            if not slug and canonical_mount == "latest":
+                url = SITE_URL
+                if 'property="og:url"' not in head:
+                    head += f'<meta property="og:url" content="{SITE_URL}">\n'
             head = CANONICAL.sub(
                 f'<link rel="canonical" href="{escape(url)}">', head, count=1
             )
@@ -175,17 +179,32 @@ def stage_pages(previous: Path | None, site: Path, output: Path, version: str) -
             json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
         )
         (pages / ".nojekyll").touch()
-        (pages / "index.html").write_text(
-            _page(
-                "AWERE",
-                '<a href="latest/">Latest documentation</a>',
-                extra_head=f'<link rel="canonical" href="{LATEST_URL}">\n'
-                f'<meta name="description" content="{SITE_DESCRIPTION}">\n'
-                '<script>location.replace("latest/")</script>\n'
-                '<noscript><meta http-equiv="refresh" content="0; url=latest/"></noscript>\n',
-            ),
-            encoding="utf-8",
+        # Keep assets, search and navigation together under the latest mount.
+        home = (pages / "latest/index.html").read_text(encoding="utf-8")
+        website = json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "AWERE",
+                "url": SITE_URL,
+            }
         )
+        home = home.replace("<head>", '<head><base href="/latest/">', 1)
+        home = home.replace(
+            "</head>",
+            f'<script type="application/ld+json">{website}</script></head>',
+            1,
+        )
+        home = home.replace('href="#', 'href="/#')
+        (pages / "index.html").write_text(home, encoding="utf-8")
+        icon = pages / "latest/_theme/brand/search-48.png"
+        if icon.is_file():
+            data = icon.read_bytes()
+            # ICO directory with one embedded PNG.
+            header = struct.pack(
+                "<HHHBBBBHHII", 0, 1, 1, 48, 48, 0, 0, 1, 32, len(data), 22
+            )
+            (pages / "favicon.ico").write_bytes(header + data)
         (pages / "404.html").write_text(
             _page(
                 "Page not found | AWERE",

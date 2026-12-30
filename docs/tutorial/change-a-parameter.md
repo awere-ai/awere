@@ -1,4 +1,5 @@
 ---
+description: Change one calendar and compare the two meeting outcomes.
 minutes: 5
 prerequisite: "1.1"
 download: none

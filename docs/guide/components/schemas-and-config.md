@@ -9,6 +9,17 @@ catch invalid settings before AWERE starts a host.
 
 ## Schema classes
 
+In a struct, `x: sdk.JsonValue` requires a value and accepts JSON null.
+The SDK rejects `x: sdk.JsonValue = None`. To allow omission, declare
+`x: sdk.JsonValue | sdk.Absent = sdk.ABSENT`.
+
+For bulk data use `Annotated[sdk.Object, sdk.MediaTypes("image/png")]`
+with `Annotated` from `typing`.
+List each allowed lowercase media type exactly. The SDK checks the whole
+type and subtype, so wildcards and parameters are invalid. The bytes travel
+in chunks. The message containing the reference must fit in one frame
+(16 MiB for local hosts).
+
 The project's own schemas are classes in `src/<package>/schemas.py`:
 
 <!-- file: src/chess/schemas.py -->

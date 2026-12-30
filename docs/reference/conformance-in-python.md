@@ -1,3 +1,7 @@
+---
+description: Write a Python scenario and run it with the AWERE SDK.
+---
+
 # Write and run an SDK scenario
 
 A scenario is a short test that tells AWERE what to send your program. Write one in Python and run it with the SDK.

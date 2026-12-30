@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import mimetypes
 import os
+from datetime import UTC, datetime, timedelta
 from importlib import import_module
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -369,6 +370,107 @@ def check_narrow_examples(page) -> None:
         stage.get_by_role("slider", name="Changed", exact=False).press("End")
         stage.locator(".study-view:nth-child(2)").wait_for()
         assert stage.evaluate(measure) == start, example
+
+
+def check_mark_browser(site: Path) -> None:
+    playwright = import_module("playwright.sync_api")
+    audit = Path(__file__).with_name("mark_browser.js").read_text()
+    external: set[str] = set()
+    with playwright.sync_playwright() as driver:
+        browser = driver.chromium.launch(executable_path=os.getenv("AWERE_CHROMIUM"))
+        page = browser.new_page(
+            viewport={"width": 1440, "height": 1000}, reduced_motion="no-preference"
+        )
+        page.route("**/*", site_handler(site, external))
+        start = datetime(2025, 1, 1, tzinfo=UTC)
+        page.clock.install(time=start)
+        page.clock.pause_at(start + timedelta(seconds=2))
+        page.goto(ORIGIN + MOUNT, wait_until="networkidle")
+        page.evaluate("document.fonts.ready")
+        page.clock.run_for(100)
+        # The first track strikes the left wall at 67 ms.
+        page.evaluate("Math.random = () => 0")
+        for selector in (".awere-mark-motion", ".awere-mark button"):
+            button = page.locator(selector)
+            button.evaluate(audit)
+            for keyboard in (False, True):
+                check_mark_frames(page, button, keyboard)
+        browser.close()
+    assert not external, external
+
+
+def check_mark_frames(page, button, keyboard: bool) -> None:
+    def press() -> None:
+        button.focus()
+        if keyboard:
+            page.keyboard.down("Space")
+        else:
+            box = button.bounding_box()
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.down()
+
+    def release() -> None:
+        if keyboard:
+            page.keyboard.up("Space")
+        else:
+            page.mouse.up()
+
+    def frame():
+        page.clock.run_for(16)
+        frames = page.evaluate("window.markFrames.splice(0)")
+        assert frames and all(f["moving"] for f in frames), frames
+        return frames[-1]
+
+    def settle() -> None:
+        page.clock.run_for(200)
+        assert not button.locator("canvas").evaluate(
+            "el => el.hasAttribute('data-moving')"
+        )
+        page.evaluate("window.markFrames.length = 0")
+
+    press()
+    page.clock.run_for(304)
+    charged = frame()
+    assert charged["scale"] < 0.9
+    release()
+    relaxing = frame()
+    assert charged["scale"] < relaxing["scale"] < charged["scale"] + 0.02
+    settle()
+
+    for action in ("interrupt", "blur", "scheme"):
+        press()
+        page.clock.run_for(480)
+        release()
+        page.clock.run_for(96)
+        before = frame()
+        assert before["x"] < 30
+        if action == "interrupt":
+            press()
+        elif action == "blur":
+            button.evaluate("el => el.blur()")
+        else:
+            scheme = page.locator("body").get_attribute("data-md-color-scheme")
+            target = "default" if scheme == "slate" else "slate"
+            page.locator(
+                f'[data-md-component="palette"] input[data-md-color-scheme="{target}"]'
+            ).last.evaluate("el => el.click()")
+            assert page.locator("body").get_attribute("data-md-color-scheme") == target
+        after = frame()
+        assert abs(after["x"] - before["x"]) < 5
+        assert abs(after["y"] - before["y"]) < 5
+        assert abs(after["angle"] - before["angle"]) < 0.4
+        assert abs(after["scale"] - before["scale"]) < 0.06
+        if action == "interrupt":
+            for effect in ("kick", "glow"):
+                assert 0 < before[effect] * 0.8 < after[effect] < before[effect]
+            release()
+            settle()
+        else:
+            # The shot keeps travelling even after the 150 ms relaxation time.
+            page.clock.run_for(192)
+            assert frame()["x"] != after["x"]
+            page.clock.run_for(3600)
+            settle()
 
 
 def check_narrow_browser(site: Path) -> None:

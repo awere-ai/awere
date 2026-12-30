@@ -1,3 +1,7 @@
+---
+description: Check which guarantees apply to your runtime, SDK and verifier.
+---
+
 # Guarantees and status
 
 Background: [Reproducibility](../guide/reproducibility/index.md)

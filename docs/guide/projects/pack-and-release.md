@@ -7,6 +7,9 @@ description: Pack components and schemas into a release, check its digest and sh
 Build an installable release from SDK classes and check which code,
 data and schemas it contains.
 
+To start a Python component, [create the project](../components/component.md#the-project)
+with `awere-sdk init chess`.
+
 ## Packing
 
 From the component project, run `awere-sdk pack`. Pack writes a [manifest](../../reference/cli/awere-sdk.md#manifest-and-packing)
@@ -67,6 +70,9 @@ digest excludes libraries from the environment. The run records the
 framework digest separately. See [package contents and digests](../../reference/own-host.md#package-contents-and-digests).
 
 ## Share a release
+
+See [awere-ai/components](https://github.com/awere-ai/components) for
+components you can use in a study.
 
 Put the packed `build/` directory in a tar file. Publish the file and the release
 digest printed by `awere release check`.

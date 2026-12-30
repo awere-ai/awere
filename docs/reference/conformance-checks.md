@@ -1,3 +1,7 @@
+---
+description: Select conformance checks and interpret the grade they give a component.
+---
+
 # Choose and interpret conformance checks
 
 AWERE can check whether your program follows its rules. Choose the checks that exercise how your program will actually run.

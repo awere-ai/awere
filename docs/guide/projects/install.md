@@ -9,6 +9,9 @@ Install code and input files in an experiment so AWERE can find them by name.
 ## Install code and schemas
 
 From the experiment, run `awere install PROJECT/build/` to install a release with its schemas.
+Use `awere install PROJECT/build/ -e DIR` to select an experiment from outside.
+[Images](../sandbox/images.md) go into the shared image store. Install an
+image with `awere install REFERENCE` without `-e`.
 Check names and digests with `awere list components`.
 
 An installed component name joins the project name and the short component
@@ -35,6 +38,23 @@ Install the input tree with a local name. In the run spec, map each bound data e
 ```
 
 [Full tested session](https://github.com/awere-ai/awere/blob/main/docs/_snippets/guides/data.sh) · [Full memory-bot spec](https://github.com/awere-ai/awere/blob/main/packages/awere-sdk/src/awere_sdk/_authoring/examples/memory-bot/drafts/memory-bot-data.json)
+
+For two instances of `memory-bot.user`, install a second script with
+`awere install --data inputs/lyon --name lyon-script`. Bind `script` separately
+on each instance. For example, use these entries under `instances`:
+
+```json
+{
+  "paris": {
+    "component": "memory-bot.user", "config": {"lines": ["Paris"]},
+    "data_bindings": {"script": {"name": "paris-script"}}
+  },
+  "lyon": {
+    "component": "memory-bot.user", "config": {"lines": ["Lyon"]},
+    "data_bindings": {"script": {"name": "lyon-script"}}
+  }
+}
+```
 
 A draft may also use `path`, with an optional digest to verify the tree on each attempt. Paths record a mutable data mount, so use an installed tree for a shareable spec. [Data protection](../reproducibility/data-protection.md) covers protection and exports.
 

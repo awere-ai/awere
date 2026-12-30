@@ -117,10 +117,13 @@ class LaunchFailure(Exception):
     """A `launch_failure` (S5 5.12). `refusal.refusal_class` says whether it is a
     validity failure (a digest mismatch: never retried) or an engineering one."""
 
-    def __init__(self, refusal: Refusal, *, retryable: bool | None = None) -> None:
+    def __init__(
+        self, refusal: Refusal, *, retryable: bool | None = None, stderr: str = ""
+    ) -> None:
         super().__init__(str(refusal))
         self.refusal = refusal
         self._retryable = retryable
+        self.stderr = stderr
 
     @property
     def validity(self) -> bool:
