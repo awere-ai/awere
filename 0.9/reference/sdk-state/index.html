@@ -9,13 +9,14 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
   
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
+        <meta name="description" content="Look up how the Python SDK stores component state in a snapshot.">
       
       
       
@@ -86,7 +87,7 @@
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
   <meta property="og:title" content="SDK state format - AWERE">
-  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  <meta property="og:description" content="Look up how the Python SDK stores component state in a snapshot.">
   
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
@@ -6447,11 +6448,14 @@ recorded in the snapshot. It compares the canonical encoding of both decoded
 configurations with schema defaults applied. A decoded JSON null remains
 a configuration value when the schema accepts it. Override <code>restore</code> to
 handle a change explicitly.</p>
-<p>A derive can also rebind an instance to another component. When the snapshot's configuration
-has another schema <code>(id, version)</code> than the new class's configuration, the SDK does not decode
-it as the new class's configuration: <code>restore</code> receives <code>previous=None</code>, and <code>state</code> is the
-other class's state. The default <code>restore</code> refuses such a snapshot. A component that accepts
-it annotates <code>previous: Config | None</code> and starts its state from <code>config</code>.
+<p>Use a new version to repair or debug a run. Compare methods with different
+configurations or fresh runs. In 0.9 a derive can rebind to
+a different compatible component. It must read the old state to continue.
+From 0.10.0 a derive will require the same component.</p>
+<p>When the snapshot and the receiving class have different configuration
+schema identities <code>(id, version)</code>, the SDK passes <code>previous=None</code> to
+<code>restore</code> and supplies the captured state. The default <code>restore</code> refuses such a snapshot. A component that accepts
+it annotates <code>previous: Config | None</code> and converts the captured state in <code>restore</code>.
 If <code>config_schema</code> is null, the SDK decodes the recorded configuration with
 the receiving class's schema.</p>
 <p><strong>Objects in the state.</strong> A large or binary part of the state is an <code>sdk.Object</code> (or plain
@@ -6693,6 +6697,9 @@ not cancelled, because their <code>finally</code> code would have nowhere to sen
 
 
 
+
+  
+  
 
 
 

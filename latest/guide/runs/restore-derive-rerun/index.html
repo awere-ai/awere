@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -2410,6 +2411,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Rerun
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#replay-without-new-charges" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Replay without new charges
       </span>
     </span>
   </a>
@@ -5891,6 +5903,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#replay-without-new-charges" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Replay without new charges
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lineage" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5933,7 +5956,8 @@
 <li>You want to repeat the whole run from its start: <strong>rerun</strong>.</li>
 </ul>
 <p>The <a href="../#restore-derive-and-rerun">comparison</a> shows what each may change.</p>
-<p>List checkpoints with <code>awere read checkpoints RUN <span class="awere-option">-e</span> DIR <span class="awere-option">--json</span></code>. Inspect the
+<p><a href="../#checkpoints">Schedule checkpoints in the run spec</a>.
+List checkpoints with <code>awere read checkpoints RUN <span class="awere-option">-e</span> DIR <span class="awere-option">--json</span></code>. Inspect the
 framework state and snapshot entries with <code>awere read checkpoints RUN NAME <span class="awere-option">-e</span> DIR <span class="awere-option">--json</span></code>.
 Keep the packages named in the lock available. Each attempt starts with
 fresh data mounts.</p>
@@ -5987,15 +6011,13 @@ flag on <code>rerun</code> previews a fresh start from the source lock. See <a h
 <p>Wait for the current attempt to finish. Change
 only non-causal settings or rebind the same component with unchanged
 ports, schemas and scheduling declarations. A rebind marks the run
-<code>patched</code>. Derive from imports instead. Restore normally keeps the checkpoint’s
-reply lists and positions. To select a new list from after the cut, use a
-source with a journal. See <a href="../../sandbox/recorded-replies/#reuse-a-source-run">Reuse a source run</a>.</p>
+<code>patched</code>. Derive from imports instead.</p>
+<p>For each real route, restore keeps the checkpoint’s reply list and
+position if you omit <code><span class="awere-option">--source</span></code> or repeat the checkpoint’s mode explicitly.
+Switching to <code>live</code> drops the list. Switching to <code>recorded</code> or <code>cached</code> builds
+a new list from committed exchanges after the cut in the checkpoint
+attempt. Selecting a new list requires the source journal.</p>
 <h2 id="derive-a-new-run">Derive: a new run</h2>
-<p>Derive and rerun use real routes live by default, even if the source used
-recorded or cached replies. A fresh call can incur a charge. To reuse replies,
-pass <code><span class="awere-option">--source</span> ROUTE=recorded</code> for strict order or <code><span class="awere-option">--source</span> ROUTE=cached</code>
-for content matching with live fallback. Repeat it for each real route you want
-to change. Recording targets stay recorded. See <a href="../../sandbox/recorded-replies/#reuse-a-source-run">reply reuse</a>.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>awere<span class="w"> </span>derive<span class="w"> </span>RUN<span class="w"> </span>-e<span class="w"> </span>out/study<span class="w"> </span>cp-1-1<span class="w"> </span>--changes<span class="w"> </span>drafts/arm-b.json
 </code></pre></div>
 <p>The new run takes the name of its change set, <code>arm-b</code>.</p>
@@ -6008,8 +6030,6 @@ you imported, the derive is refused (<code>component_not_found</code>), naming t
 the fix <code>awere install PACKAGE <span class="awere-option">-e</span> DIR</code>. Install the releases that provide the source's
 component packages and schemas.</p>
 <h2 id="rerun">Rerun</h2>
-<p>Real routes go live by default. Select reply reuse with <code><span class="awere-option">--source</span></code> before
-starting if you want to use an earlier recording.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>awere<span class="w"> </span>rerun<span class="w"> </span>RUN<span class="w"> </span>-e<span class="w"> </span>out/study<span class="w"> </span>--name<span class="w"> </span>run-copy
 </code></pre></div>
 <p>The lock fixes the seed and timebase. Check <code>rerun_of</code> in the summary.
@@ -6017,11 +6037,50 @@ Lineage follows derivations only.</p>
 <p>Rerunning a derived run starts from its lock and seed and omits the derivation
 checkpoint state and pending-message edits, including injections. Use
 <code>derive</code> to continue an arm.</p>
+<h2 id="replay-without-new-charges">Replay without new charges</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Default for a real route</th>
+<th>Can a call incur a new charge?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restore</td>
+<td>Checkpoint mode and position</td>
+<td>Yes if live or on a cache miss</td>
+</tr>
+<tr>
+<td>Derive</td>
+<td>Live from the checkpoint</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Rerun</td>
+<td>Live from the beginning</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Keep <code>options.recording.messages</code> at <code>full</code> on the source run to retain reply
+bodies. The route name is the key under <code>network.routes</code> in the run spec or
+lock. For example, to repeat a run whose only real route is <code>api.example.org</code>,
+use the source run’s committed replies in order:</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>awere<span class="w"> </span>rerun<span class="w"> </span>RUN<span class="w"> </span>--name<span class="w"> </span>replay<span class="w"> </span>--source<span class="w"> </span>api.example.org<span class="o">=</span>recorded
+</code></pre></div>
+<p>Repeat <code><span class="awere-option">--source</span></code> with <code>recorded</code> for every real route that can call a paid
+service. Omit the credential if only recorded routes use it. A recording
+miss stops the run. With <code>cached</code>, a miss goes live and can cost money.
+Rerun reads the effective history. Derive reads only the checkpoint
+attempt after the cut. Recording targets stay recorded. A real route used
+by a network package cannot select <code>recorded</code>. See <a href="../../sandbox/recorded-replies/#reuse-a-source-run">reply reuse</a>.</p>
 <h2 id="lineage">Lineage</h2>
 <p>A derived run's trajectory starts at <code>start</code>. Its lineage, the chain of runs it was derived
 from, is read by id from the directory:</p>
-<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>lineage<span class="w"> </span>ARM_B<span class="w"> </span>-e<span class="w"> </span>out/study
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>trajectory<span class="w"> </span>--lineage<span class="w"> </span>ARM_B<span class="w"> </span>-e<span class="w"> </span>out/study<span class="w"> </span>--jsonl
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>lineage<span class="w"> </span>ARM_B<span class="w"> </span>-e<span class="w"> </span>out/study
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>awere<span class="w"> </span><span class="nb">read</span><span class="w"> </span>trajectory<span class="w"> </span>--lineage<span class="w"> </span>ARM_B<span class="w"> </span>-e<span class="w"> </span>out/study<span class="w"> </span>--jsonl
 </code></pre></div>
 <p>Check <code>partial</code> and each level’s <code>problem</code>. A joined trajectory needs
 every ancestor’s history. Import missing run exports and supply keys

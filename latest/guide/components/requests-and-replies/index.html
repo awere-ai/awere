@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5935,11 +5936,16 @@ AWERE delivers other inputs as usual.</p>
 <p><a href="https://github.com/awere-ai/awere/blob/main/docs/_snippets/guides/chess_agent.py">Full example</a></p>
 <p>The request is effective <code>1/10</code> s after the observation because the agent passes
 <code>after="1/10"</code>, the smallest delay its <a href="../../time/time/#react-then-return">lookahead</a> allows.</p>
+<p>Check <code>awere run SPEC <span class="awere-option">--plan</span></code> for <code>port_unconnected</code>. An unconnected request
+port gives a notice and the run can start. If you send a request there, it
+stays open and the task waiting for a reply can stall.</p>
 <h2 id="values">Values</h2>
 <p>Send an instance of the declared schema class, or a plain value for an
 <code>sdk.alias</code>. The SDK checks it at construction and again on send. Use
 <code>sdk.SchemaError.pointer</code> to locate a bad field. For bytes such as an image,
-declare an object in the schema and send <code>sdk.Object(data, media_type)</code>.</p>
+declare an object in the schema and send <code>sdk.Object(data, media_type)</code>.
+The bytes travel separately. The rest of the message, including the
+reference, must fit in one frame (16 MiB for local hosts).</p>
 <p>See <a href="../../../reference/schema-values/#port-values">port values and defaults</a>
 and <a href="../../../reference/api/components/#handler-errors">handler errors</a>.</p>
 <p>Specification — <a href="../../../spec/S2-component-model/">S2 Component model</a>, <a href="../../../spec/S3-ports-and-compatibility/">S3 Ports and compatibility</a></p>

@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -2807,6 +2808,17 @@
   
     <nav class="md-nav" aria-label="Run in an image, at L2">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#add-python-packages-to-a-registry-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add Python packages to a registry image
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#an-image-without-a-registry-or-a-container-engine" class="md-nav__link">
@@ -5865,6 +5877,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#add-python-packages-to-a-registry-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add Python packages to a registry image
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#an-image-without-a-registry-or-a-container-engine" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5945,6 +5968,19 @@ one or a <code>docker save</code> file.</p>
 </code></pre></div>
 <p>In a terminal, AWERE shows download progress for both <code>awere install REFERENCE</code>
 and an automatic pull at the start of a run.</p>
+<h3 id="add-python-packages-to-a-registry-image">Add Python packages to a registry image</h3>
+<p>Build a new image. For example, save this as <code>Dockerfile</code> in an empty directory:</p>
+<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">python:3.12-slim</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">RUN</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span><span class="nv">httpx</span><span class="o">==</span><span class="m">0</span>.28.1
+</code></pre></div>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>study-python:1<span class="w"> </span>.
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>save<span class="w"> </span>-o<span class="w"> </span>study-python.tar<span class="w"> </span>study-python:1
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>awere<span class="w"> </span>install<span class="w"> </span>study-python.tar
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>awere<span class="w"> </span>list<span class="w"> </span>images
+</code></pre></div>
+<p>Use the new manifest digest in <code>sdk.Image</code> and repack. Remove the old
+<code>reference</code> or replace it with a reference to the published result.
+On another machine, install the saved tar file or pull the published image.</p>
 <h3 id="an-image-without-a-registry-or-a-container-engine">An image without a registry or a container engine</h3>
 <p>On a machine with neither, build the image as an OCI layout and import it with
 <code>awere install DIR</code>. The <a href="../image-build/#build-a-python-image-without-docker">Python image builder</a>
@@ -5971,14 +6007,14 @@ the times and the owners, and write bytecode with unchecked-hash <code>.pyc</cod
 standard-library <code>.pyc</code> files differ from run to run otherwise.</p>
 <h3 id="from-a-sif-file">From a SIF file</h3>
 <p>Import an Apptainer or Singularity SIF directly, without a container engine:</p>
-<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>awere<span class="w"> </span>install<span class="w"> </span>environment.sif
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>awere<span class="w"> </span>list<span class="w"> </span>images
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>awere<span class="w"> </span>install<span class="w"> </span>environment.sif
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>awere<span class="w"> </span>list<span class="w"> </span>images
 </code></pre></div>
 <p>Declare the resulting OCI manifest digest. Use an unencrypted primary
 Squashfs partition and install <code>unsquashfs</code> from squashfs-tools 4.5.1 or later.
 If the environment scripts fail to parse, use plain exports or supply
 the environment explicitly, including <code>PATH</code>.</p>
-<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>awere<span class="w"> </span>install<span class="w"> </span>environment.sif<span class="w"> </span>--no-image-environment<span class="w"> </span>--env<span class="w"> </span><span class="nv">PATH</span><span class="o">=</span>/usr/bin:/bin<span class="w"> </span>--env<span class="w"> </span><span class="nv">MODEL</span><span class="o">=</span>/opt/model
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>awere<span class="w"> </span>install<span class="w"> </span>environment.sif<span class="w"> </span>--no-image-environment<span class="w"> </span>--env<span class="w"> </span><span class="nv">PATH</span><span class="o">=</span>/usr/bin:/bin<span class="w"> </span>--env<span class="w"> </span><span class="nv">MODEL</span><span class="o">=</span>/opt/model
 </code></pre></div>
 <p>See <a href="../../../reference/cli/awere/#sif-conversion">SIF conversion</a> for script
 order, removed files and size limits.</p>

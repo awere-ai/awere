@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5949,11 +5950,15 @@
 
 
 <h1 id="export-and-import">Export and import</h1>
-<p>Share an entire experiment, one run or a checkpoint. Verify the file before
-using it for analysis or a new execution.</p>
+<p>Verify exports before analysis or reuse.</p>
 <h2 id="export">Export</h2>
 <p>Use <code>awere export run RUN <span class="awere-option">-o</span> FILE</code> to share a run's recorded attempts, checkpoints, and authored inputs. Use <code>awere export checkpoint RUN CHECKPOINT <span class="awere-option">-o</span> FILE</code> to share only a particular cut. A derived run or checkpoint carries an origin. Lineage verification also needs the source run's export.</p>
-<p>For a derived run, the export notice gives commands to export a local parent when the suggested output path is free. If the experiment holds the parent as an imported run export, the notice gives a verifier command using that file. If the parent export is unavailable, obtain it separately and pass it to <code>awere-verify <span class="awere-option">--source</span></code>. Use <code>export run <span class="awere-option">--with-source</span></code> to write each locally exportable ancestor beside the new file, named after the run. Supply any remaining ancestors' exports separately.</p>
+<p>For each bound input, the run export gives the binding and digest.
+To include the input tree, <a href="#export-and-load-a-whole-experiment">export the experiment</a>.</p>
+<p>For a derived run, follow the export notice to export or verify its parent.
+<code>export run <span class="awere-option">--with-source</span></code> writes each locally exportable ancestor beside
+the new file, named after the run. Obtain missing exports separately and
+pass them to <code>awere-verify <span class="awere-option">--source</span></code>.</p>
 <p>Choose a new file. Seal protected data and stored host logs with
 <code><span class="awere-option">--key</span> ENV</code>. Include views with <code>export run <span class="awere-option">--views</span></code> and inspect them
 with <code>awere read views <span class="awere-option">--path</span> run.awere-run</code>. Experiment exports omit views.</p>
@@ -5972,7 +5977,10 @@ drafts or other files explicitly with <code><span class="awere-option">--attach<
 rules</a> for attachment handling.</p>
 <p>Review <a href="../data-protection/">data protection</a> before including trees with
 <code><span class="awere-option">--data</span></code>. Inspect the JSON inventory for missing inputs and image references.
-Use <code><span class="awere-option">--complete</span></code> to require inventoried dependencies. Image bytes still
+To carry installed inputs, run
+<code>awere export experiment <span class="awere-option">--complete</span> <span class="awere-option">--data</span> <span class="awere-option">-o</span> ../study.awere-exp</code>.
+A <code>path</code> binding causes <code>export_incomplete</code> with <code><span class="awere-option">--complete</span></code>. Install the
+tree and bind it by name or digest before running the study you intend to share. Image bytes still
 travel separately.</p>
 <p>Load with <code>awere init TARGET <span class="awere-option">--from</span> FILE</code>. Choose a new or empty directory
 with a writable parent on the same filesystem. Check the expected root

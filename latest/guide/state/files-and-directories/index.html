@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5887,9 +5888,10 @@ contents. Stop writers before capture. A changing file can fail the capture.</p>
 <p>Keep symbolic links inside the saved tree. The SDK checks them before
 writing so imported data cannot redirect writes elsewhere. Sockets and
 devices fail capture. See <a href="../../../reference/sdk-state/#file-restore">file restore rules and size limits</a>.</p>
-<p>To keep changes to a writable data mount, save
+<p>To keep changes to a writable data mount whose mount path is relative, save
 <code>sdk.DirectoryState(self.entry.path)</code>. Restore replaces the fresh tree
-before calling <code>restore()</code>. Elsewhere the destination must be absent or,
+before calling <code>restore()</code>. File state cannot restore a mount at an absolute
+path: copy its data into a snapshot directory and copy it back on restore. Elsewhere the destination must be absent or,
 for a directory, empty.</p>
 <p>Keep <code>FileState</code> and <code>DirectoryState</code> paths separate from declared
 <a href="../snapshot-and-output-directories/#snapshot-directories">snapshot directories</a>.

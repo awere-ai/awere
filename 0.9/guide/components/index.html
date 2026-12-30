@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5874,6 +5875,8 @@ AWERE.</p>
 <p>Separate processes let a component be written in any language and put in a
 sandbox of its own. The cost is that every message is encoded and crosses a
 process boundary.</p>
+<p>To write a Python component, start with <code>awere-sdk init chess</code>. Open the
+generated project and <a href="component/#the-project">edit the component</a>.</p>
 <h2 id="the-manifest">The manifest</h2>
 <p>The manifest declares the component’s ports, configuration schema, timing,
 network names, data and whether it supports

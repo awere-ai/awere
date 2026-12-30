@@ -9,13 +9,14 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
   
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
+        <meta name="description" content="Find the public Python interfaces for writing components and running experiments.">
       
       
       
@@ -38,7 +39,7 @@
     
 
     
-  <title>Overview - AWERE</title>
+  <title>Python SDK reference</title>
 
     
       
@@ -85,8 +86,8 @@
   <link rel="preload" href="../../_theme/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
-  <meta property="og:title" content="Overview - AWERE">
-  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  <meta property="og:title" content="Python SDK reference">
+  <meta property="og:description" content="Find the public Python interfaces for writing components and running experiments.">
   
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
@@ -5794,6 +5795,8 @@
 
 
 <h1 id="python-api">Python API</h1>
+<p>To start a Python component, run <a href="../cli/awere-sdk/#awere-sdk-init"><code>awere-sdk init chess</code></a>.
+Edit the class in <code>chess/src/chess/chess.py</code>.</p>
 <p>The public Python interface is <code>awere_sdk</code> and the public exports of its
 documented submodules. The Python modules of the <code>awere</code> package are
 <strong>internal</strong>. Experiment clients can use <code>awere_sdk.runs</code> or call the
@@ -5823,6 +5826,9 @@ outside the compatibility snapshot.</p>
 
 
 
+
+  
+  
 
 
 

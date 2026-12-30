@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5919,6 +5920,8 @@
 <h1 id="pack-and-release">Pack and release</h1>
 <p>Build an installable release from SDK classes and check which code,
 data and schemas it contains.</p>
+<p>To start a Python component, <a href="../../components/component/#the-project">create the project</a>
+with <code>awere-sdk init chess</code>.</p>
 <h2 id="packing">Packing</h2>
 <p>From the component project, run <code>awere-sdk pack</code>. Pack writes a <a href="../../../reference/cli/awere-sdk/#manifest-and-packing">manifest</a>
 for each class. Repack after changing code. At startup AWERE compares the
@@ -5962,6 +5965,8 @@ and scenario files. Lock or vendor third-party dependencies because the
 digest excludes libraries from the environment. The run records the
 framework digest separately. See <a href="../../../reference/own-host/#package-contents-and-digests">package contents and digests</a>.</p>
 <h2 id="share-a-release">Share a release</h2>
+<p>See <a href="https://github.com/awere-ai/components">awere-ai/components</a> for
+components you can use in a study.</p>
 <p>Put the packed <code>build/</code> directory in a tar file. Publish the file and the release
 digest printed by <code>awere release check</code>.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>tar<span class="w"> </span>-czf<span class="w"> </span>meeting.tar.gz<span class="w"> </span>-C<span class="w"> </span>sender/meeting<span class="w"> </span>build

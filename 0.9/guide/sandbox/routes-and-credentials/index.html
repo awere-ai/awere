@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -2849,6 +2850,17 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#before-a-paid-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Before a paid run
+      </span>
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#declare-the-names" class="md-nav__link">
@@ -5836,6 +5848,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#before-a-paid-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Before a paid run
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#declare-the-names" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5926,6 +5949,15 @@
 </div>
 
 <p>Use <a href="../containment/">L2</a> to enforce the routes. At <code>debug</code> a component can bypass the proxy.</p>
+<h2 id="before-a-paid-run">Before a paid run</h2>
+<ol>
+<li>Run <code>awere containment check</code> on the machine that will run the hosts.</li>
+<li>Install the pinned <a href="../images/">image</a> ahead of time with <code>awere install REFERENCE</code>.</li>
+<li>Plan with the same credential bindings you will use for the run, for example
+   <code>awere run drafts/model-live.json <span class="awere-option">--plan</span> <span class="awere-option">--credential</span> provider=OPENROUTER_API_KEY</code>.
+   Check each key’s destination in the plan and the request limits in the
+   spec before removing <code><span class="awere-option">--plan</span></code>.</li>
+</ol>
 <h2 id="declare-the-names">Declare the names</h2>
 <p>On a Python component class, declare <code>network</code> with <code>sdk.Need</code>:</p>
 <div class="awere-file copy highlight"><span class="filename">component.py</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">awere_sdk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sdk</span>
@@ -5949,6 +5981,11 @@ an instance that lists an undeclared name is <code>network_name_undeclared</code
 <p><code>sdk.Mediated</code> names a credential need, its position (<code>header</code> with optional <code>prefix</code>, <code>query</code>,
 or <code>body</code> as a JSON pointer), and where the program reads its placeholder (<code>environment</code> or
 <code>file</code>, below the working directory). Send the placeholder where the service expects the key.</p>
+<p>Declare one <code>sdk.Need</code> per network name and one <code>sdk.Mediated</code> per
+credential position. Give each credential need a distinct name. One
+instance can use only one position on a route. For example, to put a key
+in a header on one host and in the query on another, declare two needs
+and grant separate routes.</p>
 <h2 id="bind-the-routes">Bind the routes</h2>
 <p>This is a fragment to merge into a run spec with component <code>client</code> already defined. The
 component declares the need above; its configuration is omitted here:</p>
@@ -5990,9 +6027,10 @@ component declares the need above; its configuration is omitted here:</p>
 <p>At <code>debug</code>, other local users can use the instance's proxy while an execution
 is open. Supply a real key only if every local user may use it.
 See <a href="../loopback-routes/">loopback routes</a> for how that access works.</p>
-<p>Use <code>awere run <span class="awere-option">--plan</span></code> to check destinations before passing a key. For example,
-<code>key provider → api.example.org</code> appears on plan and again before hosts start.
-Passing a key lets the study's code spend money and read data with it at the study's
+<p>You can also plan before supplying a key. The plan shows the destination,
+for example <code>key provider → api.example.org</code>. AWERE repeats it before hosts
+start.</p>
+<p>Passing a key lets the study's code spend money and read data with it at the study's
 hosts. For someone else's study, use a separate key with a spending limit set at the provider.</p>
 <p>Pass <code><span class="awere-option">--credential</span> provider=ENV_VAR</code> explicitly on every invocation that
 can go live. Keep values out of the run spec. Use a unique placeholder

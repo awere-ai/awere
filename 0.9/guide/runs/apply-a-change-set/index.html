@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -2437,6 +2438,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Change a setting
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inject-a-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inject a message
       </span>
     </span>
   </a>
@@ -5891,6 +5903,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#inject-a-message" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inject a message
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#change-a-pending-message" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5996,10 +6019,12 @@ install an update to the attendee. Run these commands in <code>study</code>.</p>
 </code></pre></div>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>awere<span class="w"> </span>restore<span class="w"> </span>my-setup<span class="w"> </span>cp-1-1<span class="w"> </span>--changes<span class="w"> </span>drafts/rebind-ben.json
 </code></pre></div>
-<p>Restore requires a new version of the same installed component with compatible
-declarations. Use <code>awere derive</code> with the same kind of change to put another
-component with matching ports in its place. That component must
-<a href="../../../reference/sdk-state/#configuration-changes-and-objects">accept the old one's state</a>. See <a href="../../../reference/cli/awere/#change-set-operations">change-set operations</a>.</p>
+<p>Publish a new version to repair or debug a run. Restore requires the same
+component with compatible declarations. AWERE 0.9 also accepts a different
+compatible component on derive. It must <a href="../../state/restore-component-state/#evolve-a-snapshot">read the old state</a>
+to continue. From 0.10.0 derives will require the same component too.
+Compare methods by configuration or in fresh runs.
+See <a href="../../../reference/cli/awere/#change-set-operations">change-set operations</a>.</p>
 <h2 id="change-a-setting">Change a setting</h2>
 <p>Starting from the meeting run in <a href="../plan-and-run/">Plan and run</a>, save this as
 <code>drafts/ben-forgets.json</code> or use the draft supplied with the example.</p>
@@ -6019,21 +6044,35 @@ component with matching ports in its place. That component must
 </code></pre></div>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>awere<span class="w"> </span>derive<span class="w"> </span>my-setup<span class="w"> </span>cp-1-1<span class="w"> </span>--changes<span class="w"> </span>drafts/ben-forgets.json
 </code></pre></div>
-<p><code>set</code> merges members into the source configuration. Use <code>config</code> to replace
-the whole configuration. The new run records the merged whole.</p>
-<h2 id="change-a-pending-message">Change a pending message</h2>
-<p>Inspect the checkpoint with <code>awere read checkpoints RUN CHECKPOINT <span class="awere-option">--json</span></code>.
-Copy the ID from <code>state.components.&lt;instance&gt;.pending</code>. For example, derive from the meeting checkpoint and inject
-<code>{"text": "Friday"}</code> at <code>room.hear</code> at 4 s. The derived run’s <code>start</code> checkpoint
-holds a pending input. This change uses the ID from that checkpoint to
-move the remark to 5 s.</p>
-<div class="awere-file copy highlight"><span class="filename">drafts/shift-remark.json</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+<p><code>set</code> merges objects member by member. It cannot remove a member. To remove
+one, supply the whole configuration in <code>config</code> with that member omitted.
+AWERE records the resulting configuration.</p>
+<h2 id="inject-a-message">Inject a message</h2>
+<p>For example, derive from the meeting checkpoint and inject
+<code>{"text": "Friday"}</code> at <code>room.hear</code> at 4 s. Save the injection as a change set.</p>
+<div class="awere-file copy highlight"><span class="filename">drafts/remark.json</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">&quot;format&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;awere.change-set&quot;</span><span class="p">,</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">&quot;changes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="p">{</span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;replace_pending&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;input&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;in:4000000000.1:awere:change-0:room:hear&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;5&quot;</span><span class="p">}</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">}</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="p">{</span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;inject&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;instance&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;room&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;port&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;hear&quot;</span><span class="p">,</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">     </span><span class="nt">&quot;value&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Friday&quot;</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;4&quot;</span><span class="p">}</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">}</span>
+</code></pre></div>
+<p>Run <code>awere derive my-setup cp-1-1 <span class="awere-option">--changes</span> drafts/remark.json</code>.
+The derived run’s <code>start</code> checkpoint
+holds a pending input.</p>
+<h2 id="change-a-pending-message">Change a pending message</h2>
+<p>Inspect the derived checkpoint with <code>awere read checkpoints remark start <span class="awere-option">--json</span></code>.
+Copy the ID from <code>state.components.&lt;instance&gt;.pending</code>. Use it to
+move the remark to 5 s.</p>
+<div class="awere-file copy highlight"><span class="filename">drafts/shift-remark.json</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">&quot;format&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;awere.change-set&quot;</span><span class="p">,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">&quot;changes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="p">{</span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;replace_pending&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;input&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;in:4000000000.1:awere:change-0:room:hear&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;at&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;5&quot;</span><span class="p">}</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">}</span>
 </code></pre></div>
 <p>Pass a file path or a <a href="../../projects/run-specs/">saved copy's name</a> to
 <code><span class="awere-option">--changes</span></code>. See <a href="../../../reference/cli/awere/#change-set-operations">change-set operations</a>

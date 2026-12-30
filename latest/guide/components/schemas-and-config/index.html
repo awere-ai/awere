@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5886,6 +5887,15 @@
 <p>Define message and configuration schemas in Python. Use constraints to
 catch invalid settings before AWERE starts a host.</p>
 <h2 id="schema-classes">Schema classes</h2>
+<p>In a struct, <code>x: sdk.JsonValue</code> requires a value and accepts JSON null.
+The SDK rejects <code>x: sdk.JsonValue = None</code>. To allow omission, declare
+<code>x: sdk.JsonValue | sdk.Absent = sdk.ABSENT</code>.</p>
+<p>For bulk data use <code>Annotated[sdk.Object, sdk.MediaTypes("image/png")]</code>
+with <code>Annotated</code> from <code>typing</code>.
+List each allowed lowercase media type exactly. The SDK checks the whole
+type and subtype, so wildcards and parameters are invalid. The bytes travel
+in chunks. The message containing the reference must fit in one frame
+(16 MiB for local hosts).</p>
 <p>The project's own schemas are classes in <code>src/&lt;package&gt;/schemas.py</code>:</p>
 <!-- file: src/chess/schemas.py -->
 <div class="awere-file copy highlight"><span class="filename">src/chess/schemas.py</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="sd">&quot;&quot;&quot;The chess project&#39;s own schemas.&quot;&quot;&quot;</span>

@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5901,7 +5902,8 @@
 from the httpx and httpx2 transports. The synchronous handler receives an <code>sdk.FetchRequest</code>
 with the URL's host as <code>route</code>, an uppercase <code>method</code>, a <code>path</code> including any query string,
 ordered <code>headers</code> after any credential placeholder placement, and a byte <code>body</code>. It returns an <code>sdk.Fetched</code>
-or raises <code>sdk.NetworkError</code> to simulate a marked condition.</p>
+or raises <code>sdk.NetworkError(code, status, network=None, *, resolved=None)</code>
+to simulate a marked condition. Pass <code>resolved</code> by keyword.</p>
 <div class="awere-file copy highlight"><span class="filename">route_fake.py</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">awere_sdk</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sdk</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">awere_sdk.testing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Driver</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -5940,7 +5942,9 @@ or raises <code>sdk.NetworkError</code> to simulate a marked condition.</p>
 <p><a href="https://github.com/awere-ai/awere/blob/main/docs/_snippets/guides/route_fake.py">Full tested example</a></p>
 <p>The driver starts no mediator. Without a network handler, <code>ctx.fetch</code> uses the proxy named
 by <code>HTTP_PROXY</code> or <code>http_proxy</code> and raises <code>ConnectionError</code> if neither is set.
-Restored drivers use the same handler. With <code>check_restore=True</code>, make it return the same
+Both the uninterrupted and the restored instance call the same handler
+with <code>Driver(check_restore=True)</code>. A fake that pops its only reply will run
+out on the second call. Make it return the same
 answer for requests repeated during the comparison or when the SDK runs an open task again.</p>
 <h3 id="tasks">Tasks</h3>
 <p>A component with <a href="../../time/tasks/">coroutine handlers</a> runs in the driver unchanged: a <code>ctx.call</code>

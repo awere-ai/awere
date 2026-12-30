@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5856,7 +5857,6 @@
 
 
 <h1 id="runs-attempts-and-checkpoints">Runs, attempts and checkpoints</h1>
-<p>Four words describe how an execution is started, interrupted and continued:</p>
 <table>
 <thead>
 <tr>
@@ -5884,20 +5884,43 @@
 </tbody>
 </table>
 <h2 id="attempts">Attempts</h2>
-<p>After a crash or a decision to go back, restore from a checkpoint to
-start a new attempt in the same run.</p>
-<p>A run has a single history. After a restore, only the latest attempt counts from
-the checkpoint on. What the earlier attempt recorded after that point is
-<strong>superseded</strong>: it stays on disk, but it is no longer part of the result. Keep
-this in mind when you <a href="../evidence/">count evidence</a>.</p>
-<p>Pausing and resuming does not start an attempt.</p>
+<p>Restore from a checkpoint after a crash or to revisit an earlier decision.
+This starts a new attempt in the same run. Pausing and resuming keeps the current attempt.</p>
+<p>Only the latest attempt counts from the checkpoint onward. Later records from
+the previous attempt are <strong>superseded</strong>. They stay on disk but no longer count
+toward the result when you <a href="../evidence/">count evidence</a>.</p>
 <h2 id="checkpoints">Checkpoints</h2>
-<p>A checkpoint holds AWERE’s own state, such as pending messages and timers, and one
-<a href="../state/">capture entry</a> for every live component. It is taken when no
-component is inside a call. AWERE holds every undelivered message itself, so
-nothing can be lost between two components. Taking a checkpoint does not change
-the course of the run, unless the run
+<p>AWERE takes checkpoints between calls. Each holds AWERE’s state, including
+pending messages and timers, and one <a href="../state/">capture entry</a> per
+live component. AWERE holds all undelivered messages, so none can be lost in
+transit. Taking a checkpoint affects the run only if it
 <a href="../time/#durations">measures real time</a>.</p>
+<p>A checkpoint marks <a href="../time/">logical time</a> in the simulated world,
+independent of the wall clock. A scheduled checkpoint includes all events
+strictly before that time. A restore resumes at that time.</p>
+<p>Schedule checkpoints under <code>options</code> with <code>"checkpoints": ["15/4", "8"]</code>.
+Each string gives a logical time in seconds from the start, as a whole
+number or a fraction; a decimal such as <code>"3.75"</code> is refused. The listing
+shows seconds, and the JSON form shows ticks, which are seconds times
+<code>options.timebase</code>. At 10⁹ ticks per second these three values name the
+same moment.</p>
+<table>
+<thead>
+<tr>
+<th>Run spec</th>
+<th><code>awere read checkpoints RUN</code></th>
+<th><code>cut.time</code> in the checkpoint JSON</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"15/4"</code></td>
+<td><code>3.75 s</code></td>
+<td><code>3750000000</code> ticks</td>
+</tr>
+</tbody>
+</table>
+<p><code>cp-2-3</code> means attempt 2, third numbered checkpoint of that attempt.</p>
 <p>A <strong>scheduled</strong> checkpoint has one logical time for all components. One you
 request during the run is taken at once, and components may then stand at
 different times. Both are consistent: if a message has been received, it has also
@@ -6010,7 +6033,8 @@ checkpoint, even when the new continuation uses recorded replies. They also
 check package requests that may repeat at startup. Review any listed effects
 before you <a href="../sandbox/recorded-replies/#external-effects">acknowledge them</a>.
 Each attempt's lock records its route sources. Rerun and derive default to live access
-for real routes. Restore keeps the lock's sources by default. A cached route goes live
+for real routes. Restore keeps the checkpoint's sources unless you
+<a href="restore-derive-rerun/#replay-without-new-charges">change a route’s mode</a>. A cached route goes live
 on a miss. A recorded route stops the run on a miss.</p>
 <h2 id="how-a-run-ends">How a run ends</h2>
 <p>A run ends when the first of these happens:</p>

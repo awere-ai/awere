@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5828,7 +5829,7 @@ use the base URL <code>http://127.0.0.1:18100/v1</code>. At <code>debug</code>, 
 use the proxy variables. For Ollama, choose a name such as <code>ollama.local</code> and set the
 pin’s port to the port where that service actually listens (often 11434).</p>
 <p>Pin the broker’s loopback. Inside a container this means the container’s
-own loopback. Rerunning on another machine reaches that machine’s service.
+own loopback. Derive and rerun keep the pin. Rerunning on another machine reaches that machine’s service.
 Name recordings by route key and keep the same authority for playback.</p>
 <p>Use HTTPS with a trusted certificate for the route name when supplying a
 credential. Compare <code>containment.network.upstream_trust</code> digests across

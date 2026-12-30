@@ -9,13 +9,14 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
   
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
+        <meta name="description" content="Connect a component to AWERE using the host protocol.">
       
       
       
@@ -86,7 +87,7 @@
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
   <meta property="og:title" content="Other languages - AWERE">
-  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  <meta property="og:description" content="Connect a component to AWERE using the host protocol.">
   
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
@@ -5876,6 +5877,10 @@
    its manifest and restates it, and only then gets retries and automatic catch-up.</li>
 <li>Answer the lifecycle calls (<code>initialize</code>, <code>restore</code>, <code>advance</code>, <code>capture</code>, <code>close</code>), check
    everything you receive, and exit after <code>close</code>.
+   A derive can change <code>config</code>. AWERE sends only the configuration to use now.
+   Save the original in the snapshot if you need to compare them. Apply the new
+   settings on <code>restore</code>, or answer <code>refused</code> if they differ and only
+   <code>initialize</code> can apply them.
    On a protocol violation after <code>welcome</code>, send at most one <code>failure</code> with class
    <code>protocol_violation</code> and finder <code>host</code>, then close and exit nonzero. For an offending
    call, answer on its instance with <code>re</code> set to its id and <code>call</code> giving its kind and,
@@ -5895,7 +5900,7 @@ The component suite runs your declared host and prints the
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>awere<span class="w"> </span>component<span class="w"> </span>check<span class="w"> </span>PACKAGE<span class="w"> </span>--schemas<span class="w"> </span>RELEASE
 </code></pre></div>
 <p>The schemas of the protocol's minor versions, up to
-<a href="../../../spec/schema/awere/schemas/host-protocol-1.0.json"><code>host-protocol-1.0.json</code></a>, are the normative
+<a href="../../spec/schema/awere/schemas/host-protocol-1.0.json"><code>host-protocol-1.0.json</code></a>, are the normative
 description of every message, and the <code>host-protocol-1-*.json</code> files of the
 <a href="../../spec/vectors/">test vectors</a> hold the encodings. The
 <a href="../own-host/"><code>own_host</code> example</a> shows how to implement a complete host
@@ -5909,6 +5914,9 @@ with Python’s standard library.</p>
 
 
 
+
+  
+  
 
 
 

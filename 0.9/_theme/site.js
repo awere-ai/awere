@@ -48,14 +48,6 @@ for (const [index, tabs] of document.querySelectorAll('[data-awere-tabs]').entri
   select(0);
 }
 
-// The message in the Home figure rests while nobody can see it.
-const message = document.querySelector('.awere-message');
-if (message) {
-  new IntersectionObserver(([entry]) => {
-    message.style.animationPlayState = entry.isIntersecting ? '' : 'paused';
-  }).observe(message.ownerSVGElement);
-}
-
 // Make a clipped drawing or table reachable by keyboard when it can scroll.
 const scrollBoxes = new ResizeObserver(entries => {
   for (const {target} of entries) {

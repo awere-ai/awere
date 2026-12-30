@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>AWERE</title>
+  <rect width="32" height="32" fill="#F6F4EF"/>
+  <g transform="translate(16 16) scale(.66) translate(-16 -16)">
+    <path d="M1 1H12V5H5V27H12V31H1Z" fill="#12151C"/>
+    <path d="M31 1H20V5H27V27H20V31H31Z" fill="#12151C"/>
+    <rect x="12.652" y="10" width="12" height="12" transform="rotate(15 18.652 16)" fill="#1E9FE3"/>
+  </g>
+</svg>

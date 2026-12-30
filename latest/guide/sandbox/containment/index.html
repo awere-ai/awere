@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -5949,6 +5950,20 @@ as on most desktop and server distributions.</p>
 clusters.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>awere<span class="w"> </span>containment<span class="w"> </span>check<span class="w"> </span>--backend<span class="w"> </span>apptainer
 </code></pre></div>
+<p>AWERE needs two things of an Apptainer installation.</p>
+<ul>
+<li>A version that passes every probe: 1.5.5 and 1.6.1 do. Apptainer 1.4.5 fails
+  <code>filesystem/every mount outside /dev refuses device nodes</code>.</li>
+<li>Leave to create a user namespace without privilege: AWERE passes <code><span class="awere-option">--userns</span></code>. Where the
+  system restricts these, as Ubuntu 24.04 and later do, Apptainer stops with "Failed to
+  create container process: Operation not permitted" until an AppArmor profile allows it.</li>
+</ul>
+<p>On Ubuntu 26.04 the distribution's package, 1.4.5 without a profile, meets neither. The
+Apptainer project's own package has both:</p>
+<div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>add-apt-repository<span class="w"> </span>-y<span class="w"> </span>ppa:apptainer/ppa
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>apt<span class="w"> </span>update
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>apptainer
+</code></pre></div>
 </section>
 </div>
 <p>Use <code>awere containment check</code> to check the first available backend. The text summary gives the backend, level, passing and total probe counts, and the suite digest.</p>
@@ -5963,11 +5978,11 @@ it can grant. A GPU grant currently gives an NVIDIA GPU through Apptainer.</p>
 <p>The general check requests no device. To test a grant of one GPU, run
 <code>awere containment check <span class="awere-option">--backend</span> apptainer <span class="awere-option">--resource</span> gpu=1</code>.
 Request the same resource in the instance's launch.</p>
-<div class="awere-file copy highlight"><span class="filename">run-spec.json</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">&quot;launch&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">&quot;launcher&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;local&quot;</span><span class="p">,</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">&quot;resources&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;gpu&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">&quot;environment&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;CUDA_VISIBLE_DEVICES&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;GPU-5f1c&quot;</span><span class="p">}</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">}</span>
+<div class="awere-file copy highlight"><span class="filename">run-spec.json</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">&quot;launch&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">&quot;launcher&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;local&quot;</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">&quot;resources&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;gpu&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">&quot;environment&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;CUDA_VISIBLE_DEVICES&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;GPU-5f1c&quot;</span><span class="p">}</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
 </code></pre></div>
 <p>A component with a GPU calls the host's GPU driver directly, so its sandbox
 is weaker than one without. Grant a GPU only to components that need it,
@@ -5978,10 +5993,10 @@ versions when the backend could read them.</p>
 GPU memory is outside the checkpoint, so save what you need in the
 component snapshot. See <a href="../../../reference/cli/awere/#gpu-selection">GPU selection</a>.
 Without Apptainer the example gives this refusal.</p>
-<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>refused [engineering] isolation_unavailable
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  stopped: the sandbox of worker
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  why: no backend provides L2 here: bubblewrap: it has no GPU capability; apptainer: apptainer is not on PATH
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  fix: see the reason of each backend, name another with `--backend`, or run at `debug`
+<div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>refused [engineering] isolation_unavailable
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  stopped: the sandbox of worker
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  why: no backend provides L2 here: bubblewrap: it has no GPU capability; apptainer: apptainer is not on PATH
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  fix: see the reason of each backend, name another with `--backend`, or run at `debug`
 </code></pre></div>
 <h2 id="when-a-probe-fails">When a probe fails</h2>
 <p>When <code>awere containment check</code> reports a failed probe, a run at L2 on that backend is refused with

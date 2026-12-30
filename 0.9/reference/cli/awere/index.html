@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -9105,25 +9106,26 @@
 <a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a>
 <a id="__codelineno-53-5" name="__codelineno-53-5" href="#__codelineno-53-5"></a>positional arguments:
 <a id="__codelineno-53-6" name="__codelineno-53-6" href="#__codelineno-53-6"></a>  {init,pack,check}
-<a id="__codelineno-53-7" name="__codelineno-53-7" href="#__codelineno-53-7"></a>    init             create a development directory: a manifest, bundle/ with
-<a id="__codelineno-53-8" name="__codelineno-53-8" href="#__codelineno-53-8"></a>                     a template host program, an example data entry and a
-<a id="__codelineno-53-9" name="__codelineno-53-9" href="#__codelineno-53-9"></a>                     scenario
-<a id="__codelineno-53-10" name="__codelineno-53-10" href="#__codelineno-53-10"></a>    pack             make the package of a development directory: its
-<a id="__codelineno-53-11" name="__codelineno-53-11" href="#__codelineno-53-11"></a>                     manifest, bundle/ as bundle.tar, each data/&lt;name&gt;/ as
-<a id="__codelineno-53-12" name="__codelineno-53-12" href="#__codelineno-53-12"></a>                     data/&lt;name&gt;.tar, and its scenario with conformance-
-<a id="__codelineno-53-13" name="__codelineno-53-13" href="#__codelineno-53-13"></a>                     objects.tar
-<a id="__codelineno-53-14" name="__codelineno-53-14" href="#__codelineno-53-14"></a>    check            check a component (a package or a development directory)
-<a id="__codelineno-53-15" name="__codelineno-53-15" href="#__codelineno-53-15"></a>                     or a scenario against the specification
-<a id="__codelineno-53-16" name="__codelineno-53-16" href="#__codelineno-53-16"></a>
-<a id="__codelineno-53-17" name="__codelineno-53-17" href="#__codelineno-53-17"></a>options:
-<a id="__codelineno-53-18" name="__codelineno-53-18" href="#__codelineno-53-18"></a>  -h, --help         show this help message and exit
+<a id="__codelineno-53-7" name="__codelineno-53-7" href="#__codelineno-53-7"></a>    init             create a development directory for a component whose host
+<a id="__codelineno-53-8" name="__codelineno-53-8" href="#__codelineno-53-8"></a>                     program you write yourself: a manifest, bundle/ with a
+<a id="__codelineno-53-9" name="__codelineno-53-9" href="#__codelineno-53-9"></a>                     template host program, an example data entry and a
+<a id="__codelineno-53-10" name="__codelineno-53-10" href="#__codelineno-53-10"></a>                     scenario
+<a id="__codelineno-53-11" name="__codelineno-53-11" href="#__codelineno-53-11"></a>    pack             make the package of a development directory: its
+<a id="__codelineno-53-12" name="__codelineno-53-12" href="#__codelineno-53-12"></a>                     manifest, bundle/ as bundle.tar, each data/&lt;name&gt;/ as
+<a id="__codelineno-53-13" name="__codelineno-53-13" href="#__codelineno-53-13"></a>                     data/&lt;name&gt;.tar, and its scenario with conformance-
+<a id="__codelineno-53-14" name="__codelineno-53-14" href="#__codelineno-53-14"></a>                     objects.tar
+<a id="__codelineno-53-15" name="__codelineno-53-15" href="#__codelineno-53-15"></a>    check            check a component (a package or a development directory)
+<a id="__codelineno-53-16" name="__codelineno-53-16" href="#__codelineno-53-16"></a>                     or a scenario against the specification
+<a id="__codelineno-53-17" name="__codelineno-53-17" href="#__codelineno-53-17"></a>
+<a id="__codelineno-53-18" name="__codelineno-53-18" href="#__codelineno-53-18"></a>options:
+<a id="__codelineno-53-19" name="__codelineno-53-19" href="#__codelineno-53-19"></a>  -h, --help         show this help message and exit
 </code></pre></div>
 <h2 id="awere-component-init"><code>awere component init</code></h2>
 <div class="awere-help highlight"><span class="filename">Help</span><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>usage: awere component init [-h] [--json] [--schemas RELEASE_DIR]
 <a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a>                            [--release-name NAME]
 <a id="__codelineno-54-3" name="__codelineno-54-3" href="#__codelineno-54-3"></a>                            DIR
 <a id="__codelineno-54-4" name="__codelineno-54-4" href="#__codelineno-54-4"></a>
-<a id="__codelineno-54-5" name="__codelineno-54-5" href="#__codelineno-54-5"></a>create a development directory: a manifest, bundle/ with a template host program, an example data entry and a scenario
+<a id="__codelineno-54-5" name="__codelineno-54-5" href="#__codelineno-54-5"></a>create a development directory for a component whose host program you write yourself: a manifest, bundle/ with a template host program, an example data entry and a scenario
 <a id="__codelineno-54-6" name="__codelineno-54-6" href="#__codelineno-54-6"></a>
 <a id="__codelineno-54-7" name="__codelineno-54-7" href="#__codelineno-54-7"></a>positional arguments:
 <a id="__codelineno-54-8" name="__codelineno-54-8" href="#__codelineno-54-8"></a>  DIR
@@ -9169,57 +9171,58 @@
 <a id="__codelineno-56-14" name="__codelineno-56-14" href="#__codelineno-56-14"></a>
 <a id="__codelineno-56-15" name="__codelineno-56-15" href="#__codelineno-56-15"></a>positional arguments:
 <a id="__codelineno-56-16" name="__codelineno-56-16" href="#__codelineno-56-16"></a>  DIR|SCENARIO          a component package, a development directory, or a
-<a id="__codelineno-56-17" name="__codelineno-56-17" href="#__codelineno-56-17"></a>                        conformance scenario file
-<a id="__codelineno-56-18" name="__codelineno-56-18" href="#__codelineno-56-18"></a>
-<a id="__codelineno-56-19" name="__codelineno-56-19" href="#__codelineno-56-19"></a>options:
-<a id="__codelineno-56-20" name="__codelineno-56-20" href="#__codelineno-56-20"></a>  -h, --help            show this help message and exit
-<a id="__codelineno-56-21" name="__codelineno-56-21" href="#__codelineno-56-21"></a>  --json                write one JSON document
-<a id="__codelineno-56-22" name="__codelineno-56-22" href="#__codelineno-56-22"></a>  --schemas DIR         a release whose schemas the check uses (repeatable);
-<a id="__codelineno-56-23" name="__codelineno-56-23" href="#__codelineno-56-23"></a>                        inside an experiment directory its schema pool is used
-<a id="__codelineno-56-24" name="__codelineno-56-24" href="#__codelineno-56-24"></a>                        as well
-<a id="__codelineno-56-25" name="__codelineno-56-25" href="#__codelineno-56-25"></a>  -e DIR, --experiment DIR
-<a id="__codelineno-56-26" name="__codelineno-56-26" href="#__codelineno-56-26"></a>                        also use this experiment&#39;s schema pool (default: the
-<a id="__codelineno-56-27" name="__codelineno-56-27" href="#__codelineno-56-27"></a>                        pool of the nearest .awere above cwd, if any; the
-<a id="__codelineno-56-28" name="__codelineno-56-28" href="#__codelineno-56-28"></a>                        report names the schema sources used)
-<a id="__codelineno-56-29" name="__codelineno-56-29" href="#__codelineno-56-29"></a>  --subject NAME        check this instance of a scenario&#39;s run spec
-<a id="__codelineno-56-30" name="__codelineno-56-30" href="#__codelineno-56-30"></a>                        (repeatable; default: all)
-<a id="__codelineno-56-31" name="__codelineno-56-31" href="#__codelineno-56-31"></a>  --check {declarations,run,snapshot_round_trip,capture_every_boundary,bound_invariance,policy_invariance,non_causal_handles,lookahead,obligations,determinism}
-<a id="__codelineno-56-32" name="__codelineno-56-32" href="#__codelineno-56-32"></a>                        run this check (repeatable; default: all; `--list`
-<a id="__codelineno-56-33" name="__codelineno-56-33" href="#__codelineno-56-33"></a>                        names them)
-<a id="__codelineno-56-34" name="__codelineno-56-34" href="#__codelineno-56-34"></a>  --work DIR            use DIR as the suite&#39;s experiment directory: its
-<a id="__codelineno-56-35" name="__codelineno-56-35" href="#__codelineno-56-35"></a>                        component pool and runs are written there and kept
-<a id="__codelineno-56-36" name="__codelineno-56-36" href="#__codelineno-56-36"></a>                        (default: a temporary directory, removed); an
-<a id="__codelineno-56-37" name="__codelineno-56-37" href="#__codelineno-56-37"></a>                        experiment&#39;s schema pool in DIR is left as it is
-<a id="__codelineno-56-38" name="__codelineno-56-38" href="#__codelineno-56-38"></a>  -s SEED, --seed SEED  the run-wide seed, if options.seed is absent (default:
-<a id="__codelineno-56-39" name="__codelineno-56-39" href="#__codelineno-56-39"></a>                        1)
-<a id="__codelineno-56-40" name="__codelineno-56-40" href="#__codelineno-56-40"></a>  --timeout TIMEOUT     seconds per run (default: 900)
-<a id="__codelineno-56-41" name="__codelineno-56-41" href="#__codelineno-56-41"></a>  --restore-points N    restore each instance from at most N of its call
-<a id="__codelineno-56-42" name="__codelineno-56-42" href="#__codelineno-56-42"></a>                        boundaries, spread evenly, always the first and the
-<a id="__codelineno-56-43" name="__codelineno-56-43" href="#__codelineno-56-43"></a>                        last (default: 5; at least 2)
-<a id="__codelineno-56-44" name="__codelineno-56-44" href="#__codelineno-56-44"></a>  --thorough            also run bound invariance with a middle bound for
-<a id="__codelineno-56-45" name="__codelineno-56-45" href="#__codelineno-56-45"></a>                        every call, besides the largest and the smallest
-<a id="__codelineno-56-46" name="__codelineno-56-46" href="#__codelineno-56-46"></a>  --credential NEED=ENV
-<a id="__codelineno-56-47" name="__codelineno-56-47" href="#__codelineno-56-47"></a>                        give the need a real value from the environment
-<a id="__codelineno-56-48" name="__codelineno-56-48" href="#__codelineno-56-48"></a>                        variable ENV (default: a synthetic value; the
-<a id="__codelineno-56-49" name="__codelineno-56-49" href="#__codelineno-56-49"></a>                        environment is never read otherwise)
-<a id="__codelineno-56-50" name="__codelineno-56-50" href="#__codelineno-56-50"></a>  --pin ROUTE=ADDRESS:PORT
-<a id="__codelineno-56-51" name="__codelineno-56-51" href="#__codelineno-56-51"></a>                        connect a live route to loopback for this check
-<a id="__codelineno-56-52" name="__codelineno-56-52" href="#__codelineno-56-52"></a>                        (repeatable; IPv6: ROUTE=[::1]:PORT)
-<a id="__codelineno-56-53" name="__codelineno-56-53" href="#__codelineno-56-53"></a>  --test-ca FILE        also trust the PEM certificates in FILE for this
-<a id="__codelineno-56-54" name="__codelineno-56-54" href="#__codelineno-56-54"></a>                        check&#39;s live runs
-<a id="__codelineno-56-55" name="__codelineno-56-55" href="#__codelineno-56-55"></a>  --isolation LEVEL     run the components of the check at this isolation
-<a id="__codelineno-56-56" name="__codelineno-56-56" href="#__codelineno-56-56"></a>                        level: debug, L1, L2, L3 or L4 (default: debug for a
-<a id="__codelineno-56-57" name="__codelineno-56-57" href="#__codelineno-56-57"></a>                        component, and the run spec&#39;s own for a run-spec
-<a id="__codelineno-56-58" name="__codelineno-56-58" href="#__codelineno-56-58"></a>                        scenario). L2 runs a component with an image in a
-<a id="__codelineno-56-59" name="__codelineno-56-59" href="#__codelineno-56-59"></a>                        sandbox made from it; the requester and the stub
-<a id="__codelineno-56-60" name="__codelineno-56-60" href="#__codelineno-56-60"></a>                        instances of the check stay outside it
-<a id="__codelineno-56-61" name="__codelineno-56-61" href="#__codelineno-56-61"></a>  --backend NAME        the sandbox backend to use instead of the first
-<a id="__codelineno-56-62" name="__codelineno-56-62" href="#__codelineno-56-62"></a>                        available one
-<a id="__codelineno-56-63" name="__codelineno-56-63" href="#__codelineno-56-63"></a>  --allow-environment-mismatch
-<a id="__codelineno-56-64" name="__codelineno-56-64" href="#__codelineno-56-64"></a>                        run a component that declares an image at debug,
-<a id="__codelineno-56-65" name="__codelineno-56-65" href="#__codelineno-56-65"></a>                        tagged &quot;environment not as declared&quot;
-<a id="__codelineno-56-66" name="__codelineno-56-66" href="#__codelineno-56-66"></a>  --verbose             show the passed checks too
-<a id="__codelineno-56-67" name="__codelineno-56-67" href="#__codelineno-56-67"></a>  --list                list the checks and exit
+<a id="__codelineno-56-17" name="__codelineno-56-17" href="#__codelineno-56-17"></a>                        conformance scenario file (including a run-spec
+<a id="__codelineno-56-18" name="__codelineno-56-18" href="#__codelineno-56-18"></a>                        scenario)
+<a id="__codelineno-56-19" name="__codelineno-56-19" href="#__codelineno-56-19"></a>
+<a id="__codelineno-56-20" name="__codelineno-56-20" href="#__codelineno-56-20"></a>options:
+<a id="__codelineno-56-21" name="__codelineno-56-21" href="#__codelineno-56-21"></a>  -h, --help            show this help message and exit
+<a id="__codelineno-56-22" name="__codelineno-56-22" href="#__codelineno-56-22"></a>  --json                write one JSON document
+<a id="__codelineno-56-23" name="__codelineno-56-23" href="#__codelineno-56-23"></a>  --schemas DIR         a release whose schemas the check uses (repeatable);
+<a id="__codelineno-56-24" name="__codelineno-56-24" href="#__codelineno-56-24"></a>                        inside an experiment directory its schema pool is used
+<a id="__codelineno-56-25" name="__codelineno-56-25" href="#__codelineno-56-25"></a>                        as well
+<a id="__codelineno-56-26" name="__codelineno-56-26" href="#__codelineno-56-26"></a>  -e DIR, --experiment DIR
+<a id="__codelineno-56-27" name="__codelineno-56-27" href="#__codelineno-56-27"></a>                        also use this experiment&#39;s schema pool (default: the
+<a id="__codelineno-56-28" name="__codelineno-56-28" href="#__codelineno-56-28"></a>                        pool of the nearest .awere above cwd, if any; the
+<a id="__codelineno-56-29" name="__codelineno-56-29" href="#__codelineno-56-29"></a>                        report names the schema sources used)
+<a id="__codelineno-56-30" name="__codelineno-56-30" href="#__codelineno-56-30"></a>  --subject NAME        check this instance of a scenario&#39;s run spec
+<a id="__codelineno-56-31" name="__codelineno-56-31" href="#__codelineno-56-31"></a>                        (repeatable; default: all)
+<a id="__codelineno-56-32" name="__codelineno-56-32" href="#__codelineno-56-32"></a>  --check {declarations,run,snapshot_round_trip,capture_every_boundary,bound_invariance,policy_invariance,non_causal_handles,lookahead,obligations,determinism}
+<a id="__codelineno-56-33" name="__codelineno-56-33" href="#__codelineno-56-33"></a>                        run this check (repeatable; default: all; `--list`
+<a id="__codelineno-56-34" name="__codelineno-56-34" href="#__codelineno-56-34"></a>                        names them)
+<a id="__codelineno-56-35" name="__codelineno-56-35" href="#__codelineno-56-35"></a>  --work DIR            use DIR as the suite&#39;s experiment directory: its
+<a id="__codelineno-56-36" name="__codelineno-56-36" href="#__codelineno-56-36"></a>                        component pool and runs are written there and kept
+<a id="__codelineno-56-37" name="__codelineno-56-37" href="#__codelineno-56-37"></a>                        (default: a temporary directory, removed); an
+<a id="__codelineno-56-38" name="__codelineno-56-38" href="#__codelineno-56-38"></a>                        experiment&#39;s schema pool in DIR is left as it is
+<a id="__codelineno-56-39" name="__codelineno-56-39" href="#__codelineno-56-39"></a>  -s SEED, --seed SEED  the run-wide seed, if options.seed is absent (default:
+<a id="__codelineno-56-40" name="__codelineno-56-40" href="#__codelineno-56-40"></a>                        1)
+<a id="__codelineno-56-41" name="__codelineno-56-41" href="#__codelineno-56-41"></a>  --timeout TIMEOUT     seconds per run (default: 900)
+<a id="__codelineno-56-42" name="__codelineno-56-42" href="#__codelineno-56-42"></a>  --restore-points N    restore each instance from at most N of its call
+<a id="__codelineno-56-43" name="__codelineno-56-43" href="#__codelineno-56-43"></a>                        boundaries, spread evenly, always the first and the
+<a id="__codelineno-56-44" name="__codelineno-56-44" href="#__codelineno-56-44"></a>                        last (default: 5; at least 2)
+<a id="__codelineno-56-45" name="__codelineno-56-45" href="#__codelineno-56-45"></a>  --thorough            also run bound invariance with a middle bound for
+<a id="__codelineno-56-46" name="__codelineno-56-46" href="#__codelineno-56-46"></a>                        every call, besides the largest and the smallest
+<a id="__codelineno-56-47" name="__codelineno-56-47" href="#__codelineno-56-47"></a>  --credential NEED=ENV
+<a id="__codelineno-56-48" name="__codelineno-56-48" href="#__codelineno-56-48"></a>                        give the need a real value from the environment
+<a id="__codelineno-56-49" name="__codelineno-56-49" href="#__codelineno-56-49"></a>                        variable ENV (default: a synthetic value; the
+<a id="__codelineno-56-50" name="__codelineno-56-50" href="#__codelineno-56-50"></a>                        environment is never read otherwise)
+<a id="__codelineno-56-51" name="__codelineno-56-51" href="#__codelineno-56-51"></a>  --pin ROUTE=ADDRESS:PORT
+<a id="__codelineno-56-52" name="__codelineno-56-52" href="#__codelineno-56-52"></a>                        connect a live route to loopback for this check
+<a id="__codelineno-56-53" name="__codelineno-56-53" href="#__codelineno-56-53"></a>                        (repeatable; IPv6: ROUTE=[::1]:PORT)
+<a id="__codelineno-56-54" name="__codelineno-56-54" href="#__codelineno-56-54"></a>  --test-ca FILE        also trust the PEM certificates in FILE for this
+<a id="__codelineno-56-55" name="__codelineno-56-55" href="#__codelineno-56-55"></a>                        check&#39;s live runs
+<a id="__codelineno-56-56" name="__codelineno-56-56" href="#__codelineno-56-56"></a>  --isolation LEVEL     run the components of the check at this isolation
+<a id="__codelineno-56-57" name="__codelineno-56-57" href="#__codelineno-56-57"></a>                        level: debug, L1, L2, L3 or L4 (default: debug for a
+<a id="__codelineno-56-58" name="__codelineno-56-58" href="#__codelineno-56-58"></a>                        component, and the run spec&#39;s own for a run-spec
+<a id="__codelineno-56-59" name="__codelineno-56-59" href="#__codelineno-56-59"></a>                        scenario). L2 runs a component with an image in a
+<a id="__codelineno-56-60" name="__codelineno-56-60" href="#__codelineno-56-60"></a>                        sandbox made from it; the requester and the stub
+<a id="__codelineno-56-61" name="__codelineno-56-61" href="#__codelineno-56-61"></a>                        instances of the check stay outside it
+<a id="__codelineno-56-62" name="__codelineno-56-62" href="#__codelineno-56-62"></a>  --backend NAME        the sandbox backend to use instead of the first
+<a id="__codelineno-56-63" name="__codelineno-56-63" href="#__codelineno-56-63"></a>                        available one
+<a id="__codelineno-56-64" name="__codelineno-56-64" href="#__codelineno-56-64"></a>  --allow-environment-mismatch
+<a id="__codelineno-56-65" name="__codelineno-56-65" href="#__codelineno-56-65"></a>                        run a component that declares an image at debug,
+<a id="__codelineno-56-66" name="__codelineno-56-66" href="#__codelineno-56-66"></a>                        tagged &quot;environment not as declared&quot;
+<a id="__codelineno-56-67" name="__codelineno-56-67" href="#__codelineno-56-67"></a>  --verbose             show the passed checks too
+<a id="__codelineno-56-68" name="__codelineno-56-68" href="#__codelineno-56-68"></a>  --list                list the checks and exit
 </code></pre></div>
 <h2 id="awere-release"><code>awere release</code></h2>
 <div class="awere-help highlight"><span class="filename">Help</span><pre><span></span><code><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a>usage: awere release [-h] ACTION ...
@@ -9663,7 +9666,7 @@ source's run export), an unusable one too (<code>source_unreadable</code>), and 
 <tr>
 <td><code>rebind</code> (a named component, a pool digest, or for a file input a relative package directory)</td>
 <td>only to a new version of the same component</td>
-<td>any compatible component</td>
+<td>In 0.9, the replacement must be compatible and able to read the old state. From 0.10.0, it must also be a new version of the same component.</td>
 </tr>
 <tr>
 <td><code>set_config</code> (<code>config</code>, the whole configuration, or <code>set</code>, the members that change)</td>

@@ -9,6 +9,7 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../../_theme/brand/favicon.ico" sizes="32x32">
   
   
@@ -3591,6 +3592,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#run-the-experiment-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run the experiment again
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#migration-steps" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5847,6 +5859,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#run-the-experiment-again" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run the experiment again
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#migration-steps" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5904,6 +5927,14 @@ in the wrapped code that can affect the next step.</p>
 the interaction. Keep run specs and analysis scripts in the experiment that
 uses the packed components. Preserve the order of the evidence so you can run the
 original analysis on both versions and compare the results.</p>
+<h2 id="run-the-experiment-again">Run the experiment again</h2>
+<p>Prefer to port the components and run the experiment again. A component
+with a clear request and reply boundary may also accept earlier replies.
+For example, a model agent can match each prompt to a saved answer.
+Describe such a run as a reconstruction and record how you matched replies.</p>
+<p>A pinned <a href="../../sandbox/loopback-routes/">loopback route</a> keeps its address
+and port through derive and rerun. On another machine the same pin reaches
+that machine’s service.</p>
 <h2 id="migration-steps">Migration steps</h2>
 <table>
 <thead>

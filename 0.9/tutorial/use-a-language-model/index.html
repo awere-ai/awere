@@ -9,13 +9,14 @@
   <meta name="darkreader-lock">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:">
   <meta http-equiv="x-dns-prefetch-control" content="off">
+  
   <link rel="icon" href="../../_theme/brand/favicon.ico" sizes="32x32">
   
   
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="AWERE is a framework for reproducible experiments with AI agents.">
+        <meta name="description" content="Record a language model’s answers and reuse them in another run.">
       
       
       
@@ -86,7 +87,7 @@
   
   <link rel="apple-touch-icon" href="../../_theme/brand/apple-touch-icon-180.png">
   <meta property="og:title" content="2.4 Use a language model - AWERE">
-  <meta property="og:description" content="AWERE is a framework for reproducible experiments with AI agents.">
+  <meta property="og:description" content="Record a language model’s answers and reuse them in another run.">
   
   
   <meta property="og:image" content="https:&#x2f;&#x2f;awere.dev&#x2f;0.9&#x2f;_theme&#x2f;brand&#x2f;og-image-dark.png">
@@ -6177,7 +6178,8 @@ Use a separate key with a spending cap set at the provider.</p>
 <li>The route allows up to three POST requests to the chat endpoint, with a 30-second timeout per request.</li>
 <li>The bot sends a placeholder. AWERE inserts the <a href="../../guide/glossary/credential/" class="awere-term" target="_blank" rel="noopener" aria-description="A credential is a value supplied from outside an experiment that grants access to an external resource. Opens in a new tab.">credential</a> when the request leaves and keeps the key out of the run record.</li>
 </ul>
-<p>Plan the run before giving it the key. Planning sends no requests.</p>
+<p>Use the <a href="../../guide/sandbox/routes-and-credentials/#before-a-paid-run">paid run checklist</a>
+before starting. Preview the destinations first. Planning sends no requests.</p>
 <div class="awere-command copy highlight"><span class="filename">Terminal</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>awere<span class="w"> </span>run<span class="w"> </span>drafts/model-live.json<span class="w"> </span>--plan
 </code></pre></div>
 <div class="awere-output highlight"><span class="filename">Output</span><pre><span></span><code>key provider → openrouter.ai
